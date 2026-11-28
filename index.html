@@ -515,6 +515,30 @@ body[data-screen="field"] #field-inventory-open,body[data-screen="field"] #field
 }
 </style>
 <link rel="stylesheet" href="./css/17-home-poster.css?v=20261126-home-menu-click">
+<!-- Opt-in UI artwork review: no asset, no style change. NOT APPROVED. -->
+<style id="artcraft-ui-pilot">
+html[data-ui-artcraft-pilot="ready"] #home #start-button {
+  background:transparent url('./assets/ui/reviews/artcraft-command-pilot.svg') center / 100% 100% no-repeat;
+  border:0; box-shadow:none; text-align:center; padding:5px 16%;
+  color:#fff6d8; text-shadow:0 1px 3px #08121d;
+  min-height:44px; font-size:clamp(14px,1.65vw,24px);
+}
+html[data-ui-artcraft-pilot="ready"] #home #start-button::before { display:none }
+html[data-ui-artcraft-pilot="ready"] #home #start-button:hover { filter:brightness(1.12) }
+html[data-ui-artcraft-pilot="ready"] #home #start-button:active { filter:brightness(.86) }
+html[data-ui-artcraft-pilot="ready"] #home #start-button:focus-visible { outline:2px solid #fff6d8; outline-offset:2px }
+html[data-ui-artcraft-pilot="ready"] #home #start-button:disabled { filter:grayscale(.8); opacity:.6 }
+@media(max-height:600px) and (orientation:landscape) {
+ html[data-ui-artcraft-pilot="ready"] #home #start-button {min-height:32px;font-size:clamp(12px,1.7vw,18px)}
+}
+</style>
+<script>
+(()=>{if(new URLSearchParams(location.search).get('uiArtCraft')!=='1')return;
+ const img=new Image();
+ img.onload=()=>{document.documentElement.dataset.uiArtcraftPilot='ready'};
+ img.src='./assets/ui/reviews/artcraft-command-pilot.svg';
+})();
+</script>
 </head>
 <body data-screen="opening">
   <div id="kotama-3d-loading" hidden role="status" aria-live="polite" aria-label="3Dマップ読み込み中">
