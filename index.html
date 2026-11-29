@@ -515,6 +515,7 @@ body[data-screen="field"] #field-inventory-open,body[data-screen="field"] #field
 }
 </style>
 <link rel="stylesheet" href="./css/17-home-poster.css?v=20261126-home-menu-click">
+<link rel="stylesheet" href="./css/18-home-artcraft.css?v=20261129-3">
 </head>
 <body data-screen="opening">
   <div id="kotama-3d-loading" hidden role="status" aria-live="polite" aria-label="3Dマップ読み込み中">
@@ -559,13 +560,13 @@ body[data-screen="field"] #field-inventory-open,body[data-screen="field"] #field
 </section>
 <section id="home" class="screen" aria-label="ホーム">
         <div class="home-poster-background" aria-hidden="true"></div>
-        <div id="home-party" class="home-party" aria-label="編成中の仲間"></div>
+        <div class="home-party-heading" aria-hidden="true"><span>旅の仲間</span><small>ADVENTURING PARTY</small></div><div id="home-party" class="home-party" aria-label="編成中の仲間"></div>
         <div class="home-menu">
-          <div class="home-title-logo" role="img" aria-label="コタマのぼうけん">コタマのぼうけん</div>
+          <div class="home-brand"><div class="home-brand-crest" aria-hidden="true"></div><div class="home-brand-kicker">LABYRINTH CHRONICLE</div><h1 class="home-title-logo">コタマのぼうけん</h1></div>
           <div class="home-actions">
             <button id="start-button" class="primary-button">冒険へ出発</button>
             <button id="field-resume-button" type="button" hidden onclick="resumeFieldGame()">探索を再開</button>
-            <div id="home-nav-slot"></div>
+            <div class="home-menu-caption" aria-hidden="true">冒険者ギルド <small>GUILD MENU</small></div><div id="home-nav-slot"></div>
             <button id="event-gallery-button" class="secondary-button">冒険の記録</button>
             <p id="start-warning" class="warning" role="alert"></p>
           </div>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <title>editable</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <polygon id="Compass" points="50,2 61,37 98,50 61,63 50,98 39,63 2,50 39,37" fill="none" stroke="#c7ac75" stroke-width="1.4" stroke-miterlimit="10"/>
+    <path id="Ring" d="M50 10 C72 10 90 28 90 50 C90 72 72 90 50 90 C28 90 10 72 10 50 C10 28 28 10 50 10 Z" fill="none" stroke="#c7ac75" stroke-miterlimit="10"/>
+    <polygon id="Inner_diamond" data-name="Inner diamond" points="50,19 80,50 50,81 20,50" fill="none" stroke="#f3dfad" stroke-width="1.2" stroke-miterlimit="10"/>
+    <polygon id="Star" points="50,28 57,43 72,50 57,57 50,72 43,57 28,50 43,43" fill="#c7ac75"/>
+    <polygon id="Star_glint" data-name="Star glint" points="50,35 54,46 65,50 54,54 50,65 46,54 35,50 46,46" fill="#fbebbd"/>
+    <path id="Diagonal_points" data-name="Diagonal points" d="M14 14 L25 19 L19 25 Z M86 14 L81 25 L75 19 Z M14 86 L19 75 L25 81 Z M86 86 L75 81 L81 75 Z" fill="#c7ac75"/>
+  </g>
+</svg>

@@ -1,0 +1,189 @@
+{
+  "version": "vectorcraft-cli 0.24.1",
+  "mcp": {
+    "capabilities": {
+      "completions": {},
+      "logging": {},
+      "prompts": {
+        "listChanged": false
+      },
+      "resources": {},
+      "tools": {}
+    },
+    "instructions": "VectorCraft is a professional vector illustration app. Coordinates are points in document space (y down, origin at the first artboard's top-left; a new document is 612×792). Draw with draw_shape / draw_path, change colours with set_paint, look with render_preview and doc_inspect. Every menu action is a command: find it with command_list and run it with command_run (or command_batch for several). New objects become the selection, and most commands act on the selection (or on explicit `ids`). prompts/list has ready-made workflows, completion/complete finishes a command id, a format, an effect or a swatch name, and vectorcraft://object/{id}, vectorcraft://command/{id}, vectorcraft://effect/{id} and vectorcraft://swatch/{name} read one thing at a time instead of the whole document. Backend: headless.",
+    "protocolVersion": "2025-06-18",
+    "serverInfo": {
+      "name": "vectorcraft",
+      "title": "VectorCraft",
+      "version": "0.24.1"
+    }
+  },
+  "seconds": 17.62,
+  "quality": {
+    "goal": {
+      "sample": [
+        23,
+        41,
+        25,
+        43
+      ],
+      "object": "Accent",
+      "protected": [
+        [
+          70,
+          25,
+          250,
+          60
+        ],
+        [
+          0,
+          0,
+          4,
+          4
+        ]
+      ],
+      "reference": {
+        "sample": [
+          0,
+          0,
+          32,
+          32
+        ],
+        "swatch_fixture": "#9ed4bc"
+      },
+      "stroke": {
+        "width": 1.5,
+        "color": "#f3dfad"
+      },
+      "intent": "Antique gold guild command button. Match left jade jewel to the right, preserve text area and transparency.",
+      "vision_review": true
+    },
+    "history": [
+      {
+        "issue": "color",
+        "before": {
+          "color": 88.33333333333333,
+          "stroke": 1.5
+        },
+        "after": {
+          "color": 0.0,
+          "stroke": 1.5
+        },
+        "protected": true,
+        "tool": "set_paint",
+        "arguments": {
+          "ids": [
+            10
+          ],
+          "fill": "#9ed4bc"
+        },
+        "preview": "preview-01.png",
+        "accepted": true,
+        "vision_priority": {
+          "index": 0,
+          "logits": {
+            "A": 27.739864349365234,
+            "B": 26.39272689819336
+          },
+          "model": "smolvlm2-500m-artcraft",
+          "seconds": 3.52,
+          "options": [
+            "color",
+            "stroke"
+          ]
+        },
+        "vision_comparison": {
+          "index": 0,
+          "logits": {
+            "A": 23.400583267211914,
+            "B": 23.30443572998047
+          },
+          "model": "smolvlm2-500m-artcraft",
+          "seconds": 5.2
+        },
+        "reference_ssim": {
+          "before": 0.8216,
+          "after": 1.0
+        }
+      },
+      {
+        "issue": "stroke",
+        "before": {
+          "color": 0.0,
+          "stroke": 1.5
+        },
+        "after": {
+          "color": 0.0,
+          "stroke": 0.0
+        },
+        "protected": true,
+        "tool": "set_paint",
+        "arguments": {
+          "ids": [
+            10
+          ],
+          "stroke": "#f3dfad",
+          "strokeWidth": 1.5
+        },
+        "preview": "preview-02.png",
+        "accepted": true,
+        "vision_comparison": {
+          "index": 0,
+          "logits": {
+            "A": 23.45817756652832,
+            "B": 23.34176254272461
+          },
+          "model": "smolvlm2-500m-artcraft",
+          "seconds": 5.14
+        },
+        "reference_ssim": {
+          "before": 1.0,
+          "after": 1.0
+        }
+      }
+    ],
+    "best_preview": "preview-02.png",
+    "best_native": "checkpoint-02.vectorcraft",
+    "derived_target_rgb": [
+      158.0,
+      212.0,
+      188.0
+    ],
+    "reference_preview": "reference.png",
+    "vision_model_load_seconds": 0.38,
+    "stop": "target_met"
+  },
+  "engine": "vectorcraft",
+  "outputs": {
+    "after.svg": {
+      "sha256": "d64ee3356c7f8a359853f0fbef2a7af6b9d043a6c85a7a222cbac65a1509a9a2",
+      "bytes": 2101
+    },
+    "after.png": {
+      "sha256": "50a989d86b8fe938cab8d09af2702b83a20aabe9c1c20602bc918c98c29f3726",
+      "bytes": 6602,
+      "size": [
+        320,
+        84
+      ],
+      "mode": "RGBA"
+    },
+    "reopened.png": {
+      "sha256": "50a989d86b8fe938cab8d09af2702b83a20aabe9c1c20602bc918c98c29f3726",
+      "bytes": 6602,
+      "size": [
+        320,
+        84
+      ],
+      "mode": "RGBA"
+    },
+    "editable.vectorcraft": {
+      "sha256": "792c32c5f7db4fd4f2d013e6e477b8d43b3b5d233813d7887dcd9321a3f3e4f7",
+      "bytes": 62189
+    }
+  },
+  "source": null,
+  "native_roundtrip": true,
+  "actions_url": "https://github.com/koda24-cell/kotama-no-bouken/actions/runs/46236330386",
+  "approval": "pending"
+}

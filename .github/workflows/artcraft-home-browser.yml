@@ -1,0 +1,32 @@
+name: ArtCraft home browser regression
+on:
+  push:
+    branches: [feature/artcraft-home-redesign-20261129]
+    paths: ['css/18-home-artcraft.css','index.html','tools/artcraft-home/verify.mjs','.github/workflows/artcraft-home-browser.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cd assets/ui/home-artcraft && sha256sum -c SHA256SUMS
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Test home navigation and both viewport sizes
+        run: |
+          python3 -m http.server 8000 >/tmp/kotama-http.log 2>&1 &
+          node tools/artcraft-home/verify.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artcraft-home-browser
+          path: home-browser-evidence/
+          retention-days: 14
