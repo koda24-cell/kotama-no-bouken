@@ -1,0 +1,56 @@
+{
+  "version": "vectorcraft-cli 0.24.1",
+  "mcp": {
+    "capabilities": {
+      "completions": {},
+      "logging": {},
+      "prompts": {
+        "listChanged": false
+      },
+      "resources": {},
+      "tools": {}
+    },
+    "instructions": "VectorCraft is a professional vector illustration app. Coordinates are points in document space (y down, origin at the first artboard's top-left; a new document is 612×792). Draw with draw_shape / draw_path, change colours with set_paint, look with render_preview and doc_inspect. Every menu action is a command: find it with command_list and run it with command_run (or command_batch for several). New objects become the selection, and most commands act on the selection (or on explicit `ids`). prompts/list has ready-made workflows, completion/complete finishes a command id, a format, an effect or a swatch name, and vectorcraft://object/{id}, vectorcraft://command/{id}, vectorcraft://effect/{id} and vectorcraft://swatch/{name} read one thing at a time instead of the whole document. Backend: headless.",
+    "protocolVersion": "2025-06-18",
+    "serverInfo": {
+      "name": "vectorcraft",
+      "title": "VectorCraft",
+      "version": "0.24.1"
+    }
+  },
+  "seconds": 0.03,
+  "quality": null,
+  "engine": "vectorcraft",
+  "outputs": {
+    "after.svg": {
+      "sha256": "2b138660702d8e7a405e5664b6d782f9255151b20881541ffdf6c157e02b0465",
+      "bytes": 1125
+    },
+    "after.png": {
+      "sha256": "d6e41f12f4df638508354d918293ccb2bc8485bde55138782404e406d2dde97b",
+      "bytes": 4827,
+      "size": [
+        100,
+        100
+      ],
+      "mode": "RGBA"
+    },
+    "reopened.png": {
+      "sha256": "d6e41f12f4df638508354d918293ccb2bc8485bde55138782404e406d2dde97b",
+      "bytes": 4827,
+      "size": [
+        100,
+        100
+      ],
+      "mode": "RGBA"
+    },
+    "editable.vectorcraft": {
+      "sha256": "dcd0c5deca0547ced411f17c3db616eebd8466851adb1dd03bb5c78fef305bb5",
+      "bytes": 40815
+    }
+  },
+  "source": null,
+  "native_roundtrip": true,
+  "actions_url": "https://github.com/koda24-cell/kotama-no-bouken/actions/runs/46236330386",
+  "approval": "pending"
+}

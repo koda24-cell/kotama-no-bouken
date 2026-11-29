@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="220" height="300" viewBox="0 0 220 300">
+  <title>editable</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path id="Outer_filigree" data-name="Outer filigree" d="M8 35 L24 20 L74 20 C88.667 20 100.667 14.333 110 3 C119.333 14.333 131.333 20 146 20 L196 20 L212 35 L212 265 L196 280 L146 280 C131.333 280 119.333 285.667 110 297 C100.667 285.667 88.667 280 74 280 L24 280 L8 265 Z" fill="none" stroke="#665037" stroke-width="4" stroke-miterlimit="10"/>
+    <path id="Gold_edge" data-name="Gold edge" d="M8 35 L24 20 L74 20 C88.667 20 100.667 14.333 110 3 C119.333 14.333 131.333 20 146 20 L196 20 L212 35 L212 265 L196 280 L146 280 C131.333 280 119.333 285.667 110 297 C100.667 285.667 88.667 280 74 280 L24 280 L8 265 Z" fill="none" stroke="#c7ac75" stroke-width="2" stroke-miterlimit="10"/>
+    <path id="Inset_line" data-name="Inset line" d="M13 38 L27 25 L75 25 C89.667 25 101.333 20 110 10 C118.667 20 130.333 25 145 25 L193 25 L207 38 L207 262 L193 275 L145 275 C130.333 275 118.667 280 110 290 C101.333 280 89.667 275 75 275 L27 275 L13 262 Z" fill="none" stroke="#dec69a" stroke-width="0.8" stroke-miterlimit="10"/>
+    <path id="Leaf_flourishes" data-name="Leaf flourishes" d="M8 63 C18 45.667 29.667 37.667 43 39 C30.333 45 22.667 55.333 20 70 L13 79 Z M212 63 C202 45.667 190.333 37.667 177 39 C189.667 45 197.333 55.333 200 70 L207 79 Z M8 237 C18 254.333 29.667 262.333 43 261 C30.333 255 22.667 244.667 20 230 L13 221 Z M212 237 C202 254.333 190.333 262.333 177 261 C189.667 255 197.333 244.667 200 230 L207 221 Z" fill="#c7ac75"/>
+    <path id="Crests" d="M102 15 L110 7 L118 15 L110 23 Z M102 285 L110 277 L118 285 L110 293 Z" fill="#f3dfad"/>
+    <path id="Side_gems" data-name="Side gems" d="M4 150 L10 141 L16 150 L10 159 Z M204 150 L210 141 L216 150 L210 159 Z" fill="#c7ac75"/>
+    <path id="Corner_brackets" data-name="Corner brackets" d="M4 24 L19 24 L19 9 L25 9 L25 25 L4 25 Z M216 24 L201 24 L201 9 L195 9 L195 25 L216 25 Z M4 276 L19 276 L19 291 L25 291 L25 275 L4 275 Z M216 276 L201 276 L201 291 L195 291 L195 275 L216 275 Z" fill="#8f754d"/>
+  </g>
+</svg>
