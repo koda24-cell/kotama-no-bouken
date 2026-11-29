@@ -14,6 +14,13 @@ This file is an entry point for ChatGPT, Claude and other AI development session
 - **Execution limitations**: GitHub Actions is not an always-running PC. A reusable workflow must be called from an eligible workflow; adding this rule to AGENTS does not itself install or trigger a workflow on every existing branch. `workflow_dispatch` may require default-branch registration; do not alter `main` merely to expose it.
 - **Cross-chat handoff**: use the latest source files, PR and run evidence in GitHub, not a previous assistant's unsupported success claim. When push runs are missing from PR-only queries, inspect GitHub Actions REST run collections.
 
+## シナリオ制作の最優先資料（2026-11-29 ユーザー指示）
+
+- ストーリー、世界観、登場人物、階層ナレーション、イベント、タイトルの検討・実装前に必ず [STORY_CORE_HANDOFF_20261116.md](docs/field-and-story/STORY_CORE_HANDOFF_20261116.md) と [STRATUM_NARRATION_20261116.md](docs/field-and-story/STRATUM_NARRATION_20261116.md) を読み、ユーザー確定事項と提案を分ける。
+- 2026-11-16 の核心（英雄の犠牲で成立する世界、魔王の本来の目的、次世代の希望を見つける約束、第5層の魔王、第6層の庭園と亡骸・記録）は最重要の固定設定。明示された訂正以外で上書き・弱体化しない。
+- ナレーションの語り手は従来どおり魔王とする（2026-11-29確定）。ユーザー原文を保持し、具体的な改稿・実装は別途承認後に行う。旧実装を新設定の根拠にしない。
+- 未公開の追加設定やネタバレは公開リポジトリ・公開確認サイトへ無断で追加しない。
+
 ## Start here
 1. Read `docs/3d/BLENDER_DOCKER_HANDOFF.md` for 3D asset creation, Blender Docker render, workflow URLs, verification and troubleshooting.
 2. Inspect the latest GitHub `development` branch, related feature branches and PRs before editing. Do not assume a previous chat's state is current.
