@@ -64,3 +64,73 @@ body[data-screen="home"] .game>.footer-controls{max-width:calc(var(--home-menu-w
 body[data-screen="home"].tutorial-home-focus #home #start-button {
   background:url('../assets/ui/home-artcraft/command.svg') center/100% 100% no-repeat,linear-gradient(180deg,#168b50,#07552f)!important;
 }
+
+/* Actual desktop/landscape-mobile capture review, 2026-11-29.
+   Fit the original SVG proportions; keep names inside the gold frame. */
+#home .home-actions button,#home .main-nav button{
+ background-color:transparent;
+ background-image:url('../assets/ui/home-artcraft/nav.svg');
+ background-position:center;
+ background-size:100% 100%;
+ background-repeat:no-repeat;
+ aspect-ratio:300/48;
+ height:auto;
+ min-height:0;
+ padding:4px 14%;
+ font-family:system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ font-size:clamp(13px,1.35vw,18px);
+ font-weight:600;
+ line-height:1.2;
+ white-space:nowrap;
+}
+#home .main-nav button[aria-current]{background-color:transparent;filter:brightness(1.24)}
+#home #start-button{
+ background-color:transparent;
+ background-image:url('../assets/ui/home-artcraft/command.svg');
+ background-position:center;
+ aspect-ratio:320/84;
+ min-height:0;
+ height:auto;
+ padding:4px 14%;
+ font-size:clamp(15px,1.55vw,21px);
+ line-height:1.1;
+ letter-spacing:.015em;
+ white-space:nowrap;
+}
+body[data-screen="home"].tutorial-home-focus #home #start-button{
+ background:url('../assets/ui/home-artcraft/command.svg') center/100% 100% no-repeat!important;
+}
+#home-party .home-poster-member[data-home-slot]{
+ width:min(100%,calc((100dvh - clamp(90px,15vh,140px) - clamp(18px,4vh,42px) - clamp(8px,1.25vw,20px)) * 0.3666667));
+ height:100%;
+ justify-self:center;
+ background:transparent;
+ box-shadow:none;
+}
+#home-party .home-poster-member .character-art{
+ inset:9% 10% 15%;
+ background:radial-gradient(ellipse at 50% 28%,#c2b18426,transparent 72%);
+}
+#home-party .home-member-label{
+ z-index:4;
+ left:12%;
+ right:12%;
+ bottom:8%;
+ min-height:0;
+ padding:9% 2% 1%;
+ grid-template-columns:minmax(0,1fr) auto;
+ font-family:system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ background:linear-gradient(transparent,#101820d9 55%,#101820ed);
+}
+#home-party .home-member-label strong{font-size:clamp(12px,1.1vw,16px);line-height:1.15;overflow-wrap:normal;min-width:0}
+#home-party .home-member-label span{font-size:clamp(9px,.85vw,12px)}
+@media(max-height:600px) and (orientation:landscape){
+ #home .home-menu{padding-bottom:12px}
+ #home .home-actions button,#home .main-nav button{aspect-ratio:auto;height:clamp(27px,8.3vh,36px);padding:3px 14%;font-size:clamp(11px,1.6vw,14px)}
+ #home #start-button{aspect-ratio:auto;height:clamp(37px,11vh,49px);padding:3px 7%;font-size:clamp(12px,1.65vw,15px);background-size:100% 100%}
+ #home-party .home-poster-member[data-home-slot]{width:min(100%,calc((100dvh - 83px) * .3666667))}
+ #home-party .home-member-label{left:11%;right:11%;bottom:8%;padding:5% 0 0;gap:1px 3px}
+ #home-party .home-member-label strong{font-size:clamp(9px,1.2vw,12px)}
+ #home-party .home-member-label span{font-size:8px}
+ #home-party .home-member-label small{font-size:7px}
+}

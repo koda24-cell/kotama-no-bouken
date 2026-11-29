@@ -31,6 +31,20 @@ try {
   assert.ok(await page.locator('#home-party .home-poster-member .character-art img').evaluateAll(imgs=>imgs.every(i=>!getComputedStyle(i).filter.includes('brightness(0)'))));
   await button.scrollIntoViewIfNeeded();
   assert.ok(await button.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;}));
+  const layout=await page.evaluate(()=>{
+    const btn=document.querySelector('#start-button'),range=document.createRange();
+    range.selectNodeContents(btn);
+    const textRects=Array.from(range.getClientRects()).filter(r=>r.width>0&&r.height>0);
+    const br=btn.getBoundingClientRect();
+    const cards=[...document.querySelectorAll('#home-party .home-poster-member')].map(card=>{
+      const c=card.getBoundingClientRect(),label=card.querySelector('.home-member-label'),l=label.getBoundingClientRect();
+      return {slot:card.dataset.homeSlot,width:c.width,height:c.height,labelInside:l.left>=c.left+c.width*.08-1&&l.right<=c.right-c.width*.08+1&&l.bottom<=c.bottom-c.height*.06+1,labelWidth:l.width};
+    });
+    return {lines:textRects.length,buttonTextFits:textRects.every(r=>r.left>=br.left&&r.right<=br.right),cards};
+  });
+  assert.equal(layout.lines,1,'Command label wraps');
+  assert.ok(layout.buttonTextFits,'Command label clipped');
+  assert.ok(layout.cards.every(c=>c.labelInside),'Card labels cross frame');
   await page.screenshot({path:'home-browser-evidence/home-'+viewport.width+'.png'});
   for(const name of ['formation','shop','training','settings']){
    const el=page.locator('#home-nav-slot .main-nav button[data-screen="'+name+'"]');
@@ -40,7 +54,7 @@ try {
    await page.waitForFunction(()=>document.body.dataset.screen==='home');
   }
   assert.equal(await page.locator('#home-nav-slot .main-nav').count(),1);
-  records.push({viewport,party,errors});assert.deepEqual(errors,[]);
+  records.push({viewport,party,layout,errors});assert.deepEqual(errors,[]);
   await context.close();
  }
 }finally{fs.writeFileSync('home-browser-evidence/report.json',JSON.stringify(records,null,2));await browser.close();}
