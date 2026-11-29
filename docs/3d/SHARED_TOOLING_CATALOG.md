@@ -599,3 +599,10 @@
 - 6枚の自作Three.js PNGを先にゲームGitへ保存（固定画像コミット `deb952c28c6d0e597066d05f6ccd7b2e1ddca6cd`）、scene-review-indexへ後から登録。画像はソフトウェア描画の実ゲームで、参考Pinや概念画ではない。V2/B5の記録を保持。
 - [最終検査記録](F3_CITY_V3_REVIEW_20261127.md)、[設計](F3_CITY_V3_DESIGN_20261127.md)、[証拠JSON](../reviews/f3-city-v3-final/verification-summary.json)。独立進捗台帳へ個別22点110枚も制作者が直接登録（データコミットf47e661）。情報共有のみ。ゲームコード/正式素材をこのPRで昇格しない。
 - [実公開URL・新規ブラウザでHTTP200/起動/SHA一致/セーブ分離/例外0を確認済み](https://raw.githack.com/koda24-cell/kotama-no-bouken/3e4dc60dd611ba09f29b6d928f4f59a9174b4dfa/preview/f3-city-v3-playtest.html)。取得成功のモックなし。証明書例外は管理環境の検査ブラウザだけに限定。
+
+## 2026-11-30 無料素材・発信準備の情報共有
+
+- 3D正本: [3d-asset-studio PR43](https://github.com/koda24-cell/3d-asset-studio/pull/43)、collection-staging/reports/2026-11-30.md。新規公式ソース [ZaddyFi無料99点](https://zaddyfi.itch.io/horror-night)（作者ZaddyFi、無料版CC0、有料完全版は別条件）と[Poly Haven滑り止めタイル](https://polyhaven.com/a/dashed_anti_skid_tiles)（Amal Kumar、CC0）をメタ情報登録。導入・新スキャン・実読込なし。
+- 音声正本: [music-ai-studio PR14](https://github.com/koda24-cell/music-ai-studio/pull/14)、reports/2026-11-30.md。[Puzzle Loops](https://yema7582.itch.io/puzzle-loops-vol1)（yema7582、個別CC0）などの条件を個別登録。Python同梱は実行しない。他の独自規約候補は原本再配布不可/不明を明記。
+- 共通安全取得スクリプトは3developmentで404、PR514/8未統合。URL収集のみ継続。導入手順は公式ページ→対象版/許諾→隔離取得ゲート→スキャン/形式→品質→本人採用判断。今回取得/導入なし。
+- [日次制作記録](../daily-research/2026-11-30/progress.md) / [公開前編集案](../daily-research/2026-11-30/editorial.md)。記事公開・確認サイト配信更新なし。技術証拠と記事の公開承認は分離。

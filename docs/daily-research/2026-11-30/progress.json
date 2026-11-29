@@ -1,0 +1,85 @@
+{
+  "checked_at": "2026-11-30T08:45:16+09:00",
+  "branch": "development",
+  "sha": "8629ffd20802aa3fd3d195b1a05d43c0d3a90b8c",
+  "previous_snapshot": {
+    "date": "2026-11-24",
+    "branch": "docs/daily-research-20261124",
+    "path": "docs/daily-research/2026-11-24/progress.json",
+    "head": "b8391aa53bf27cef0c38cbef8aadb5771f0da398"
+  },
+  "daily_interval": {
+    "start": "2026-11-29T08:00:00+09:00",
+    "end": "2026-11-30T08:00:00+09:00",
+    "development_reachable_commits": 2,
+    "prs_created_all_bases": 3,
+    "prs_merged_all_bases": 2
+  },
+  "since_previous": {
+    "start": "2026-11-24T08:26:00+09:00",
+    "end": "2026-11-30T08:45:16+09:00",
+    "development_reachable_commits": 576,
+    "days": 6.01337962962963,
+    "open_prs": 368,
+    "previous_open_prs": 347,
+    "open_pr_stock_delta": 21,
+    "created_prs": null,
+    "merged_prs": null
+  },
+  "method": "GitHub commits API immutable development SHAでsince+100件6ページ（100*5+76）取得。日次はUTC2026-11-28T23:00..11-29T23:00。PR件数はsearch/issuesのcreated/merged、全base対象。openは観測時点、stock増分は作成数ではない。比較API422によりahead/behind不明、576をhead比較のaheadとは呼ばない。",
+  "origin": {
+    "earliest_development_reachable_root": "bd9edb22d43bab9555bb867b37208dd3453fa1e9",
+    "time": "2026-11-05T21:17:24+09:00",
+    "parents": 0,
+    "elapsed_days": 24.477685185185184,
+    "concept_started": null,
+    "local_production_started": null,
+    "full_github_development_started": null,
+    "note": "ゲームファイル追加のGitHub履歴起点のみ。構想・制作開始日・本格化の境界は推測しない。"
+  },
+  "observations": [
+    {
+      "pr": 839,
+      "state": "merged",
+      "merged_at": "2026-11-29T13:22:03Z",
+      "scope": "ショップ棚UIレイアウト・購入/売却既存連携",
+      "evidence": "docs/ui/SHOP_SHELF_ART_HANDOFF.md",
+      "actual_browser_verified": false,
+      "missing": "店主/背景/商品画像・実購入売却確認"
+    },
+    {
+      "pr": 866,
+      "state": "open",
+      "sha": "96060f62e0585ecce07afc5e0f0d7cf177cf14fc",
+      "scope": "ArtCraftホーム刷新",
+      "run": 46244524667,
+      "job": 141288538827,
+      "artifact": 15303288314,
+      "artifact_expired": false,
+      "browser_automation_verified": "既存ジョブ成功・verify.mjs2解像度条件・3ファイルuploadログ確認。Artifact本文/PNG未取得、今回再実行なし",
+      "quality_approved": null
+    },
+    {
+      "pr": 867,
+      "state": "open",
+      "scope": "RawGitHack廃止方針（最新本人指示優先、今回プレビュー配信操作なし）"
+    },
+    {
+      "pr": 868,
+      "state": "merged",
+      "scope": "核心設定の必読化。内容は非公開・記事へ転記しない"
+    }
+  ],
+  "counts_not_verified": {
+    "features_complete": null,
+    "floors_complete": null,
+    "models_candidates": null,
+    "models_rendered": null,
+    "user_approved_models": null,
+    "formally_saved_models": null,
+    "revision_iterations": null
+  },
+  "security_reference": "security.json",
+  "publication": "PRIVATE_EDITORIAL_DRAFT_ONLY",
+  "public_posts": 0
+}
