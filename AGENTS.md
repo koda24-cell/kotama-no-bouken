@@ -77,15 +77,14 @@ Current source of truth: `feature/gpt-character-mesh-reference-study-20261116` a
 The user’s **actual final goal is an independently modeled original Assassin head, created from scratch**. Shibu/Vita `Body` and `Face` are **temporary anatomical measurement and visual references only**; they must **not** be the final production head or be copied directly as output geometry. The previous Shibu Body recovery is a valuable *reference audit*, not a permanent geometry directive.
 Build a separately versioned original rear cranium first, then own temporal/ear/face/jaw/neck pieces, review front/side/back/oblique actual Blender renders and QA each stage, and progressively replace any reference-only components as original parts pass visual quality. Avoid rejected V18 A-F cap topology and full jaw-to-back caps. Preserve existing game models, previous research and all unrelated features; use isolated branch/Draft PR, and do not promote incomplete parts or merge to main without explicit approval. Current original experiment: `feature/gpt-assassin-original-occiput-v1-20261119`, PR #570. Shibu-specific material licenses remain unverified.
 
-## Browser verification URLs for all AI chats (2026-11-24)
+## Browser verification URLs for all AI chats (2026-11-29, user instruction; supersedes 2026-11-24)
 
-- When presenting a playable browser verification link for this repository, **prefer a fixed commit-SHA raw.githack.com URL** rather than a moving branch URL, GitHub blob URL, or GitHub Pages URL:
-  `https://raw.githack.com/koda24-cell/kotama-no-bouken/<full-commit-SHA>/<path-to-HTML>`
-- For the full game use `index.html`; for a task-specific preview use the relevant existing `preview/*.html` entry point. Preserve supported query parameters (for example `?floor=0`) if needed.
-- Before submitting a link, verify that the commit exists and the target HTML is present at that exact commit; verify referenced assets where practical. Use the merged `development` commit SHA after integration, or clearly label a feature-branch commit as a pre-merge preview.
-- Give a directly clickable URL and identify what it opens. Do not claim that the browser, audio, or rendering was tested unless it was actually tested. A file-existence check alone does not establish runtime behavior.
-- This is a shared convention for **ChatGPT, Claude, Codex, and future sessions**. Follow it for all game and HTML preview handoffs.
-
+- RawGitHack (raw.githack.com, rawcdn.githack.com and equivalent third-party Git raw-file rendering proxies) must not be used for any new game, HTML, asset or preview handoff, across all projects and all AI sessions. Do not create or recommend these URLs, including as a fallback.
+- Use the existing password-protected Cloudflare development preview at https://kotama-private-probe-20261127.pages.dev and its /preview-info.html manifest. Follow the manual refresh procedure below only on an explicit preview update request. Never deploy on each commit or merge.
+- For source/history use authenticated GitHub repository/PR links. For approved public materials use the existing authorized review site; keep unpublished materials in protected storage. Do not publish new material merely to replace a legacy URL.
+- Check actual deployment gates and manifest before claiming changes are live. Preserve authentication, secrets, rollback and free-tier constraints. Never send passwords or tokens to a rendering proxy.
+- Historical evidence and previous links may remain in records; they are not approved for future use. Stopping new links does not revoke prior caches or make the currently public repository private.
+- This rule applies to GPT, Claude, Codex and future sessions.
 
 ## 全3D制作の進捗サイト共有（2026-11-24）
 全AI・全チャット・全作業ブランチの3Dモデル、壁・天井・小部品、設計図を [独立進捗リポジトリ](https://github.com/koda24-cell/kotama-3d-progress) に集約する。作業前に同Repoの AGENTS.md を確認。未マージ・未承認も公開許可と安全検査を満たす場合は状態を明示して掲載する。各正常レンダリング・設計出力・途中チェックポイントごとに安定ID、版、run ID、元commit、日時、公開許可を添えて登録し、失敗時は前回正常画像を保持する。自動登録未対応の場合は手動登録または未登録の引継ぎを行い、実行未確認を完了と報告しない。正式素材承認は別。ゲーム本体に旧ギャラリー・公開台帳を再設置しない。
