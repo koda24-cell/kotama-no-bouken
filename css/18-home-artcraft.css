@@ -58,3 +58,9 @@ body[data-screen="home"] .game>.footer-controls{max-width:calc(var(--home-menu-w
  body[data-screen="home"] .game>.topbar{top:3px;right:3%;min-height:30px}
 }
 @media(prefers-reduced-motion:reduce){#home .home-actions button,#home .main-nav button{transition:none}}
+
+/* Keep the tutorial's existing green attention border/pulse and click target,
+   but do not let its legacy background shorthand hide the real ArtCraft asset. */
+body[data-screen="home"].tutorial-home-focus #home #start-button {
+  background:url('../assets/ui/home-artcraft/command.svg') center/100% 100% no-repeat,linear-gradient(180deg,#168b50,#07552f)!important;
+}

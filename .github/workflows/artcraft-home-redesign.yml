@@ -2,7 +2,7 @@ name: ArtCraft home redesign
 on:
   push:
     branches: [feature/artcraft-home-redesign-20261129]
-    paths: ['tools/artcraft-home/**', '.github/workflows/artcraft-home-redesign.yml', 'css/18-home-artcraft.css', 'index.html']
+    paths: ['tools/artcraft-home/*.json']
 permissions:
   contents: read
   packages: read
