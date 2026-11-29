@@ -1,0 +1,60 @@
+/* Home-only UI, authored as live layout with real VectorCraft asset layers.
+   Preserve DOM IDs, listeners, character image sources and row/slot mapping. */
+body[data-screen="home"]{--home-menu-width:29%;--home-accent:#dec59a;--home-ink:#11191e;--home-muted:#a9aea9;--home-scene-brightness:1;--home-art:url('../assets/ui/home-artcraft/crest.svg')}
+body[data-screen="home"] #home.active{background:#101a20;color:#eee4d0}
+#home .home-poster-background{background-image:linear-gradient(90deg,#0a1017fa 0%,#101820f0 27%,#111c20a8 44%,#111b2060 74%,#101820a0 100%),linear-gradient(0deg,#10171ef5,transparent 38%,#0e151e80),var(--home-scene-image);background-size:cover;background-position:center}
+#home .home-menu{top:0;bottom:0;padding:clamp(18px,4vh,42px) clamp(16px,2.6vw,42px) 54px;justify-content:flex-start;border-right:1px solid #c1a37066;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#8c764e transparent;background:linear-gradient(90deg,#0a1119b0,#18222935)}
+#home .home-brand{position:relative;flex:none;text-align:left;padding-bottom:clamp(12px,2.4vh,24px);margin-bottom:clamp(10px,2vh,18px);border-bottom:1px solid #aa8c5366}
+#home .home-brand-crest{width:clamp(40px,5vw,78px);aspect-ratio:1;margin-bottom:7px;background:var(--home-art) center/contain no-repeat}
+#home .home-brand-kicker{font:600 clamp(8px,.85vw,12px)/1.3 Georgia,serif;letter-spacing:.23em;color:#d2b780}
+#home .home-title-logo{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:700;font-size:clamp(22px,2.8vw,44px);line-height:1.2;margin:8px 0 0;color:#f7e6bd;text-shadow:0 2px 14px #000;overflow-wrap:normal}
+#home .home-menu-caption{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-size:clamp(10px,1vw,13px);color:#dac393;letter-spacing:.07em;margin:12px 0 5px}
+#home .home-menu-caption small{font:9px Georgia,serif;letter-spacing:.15em;color:#9c9d93}
+#home .home-actions,#home #home-nav-slot,#home .main-nav{gap:5px}
+#home .home-actions button,#home .main-nav button{box-sizing:border-box;min-height:clamp(32px,5.1vh,51px);width:100%;border:0;border-radius:0;box-shadow:none;background:linear-gradient(90deg,#25313780,#151e2366);background-image:url('../assets/ui/home-artcraft/nav.svg'),linear-gradient(90deg,#25313780,#151e2366);background-size:100% 100%;background-repeat:no-repeat;color:#e2dccc;padding:7px 13% 7px 16%;font-size:clamp(14px,1.55vw,21px);line-height:1.22;letter-spacing:.055em;text-align:left;white-space:normal;transition:filter .15s,color .15s}
+#home .home-actions button[hidden]{display:none!important}
+#home .home-actions button::before,#home .main-nav button::before{display:none}
+#home #start-button{background-image:url('../assets/ui/home-artcraft/command.svg'),linear-gradient(90deg,#9f7948,#4d3827);text-align:center;padding:9px 12%;font-size:clamp(17px,1.9vw,27px);min-height:clamp(44px,7.2vh,68px);font-weight:800;color:#fff4d1;letter-spacing:.06em;text-shadow:0 1px 4px #101820}
+#home #field-resume-button{color:#bce1d6}
+#home .main-nav button[aria-current]{color:#ffe6a8;background-color:#65533588}
+#home .home-actions button:hover,#home .main-nav button:hover{filter:brightness(1.25);color:#fff3d4}
+#home .home-actions button:active,#home .main-nav button:active{filter:brightness(.85)}
+#home .home-actions button:focus-visible,#home .main-nav button:focus-visible{outline:2px solid #e4c894;outline-offset:1px}
+#home .home-actions button:disabled{filter:grayscale(.8);opacity:.6}
+#home .home-party-heading{position:absolute;top:clamp(44px,8vh,80px);left:calc(var(--home-menu-width) + 3%);right:3%;display:flex;align-items:baseline;gap:12px;padding:0 0 7px;border-bottom:1px solid #bda5757a;color:#f1dfb4;z-index:2;font-family:"Yu Mincho",serif;font-size:clamp(16px,2vw,28px);letter-spacing:.13em;pointer-events:none;text-shadow:0 2px 6px #000}
+#home .home-party-heading small{font:clamp(8px,.9vw,12px) Georgia,serif;letter-spacing:.18em;color:#c0ab8d}
+body[data-screen="home"] #home-party{left:calc(var(--home-menu-width) + 3%);right:3%;top:clamp(90px,15vh,140px);bottom:clamp(18px,4vh,42px);display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(8px,1.25vw,20px);overflow:hidden}
+#home-party .home-poster-member[data-home-slot]{position:relative;left:auto;top:auto;width:100%;height:100%;overflow:hidden;isolation:isolate;box-sizing:border-box;background:radial-gradient(ellipse at 50% 22%,#a19a6d30,transparent 75%),linear-gradient(160deg,#24323875,#101823c9);border:0;border-radius:0;box-shadow:inset 0 0 0 1px #b49b6555}
+#home-party .home-poster-member[data-home-slot="0"]{grid-area:1/1}#home-party .home-poster-member[data-home-slot="1"]{grid-area:1/2}#home-party .home-poster-member[data-home-slot="2"]{grid-area:1/3}#home-party .home-poster-member[data-home-slot="3"]{grid-area:2/1}#home-party .home-poster-member[data-home-slot="4"]{grid-area:2/2}#home-party .home-poster-member[data-home-slot="5"]{grid-area:2/3}
+#home-party .home-poster-member::after{content:"";position:absolute;inset:0;z-index:3;background:url('../assets/ui/home-artcraft/card.svg') center/100% 100% no-repeat;pointer-events:none}
+#home-party .home-poster-member .character-art{inset:2% 4% 4%;width:auto;height:auto!important;overflow:hidden;justify-content:center;align-items:flex-end}
+#home-party .home-poster-member .character-art img{filter:drop-shadow(6px 5px 9px #0009);object-fit:contain;object-position:50% 55%;max-width:100%;max-height:100%}
+#home-party .home-member-label{z-index:2;left:0;right:0;bottom:0;min-height:27%;padding:13% 7% 6%;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;align-content:end;gap:2px 5px;background:linear-gradient(transparent,#101820e8 45%,#0b1119f5);color:#f6e8cc;text-shadow:0 1px 3px #000}
+#home-party .home-member-label small{grid-column:1/-1;font:clamp(7px,.8vw,10px) Georgia,serif;letter-spacing:.16em;color:#d6bf8a}
+#home-party .home-member-label strong{font-size:clamp(12px,1.4vw,20px);line-height:1.1;overflow-wrap:anywhere}
+#home-party .home-member-label span{font-size:clamp(10px,1vw,14px);white-space:nowrap}
+body[data-screen="home"] .game>.topbar{top:clamp(5px,1.6vh,18px);right:3%;gap:8px}
+body[data-screen="home"] .topbar .gold-display{background:#111a22df;border:1px solid #b79a646b;color:#f2deb2;border-radius:2px;padding:5px 14px}
+body[data-screen="home"] .topbar #list-button{color:#f1d9a6;background:#1e292edc;border:1px solid #b79a64a0;border-radius:2px}
+body[data-screen="home"] .game>.footer-controls{max-width:calc(var(--home-menu-width) - 16px)}
+#home #event-gallery:not([hidden]){left:calc(var(--home-menu-width) + 2%);right:2%;border:1px solid #b79a64;background:#111b24f5}
+@media(max-height:600px) and (orientation:landscape){
+ body[data-screen="home"]{--home-menu-width:32%}
+ #home .home-menu{padding:9px 12px 32px 14px}
+ #home .home-brand{margin-bottom:5px;padding-bottom:6px}
+ #home .home-brand-crest{width:31px;float:left;margin:0 7px 0 0}
+ #home .home-brand-kicker{font-size:7px}
+ #home .home-title-logo{font-size:clamp(17px,2.6vw,26px);margin-top:2px}
+ #home .home-menu-caption{margin:5px 0 2px;font-size:9px}
+ #home .home-menu-caption small{font-size:7px}
+ #home .home-actions,#home #home-nav-slot,#home .main-nav{gap:3px}
+ #home .home-actions button,#home .main-nav button{min-height:30px;padding:4px 13% 4px 16%;font-size:clamp(12px,1.8vw,16px)}
+ #home #start-button{min-height:37px;padding:5px 12%;font-size:clamp(14px,2vw,19px)}
+ #home .home-party-heading{top:39px;font-size:15px;padding-bottom:3px;gap:7px}
+ body[data-screen="home"] #home-party{top:65px;bottom:12px;gap:6px}
+ #home-party .home-member-label{padding:8% 7% 4%}
+ #home-party .home-member-label strong{font-size:clamp(10px,1.5vw,15px)}
+ #home-party .home-member-label span{font-size:9px}
+ body[data-screen="home"] .game>.topbar{top:3px;right:3%;min-height:30px}
+}
+@media(prefers-reduced-motion:reduce){#home .home-actions button,#home .main-nav button{transition:none}}

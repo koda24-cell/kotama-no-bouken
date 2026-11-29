@@ -1,0 +1,146 @@
+{
+  "engine": "vectorcraft",
+  "public_test_fixture": true,
+  "expected": [
+    "after.svg",
+    "after.png",
+    "reopened.png",
+    "editable.vectorcraft"
+  ],
+  "operations": [
+    {
+      "name": "run_command",
+      "arguments": {
+        "command": "file.new",
+        "params": {
+          "width": 300,
+          "height": 48
+        }
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M2 2H279L297 24L279 46H2Z",
+        "fill": "#6b6654",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Outline"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M4 4H278L294 24L278 44H4Z",
+        "fill": "#18272e",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Face"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M4 4H278L294 24H4Z",
+        "fill": "#25383d",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Sheen"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M5 6H277L291 24L277 42H5",
+        "fill": "none",
+        "stroke": "#c7ac75",
+        "strokeWidth": 0.6,
+        "name": "Inner line"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M6 9H11V39H6Z",
+        "fill": "#c7ac75",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Spine"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M16 24L24 15L32 24L24 33Z",
+        "fill": "#c7ac75",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Diamond"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M20 24L24 20L28 24L24 28Z",
+        "fill": "#263d40",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Inset diamond"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M270 16L280 24L270 32L273 24Z",
+        "fill": "#f3dfad",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Arrow"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M39 8H97L89 9H39Z M39 40H97L89 39H39Z",
+        "fill": "#8e7e5e",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Rules"
+      }
+    },
+    {
+      "name": "inspect_document",
+      "arguments": {}
+    },
+    {
+      "name": "save_file",
+      "arguments": {
+        "path": "editable.vectorcraft"
+      }
+    },
+    {
+      "name": "export",
+      "arguments": {
+        "path": "after.svg"
+      }
+    },
+    {
+      "name": "export",
+      "arguments": {
+        "path": "after.png"
+      }
+    },
+    {
+      "name": "open_file",
+      "arguments": {
+        "path": "editable.vectorcraft"
+      }
+    },
+    {
+      "name": "export",
+      "arguments": {
+        "path": "reopened.png"
+      }
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "engine": "vectorcraft",
+  "public_test_fixture": true,
+  "expected": [
+    "after.svg",
+    "after.png",
+    "reopened.png",
+    "editable.vectorcraft"
+  ],
+  "operations": [
+    {
+      "name": "run_command",
+      "arguments": {
+        "command": "file.new",
+        "params": {
+          "width": 220,
+          "height": 300
+        }
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M8 35L24 20H74Q96 20 110 3Q124 20 146 20H196L212 35V265L196 280H146Q124 280 110 297Q96 280 74 280H24L8 265Z",
+        "fill": "none",
+        "stroke": "#665037",
+        "strokeWidth": 4,
+        "name": "Outer filigree"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M8 35L24 20H74Q96 20 110 3Q124 20 146 20H196L212 35V265L196 280H146Q124 280 110 297Q96 280 74 280H24L8 265Z",
+        "fill": "none",
+        "stroke": "#c7ac75",
+        "strokeWidth": 2,
+        "name": "Gold edge"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M13 38L27 25H75Q97 25 110 10Q123 25 145 25H193L207 38V262L193 275H145Q123 275 110 290Q97 275 75 275H27L13 262Z",
+        "fill": "none",
+        "stroke": "#dec69a",
+        "strokeWidth": 0.8,
+        "name": "Inset line"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M8 63Q23 37 43 39Q24 48 20 70L13 79Z M212 63Q197 37 177 39Q196 48 200 70L207 79Z M8 237Q23 263 43 261Q24 252 20 230L13 221Z M212 237Q197 263 177 261Q196 252 200 230L207 221Z",
+        "fill": "#c7ac75",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Leaf flourishes"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M102 15L110 7L118 15L110 23Z M102 285L110 277L118 285L110 293Z",
+        "fill": "#f3dfad",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Crests"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M4 150L10 141L16 150L10 159Z M204 150L210 141L216 150L210 159Z",
+        "fill": "#c7ac75",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Side gems"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M4 24H19V9H25V25H4Z M216 24H201V9H195V25H216Z M4 276H19V291H25V275H4Z M216 276H201V291H195V275H216Z",
+        "fill": "#8f754d",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Corner brackets"
+      }
+    },
+    {
+      "name": "inspect_document",
+      "arguments": {}
+    },
+    {
+      "name": "save_file",
+      "arguments": {
+        "path": "editable.vectorcraft"
+      }
+    },
+    {
+      "name": "export",
+      "arguments": {
+        "path": "after.svg"
+      }
+    },
+    {
+      "name": "export",
+      "arguments": {
+        "path": "after.png"
+      }
+    },
+    {
+      "name": "open_file",
+      "arguments": {
+        "path": "editable.vectorcraft"
+      }
+    },
+    {
+      "name": "export",
+      "arguments": {
+        "path": "reopened.png"
+      }
+    }
+  ]
+}

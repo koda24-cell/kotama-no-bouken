@@ -1,0 +1,135 @@
+name: ArtCraft home redesign
+on:
+  push:
+    branches: [feature/artcraft-home-redesign-20261129]
+    paths: ['tools/artcraft-home/**', '.github/workflows/artcraft-home-redesign.yml', 'css/18-home-artcraft.css', 'index.html']
+permissions:
+  contents: read
+  packages: read
+jobs:
+  produce:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/feature/artcraft-home-redesign-20261129'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      ARTCRAFT_IMAGE: ghcr.io/koda24-cell/illustration-ai-studio-cpu@sha256:4cea0afc26cffef8fc53d2cfb4660789a7af6380315df7f75c507c2b67d02ace
+      ARTCRAFT_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: koda24-cell/koda24-cell-illustration-ai-studio
+          ref: dab2ce3cc8cc85e5d4ec27e33472fe872086b827
+          path: studio-source
+          persist-credentials: false
+      - name: Reuse verified CPU runtime and check free budget
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          docker pull "$ARTCRAFT_IMAGE"
+          docker run --rm -e GITHUB_TOKEN -e GITHUB_REPOSITORY -v "$PWD/studio-source:/work:ro" "$ARTCRAFT_IMAGE" python -m studio budget-check --minutes 35
+          mkdir -p studio-source/artcraft-inputs studio-source/jobs/artcraft/home artcraft-results artcraft-evidence artcraft-vision-cache
+          cp tools/artcraft-home/*.json studio-source/jobs/artcraft/home/
+          docker run --rm --network none "$ARTCRAFT_IMAGE" cat /opt/artcraft/evidence/scans.json > artcraft-evidence/runtime-scans.json
+      - name: Stage allowlisted SmolVLM2 model
+        run: |
+          docker run --rm -e STUDIO_CACHE=/vision-cache -v "$PWD/studio-source:/work:ro" -v "$PWD/artcraft-vision-cache:/vision-cache" "$ARTCRAFT_IMAGE" sh -ec '
+            if ! python -m studio.artcraft_vision; then
+              freshclam --stdout
+              python -m studio models-fetch --only smolvlm2-500m-artcraft --report /vision-cache/model_fetch_report.json
+              python -m studio.artcraft_vision
+            fi'
+          sudo chown -R "$(id -u):$(id -g)" artcraft-vision-cache
+      - name: Produce four original SVG components through real VectorCraft MCP
+        run: |
+          for asset in command nav card crest; do
+            docker run --rm --init --network none --read-only --cap-drop ALL \
+              --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
+              --tmpfs /tmp:rw,nosuid,nodev,size=64m -e HOME=/tmp -e ARTCRAFT_RUN_URL \
+              -v "$PWD/studio-source:/work:ro" -v "$PWD/artcraft-results:/results" \
+              -v "$PWD/artcraft-vision-cache:/vision-cache:ro" \
+              "$ARTCRAFT_IMAGE" sh -ec '
+                binary=$(find /opt/artcraft/vectorcraft -type f -path "*/bin/vectorcraft-cli" -print)
+                test -x "$binary"
+                exec python -m studio.artcraft run "$binary" "jobs/artcraft/home/$1.json" artcraft-inputs "/results/$1"
+              ' sh "$asset"
+          done
+      - name: Verify actual SVG and PNG files and preserve native masters
+        run: |
+          docker run --rm --network none -v "$PWD/artcraft-results:/results:ro" "$ARTCRAFT_IMAGE" python -c 'import json; from pathlib import Path; from PIL import Image; p=Path("/results"); sizes={"command":(320,84),"nav":(300,48),"card":(220,300),"crest":(100,100)}; [(lambda d,sz: (Image.open(d/"after.png").size==sz and json.loads((d/"verification.json").read_text())["native_roundtrip"] is True) or (_ for _ in ()).throw(ValueError(str(d))))(p/n,sz) for n,sz in sizes.items()]; q=json.loads((p/"command/quality.json").read_text()); assert any(h.get("vision_comparison") for h in q["history"]); assert any(h["accepted"] for h in q["history"]); print("All four native roundtrips and AI repair verified")'
+          docker run --rm -v "$PWD/artcraft-results:/results:ro" "$ARTCRAFT_IMAGE" sh -ec 'freshclam --stdout && clamscan --recursive /results' | tee artcraft-evidence/output-scan.log
+          mkdir -p assets/ui/home-artcraft/masters
+          for asset in command nav card crest; do
+            cp "artcraft-results/$asset/after.svg" "assets/ui/home-artcraft/$asset.svg"
+            cp "artcraft-results/$asset/after.png" "assets/ui/home-artcraft/masters/$asset.png"
+            cp "artcraft-results/$asset/editable.vectorcraft" "assets/ui/home-artcraft/masters/$asset.vectorcraft"
+            cp "artcraft-results/$asset/verification.json" "assets/ui/home-artcraft/masters/$asset.json"
+          done
+          cp artcraft-results/command/quality.json assets/ui/home-artcraft/masters/command-quality.json
+          (cd assets/ui/home-artcraft && sha256sum *.svg masters/* > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artcraft-home-production
+          path: |
+            artcraft-results/
+            artcraft-evidence/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-home-assets
+          path: assets/ui/home-artcraft/
+          retention-days: 14
+  save-candidate:
+    needs: produce
+    if: github.event.repository.private == false && github.ref == 'refs/heads/feature/artcraft-home-redesign-20261129'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/artcraft-home-redesign-20261129
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-home-assets
+          path: assets/ui/home-artcraft/
+      - name: Commit verified outputs to review branch only
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          (cd assets/ui/home-artcraft && sha256sum -c SHA256SUMS)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- assets/ui/home-artcraft/
+          if ! git diff --cached --quiet; then
+            git commit -m "Save verified ArtCraft home UI candidate SVG and editable masters"
+            git push origin HEAD:refs/heads/feature/artcraft-home-redesign-20261129
+          fi
+          git rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+  browser:
+    needs: save-candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/artcraft-home-redesign-20261129
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Test actual home and existing navigation
+        run: |
+          python3 -m http.server 8000 >/tmp/kotama-http.log 2>&1 &
+          node tools/artcraft-home/verify.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: artcraft-home-browser
+          path: home-browser-evidence/
+          retention-days: 14

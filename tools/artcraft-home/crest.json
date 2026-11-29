@@ -1,0 +1,116 @@
+{
+  "engine": "vectorcraft",
+  "public_test_fixture": true,
+  "expected": [
+    "after.svg",
+    "after.png",
+    "reopened.png",
+    "editable.vectorcraft"
+  ],
+  "operations": [
+    {
+      "name": "run_command",
+      "arguments": {
+        "command": "file.new",
+        "params": {
+          "width": 100,
+          "height": 100
+        }
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M50 2L61 37L98 50L61 63L50 98L39 63L2 50L39 37Z",
+        "fill": "none",
+        "stroke": "#c7ac75",
+        "strokeWidth": 1.4,
+        "name": "Compass"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M50 10C72 10 90 28 90 50C90 72 72 90 50 90C28 90 10 72 10 50C10 28 28 10 50 10Z",
+        "fill": "none",
+        "stroke": "#c7ac75",
+        "strokeWidth": 1,
+        "name": "Ring"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M50 19L80 50L50 81L20 50Z",
+        "fill": "none",
+        "stroke": "#f3dfad",
+        "strokeWidth": 1.2,
+        "name": "Inner diamond"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M50 28L57 43L72 50L57 57L50 72L43 57L28 50L43 43Z",
+        "fill": "#c7ac75",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Star"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M50 35L54 46L65 50L54 54L50 65L46 54L35 50L46 46Z",
+        "fill": "#fbebbd",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Star glint"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M14 14L25 19L19 25Z M86 14L81 25L75 19Z M14 86L19 75L25 81Z M86 86L75 81L81 75Z",
+        "fill": "#c7ac75",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Diagonal points"
+      }
+    },
+    {
+      "name": "inspect_document",
+      "arguments": {}
+    },
+    {
+      "name": "save_file",
+      "arguments": {
+        "path": "editable.vectorcraft"
+      }
+    },
+    {
+      "name": "export",
+      "arguments": {
+        "path": "after.svg"
+      }
+    },
+    {
+      "name": "export",
+      "arguments": {
+        "path": "after.png"
+      }
+    },
+    {
+      "name": "open_file",
+      "arguments": {
+        "path": "editable.vectorcraft"
+      }
+    },
+    {
+      "name": "export",
+      "arguments": {
+        "path": "reopened.png"
+      }
+    }
+  ]
+}

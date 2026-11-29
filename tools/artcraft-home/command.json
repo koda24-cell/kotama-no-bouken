@@ -1,0 +1,215 @@
+{
+  "engine": "vectorcraft",
+  "public_test_fixture": true,
+  "expected": [
+    "after.svg",
+    "after.png",
+    "reopened.png",
+    "editable.vectorcraft"
+  ],
+  "operations": [
+    {
+      "name": "run_command",
+      "arguments": {
+        "command": "file.new",
+        "params": {
+          "width": 320,
+          "height": 84
+        }
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M4 42L19 15L42 5H278L301 15L316 42L301 69L278 79H42L19 69Z",
+        "fill": "#665037",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Outer"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M7 42L22 17L43 8H277L298 17L313 42L298 67L277 76H43L22 67Z",
+        "fill": "#f3dfad",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Gold edge"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M11 42L25 20L44 11H276L295 20L309 42L295 64L276 73H44L25 64Z",
+        "fill": "#3e3425",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Inset"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M16 42L29 22L46 15H274L291 22L304 42L291 62L274 69H46L29 62Z",
+        "fill": "#96733e",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Gold face"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M29 23L46 15H274L291 23L299 35Q160 25 21 35Z",
+        "fill": "#c6a065",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Upper reflection"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M22 51Q160 61 298 51L291 62L274 69H46L29 62Z",
+        "fill": "#72532f",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Lower shade"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M43 20H108L98 22H43L35 28Z M277 20H212L222 22H277L285 28Z M43 64H108L98 62H43L35 56Z M277 64H212L222 62H277L285 56Z",
+        "fill": "#f3dfad",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Fine edging"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M12 42L24 26L36 42L24 58Z M284 42L296 26L308 42L296 58Z",
+        "fill": "#c7ac75",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Sockets"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M18 42L24 34L30 42L24 50Z",
+        "fill": "#42756e",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Accent"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M290 42L296 34L302 42L296 50Z",
+        "fill": "#9ed4bc",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Right jewel"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M152 8L160 1L168 8L160 12Z M152 76L160 72L168 76L160 83Z",
+        "fill": "#f3dfad",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Crest"
+      }
+    },
+    {
+      "name": "draw_path",
+      "arguments": {
+        "d": "M32 24Q38 11 58 13Q44 17 39 28Z M288 24Q282 11 262 13Q276 17 281 28Z M32 60Q38 73 58 71Q44 67 39 56Z M288 60Q282 73 262 71Q276 67 281 56Z",
+        "fill": "#c7ac75",
+        "stroke": "none",
+        "strokeWidth": 0,
+        "name": "Filigree"
+      }
+    },
+    {
+      "name": "inspect_document",
+      "arguments": {}
+    },
+    {
+      "name": "save_file",
+      "arguments": {
+        "path": "editable.vectorcraft"
+      }
+    },
+    {
+      "name": "export",
+      "arguments": {
+        "path": "after.svg"
+      }
+    },
+    {
+      "name": "export",
+      "arguments": {
+        "path": "after.png"
+      }
+    },
+    {
+      "name": "open_file",
+      "arguments": {
+        "path": "editable.vectorcraft"
+      }
+    },
+    {
+      "name": "export",
+      "arguments": {
+        "path": "reopened.png"
+      }
+    }
+  ],
+  "quality_before": 14,
+  "quality_goal": {
+    "sample": [
+      23,
+      41,
+      25,
+      43
+    ],
+    "object": "Accent",
+    "protected": [
+      [
+        70,
+        25,
+        250,
+        60
+      ],
+      [
+        0,
+        0,
+        4,
+        4
+      ]
+    ],
+    "reference": {
+      "sample": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "swatch_fixture": "#9ed4bc"
+    },
+    "stroke": {
+      "width": 1.5,
+      "color": "#f3dfad"
+    },
+    "intent": "Antique gold guild command button. Match left jade jewel to the right, preserve text area and transparency.",
+    "vision_review": true
+  }
+}
