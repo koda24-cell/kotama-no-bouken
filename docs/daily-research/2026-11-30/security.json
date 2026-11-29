@@ -1,0 +1,85 @@
+{
+  "checked_at": "2026-11-30T08:45:16+09:00",
+  "mode": "metadata_only",
+  "new_binary_downloads": 0,
+  "new_scans": 0,
+  "new_renders": 0,
+  "new_images": 0,
+  "gate": {
+    "safe_asset_download_py_in_development": {
+      "game": "404",
+      "shared3d": "404",
+      "audio": "404"
+    },
+    "game_pr514": {
+      "state": "open",
+      "merged": false
+    },
+    "shared3d_pr8": {
+      "state": "open",
+      "merged": false
+    },
+    "audio_pr9": {
+      "state": "open",
+      "merged": false,
+      "note": "旧監査PR、共通取得スクリプト統合の証拠ではない"
+    }
+  },
+  "existing_3d_quarantine": {
+    "run": "https://github.com/koda24-cell/3d-asset-studio/actions/runs/44966536635",
+    "job": 137036723141,
+    "result": "failure",
+    "definitions": "ClamAV1.5.4 daily28190 main63 bytecode339 up-to-date",
+    "selftest": "EICAR試験がOK/感染0となりシェルexit1。試験文字列の妥当性未確定、スキャナー故障・対象素材感染は断定しない。",
+    "asset_scan": "SKIPPED",
+    "artifacts": "前回0件。今回再取得なし",
+    "action": "既存2パック隔離継続"
+  },
+  "old_audio_audit": {
+    "run": "https://github.com/koda24-cell/music-ai-studio/actions/runs/44422114240",
+    "job": 135217453992,
+    "scanned": 22,
+    "infected": 0,
+    "note": "11/18の過去スキャン。現在の新候補へ適用しない"
+  },
+  "reviewed_development_evidence": {
+    "run": "https://github.com/koda24-cell/kotama-no-bouken/actions/runs/46244528012",
+    "job": 141288548829,
+    "sha": "96060f62e0585ecce07afc5e0f0d7cf177cf14fc",
+    "engine": "ClamAV1.5.4",
+    "definitions": {
+      "daily": 28196,
+      "main": 63,
+      "bytecode": 339,
+      "update": "成功ログ確認"
+    },
+    "scanned": 6527,
+    "infected": 0,
+    "exit_zero": "ワークフローscan_rc!=0失敗ゲートと成功ジョブを照合して0と判断。scan-exit.txtの実物は未取得",
+    "artifact": 15303955497,
+    "zip_inventory_step": "success",
+    "limits": "max-filesize100M/max-scansize300M。個別skip/error台帳・Artifact内全ログ未取得、全ファイル無害保証なし"
+  },
+  "tools": [
+    "GitHub connector fetch/fetch_file/fetch_workflow_job_logs",
+    "Notion fetch/query",
+    "Web公式ページ検索・open"
+  ],
+  "failed_actions": [
+    "GitHub比較API422 diff taking too long（コミット一覧ページングへ切替）",
+    "Kenney直取得制限",
+    "Sonniss配布ページbot検証",
+    "Blender公式license403",
+    "ArtCraft公式候補URL502"
+  ],
+  "not_executed": [
+    "素材バイナリ取得",
+    "ClamAV新規スキャン",
+    "ZIP展開検査",
+    "Blender/アドオン実行",
+    "実PNG目視",
+    "画像加工",
+    "ゲーム導入",
+    "公開投稿"
+  ]
+}
