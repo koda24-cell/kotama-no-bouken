@@ -1,0 +1,126 @@
+name: Gemini mage export and collaboration verification
+on:
+  push:
+    branches: [feature/gemini-mage-original-animation-20261130]
+    paths: ['.github/workflows/gemini-mage-export.yml']
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: gemini-mage-export
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download pinned source and previous Gemini motion
+        run: |
+          mkdir -p input output wheels qa
+          python3 - <<'PY'
+          import urllib.request,urllib.parse,hashlib
+          from pathlib import Path
+          base='https://raw.githubusercontent.com/koda24-cell/kotama-no-bouken/'
+          for ref,path,dest,sha in [
+            ('e8842969fee856d7eba5ac2422944a362a552260','assets/characters/イラスト131.png','input/source.png','72951500683f06d83da90f2a4d4406c0bab9566c673633f93364e5397d4e279c'),
+            ('d8e545acc1ee7b03a4177a165aeb7de7abedfea0','docs/animation/gemini-mage-original/motion.json','input/motion.json','96e786155cff2c7e22bc2efe60d4fbc6f0ab1d52be9a5ef8c0b02e43e8fab1bf')]:
+              data=urllib.request.urlopen(base+ref+'/'+urllib.parse.quote(path),timeout=30).read()
+              assert hashlib.sha256(data).hexdigest()==sha
+              Path(dest).write_bytes(data)
+          PY
+      - name: Install scanner and refresh definitions
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --stdout
+          clamscan --version | tee qa/scanner.txt
+          test -f /var/lib/clamav/daily.cvd || test -f /var/lib/clamav/daily.cld
+      - name: Download and scan Pillow before installing
+        run: |
+          python3 -m venv "$RUNNER_TEMP/mage-venv"
+          "$RUNNER_TEMP/mage-venv/bin/python" -m pip download --only-binary=:all: --no-deps Pillow==13.0.0 -d wheels
+          sha256sum wheels/* | tee qa/wheel-sha256.txt
+          clamscan -r --stdout wheels input | tee qa/input-scan.txt
+          "$RUNNER_TEMP/mage-venv/bin/python" -m pip install --no-index --no-deps wheels/*.whl
+          "$RUNNER_TEMP/mage-venv/bin/python" -c 'import PIL; print("Pillow", PIL.__version__)'
+      - name: Render APNG, transparent frames, sheet, game metadata
+        run: |
+          "$RUNNER_TEMP/mage-venv/bin/python" - <<'PY'
+          import json,hashlib,math,zipfile,os
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          import PIL
+          d=json.loads(Path('input/motion.json').read_text())
+          fs=d['frames']; assert len(fs)==24
+          assert d['source_sha256']==hashlib.sha256(Path('input/source.png').read_bytes()).hexdigest()
+          im=Image.open('input/source.png').convert('RGBA');assert im.size==(595,663)
+          fx,fy=d['focus_x'],d['focus_y']
+          assert 0<=fx<595 and 0<=fy<663
+          out=Path('output');frames=Path('frames');frames.mkdir()
+          pics=[]
+          for i,f in enumerate(fs):
+              for k,lo,hi in [('x',-8,8),('y',-12,12),('angle',-3,3),('scale',.98,1.03),('glow',0,1)]:
+                  v=f[k]; assert type(v) in (int,float) and math.isfinite(v) and lo<=v<=hi
+              actor=im.copy();halo=Image.new('RGBA',im.size);draw=ImageDraw.Draw(halo)
+              for rad in range(65,0,-1):
+                  a=round(160*f['glow']*(1-rad/65)**2)
+                  draw.ellipse((fx-rad,fy-rad,fx+rad,fy+rad),fill=(255,209,95,a))
+              actor=Image.alpha_composite(actor,halo)
+              actor=actor.resize((round(595*f['scale']),round(663*f['scale'])),Image.Resampling.BICUBIC)
+              actor=actor.rotate(-f['angle'],resample=Image.Resampling.BICUBIC,expand=True)
+              canvas=Image.new('RGBA',(675,743))
+              canvas.alpha_composite(actor,(round((675-actor.width)/2+f['x']),round(703-actor.height+f['y'])))
+              assert canvas.getchannel('A').getextrema()==(0,255)
+              canvas.save(frames/f'frame-{i:02}.png')
+              pics.append(canvas)
+          durations=[83,83,84]*8
+          pics[0].save(out/'cast.png',save_all=True,append_images=pics[1:],duration=durations,loop=0,disposal=1,blend=0)
+          with Image.open(out/'cast.png') as ap:
+              assert ap.n_frames==24 and ap.size==(675,743)
+              for i in range(ap.n_frames):
+                  ap.seek(i);ap.load()
+          sheet=Image.new('RGBA',(675*6,743*4))
+          for i,p in enumerate(pics):sheet.paste(p,((i%6)*675,(i//6)*743))
+          sheet.save(out/'sheet.png')
+          pics[12].save(out/'sample.png')
+          with zipfile.ZipFile(out/'frames.zip','w',zipfile.ZIP_DEFLATED) as z:
+              for p in sorted(frames.glob('*.png')):z.write(p,p.name)
+          assert len(set(hashlib.sha256(p.tobytes()).hexdigest() for p in pics))>=12
+          metadata={'source':d['source_path'],'source_sha256':d['source_sha256'],'source_commit':d['source_commit'],'model':d['model'],'render_run':os.environ['GITHUB_RUN_ID'],'pillow':PIL.__version__,'fps':12,'frame_count':24,'width':675,'height':743,'columns':6,'rows':4,'duration_ms':2000,'frame_durations_ms':durations,'loop':False,'preview_loop':True,'ground_y':703,'review_status':'NOT_APPROVED','method':'original portrait transform and glow; not limb animation'}
+          (out/'metadata.json').write_text(json.dumps(metadata,indent=2)+'\n')
+          print('Verified APNG and 24 transparent frames; 6x4 sheet')
+          PY
+          clamscan -r --stdout frames output | tee qa/output-scan.txt
+          cp qa/*.txt output/
+          python3 - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          p=Path('output')
+          (p/'manifest.json').write_text(json.dumps({'review_status':'NOT_APPROVED','files':{f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.iterdir()}},indent=2)+'\n')
+          PY
+      - name: Commit outputs and create draft pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import base64,json,os,urllib.request,urllib.error,urllib.parse
+          from pathlib import Path
+          assert os.environ['BRANCH']=='feature/gemini-mage-original-animation-20261130'
+          headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'}
+          for p in sorted(Path('output').iterdir()):
+              url='https://api.github.com/repos/'+os.environ['REPO']+'/contents/docs/animation/gemini-mage-original/export-v2/'+p.name
+              body={'message':'Save verified mage animation export '+p.name,'content':base64.b64encode(p.read_bytes()).decode(),'branch':os.environ['BRANCH']}
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url+'?ref='+urllib.parse.quote(os.environ['BRANCH']),headers=headers),timeout=30) as res: body['sha']=json.load(res)['sha']
+              except urllib.error.HTTPError as e:
+                  if e.code!=404:raise
+              with urllib.request.urlopen(urllib.request.Request(url,data=json.dumps(body).encode(),method='PUT',headers=headers),timeout=90) as res:print(p.name,json.load(res)['commit']['sha'])
+          PY
+          if gh pr view "$BRANCH" --repo "$REPO" --json url --jq .url; then
+            echo "Existing PR retained"
+          else
+            gh pr create --repo "$REPO" --head "$BRANCH" --base development --draft --title "Gemini: original mage casting animation" --body "Original mage PNG and actual Gemini motion reused. Pillow 24-frame APNG, PNG sequence, sheet, hashes, scan logs and metadata. NOT_APPROVED. No runtime change. Run: https://github.com/$REPO/actions/runs/$GITHUB_RUN_ID"
+          fi
