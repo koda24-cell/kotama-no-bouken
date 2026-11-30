@@ -1,0 +1,32 @@
+/evidence/scanner.txt: OK
+/evidence/native-scan.txt: OK
+/evidence/result/sheet.png: OK
+/evidence/result/metadata.json: OK
+/evidence/result/sample.png: OK
+/evidence/result/preview.gif: OK
+/evidence/result/timing.json: OK
+/evidence/result/effect.png: OK
+/evidence/job.json: OK
+/evidence/native/operations.json: OK
+/evidence/native/after.svg: OK
+/evidence/native/effects.vectorcraft: OK
+/evidence/native/verification.json: OK
+/evidence/native/after.png: OK
+/evidence/native/reopened.png: OK
+/evidence/native/tools.json: OK
+/evidence/native/job.sha256: OK
+/evidence/native/mcp.stderr.log: OK
+/evidence/runtime-scan.json: OK
+/evidence/runtime.txt: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628221
+Engine version: 1.4.6
+Scanned directories: 3
+Scanned files: 20
+Infected files: 0
+Data scanned: 2.82 MB
+Data read: 2.56 MB (ratio 1.10:1)
+Time: 7.517 sec (0 m 7 s)
+Start Date: 2026:11:30 15:32:39
+End Date:   2026:11:30 15:32:47
