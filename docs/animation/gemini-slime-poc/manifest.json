@@ -1,0 +1,26 @@
+{
+  "review_status": "NOT_APPROVED",
+  "source": "Gemini motion JSON and deterministic synthetic renderer",
+  "preview_loop": true,
+  "files": {
+    "frame-00.png": "870096cb536c6df2a23bae0c91565083456dc191a764a6b0a8d0b49f2a9a155e",
+    "frame-01.png": "70ed423b53326aaf49b28d212e4fbcc681dfd03037671e91703b755bc86d8b68",
+    "frame-02.png": "ff9969c29360ee7204811cf6831579ea51d877a42bebb2600786c0f80cec21d8",
+    "frame-03.png": "13322ea817d8d46dd770999480b6658fecce66fac9bbb999ea1834b71863ee56",
+    "frame-04.png": "1ec398f6231e2bb592a6ceb5f3dfb7a6f388475711382e27312c1a00d94b0f1c",
+    "frame-05.png": "3c9f46124356c0f10328fee904bda1354251f26d927dd47bf33dbbce0c80d2d9",
+    "frame-06.png": "10aaf5b418b2b076a98f2cfa30adf8d534de95e56bb5380257e3daef1301c85d",
+    "frame-07.png": "ba14f7167b802ce4422f81337a1904812dd8d9d290a48903a269cd4729b14102",
+    "frame-08.png": "192f8c45ae85dc3348d76ca7ad1c98c78caefe9c6a2834e2e845385885ede5ce",
+    "frame-09.png": "a2b74f402a559a4ff0cd33cd13c464897b92830732517d024e0841afe7672770",
+    "frame-10.png": "5385a27cbf5ce6bc97fa649cdbeeef350ba1d776643185f1b7c78d06f1d08903",
+    "frame-11.png": "d53d9278b8251354f331040565efcfa5c997b2bfdc80e045a1a21e8d2022f124",
+    "frame-12.png": "dca565858906159d3ba33776aefd705734018bbd0f4718b92ae0a2989c4b181f",
+    "frame-13.png": "1b3e63a8b300c41a9d17710b195bc0b7f9de1168b31d6a7119643b3ef37abb6d",
+    "frame-14.png": "f6f2c0a1a9b55606e1f177c305552f8e476d9422b849300872ddc91f5ca65122",
+    "frame-15.png": "870096cb536c6df2a23bae0c91565083456dc191a764a6b0a8d0b49f2a9a155e",
+    "motion.json": "9ed2e3580b479c7af328d2bb8145c60f8282c5a09f56630a0a28702db705cc25",
+    "slime-attack-preview.png": "85ee3ea37ffc1baf5db3fb41b5ccf1164c0eb95036b848d8baaa94a74757616b",
+    "slime-attack-sheet.png": "90805dfe8df1b3436ea473296dfaec62475c59a5f06191f53ff924067a2b8c53"
+  }
+}
