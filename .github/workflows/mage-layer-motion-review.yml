@@ -1,0 +1,29 @@
+name: Mage layered motion review
+on:
+  push:
+    branches: [feature/gpt-mage-layer-motion-20261130]
+    paths: ['tools/gemini/mage_layers.py', 'tools/gemini/mage_motion_source.json', '.github/workflows/mage-layer-motion-review.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare pinned CPU environment
+        run: docker pull ghcr.io/koda24-cell/illustration-ai-studio-cpu@sha256:27e0eba5b7f8bed255649f519494285495522df2ef388ff88b3e9988d6e4f030
+      - name: Scan input, render and scan outputs
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work ghcr.io/koda24-cell/illustration-ai-studio-cpu@sha256:27e0eba5b7f8bed255649f519494285495522df2ef388ff88b3e9988d6e4f030 sh -ec 'freshclam --stdout && clamscan --stdout "assets/characters/イラスト131.png" tools/gemini/mage_motion_source.json > mage-input-scan.txt && python tools/gemini/mage_layers.py && clamscan -r --stdout mage-review > mage-output-scan.txt'
+          sudo chown -R "$(id -u):$(id -g)" mage-review mage-input-scan.txt mage-output-scan.txt
+          cp mage-*-scan.txt mage-review/
+          python3 -c 'import pathlib,hashlib,json; p=pathlib.Path("mage-review"); (p/"manifest.json").write_text(json.dumps({"review_status":"NOT_APPROVED","files":{f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.iterdir()}},indent=2))'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mage-layer-motion-review
+          path: |
+            mage-review/
+            mage-*-scan.txt
+          retention-days: 14
