@@ -606,3 +606,11 @@
 - [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE)・[VCSL](https://github.com/sgossner/VCSL)：CC0オーケストラ・民族楽器サンプル。原本・ライセンス・ハッシュ・安全検査結果を制作専用ライブラリに分離保存する方針。
 - [FreePats Upright Piano KW](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html)：CC0、ステレオ、2段階の強弱。Salamander Grand PianoはCC BY 3.0なのでCC0とは区別する。
 - 配布元のライセンスと候補情報を確認済み。実際の音源取得・マルウェア検査・演奏・ゲームへの採用は未確認。ゲーム本体に楽器原本は追加しない。
+
+
+## Gemini API / Antigravity 共同制作連携 (2026-11-30)
+- 公式: https://ai.google.dev/gemini-api/docs/pricing / https://antigravity.google/pricing / https://github.com/google-github-actions/run-gemini-cli
+- 目的: GPT・Claudeと協働し、2Dアニメーションを優先、イラスト・UI・プログラミング・3D制作へ拡張。既存制作ツールを再利用する。ライセンス・再配布は各モデル/CLI/素材の条件を個別確認。
+- 認証実証: [run 46383357397](https://github.com/koda24-cell/kotama-no-bouken/actions/runs/46383357397) completed/success、job 141727524387、commit 8101f1a761e7e016fff564bd79f0bfed5f0711ea、branch feature/gpt-gemini-connection-smoke-20261130。GitHub Secret GEMINI_API_KEY を使用し models GET のみ。生成・課金設定変更・ゲームデータ送信なし。モデル一覧には gemini-4-argon, gemini-3.8-flash, gemini-3.5-flash-lite, gemini-nano-banana-2.1, gemini-omni-1.2-flash 等が存在。実推論のアクセス権・料金・CLI・画像送信・コード編集・PR・制作ツール接続は未検証。
+- 安全: API無料枠はサービス改善へのデータ利用あり。非公開素材を送らず合成素材で確認。課金はユーザーが明示的に予算を承認するまで設定変更なし。秘密をログに出さず、生成コードを自動実行・本番反映しない。既存の承認・保存・公開範囲を維持。公開リポジトリには非公開入力を置かない。
+- 次の検証: 合成2D素材の画像解析、アニメーション用仕様/コードの生成と独立テスト、Draft PR。機能カタログ確認後に既存スタジオへ接続。最大5並列は費用・レート・既存稼働を確認してから。
