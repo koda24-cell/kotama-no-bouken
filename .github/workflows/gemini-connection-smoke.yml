@@ -1,0 +1,41 @@
+name: Gemini connection smoke
+on:
+  push:
+    branches: [feature/gpt-gemini-connection-smoke-20261130]
+    paths: ['.github/workflows/gemini-connection-smoke.yml']
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: gemini-connection-smoke
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.ref == 'refs/heads/feature/gpt-gemini-connection-smoke-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check API authentication (model listing only)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error
+          key = os.environ.get("GEMINI_API_KEY")
+          if not key:
+              raise SystemExit("GEMINI_API_KEY is missing")
+          req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100", headers={"x-goog-api-key": key})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  data = json.load(response)
+          except urllib.error.HTTPError as exc:
+              raise SystemExit(f"Gemini HTTP status {exc.code}; response body withheld")
+          except Exception:
+              raise SystemExit("Gemini connection error; details withheld")
+          models = [m["name"] for m in data.get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])]
+          if not models:
+              raise SystemExit("No generateContent models listed")
+          print("Authentication/model listing successful. No generation requested.")
+          for name in models:
+              print(name)
+          PY
