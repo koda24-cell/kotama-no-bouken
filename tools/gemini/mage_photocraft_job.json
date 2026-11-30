@@ -1,0 +1,190 @@
+{
+  "engine": "photocraft",
+  "public_test_fixture": true,
+  "fixture": "existing-public-mage-ora-review",
+  "expected": [
+    "before.png",
+    "after.png",
+    "reopened.png",
+    "mage.pcraft",
+    "mage.psd",
+    "mage.psb",
+    "format-psd.png",
+    "format-psb.png",
+    "edit-test.png",
+    "edit-test.pcraft"
+  ],
+  "operations": [
+    {
+      "name": "doc_open",
+      "arguments": {
+        "path": "/inputs/mage.ora"
+      }
+    },
+    {
+      "name": "doc_inspect",
+      "arguments": {}
+    },
+    {
+      "name": "doc_export",
+      "arguments": {
+        "path": "before.png"
+      }
+    },
+    {
+      "name": "doc_save",
+      "arguments": {
+        "path": "mage.pcraft"
+      }
+    },
+    {
+      "name": "doc_open",
+      "arguments": {
+        "path": "mage.pcraft"
+      }
+    },
+    {
+      "name": "doc_inspect",
+      "arguments": {}
+    },
+    {
+      "name": "doc_export",
+      "arguments": {
+        "path": "after.png"
+      }
+    },
+    {
+      "name": "doc_open",
+      "arguments": {
+        "path": "mage.pcraft"
+      }
+    },
+    {
+      "name": "doc_inspect",
+      "arguments": {}
+    },
+    {
+      "name": "doc_export",
+      "arguments": {
+        "path": "reopened.png"
+      }
+    },
+    {
+      "name": "doc_save",
+      "arguments": {
+        "path": "mage.psd"
+      }
+    },
+    {
+      "name": "doc_open",
+      "arguments": {
+        "path": "mage.psd"
+      }
+    },
+    {
+      "name": "doc_inspect",
+      "arguments": {}
+    },
+    {
+      "name": "doc_export",
+      "arguments": {
+        "path": "format-psd.png"
+      }
+    },
+    {
+      "name": "doc_open",
+      "arguments": {
+        "path": "mage.pcraft"
+      }
+    },
+    {
+      "name": "doc_save",
+      "arguments": {
+        "path": "mage.psb"
+      }
+    },
+    {
+      "name": "doc_open",
+      "arguments": {
+        "path": "mage.psb"
+      }
+    },
+    {
+      "name": "doc_inspect",
+      "arguments": {}
+    },
+    {
+      "name": "doc_export",
+      "arguments": {
+        "path": "format-psb.png"
+      }
+    },
+    {
+      "name": "doc_open",
+      "arguments": {
+        "path": "mage.pcraft"
+      }
+    },
+    {
+      "name": "command_run",
+      "arguments": {
+        "id": "layer.new.layer",
+        "params": {
+          "name": "ROUNDTRIP_TEST_ONLY"
+        }
+      }
+    },
+    {
+      "name": "command_run",
+      "arguments": {
+        "id": "select.all",
+        "params": {}
+      }
+    },
+    {
+      "name": "command_run",
+      "arguments": {
+        "id": "edit.fill",
+        "params": {
+          "color": "#f45928"
+        }
+      }
+    },
+    {
+      "name": "command_run",
+      "arguments": {
+        "id": "select.rect",
+        "params": {
+          "x": 16,
+          "y": 12,
+          "width": 32,
+          "height": 24,
+          "ellipse": true
+        }
+      }
+    },
+    {
+      "name": "command_run",
+      "arguments": {
+        "id": "layer.layerMask.revealSelection",
+        "params": {}
+      }
+    },
+    {
+      "name": "doc_inspect",
+      "arguments": {}
+    },
+    {
+      "name": "doc_export",
+      "arguments": {
+        "path": "edit-test.png"
+      }
+    },
+    {
+      "name": "doc_save",
+      "arguments": {
+        "path": "edit-test.pcraft"
+      }
+    }
+  ]
+}
