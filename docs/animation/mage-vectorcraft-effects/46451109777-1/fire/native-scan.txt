@@ -1,0 +1,22 @@
+/evidence/native/tools.json: OK
+/evidence/native/job.sha256: OK
+/evidence/native/effects.vectorcraft: OK
+/evidence/native/verification.json: OK
+/evidence/native/reopened.png: OK
+/evidence/native/after.svg: OK
+/evidence/native/mcp.stderr.log: OK
+/evidence/native/after.png: OK
+/evidence/native/operations.json: OK
+/evidence/job.json: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628221
+Engine version: 1.4.6
+Scanned directories: 1
+Scanned files: 10
+Infected files: 0
+Data scanned: 0.38 MB
+Data read: 0.26 MB (ratio 1.45:1)
+Time: 6.720 sec (0 m 6 s)
+Start Date: 2026:11:30 15:32:06
+End Date:   2026:11:30 15:32:13

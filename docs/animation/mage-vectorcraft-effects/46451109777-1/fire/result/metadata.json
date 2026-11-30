@@ -1,0 +1,12 @@
+{
+  "attribute": "fire",
+  "source": "VectorCraft native MCP export",
+  "source_png_sha256": "b4d96cba9746e8e6ccf23f0fab6909b4d2a004bc82e9ca8c0d9ce0f2c7ad75f9",
+  "fps": 24,
+  "frame_samples": 48,
+  "duration_ms": 2000,
+  "review_status": "NOT_APPROVED",
+  "separate_effect": true,
+  "game_integration": "not yet tested",
+  "animation": "Pillow temporal composition of actual VectorCraft ring plus generated particles"
+}
