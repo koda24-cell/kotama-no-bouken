@@ -1,0 +1,102 @@
+name: Mage PhotoCraft native roundtrip
+on:
+  push:
+    branches: [feature/gpt-mage-photocraft-roundtrip]
+    paths: ['tools/gemini/mage_artcraft_verify.py', 'tools/gemini/mage_photocraft_job.json', '.github/workflows/mage-photocraft-roundtrip.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mage-photocraft-roundtrip
+  cancel-in-progress: false
+jobs:
+  roundtrip:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BASE: ghcr.io/koda24-cell/illustration-ai-studio-cpu@sha256:27e0eba5b7f8bed255649f519494285495522df2ef388ff88b3e9988d6e4f030
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: koda24-cell/koda24-cell-illustration-ai-studio
+          ref: 8ff54e6df9f37451830cebb1509699ed05da8940
+          path: studio-source
+          persist-credentials: false
+      - name: Fetch and scan exact previous public review artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p transfer unpacked inputs evidence
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15378020495/zip" > transfer/previous.zip
+          echo "4d547fc3561d84a4f14d83e0ead20c371118981202a2d01c3c717bd72ca5df54  transfer/previous.zip" | sha256sum -c -
+          docker pull "$BASE"
+          docker run --rm -v "$PWD:/work" -w /work "$BASE" sh -ec '
+            freshclam --stdout
+            clamscan --version > evidence/scanner.txt
+            clamscan --stdout transfer/previous.zip "assets/characters/イラスト131.png" > evidence/input-scan.txt
+            python tools/gemini/mage_artcraft_verify.py extract transfer/previous.zip unpacked
+            clamscan -r --stdout unpacked > evidence/extracted-scan.txt
+            python tools/gemini/mage_artcraft_verify.py prepare unpacked "assets/characters/イラスト131.png" inputs evidence
+            clamscan -r --stdout inputs > evidence/ora-scan.txt
+            python tools/gemini/mage_artcraft_verify.py inspect inputs evidence'
+          sudo chown -R "$(id -u):$(id -g)" inputs evidence
+      - name: Reuse verified PhotoCraft CPU runtime
+        run: |
+          key=$(cd studio-source && sha256sum config/artcraft.json config/runtime.yaml studio/scan.py | sha256sum | cut -c1-20)
+          tag="ghcr.io/koda24-cell/illustration-ai-studio-cpu:artcraft-photocraft-$key"
+          if docker pull "$tag"; then
+            runtime=$(docker image inspect "$tag" --format '{{index .RepoDigests 0}}')
+            [[ "$runtime" == ghcr.io/koda24-cell/illustration-ai-studio-cpu@sha256:* ]]
+          else
+            mkdir -p artcraft-build/runtime artcraft-build/evidence
+            docker run --rm -v "$PWD/studio-source:/work:ro" -v "$PWD/artcraft-build/runtime:/runtime" -v "$PWD/artcraft-build/evidence:/evidence" "$BASE" sh -ec 'freshclam --stdout && python -m studio.artcraft prepare photocraft /runtime/photocraft /evidence/scans.json'
+            sudo chown -R "$(id -u):$(id -g)" artcraft-build
+            printf 'FROM %s\nCOPY runtime/ /opt/artcraft/\nCOPY evidence/ /opt/artcraft/evidence/\n' "$BASE" > artcraft-build/Dockerfile
+            docker build -t mage-photocraft-local artcraft-build
+            runtime=$(docker image inspect mage-photocraft-local --format '{{.Id}}')
+          fi
+          docker run --rm --network none "$runtime" cat /opt/artcraft/evidence/scans.json > evidence/runtime-scan.json
+          echo "RUNTIME=$runtime" >> "$GITHUB_ENV"
+          echo "$runtime" > evidence/runtime.txt
+      - name: Execute actual PhotoCraft MCP offline
+        run: |
+          docker run --rm --init --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=64m -e HOME=/tmp -e ARTCRAFT_RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -v "$PWD/studio-source:/work:ro" -v "$PWD/tools/gemini:/job:ro" -v "$PWD/inputs:/inputs:ro" -v "$PWD/evidence:/results" "$RUNTIME" sh -ec '
+            binary=$(find /opt/artcraft/photocraft -type f -path "*/bin/photocraft-cli" -print)
+            test -x "$binary"
+            python -m studio.artcraft run "$binary" /job/mage_photocraft_job.json /inputs /results/native'
+      - name: Scan and verify all native exports
+        run: |
+          cp inputs/mage.ora inputs/original.png evidence/
+          docker run --rm -v "$PWD:/work" -w /work "$BASE" sh -ec '
+            freshclam --stdout
+            clamscan -r --stdout evidence > /tmp/output-scan.txt
+            cp /tmp/output-scan.txt evidence/output-scan.txt
+            python tools/gemini/mage_artcraft_verify.py verify inputs evidence'
+          sudo chown -R "$(id -u):$(id -g)" evidence
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os
+          root=pathlib.Path("evidence")
+          files={str(p.relative_to(root)):{"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"bytes":p.stat().st_size} for p in sorted(root.rglob("*")) if p.is_file()}
+          assert all(f["bytes"]<95_000_000 for f in files.values())
+          (root/"manifest.json").write_text(json.dumps({"review_status":"NOT_APPROVED","run_id":os.environ["GITHUB_RUN_ID"],"source_commit":os.environ["GITHUB_SHA"],"files":files},indent=2))
+          PY
+      - name: Save verified candidate directly on its isolated branch
+        run: |
+          dest="docs/animation/mage-photocraft-review/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          test ! -e "$dest"
+          mkdir -p "$dest"
+          cp -a evidence/. "$dest/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$dest"
+          git commit -m "Save verified NOT_APPROVED mage PhotoCraft roundtrip $GITHUB_RUN_ID"
+          git push origin HEAD:refs/heads/feature/gpt-mage-photocraft-roundtrip
+          git rev-parse HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mage-photocraft-roundtrip
+          path: evidence/
+          retention-days: 14
