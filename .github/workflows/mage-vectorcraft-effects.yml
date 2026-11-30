@@ -1,0 +1,101 @@
+name: Mage VectorCraft elemental effects
+on:
+  push:
+    branches: [feature/gpt-mage-vectorcraft-effects]
+    paths: ['tools/gemini/mage_vector_effects.py', '.github/workflows/mage-vectorcraft-effects.yml']
+permissions:
+  contents: write
+concurrency:
+  group: mage-vectorcraft-effects
+  cancel-in-progress: false
+jobs:
+  effect:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        element: [fire, freeze, thunder]
+    env:
+      BASE: ghcr.io/koda24-cell/illustration-ai-studio-cpu@sha256:27e0eba5b7f8bed255649f519494285495522df2ef388ff88b3e9988d6e4f030
+      ELEMENT: ${{ matrix.element }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: koda24-cell/koda24-cell-illustration-ai-studio
+          ref: 8ff54e6df9f37451830cebb1509699ed05da8940
+          path: studio-source
+          persist-credentials: false
+      - name: Resolve existing VectorCraft runtime
+        run: |
+          mkdir -p evidence inputs
+          docker pull "$BASE"
+          key=$(cd studio-source && sha256sum config/artcraft.json config/runtime.yaml studio/scan.py | sha256sum | cut -c1-20)
+          tag="ghcr.io/koda24-cell/illustration-ai-studio-cpu:artcraft-vectorcraft-$key"
+          if docker pull "$tag"; then
+            runtime=$(docker image inspect "$tag" --format '{{index .RepoDigests 0}}')
+            [[ "$runtime" == ghcr.io/koda24-cell/illustration-ai-studio-cpu@sha256:* ]]
+          else
+            mkdir -p artcraft-build/runtime artcraft-build/evidence
+            docker run --rm -v "$PWD/studio-source:/work:ro" -v "$PWD/artcraft-build/runtime:/runtime" -v "$PWD/artcraft-build/evidence:/evidence" "$BASE" sh -ec 'freshclam --stdout && python -m studio.artcraft prepare vectorcraft /runtime/vectorcraft /evidence/scans.json'
+            sudo chown -R "$(id -u):$(id -g)" artcraft-build
+            printf 'FROM %s\nCOPY runtime/ /opt/artcraft/\nCOPY evidence/ /opt/artcraft/evidence/\n' "$BASE" > artcraft-build/Dockerfile
+            docker build -t mage-vectorcraft-local artcraft-build
+            runtime=$(docker image inspect mage-vectorcraft-local --format '{{.Id}}')
+          fi
+          docker run --rm --network none "$runtime" cat /opt/artcraft/evidence/scans.json > evidence/runtime-scan.json
+          echo "RUNTIME=$runtime" >> "$GITHUB_ENV"
+          echo "$runtime" > evidence/runtime.txt
+      - name: Generate local fixed-schema drawing instructions
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD:/work:ro" -v "$PWD/evidence:/evidence" -w /work "$BASE" python tools/gemini/mage_vector_effects.py build "$ELEMENT" /evidence/job.json
+      - name: Execute native VectorCraft MCP offline
+        run: |
+          docker run --rm --init --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=64m -e HOME=/tmp -e ARTCRAFT_RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -v "$PWD/studio-source:/work:ro" -v "$PWD/inputs:/inputs:ro" -v "$PWD/evidence:/results" "$RUNTIME" sh -ec '
+            binary=$(find /opt/artcraft/vectorcraft -type f -path "*/bin/vectorcraft-cli" -print)
+            test -x "$binary"
+            python -m studio.artcraft run "$binary" /results/job.json /inputs /results/native'
+      - name: Scan native assets before rendering
+        run: |
+          docker run --rm -v "$PWD/evidence:/evidence" "$BASE" sh -ec 'freshclam --stdout && clamscan --version > /evidence/scanner.txt && clamscan -r --stdout /evidence/native /evidence/job.json > /evidence/native-scan.txt'
+          sudo chown -R "$(id -u):$(id -g)" evidence
+      - name: Render separate 24fps effect using native export
+        run: |
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=64m -e HOME=/tmp -v "$PWD:/work:ro" -v "$PWD/evidence:/evidence" -w /work "$BASE" python tools/gemini/mage_vector_effects.py render "$ELEMENT" /evidence/native /evidence/result
+      - name: Scan and hash all evidence
+        run: |
+          docker run --rm -v "$PWD/evidence:/evidence" "$BASE" sh -ec 'freshclam --stdout && clamscan -r --stdout /evidence > /tmp/scan.txt && cp /tmp/scan.txt /evidence/output-scan.txt'
+          sudo chown -R "$(id -u):$(id -g)" evidence
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os
+          root=pathlib.Path("evidence")
+          files={str(p.relative_to(root)):{"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"bytes":p.stat().st_size} for p in sorted(root.rglob("*")) if p.is_file()}
+          assert all(f["bytes"]<95_000_000 for f in files.values())
+          (root/"manifest.json").write_text(json.dumps({"review_status":"NOT_APPROVED","run_id":os.environ["GITHUB_RUN_ID"],"source_commit":os.environ["GITHUB_SHA"],"files":files},indent=2))
+          PY
+      - name: Save effect to isolated branch without force
+        run: |
+          dest="docs/animation/mage-vectorcraft-effects/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/$ELEMENT"
+          test ! -e "$dest"
+          mkdir -p "$dest"
+          cp -a evidence/. "$dest/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$dest"
+          git commit -m "Save NOT_APPROVED mage effect $ELEMENT $GITHUB_RUN_ID"
+          for attempt in 0 1 2 3; do
+            if git push origin HEAD:refs/heads/feature/gpt-mage-vectorcraft-effects; then git rev-parse HEAD; exit 0; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            git fetch origin feature/gpt-mage-vectorcraft-effects
+            git rebase FETCH_HEAD
+            sleep 3
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mage-vectorcraft-${{ matrix.element }}
+          path: evidence/
+          retention-days: 14
