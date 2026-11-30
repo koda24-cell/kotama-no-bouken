@@ -1,0 +1,29 @@
+{
+  "history": [
+    {
+      "attempt": 0,
+      "amplitude": 1.65,
+      "interior_alpha_loss_pixels": 109,
+      "protected_face_changed_pixels": 0
+    },
+    {
+      "attempt": 1,
+      "amplitude": 1.0725,
+      "interior_alpha_loss_pixels": 52,
+      "protected_face_changed_pixels": 0
+    },
+    {
+      "attempt": 2,
+      "amplitude": 0.697125,
+      "interior_alpha_loss_pixels": 0,
+      "protected_face_changed_pixels": 0
+    }
+  ],
+  "passed": true,
+  "review_status": "NOT_APPROVED",
+  "limitations": [
+    "technical metric only",
+    "visible region warp; hidden anatomy not reconstructed",
+    "no claim of artistic quality or native skeletal deform"
+  ]
+}

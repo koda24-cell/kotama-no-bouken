@@ -1,0 +1,103 @@
+{
+  "review_status": "NOT_APPROVED",
+  "run_id": "46449801869",
+  "source_commit": "13c956f36663b90cbe7de8c07ce05bff976aa0f0",
+  "files": {
+    "gemini-motion-source.json": {
+      "sha256": "96e786155cff2c7e22bc2efe60d4fbc6f0ab1d52be9a5ef8c0b02e43e8fab1bf",
+      "bytes": 2884
+    },
+    "input-scan.txt": {
+      "sha256": "592fa4d5ba2976d503a9bacf48130e7d165775c95fe76612db27b0e0dfb1e4bd",
+      "bytes": 369
+    },
+    "output-scan.txt": {
+      "sha256": "a0cbb16a24fab5f1c10edd0fdbef201b100d636c442e1ba25fdf2154768caca1",
+      "bytes": 1044
+    },
+    "result/base.png": {
+      "sha256": "370dd896af08b5bc70dd32a5f290f2f658a43c858d4c2b6507bfc43ff21960bf",
+      "bytes": 253084
+    },
+    "result/cast.png": {
+      "sha256": "2b1b79058014b4c7a0f5b24790da762c6638d7dbbe3fc6dda9a47fd4972f7b77",
+      "bytes": 12505124
+    },
+    "result/cast.webp": {
+      "sha256": "9ba88e80db941f0fe1fcc434ddd882e9cbdde520d971fb2f6ab3b819a3f71ad0",
+      "bytes": 6016592
+    },
+    "result/contact.png": {
+      "sha256": "7085931448c562838ece13f74f5a5009f27525fed92d3f6bd8936790925a35fb",
+      "bytes": 402700
+    },
+    "result/forearm.png": {
+      "sha256": "713183eecd7fc4d7ea10420255895aa63682a7cc29753c0209aeefa55e74b06c",
+      "bytes": 225722
+    },
+    "result/frames.zip": {
+      "sha256": "ac57ed20f4367fcb781dfbfe46ef2e76bfc12f7845b82f4c20ef7b784fc7df9e",
+      "bytes": 12636084
+    },
+    "result/hair_left.png": {
+      "sha256": "da3a653db01027358ce9cbbe899d0adae7632dc71e521c6754cd936dc88363c5",
+      "bytes": 226983
+    },
+    "result/hair_right.png": {
+      "sha256": "24f73faf4077979c7230f6d5ef557c0238d474fe525d1d877c6d05054468144d",
+      "bytes": 225862
+    },
+    "result/keyframes.json": {
+      "sha256": "e1b9151187923f2d41fa064af87ebf34f3aa9f26fa9d35aacd496c5159faf1fb",
+      "bytes": 17668
+    },
+    "result/layers.json": {
+      "sha256": "72f46386bcd09db5045219bcb8e6e78eaa8ea1475c3515d598455cac26aee60a",
+      "bytes": 1285
+    },
+    "result/mage.ora": {
+      "sha256": "c547c6dffac298d529486d360c1f471539a77b930d04929a9ce9cf90899bf2ad",
+      "bytes": 1871742
+    },
+    "result/metadata.json": {
+      "sha256": "300800b67200a0094b456e3d853fd315811bf7c63bd3569adbc692308836f04e",
+      "bytes": 535
+    },
+    "result/original.png": {
+      "sha256": "406ff23bc8b2096159f74a65648d79b4420a62737d942f151b743d931dd18435",
+      "bytes": 258381
+    },
+    "result/preview.gif": {
+      "sha256": "240f2b1a520f4295ef1e3164e61ef1aa5bd37120aa185903c431e6757f60fc34",
+      "bytes": 953559
+    },
+    "result/quality.json": {
+      "sha256": "d1c50b7fa1382288d75405da914b097d89422265037b271474ab97e53157768f",
+      "bytes": 673
+    },
+    "result/raised_hand.png": {
+      "sha256": "03b76211537f050e58463683bf6cb2039a653d111b03b5e9294f0e645b08fa9b",
+      "bytes": 226240
+    },
+    "result/ribbon.png": {
+      "sha256": "e7e8d165fe6837070186324e56c9f2a85e6630426eaf935695bc5931ccf0a415",
+      "bytes": 225190
+    },
+    "result/rig.json": {
+      "sha256": "4300d9b971cef87e8bbd5a564b6a86dcc49bbed38a1a4be2bc742d140dd82493",
+      "bytes": 4205
+    },
+    "result/sheet.png": {
+      "sha256": "a4fa9db842095e63c1665fbd720dd92ebcb15580275813ebd6fbdd94c7fadcf9",
+      "bytes": 5325988
+    },
+    "result/sleeve.png": {
+      "sha256": "8d1c4841f6fc7209130ea934f6208a879b97cc38b93f1088d21f6d9195160b2e",
+      "bytes": 228247
+    },
+    "scanner.txt": {
+      "sha256": "39234481ff25bc06deb7b5d487288e2a9780bce2dfc0a7f1cfde6ef9c403dc2c",
+      "bytes": 44
+    }
+  }
+}

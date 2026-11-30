@@ -1,0 +1,674 @@
+[
+  {
+    "frame": 0,
+    "time_seconds": 0.0,
+    "angles": {
+      "hair_left": 0.0,
+      "hair_right": 0.0,
+      "forearm": 0.0,
+      "raised_hand": 0.0,
+      "sleeve": 0.0,
+      "ribbon": 0.0
+    },
+    "gemini_glow": 0.0,
+    "phase": "chant"
+  },
+  {
+    "frame": 1,
+    "time_seconds": 0.041666666666666664,
+    "angles": {
+      "hair_left": 0.0,
+      "hair_right": -0.0,
+      "forearm": 0.02288754343380188,
+      "raised_hand": 0.022174688349898747,
+      "sleeve": -0.0,
+      "ribbon": 0.0
+    },
+    "gemini_glow": 0.04893617021276596,
+    "phase": "chant"
+  },
+  {
+    "frame": 2,
+    "time_seconds": 0.08333333333333333,
+    "angles": {
+      "hair_left": 0.0,
+      "hair_right": -0.0,
+      "forearm": 0.04998813821214987,
+      "raised_hand": 0.04533932351852929,
+      "sleeve": -0.0,
+      "ribbon": 0.0
+    },
+    "gemini_glow": 0.09787234042553192,
+    "phase": "chant"
+  },
+  {
+    "frame": 3,
+    "time_seconds": 0.125,
+    "angles": {
+      "hair_left": 0.0,
+      "hair_right": -0.0,
+      "forearm": 0.08519384009747683,
+      "raised_hand": 0.07370583931374781,
+      "sleeve": -0.0,
+      "ribbon": 0.0
+    },
+    "gemini_glow": 0.14680851063829786,
+    "phase": "chant"
+  },
+  {
+    "frame": 4,
+    "time_seconds": 0.16666666666666666,
+    "angles": {
+      "hair_left": 0.0009364182137558131,
+      "hair_right": -1.1929473649547238e-10,
+      "forearm": 0.13177682344247826,
+      "raised_hand": 0.11178102353533928,
+      "sleeve": -0.0,
+      "ribbon": 0.0
+    },
+    "gemini_glow": 0.19574468085106383,
+    "phase": "chant"
+  },
+  {
+    "frame": 5,
+    "time_seconds": 0.20833333333333334,
+    "angles": {
+      "hair_left": 0.008074711312272853,
+      "hair_right": -0.0009650090511002156,
+      "forearm": 0.19213319485785327,
+      "raised_hand": 0.16332890627712546,
+      "sleeve": -2.79053636584054e-05,
+      "ribbon": 0.0
+    },
+    "gemini_glow": 0.2446808510638298,
+    "phase": "chant"
+  },
+  {
+    "frame": 6,
+    "time_seconds": 0.25,
+    "angles": {
+      "hair_left": 0.027509011461144067,
+      "hair_right": -0.007574780603558119,
+      "forearm": 0.2675871616645208,
+      "raised_hand": 0.231075561790003,
+      "sleeve": -0.002256810612385469,
+      "ribbon": 1.8543525116244397e-05
+    },
+    "gemini_glow": 0.2936170212765957,
+    "phase": "chant"
+  },
+  {
+    "frame": 7,
+    "time_seconds": 0.2916666666666667,
+    "angles": {
+      "hair_left": 0.0643934975263088,
+      "hair_right": -0.025015544686336228,
+      "forearm": 0.35826906528266805,
+      "raised_hand": 0.31648541887119486,
+      "sleeve": -0.012327014696728951,
+      "ribbon": 0.0009932145909978438
+    },
+    "gemini_glow": 0.3425531914893617,
+    "phase": "chant"
+  },
+  {
+    "frame": 8,
+    "time_seconds": 0.3333333333333333,
+    "angles": {
+      "hair_left": 0.12253928007282248,
+      "hair_right": -0.057645151595242194,
+      "forearm": 0.46307572154498805,
+      "raised_hand": 0.4196245134417262,
+      "sleeve": -0.03563483052152704,
+      "ribbon": 0.005116480407649382
+    },
+    "gemini_glow": 0.39148936170212767,
+    "phase": "chant"
+  },
+  {
+    "frame": 9,
+    "time_seconds": 0.375,
+    "angles": {
+      "hair_left": 0.20410399844944632,
+      "hair_right": -0.10865183803453479,
+      "forearm": 0.5797158701439145,
+      "raised_hand": 0.5391201519381734,
+      "sleeve": -0.07656243727150484,
+      "ribbon": 0.014444739484090583
+    },
+    "gemini_glow": 0.44042553191489364,
+    "phase": "chant"
+  },
+  {
+    "frame": 10,
+    "time_seconds": 0.4166666666666667,
+    "angles": {
+      "hair_left": 0.30939535705630655,
+      "hair_right": -0.1797935712025403,
+      "forearm": 0.7048377146113998,
+      "raised_hand": 0.6722198485860268,
+      "sleeve": -0.13813155137795324,
+      "ribbon": 0.030635487178933545
+    },
+    "gemini_glow": 0.4893617021276596,
+    "phase": "chant"
+  },
+  {
+    "frame": 11,
+    "time_seconds": 0.4583333333333333,
+    "angles": {
+      "hair_left": 0.4368021948343502,
+      "hair_right": -0.27123595339049367,
+      "forearm": 0.8342299348119485,
+      "raised_hand": 0.814945610964277,
+      "sleeve": -0.2217508293450833,
+      "ribbon": 0.05481603827006391
+    },
+    "gemini_glow": 0.5382978723404256,
+    "phase": "chant"
+  },
+  {
+    "frame": 12,
+    "time_seconds": 0.5,
+    "angles": {
+      "hair_left": 0.5828579425165662,
+      "hair_right": -0.38149990695695685,
+      "forearm": 0.9630825620698011,
+      "raised_hand": 0.9623331457962783,
+      "sleeve": -0.3270744392787642,
+      "ribbon": 0.08748877789519342
+    },
+    "gemini_glow": 0.5872340425531914,
+    "phase": "chant"
+  },
+  {
+    "frame": 13,
+    "time_seconds": 0.5416666666666666,
+    "angles": {
+      "hair_left": 0.742432266779569,
+      "hair_right": -0.5075228373057638,
+      "forearm": 1.0862900657217418,
+      "raised_hand": 1.1087397889729975,
+      "sleeve": -0.4519816129742219,
+      "ribbon": 0.128479482377976
+    },
+    "gemini_glow": 0.6361702127659574,
+    "phase": "chant"
+  },
+  {
+    "frame": 14,
+    "time_seconds": 0.5833333333333334,
+    "angles": {
+      "hair_left": 0.9090379552530555,
+      "hair_right": -0.6448292105575264,
+      "forearm": 1.1987761850123255,
+      "raised_hand": 1.2482003266109665,
+      "sleeve": -0.59267870482487,
+      "ribbon": 0.17693229754536777
+    },
+    "gemini_glow": 0.6851063829787233,
+    "phase": "chant"
+  },
+  {
+    "frame": 15,
+    "time_seconds": 0.625,
+    "angles": {
+      "hair_left": 1.07523226459459,
+      "hair_right": -0.7877990195174591,
+      "forearm": 1.2958186415963693,
+      "raised_hand": 1.374806683913975,
+      "sleeve": -0.743916911165747,
+      "ribbon": 0.23135176705033533
+    },
+    "gemini_glow": 0.7340425531914894,
+    "phase": "chant"
+  },
+  {
+    "frame": 16,
+    "time_seconds": 0.6666666666666666,
+    "angles": {
+      "hair_left": 1.233085573746477,
+      "hair_right": -0.9300159609906732,
+      "forearm": 1.3733519760719526,
+      "raised_hand": 1.483085930549355,
+      "sleeve": -0.8993109224393692,
+      "ribbon": 0.28968908809253574
+    },
+    "gemini_glow": 0.7829787234042553,
+    "phase": "chant"
+  },
+  {
+    "frame": 17,
+    "time_seconds": 0.7083333333333334,
+    "angles": {
+      "hair_left": 1.3746856918625097,
+      "hair_right": -1.0646717664044625,
+      "forearm": 1.4282283523101338,
+      "raised_hand": 1.568351283600842,
+      "sleeve": -1.0517369337789677,
+      "ribbon": 0.34946675888456985
+    },
+    "gemini_glow": 0.8319148936170214,
+    "phase": "chant"
+  },
+  {
+    "frame": 18,
+    "time_seconds": 0.75,
+    "angles": {
+      "hair_left": 1.4926438684113892,
+      "hair_right": -1.1849993834473893,
+      "forearm": 1.4584191474045933,
+      "raised_hand": 1.6270027574561616,
+      "sleeve": -1.1937830969436194,
+      "ribbon": 0.40793317879616153
+    },
+    "gemini_glow": 0.8808510638297873,
+    "phase": "chant"
+  },
+  {
+    "frame": 19,
+    "time_seconds": 0.7916666666666666,
+    "angles": {
+      "hair_left": 1.5805685913778473,
+      "hair_right": -1.2847058514258547,
+      "forearm": 1.4563955158824577,
+      "raised_hand": 1.6500089056853686,
+      "sleeve": -1.3182220217651577,
+      "ribbon": 0.46223674686111516
+    },
+    "gemini_glow": 0.9148936170212766,
+    "phase": "cast"
+  },
+  {
+    "frame": 20,
+    "time_seconds": 0.8333333333333334,
+    "angles": {
+      "hair_left": 1.6334756245927706,
+      "hair_right": -1.3583758673642428,
+      "forearm": 1.4250852065728785,
+      "raised_hand": 1.6389600833262177,
+      "sleeve": -1.4184735610442374,
+      "ribbon": 0.5096077143722203
+    },
+    "gemini_glow": 0.9393617021276596,
+    "phase": "cast"
+  },
+  {
+    "frame": 21,
+    "time_seconds": 0.875,
+    "angles": {
+      "hair_left": 1.6481072513778192,
+      "hair_right": -1.4018191833284899,
+      "forearm": 1.364341211156094,
+      "raised_hand": 1.592622326124383,
+      "sleeve": -1.4890269248521595,
+      "ribbon": 0.5475355688468642
+    },
+    "gemini_glow": 0.95,
+    "phase": "cast"
+  },
+  {
+    "frame": 22,
+    "time_seconds": 0.9166666666666666,
+    "angles": {
+      "hair_left": 1.6231400341480267,
+      "hair_right": -1.4123389494032215,
+      "forearm": 1.2785410787609208,
+      "raised_hand": 1.514605012031656,
+      "sleeve": -1.5257941016339411,
+      "ribbon": 0.5739300891780748
+    },
+    "gemini_glow": 0.95,
+    "phase": "cast"
+  },
+  {
+    "frame": 23,
+    "time_seconds": 0.9583333333333334,
+    "angles": {
+      "hair_left": 1.5592681178561854,
+      "hair_right": -1.3889036357357947,
+      "forearm": 1.170617457442349,
+      "raised_hand": 1.407438396953598,
+      "sleeve": -1.5263714002204904,
+      "ribbon": 0.5872553860942457
+    },
+    "gemini_glow": 0.9372340425531915,
+    "phase": "cast"
+  },
+  {
+    "frame": 24,
+    "time_seconds": 1.0,
+    "angles": {
+      "hair_left": 1.4591576549628515,
+      "hair_right": -1.3322118392551445,
+      "forearm": 1.0456717048541695,
+      "raised_hand": 1.2762098993368245,
+      "sleeve": -1.4901923228982057,
+      "ribbon": 0.5866281425242129
+    },
+    "gemini_glow": 0.9127659574468086,
+    "phase": "cast"
+  },
+  {
+    "frame": 25,
+    "time_seconds": 1.0416666666666667,
+    "angles": {
+      "hair_left": 1.3272767116230884,
+      "hair_right": -1.244646635791151,
+      "forearm": 0.9087618246870582,
+      "raised_hand": 1.1263491178332787,
+      "sleeve": -1.4185624820513243,
+      "ribbon": 0.5718737592754393
+    },
+    "gemini_glow": 0.8765957446808511,
+    "phase": "cast"
+  },
+  {
+    "frame": 26,
+    "time_seconds": 1.0833333333333333,
+    "angles": {
+      "hair_left": 1.1696134168372778,
+      "hair_right": -1.1301236609300187,
+      "forearm": 0.7645971599861365,
+      "raised_hand": 0.9632945107689102,
+      "sleeve": -1.314575353725113,
+      "ribbon": 0.5435370162494277
+    },
+    "gemini_glow": 0.827659574468085,
+    "phase": "cast"
+  },
+  {
+    "frame": 27,
+    "time_seconds": 1.125,
+    "angles": {
+      "hair_left": 0.9933025565322594,
+      "hair_right": -0.9938442688582204,
+      "forearm": 0.6143400278983755,
+      "raised_hand": 0.7892441397405727,
+      "sleeve": -1.1829157553975023,
+      "ribbon": 0.5028469739313651
+    },
+    "gemini_glow": 0.757446808510638,
+    "phase": "cast"
+  },
+  {
+    "frame": 28,
+    "time_seconds": 1.1666666666666667,
+    "angles": {
+      "hair_left": 0.8061867820949126,
+      "hair_right": -0.8419714316138108,
+      "forearm": 0.45965788569347543,
+      "raised_hand": 0.6071378351584584,
+      "sleeve": -1.0295654793100262,
+      "ribbon": 0.45163894627284645
+    },
+    "gemini_glow": 0.6595744680851066,
+    "phase": "cast"
+  },
+  {
+    "frame": 29,
+    "time_seconds": 1.2083333333333333,
+    "angles": {
+      "hair_left": 0.6163426936276113,
+      "hair_right": -0.6812510684098775,
+      "forearm": 0.316937093185421,
+      "raised_hand": 0.4347868895347915,
+      "sleeve": -0.8614319858555468,
+      "ribbon": 0.3922392583510227
+    },
+    "gemini_glow": 0.5617021276595746,
+    "phase": "cast"
+  },
+  {
+    "frame": 30,
+    "time_seconds": 1.25,
+    "angles": {
+      "hair_left": 0.4316040026173588,
+      "hair_right": -0.5186048959337436,
+      "forearm": 0.18913007182889502,
+      "raised_hand": 0.27662902730215067,
+      "sleeve": -0.685926021114915,
+      "ribbon": 0.3273209613655532
+    },
+    "gemini_glow": 0.4638297872340425,
+    "phase": "cast"
+  },
+  {
+    "frame": 31,
+    "time_seconds": 1.2916666666666667,
+    "angles": {
+      "hair_left": 0.25911366024098365,
+      "hair_right": -0.360722442255309,
+      "forearm": 0.07816092250365501,
+      "raised_hand": 0.1360401435591144,
+      "sleeve": -0.5105171352373523,
+      "ribbon": 0.25974054559427834
+    },
+    "gemini_glow": 0.3659574468085109,
+    "phase": "cast"
+  },
+  {
+    "frame": 32,
+    "time_seconds": 1.3333333333333333,
+    "angles": {
+      "hair_left": 0.10493429997443322,
+      "hair_right": -0.21367947744918286,
+      "forearm": -0.015129635645983658,
+      "raised_hand": 0.015190129790761286,
+      "sleeve": -0.3422971426810308,
+      "ribbon": 0.19236684345777705
+    },
+    "gemini_glow": 0.2680851063829788,
+    "phase": "recovery"
+  },
+  {
+    "frame": 33,
+    "time_seconds": 1.375,
+    "angles": {
+      "hair_left": -0.02625821324980204,
+      "hair_right": -0.08260782903377024,
+      "forearm": -0.08421620520563809,
+      "raised_hand": -0.07826738703718787,
+      "sleeve": -0.1875805257517385,
+      "ribbon": 0.12791367567654716
+    },
+    "gemini_glow": 0.18510638297872334,
+    "phase": "recovery"
+  },
+  {
+    "frame": 34,
+    "time_seconds": 1.4166666666666667,
+    "angles": {
+      "hair_left": -0.13137956880316132,
+      "hair_right": 0.028562450805927272,
+      "forearm": -0.12161926103422668,
+      "raised_hand": -0.1359879473972548,
+      "sleeve": -0.051567732602463286,
+      "ribbon": 0.06878734569132845
+    },
+    "gemini_glow": 0.13617021276595725,
+    "phase": "recovery"
+  },
+  {
+    "frame": 35,
+    "time_seconds": 1.4583333333333333,
+    "angles": {
+      "hair_left": -0.20902902556022854,
+      "hair_right": 0.11727301706315262,
+      "forearm": -0.14189167540119024,
+      "raised_hand": -0.17196519859323717,
+      "sleeve": 0.06190750549308393,
+      "ribbon": 0.016958870288430496
+    },
+    "gemini_glow": 0.09361702127659573,
+    "phase": "recovery"
+  },
+  {
+    "frame": 36,
+    "time_seconds": 1.5,
+    "angles": {
+      "hair_left": -0.25946568233519623,
+      "hair_right": 0.18241015051227505,
+      "forearm": -0.14237096582987102,
+      "raised_hand": -0.18330312391114562,
+      "sleeve": 0.15053195657067217,
+      "ribbon": -0.02613105894616928
+    },
+    "gemini_glow": 0.0691489361702127,
+    "phase": "recovery"
+  },
+  {
+    "frame": 37,
+    "time_seconds": 1.5416666666666667,
+    "angles": {
+      "hair_left": -0.28447425350954275,
+      "hair_right": 0.22427853954762628,
+      "forearm": -0.13331426884834152,
+      "raised_hand": -0.18034770533347871,
+      "sleeve": 0.2135600938113724,
+      "ribbon": -0.05962881761921095
+    },
+    "gemini_glow": 0.04680851063829781,
+    "phase": "recovery"
+  },
+  {
+    "frame": 38,
+    "time_seconds": 1.5833333333333333,
+    "angles": {
+      "hair_left": -0.28713332921878876,
+      "hair_right": 0.24448083960431138,
+      "forearm": -0.1153780074332695,
+      "raised_hand": -0.16414080615665,
+      "sleeve": 0.25175469275147117,
+      "ribbon": -0.08328351526759084
+    },
+    "gemini_glow": 0.0321276595744681,
+    "phase": "recovery"
+  },
+  {
+    "frame": 39,
+    "time_seconds": 1.625,
+    "angles": {
+      "hair_left": -0.2715057861907564,
+      "hair_right": 0.24571450882180879,
+      "forearm": -0.09431609246853953,
+      "raised_hand": -0.14107253234830694,
+      "sleeve": 0.26722832283992565,
+      "ribbon": -0.09742175170073746
+    },
+    "gemini_glow": 0.019148936170212773,
+    "phase": "recovery"
+  },
+  {
+    "frame": 40,
+    "time_seconds": 1.6666666666666667,
+    "angles": {
+      "hair_left": -0.2422761900374597,
+      "hair_right": 0.23150308284336082,
+      "forearm": -0.06995853302642374,
+      "raised_hand": -0.11179777370642925,
+      "sleeve": 0.26320012511798274,
+      "ribbon": -0.10288451667517486
+    },
+    "gemini_glow": 0.014255319148936166,
+    "phase": "recovery"
+  },
+  {
+    "frame": 41,
+    "time_seconds": 1.7083333333333333,
+    "angles": {
+      "hair_left": -0.20436333498295095,
+      "hair_right": 0.2058833985231782,
+      "forearm": -0.048174149752971275,
+      "raised_hand": -0.08312556106186977,
+      "sleeve": 0.2436880235856936,
+      "ribbon": -0.1009319150368211
+    },
+    "gemini_glow": 0.00936170212765956,
+    "phase": "recovery"
+  },
+  {
+    "frame": 42,
+    "time_seconds": 1.75,
+    "angles": {
+      "hair_left": -0.16253728202791834,
+      "hair_right": 0.17307300591013297,
+      "forearm": -0.030517278360241512,
+      "raised_hand": -0.057586813861712056,
+      "sleeve": 0.21316073847436778,
+      "ribbon": -0.09312358178116475
+    },
+    "gemini_glow": 0.00446808510638298,
+    "phase": "recovery"
+  },
+  {
+    "frame": 43,
+    "time_seconds": 1.7916666666666667,
+    "angles": {
+      "hair_left": -0.12106931284438831,
+      "hair_right": 0.13714293862149893,
+      "forearm": -0.017625051034830846,
+      "raised_hand": -0.03675307707067504,
+      "sleeve": 0.17617636608752038,
+      "ribbon": -0.08118423536823484
+    },
+    "gemini_glow": 0.0,
+    "phase": "recovery"
+  },
+  {
+    "frame": 44,
+    "time_seconds": 1.8333333333333333,
+    "angles": {
+      "hair_left": -0.08344020200337823,
+      "hair_right": 0.1017200938764411,
+      "forearm": -0.007762139037953708,
+      "raised_hand": -0.01970902338501406,
+      "sleeve": 0.13703470625830033,
+      "ribbon": -0.06686469479582112
+    },
+    "gemini_glow": 0.0,
+    "phase": "recovery"
+  },
+  {
+    "frame": 45,
+    "time_seconds": 1.875,
+    "angles": {
+      "hair_left": -0.05212736152925597,
+      "hair_right": 0.06974078817758372,
+      "forearm": -0.0023706952456927955,
+      "raised_hand": -0.008541803007473389,
+      "sleeve": 0.09946894274784228,
+      "ribbon": -0.05180879968204708
+    },
+    "gemini_glow": 0.0,
+    "phase": "recovery"
+  },
+  {
+    "frame": 46,
+    "time_seconds": 1.9166666666666667,
+    "angles": {
+      "hair_left": -0.028485097948878026,
+      "hair_right": 0.0432728133926392,
+      "forearm": -0.0003017327611485123,
+      "raised_hand": -0.002527883068867287,
+      "sleeve": 0.06639884604884656,
+      "ribbon": -0.037436021663523854
+    },
+    "gemini_glow": 0.0,
+    "phase": "recovery"
+  },
+  {
+    "frame": 47,
+    "time_seconds": 1.9583333333333333,
+    "angles": {
+      "hair_left": 0.0,
+      "hair_right": 0.0,
+      "forearm": 0.0,
+      "raised_hand": 0.0,
+      "sleeve": 0.0,
+      "ribbon": 0.0
+    },
+    "gemini_glow": 0.0,
+    "phase": "recovery"
+  }
+]
