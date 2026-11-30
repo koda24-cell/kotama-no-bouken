@@ -145,3 +145,8 @@ Build a separately versioned original rear cranium first, then own temporal/ear/
 - RawGitHackはゲーム・進捗サイトのいずれでも使用・案内しない。以前の固定コミットraw.githack URL推奨規定を撤回する。
 - 独立制作進捗サイト `koda24-cell/kotama-3d-progress` は一般公開可。GitHub Pagesを使用し、公開確認後は `https://koda24-cell.github.io/kotama-3d-progress/` を案内する。未設定時は未公開と明記する。
 - ゲーム本体の確認は既存の認証付きCloudflareプレビューのみ。ゲームの公開範囲・リポジトリvisibility・手動配信ルールは変更しない。進捗サイトには公開許可済み資料のみ掲載する。
+
+
+## Gemini共同開発（2026-11-30）
+- Geminiも共同開発担当として扱う。作業前に [GEMINI_COLLABORATION.md](docs/GEMINI_COLLABORATION.md) と最新development・対象資料を確認する。
+- 画像認識・2Dモーション生成・Pillow出力・ActionsによるDraft PR作成は実証済み。汎用コード編集、全資料自動同期、別repoの直接操作は未検証。鍵・認証情報は共有しない。未承認素材を正式採用せず、mainへ自動マージしない。
