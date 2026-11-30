@@ -1,0 +1,94 @@
+{
+  "version": "photocraft-cli 0.23.1 (45066c482, 2026-11-12)",
+  "mcp": {
+    "protocolVersion": "2025-06-18",
+    "capabilities": {
+      "resources": {},
+      "tools": {}
+    },
+    "serverInfo": {
+      "name": "photocraft",
+      "version": "0.23.1"
+    },
+    "instructions": "PhotoCraft image editor. Start with doc_new/doc_open, discover ids and parameter docs with command_list, edit with command_run or command_batch (one history step per command). Inspect with doc_inspect and render_preview; doc_save writes native .pcraft or exports by extension. File paths are relative to the read/write roots granted at launch. ui_inspect/ui_screenshot and other ui_* tools require bridge mode. Read photocraft://document and photocraft://commands for live JSON state."
+  },
+  "seconds": 0.47,
+  "quality": null,
+  "engine": "photocraft",
+  "outputs": {
+    "before.png": {
+      "sha256": "4676396c4dbd3c41ec37566dc42b0f039c6571b4c7c4cc67e2d9c4df50c037c6",
+      "bytes": 252717,
+      "size": [
+        595,
+        663
+      ],
+      "mode": "RGBA"
+    },
+    "after.png": {
+      "sha256": "4676396c4dbd3c41ec37566dc42b0f039c6571b4c7c4cc67e2d9c4df50c037c6",
+      "bytes": 252717,
+      "size": [
+        595,
+        663
+      ],
+      "mode": "RGBA"
+    },
+    "reopened.png": {
+      "sha256": "4676396c4dbd3c41ec37566dc42b0f039c6571b4c7c4cc67e2d9c4df50c037c6",
+      "bytes": 252717,
+      "size": [
+        595,
+        663
+      ],
+      "mode": "RGBA"
+    },
+    "mage.pcraft": {
+      "sha256": "5eed95e8d4cb8d27aa7d2b53d6bee3bd7e51c395fbfd76574c2a0cbbccd35729",
+      "bytes": 1562821
+    },
+    "mage.psd": {
+      "sha256": "4a0e8410d1851c9e6fc0dc20683e99f28e2154ecd661c144156b38f04b66247f",
+      "bytes": 2217922
+    },
+    "mage.psb": {
+      "sha256": "e35b6d0d9bbd82fbcabd9c4c983439a2fc6f13a7af032517cbc3aaaf4056ea48",
+      "bytes": 2249834
+    },
+    "format-psd.png": {
+      "sha256": "4676396c4dbd3c41ec37566dc42b0f039c6571b4c7c4cc67e2d9c4df50c037c6",
+      "bytes": 252717,
+      "size": [
+        595,
+        663
+      ],
+      "mode": "RGBA"
+    },
+    "format-psb.png": {
+      "sha256": "4676396c4dbd3c41ec37566dc42b0f039c6571b4c7c4cc67e2d9c4df50c037c6",
+      "bytes": 252717,
+      "size": [
+        595,
+        663
+      ],
+      "mode": "RGBA"
+    },
+    "edit-test.png": {
+      "sha256": "eaecac347674f98911abdd30e78a542b0b759ed744300931966e92ab203a33cc",
+      "bytes": 253232,
+      "size": [
+        595,
+        663
+      ],
+      "mode": "RGBA"
+    },
+    "edit-test.pcraft": {
+      "sha256": "8cf4a243155d8ff621fd31efe58ad1dce6bef6403a34002493837577136c508f",
+      "bytes": 1569553
+    }
+  },
+  "source": null,
+  "native_roundtrip": true,
+  "actions_url": "https://github.com/koda24-cell/kotama-no-bouken/actions/runs/46449199306",
+  "approval": "pending"
+}

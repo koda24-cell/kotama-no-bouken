@@ -1,0 +1,14 @@
+transfer/previous.zip: OK
+assets/characters/イラスト131.png: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628221
+Engine version: 1.4.6
+Scanned directories: 0
+Scanned files: 2
+Infected files: 0
+Data scanned: 24.39 MB
+Data read: 11.45 MB (ratio 2.13:1)
+Time: 14.399 sec (0 m 14 s)
+Start Date: 2026:11:30 15:21:59
+End Date:   2026:11:30 15:22:13

@@ -1,0 +1,1 @@
+ghcr.io/koda24-cell/illustration-ai-studio-cpu@sha256:c1f54d7d6d0c1396b6eb099da35b9b98ead5f8998205dd54e28e843ec90c7840

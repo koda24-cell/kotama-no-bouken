@@ -1,0 +1,127 @@
+{
+  "review_status": "NOT_APPROVED",
+  "run_id": "46449199306",
+  "source_commit": "c91d93d6424108aefd93e4f828f668226f276385",
+  "files": {
+    "extracted-scan.txt": {
+      "sha256": "f5384bbfe412f9fed96745ecddfcffe6e74ad21b32c932fa06bab3d391d3d177",
+      "bytes": 855
+    },
+    "input-scan.txt": {
+      "sha256": "06efffb8c9e0c2cdaa26d68019e05614454dbe24b9068aa800ede7fc83a74bdb",
+      "bytes": 359
+    },
+    "layers.json": {
+      "sha256": "73277102b1462f6d6c685d4558b9a0463c4196a51a84b047e13e274fa5a1dce1",
+      "bytes": 1460
+    },
+    "mage.ora": {
+      "sha256": "6761fbdfb8742077404ba361e6534321201015992a537aeb43e8a15275341859",
+      "bytes": 1420486
+    },
+    "native/after.png": {
+      "sha256": "4676396c4dbd3c41ec37566dc42b0f039c6571b4c7c4cc67e2d9c4df50c037c6",
+      "bytes": 252717
+    },
+    "native/before.png": {
+      "sha256": "4676396c4dbd3c41ec37566dc42b0f039c6571b4c7c4cc67e2d9c4df50c037c6",
+      "bytes": 252717
+    },
+    "native/edit-test.pcraft": {
+      "sha256": "8cf4a243155d8ff621fd31efe58ad1dce6bef6403a34002493837577136c508f",
+      "bytes": 1569553
+    },
+    "native/edit-test.png": {
+      "sha256": "eaecac347674f98911abdd30e78a542b0b759ed744300931966e92ab203a33cc",
+      "bytes": 253232
+    },
+    "native/format-psb.png": {
+      "sha256": "4676396c4dbd3c41ec37566dc42b0f039c6571b4c7c4cc67e2d9c4df50c037c6",
+      "bytes": 252717
+    },
+    "native/format-psd.png": {
+      "sha256": "4676396c4dbd3c41ec37566dc42b0f039c6571b4c7c4cc67e2d9c4df50c037c6",
+      "bytes": 252717
+    },
+    "native/job.sha256": {
+      "sha256": "e4b5d91467e7a2b827a127998899a926c0e6a32b81fae921d8e2556c50f5c777",
+      "bytes": 65
+    },
+    "native/mage.pcraft": {
+      "sha256": "5eed95e8d4cb8d27aa7d2b53d6bee3bd7e51c395fbfd76574c2a0cbbccd35729",
+      "bytes": 1562821
+    },
+    "native/mage.psb": {
+      "sha256": "e35b6d0d9bbd82fbcabd9c4c983439a2fc6f13a7af032517cbc3aaaf4056ea48",
+      "bytes": 2249834
+    },
+    "native/mage.psd": {
+      "sha256": "4a0e8410d1851c9e6fc0dc20683e99f28e2154ecd661c144156b38f04b66247f",
+      "bytes": 2217922
+    },
+    "native/mcp.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "native/operations.json": {
+      "sha256": "6debc1cf8f036c3a2204ec7919359d968e8dd71e2092814f6d00122e3190c8d2",
+      "bytes": 24587
+    },
+    "native/reopened.png": {
+      "sha256": "4676396c4dbd3c41ec37566dc42b0f039c6571b4c7c4cc67e2d9c4df50c037c6",
+      "bytes": 252717
+    },
+    "native/tools.json": {
+      "sha256": "4a080158bf660f111ec90824a0950f51f72b0c5d9db9fbe85029c8cfdf9efc1e",
+      "bytes": 45396
+    },
+    "native/verification.json": {
+      "sha256": "b58110d5a5c7e7770c71cbae8b998b9e8c8c4115be624912c477b9d60e6bbef3",
+      "bytes": 2804
+    },
+    "native-layers.json": {
+      "sha256": "8bbd4ecaf5d4b3caed160e4f96437eb01d79424824621f19f51d51f5fed2a366",
+      "bytes": 16284
+    },
+    "ora-reconstruction.json": {
+      "sha256": "965fbfbed4b5b7b095b840f9aa6011e914f65fb3ce3cbd689d34f7023618fd6a",
+      "bytes": 159
+    },
+    "ora-scan.txt": {
+      "sha256": "82fe431bff145b20c3e59b45e49aa8a4ed648c16388469c59f61d45b3d44aa06",
+      "bytes": 679
+    },
+    "original.png": {
+      "sha256": "72951500683f06d83da90f2a4d4406c0bab9566c673633f93364e5397d4e279c",
+      "bytes": 289832
+    },
+    "output-scan.txt": {
+      "sha256": "bc87cb9dee106b3f0ae87d8f7dd7dc8549519f90b25e4a1ac7791a52776689c1",
+      "bytes": 1100
+    },
+    "provenance.json": {
+      "sha256": "e72b8d500d38eb3c6acc5e87c49c7b849016accd222877864255add4f2061d9f",
+      "bytes": 356
+    },
+    "roundtrip-comparison.json": {
+      "sha256": "2b7e8e822abdf978e2b5ec5adf03057f6036260056793abd015f82efd7a19b91",
+      "bytes": 1092
+    },
+    "runtime-scan.json": {
+      "sha256": "c28a5f27518e8b403035a1ec0d88c819727f48565c59d03d1c27e7d87f678c8f",
+      "bytes": 1662
+    },
+    "runtime.txt": {
+      "sha256": "84d9377dd43fdb1e1ba97eb715df328b7bda70ec2db11d111289479147a6b382",
+      "bytes": 119
+    },
+    "scanner.txt": {
+      "sha256": "39234481ff25bc06deb7b5d487288e2a9780bce2dfc0a7f1cfde6ef9c403dc2c",
+      "bytes": 44
+    },
+    "verification.json": {
+      "sha256": "08580b61fc25578064b81a0b7c91314a3689dd57df9aa3e2dbc20a980438a5b5",
+      "bytes": 1517
+    }
+  }
+}

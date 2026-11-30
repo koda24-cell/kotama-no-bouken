@@ -1,0 +1,65 @@
+{
+  "url": "https://github.com/storytold/photocraft/releases/download/v0.23.1/photocraft-0.23.1-linux-x86_64.tar.gz",
+  "scans": [
+    {
+      "scanner": "clamscan",
+      "scanner_version": "ClamAV 1.4.6/28194/Wed Nov 25 06:26:59 2026",
+      "db_age_hours": 58.6,
+      "options": [
+        "--max-filesize=4000M",
+        "--max-scansize=4000M",
+        "--alert-exceeds-max=yes"
+      ],
+      "exit_codes": [
+        0
+      ],
+      "exit_code": 0,
+      "detections": [],
+      "detection_count": 0,
+      "methods": [
+        {
+          "path": "/tmp/tmp38zvw1i_/photocraft-0.23.1-linux-x86_64.tar.gz",
+          "method": "whole"
+        }
+      ],
+      "scanned_at": "2026-11-27T17:01:53+00:00",
+      "targets": [
+        {
+          "path": "/tmp/tmp38zvw1i_/photocraft-0.23.1-linux-x86_64.tar.gz",
+          "sha256": "4383aef67a07cc370ad250a6ed60015205d3e6c463faf3ff4b0f67b8178ccfc8"
+        }
+      ],
+      "status": "SAFETY_CHECK_OK"
+    },
+    {
+      "scanner": "clamscan",
+      "scanner_version": "ClamAV 1.4.6/28194/Wed Nov 25 06:26:59 2026",
+      "db_age_hours": 58.6,
+      "options": [
+        "--max-filesize=4000M",
+        "--max-scansize=4000M",
+        "--alert-exceeds-max=yes"
+      ],
+      "exit_codes": [
+        0
+      ],
+      "exit_code": 0,
+      "detections": [],
+      "detection_count": 0,
+      "methods": [
+        {
+          "path": "/runtime/photocraft",
+          "method": "whole"
+        }
+      ],
+      "scanned_at": "2026-11-27T17:02:13+00:00",
+      "targets": [
+        {
+          "path": "/runtime/photocraft",
+          "sha256": null
+        }
+      ],
+      "status": "SAFETY_CHECK_OK"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "status": "TECHNICAL_PASS",
+  "approval": "NOT_APPROVED",
+  "comparison": {
+    "before.png": {
+      "extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "equal": true
+    },
+    "after.png": {
+      "extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "equal": true
+    },
+    "reopened.png": {
+      "extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "equal": true
+    },
+    "format-psd.png": {
+      "extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "equal": true
+    },
+    "format-psb.png": {
+      "extrema": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "equal": true
+    }
+  },
+  "note": "Original and visible-region ORA only. Hidden anatomy, native mask fidelity and artistic animation quality not approved."
+}

@@ -1,0 +1,27 @@
+unpacked/mage-review/raised_hand.png: OK
+unpacked/mage-review/base.png: OK
+unpacked/mage-review/metadata.json: OK
+unpacked/mage-review/hair_right.png: OK
+unpacked/mage-review/hair_left.png: OK
+unpacked/mage-review/sleeve.png: OK
+unpacked/mage-review/manifest.json: OK
+unpacked/mage-review/mage-input-scan.txt: OK
+unpacked/mage-review/mage.ora: OK
+unpacked/mage-review/sample.png: OK
+unpacked/mage-review/sheet.png: OK
+unpacked/mage-review/mage-output-scan.txt: OK
+unpacked/mage-review/cast.png: OK
+unpacked/mage-input-scan.txt: OK
+unpacked/mage-output-scan.txt: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628221
+Engine version: 1.4.6
+Scanned directories: 2
+Scanned files: 15
+Infected files: 0
+Data scanned: 12.20 MB
+Data read: 11.24 MB (ratio 1.09:1)
+Time: 8.083 sec (0 m 8 s)
+Start Date: 2026:11:30 15:22:14
+End Date:   2026:11:30 15:22:22
