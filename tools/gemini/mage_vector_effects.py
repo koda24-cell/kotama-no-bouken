@@ -1,5 +1,5 @@
 """VectorCraft MCP job builder and independent elemental effect render."""
-import hashlib, json, math, sys
+import hashlib, io, json, math, struct, sys, zlib
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
@@ -50,6 +50,30 @@ def build(kind,p):
     op("inspect_document",{})
     op("export",{"path":"reopened.png"})
     write(p,{"engine":"vectorcraft","public_test_fixture":True,"expected":["effects.vectorcraft","after.svg","after.png","reopened.png"],"operations":ops})
+def full_frame_apng(path,frames,durations):
+    """Use full-canvas SOURCE frames, including a genuinely transparent last frame."""
+    def chunk(kind,data):
+        return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
+    def png_parts(im):
+        buf=io.BytesIO();im.save(buf,format="PNG")
+        data=buf.getvalue();pos=8;parts=[]
+        while pos<len(data):
+            n=struct.unpack_from(">I",data,pos)[0]
+            parts.append((data[pos+4:pos+8],data[pos+8:pos+8+n]));pos+=12+n
+        return parts
+    seq=0;w,h=frames[0].size
+    with path.open("wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n")
+        f.write(chunk(b"IHDR",png_parts(frames[0])[0][1]))
+        f.write(chunk(b"acTL",struct.pack(">II",len(frames),0)))
+        for i,(im,delay) in enumerate(zip(frames,durations)):
+            f.write(chunk(b"fcTL",struct.pack(">IIIIIHHBB",seq,w,h,0,0,delay,1000,0,0)));seq+=1
+            for kind,data in png_parts(im):
+                if kind!=b"IDAT":continue
+                if i==0:f.write(chunk(b"IDAT",data))
+                else:f.write(chunk(b"fdAT",struct.pack(">I",seq)+data));seq+=1
+        f.write(chunk(b"IEND",b""))
+
 def render(kind,native,out):
     out.mkdir(parents=True,exist_ok=False)
     src=Image.open(native/"after.png").convert("RGBA");src.load()
@@ -95,12 +119,20 @@ def render(kind,native,out):
         if i in (0,47):layer=Image.new("RGBA",layer.size)
         frames.append(layer);timing.append({"frame":i,"strength":strength,"flash":flash if 0<i<47 else 0,"rotation":rot})
     durations=[42,42,41]*16
-    frames[0].save(out/"effect.png",save_all=True,append_images=frames[1:],duration=durations,loop=0,disposal=1,blend=0)
+    full_frame_apng(out/"effect.png",frames,durations)
     with Image.open(out/"effect.png") as ap:
-        assert ap.n_frames>=30
-        for i in range(ap.n_frames):ap.seek(i);ap.load()
+        assert ap.n_frames==48
+        total=0
+        for i in range(ap.n_frames):
+            ap.seek(i);ap.load()
+            assert ap.convert("RGBA").tobytes()==frames[i].tobytes(),f"APNG frame mismatch {i}"
+            total+=ap.info["duration"]
+        assert abs(total-2000)<1
         assert ap.convert("RGBA").getchannel("A").getextrema()[1]==0
         ap.seek(0);assert ap.convert("RGBA").getchannel("A").getextrema()[1]==0
+    sheet=Image.new("RGBA",(SIZE*8,SIZE*6))
+    for i,im in enumerate(frames):sheet.paste(im,((i%8)*SIZE,(i//8)*SIZE))
+    sheet.save(out/"sheet.png")
     frames[28].save(out/"sample.png")
     preview=[]
     for f in frames[::2]:
