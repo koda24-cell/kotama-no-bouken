@@ -2,6 +2,19 @@
 
 This file is an entry point for ChatGPT, Claude and other AI development sessions.
 
+## MUST — 作業開始前の必須確認・制作者の直接保存（2026-11-30 ユーザー指示）
+
+全AI（GPT / Claude / Gemini / Codex）、全チャット・Work・Actions経由の作業に適用する。以下の MUST / MUST NOT は任意の推奨事項ではない。既存の安全・公開範囲・承認規定を維持する。
+
+1. **MUST — 作業開始前に最新の `development` と対象リポジトリの `AGENTS.md` を冒頭から末尾まで全文確認する。** 必須の参照資料と対象ブランチ・PR・既存の実装・運用も確認する。取得結果の省略・切断がある場合は範囲を分けて残りを読み、全文確認が完了するまで変更・制作・転送を開始してはならない。前回の会話や要約だけで代用してはならない。
+2. **MUST — 制作者自身が、原本を持つ制作セッション・実行環境から、制作コード・実データ・確認画像・台帳を許可されたGitHub保存先へ直接保存する。** 制作途中も検査済みの区切りごとにコミットし、保存先・ブランチ・コミットSHA・欠損有無を実際に確認する。未公開素材は非公開の許可済み保存先に限る。保存と正式採用は別であり、承認規定を維持する。
+3. **MUST — 引き継ぎはGitHub上の保存済み実データと固定コミットを基準とする。** Claude制作物はClaudeが直接保存し、GPTは保存済みデータの確認・品質検証・必要なゲーム統合を担当する。GPTやGemini等が制作した場合も同じ制作者責任を適用する。各AIの実際のツール能力の範囲で行う。
+4. **MUST NOT — 通常の制作フローで別AIや別チャットに原本の再転送を肩代わりさせたり、ユーザーにZIPのダウンロード・再添付を繰り返させたりしてはならない。** 原本の消失・権限不足などで直接保存できない場合に限り、原因と安全な復旧経路を確認し、必要最小限の例外対応を行う。保存済みファイルは保持し、原本未取得のファイルを捏造しない。
+5. **MUST — 保存先や実行権限を制作前に確認し、保存未完了のまま完了報告しない。** 既存の仕組みを優先し、不要な転送・新規システム構築・重複処理を避ける。確認不能な工程は未確認と明記する。
+
+以下の既存規定も引き続き適用する。特に「制作者による成果物の直接保存・開発確認サイトへの反映」を省略してはならない。
+
+
 ## Shared Blender 5.3 default for all current and future 3D work (2026-11-20)
 
 - **Default**: Use the proven GitHub Actions Blender **5.3.0 + ClamAV** pinned Docker environment for all new 3D model/render tasks, regardless of ChatGPT normal/Work or AI assistant. Do not claim any particular chat has Blender MCP or direct workflow dispatch permissions.
