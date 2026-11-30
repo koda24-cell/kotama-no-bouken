@@ -122,11 +122,15 @@ def main(mode,motion_path,out):
     durations=[42,42,41]*16
     frames[0].save(out/"cast.png",save_all=True,append_images=frames[1:],duration=durations,loop=0,disposal=1,blend=0)
     with Image.open(out/"cast.png") as im:
-        assert im.n_frames==N
-        for i in range(N):im.seek(i);im.load()
+        assert 12<=im.n_frames<=N
+        apng_frames=im.n_frames; apng_duration=0
+        for i in range(im.n_frames):
+            im.seek(i);im.load();apng_duration+=im.info.get('duration',0)
+        assert abs(apng_duration-sum(durations))<2
     frames[0].save(out/"cast.webp",save_all=True,append_images=frames[1:],duration=durations,loop=0,lossless=True,method=4)
     with Image.open(out/"cast.webp") as im:
         assert im.n_frames>=12
+        webp_frames=im.n_frames
         for i in range(im.n_frames):im.seek(i);im.load()
     sheet=Image.new("RGBA",(frames[0].width*8,frames[0].height*6))
     with zipfile.ZipFile(out/"frames.zip","w",compression=zipfile.ZIP_STORED) as z:
@@ -143,5 +147,5 @@ def main(mode,motion_path,out):
     gifs[0].save(out/"preview.gif",save_all=True,append_images=gifs[1:],duration=83,loop=0)
     write(out/"rig.json",{"body":{"parent":None},"parts":PARTS,"method":"single-source weighted inverse warp","selected_amplitude":amplitude})
     write(out/"keyframes.json",keys)
-    write(out/"metadata.json",{"source_sha256":SHA,"gemini_motion_source_sha256":digest(motion_path),"gemini_run":46387391387,"candidate":mode,"fps":FPS,"frames":N,"duration_ms":sum(durations),"review_status":"NOT_APPROVED","effects":"none; original illustrated light remains","hidden_anatomy":"not generated","author":"GPT with verified Gemini timing"})
+    write(out/"metadata.json",{"source_sha256":SHA,"gemini_motion_source_sha256":digest(motion_path),"gemini_run":46387391387,"candidate":mode,"fps":FPS,"frames":N,"duration_ms":sum(durations),"apng_encoded_frames":apng_frames,"webp_encoded_frames":webp_frames,"review_status":"NOT_APPROVED","effects":"none; original illustrated light remains","hidden_anatomy":"not generated","author":"GPT with verified Gemini timing"})
 if __name__=="__main__":main(sys.argv[1],Path(sys.argv[2]),Path(sys.argv[3]))
