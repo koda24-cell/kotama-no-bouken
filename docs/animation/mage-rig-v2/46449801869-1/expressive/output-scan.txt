@@ -1,0 +1,35 @@
+/evidence/result/raised_hand.png: OK
+/evidence/result/frames.zip: OK
+/evidence/result/contact.png: OK
+/evidence/result/keyframes.json: OK
+/evidence/result/base.png: OK
+/evidence/result/metadata.json: OK
+/evidence/result/hair_right.png: OK
+/evidence/result/hair_left.png: OK
+/evidence/result/rig.json: OK
+/evidence/result/forearm.png: OK
+/evidence/result/sleeve.png: OK
+/evidence/result/cast.webp: OK
+/evidence/result/ribbon.png: OK
+/evidence/result/quality.json: OK
+/evidence/result/layers.json: OK
+/evidence/result/mage.ora: OK
+/evidence/result/sheet.png: OK
+/evidence/result/preview.gif: OK
+/evidence/result/cast.png: OK
+/evidence/result/original.png: OK
+/evidence/gemini-motion-source.json: OK
+/evidence/scanner.txt: OK
+/evidence/input-scan.txt: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628221
+Engine version: 1.4.6
+Scanned directories: 2
+Scanned files: 23
+Infected files: 0
+Data scanned: 54.59 MB
+Data read: 39.64 MB (ratio 1.38:1)
+Time: 16.090 sec (0 m 16 s)
+Start Date: 2026:11:30 15:26:23
+End Date:   2026:11:30 15:26:39

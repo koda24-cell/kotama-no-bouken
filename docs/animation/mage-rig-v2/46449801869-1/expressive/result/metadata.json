@@ -1,0 +1,15 @@
+{
+  "source_sha256": "72951500683f06d83da90f2a4d4406c0bab9566c673633f93364e5397d4e279c",
+  "gemini_motion_source_sha256": "96e786155cff2c7e22bc2efe60d4fbc6f0ab1d52be9a5ef8c0b02e43e8fab1bf",
+  "gemini_run": 46387391387,
+  "candidate": "expressive",
+  "fps": 24,
+  "frames": 48,
+  "duration_ms": 2000,
+  "apng_encoded_frames": 48,
+  "webp_encoded_frames": 48,
+  "review_status": "NOT_APPROVED",
+  "effects": "none; original illustrated light remains",
+  "hidden_anatomy": "not generated",
+  "author": "GPT with verified Gemini timing"
+}
