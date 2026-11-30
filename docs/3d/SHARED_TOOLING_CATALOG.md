@@ -599,3 +599,10 @@
 - 6枚の自作Three.js PNGを先にゲームGitへ保存（固定画像コミット `deb952c28c6d0e597066d05f6ccd7b2e1ddca6cd`）、scene-review-indexへ後から登録。画像はソフトウェア描画の実ゲームで、参考Pinや概念画ではない。V2/B5の記録を保持。
 - [最終検査記録](F3_CITY_V3_REVIEW_20261127.md)、[設計](F3_CITY_V3_DESIGN_20261127.md)、[証拠JSON](../reviews/f3-city-v3-final/verification-summary.json)。独立進捗台帳へ個別22点110枚も制作者が直接登録（データコミットf47e661）。情報共有のみ。ゲームコード/正式素材をこのPRで昇格しない。
 - [実公開URL・新規ブラウザでHTTP200/起動/SHA一致/セーブ分離/例外0を確認済み](https://raw.githack.com/koda24-cell/kotama-no-bouken/3e4dc60dd611ba09f29b6d928f4f59a9174b4dfa/preview/f3-city-v3-playtest.html)。取得成功のモックなし。証明書例外は管理環境の検査ブラウザだけに限定。
+
+
+## CC0楽器サンプル収集（2026-11-30）
+- [Meta Open Sound](https://github.com/facebookincubator/Meta-open-sound)：楽器コレクションのピアノ・ナイロン弦ギター・スチール弦ギターはCC0。Oculus Audio PackはCC BY 4.0のためCC0収集対象外。
+- [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE)・[VCSL](https://github.com/sgossner/VCSL)：CC0オーケストラ・民族楽器サンプル。原本・ライセンス・ハッシュ・安全検査結果を制作専用ライブラリに分離保存する方針。
+- [FreePats Upright Piano KW](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html)：CC0、ステレオ、2段階の強弱。Salamander Grand PianoはCC BY 3.0なのでCC0とは区別する。
+- 配布元のライセンスと候補情報を確認済み。実際の音源取得・マルウェア検査・演奏・ゲームへの採用は未確認。ゲーム本体に楽器原本は追加しない。
