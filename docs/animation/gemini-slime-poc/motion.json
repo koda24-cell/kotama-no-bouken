@@ -1,0 +1,126 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "fps": 14,
+  "width": 128,
+  "height": 128,
+  "ground_y": 106,
+  "frame_count": 16,
+  "loop": false,
+  "direction": "right",
+  "source": "synthetic original test sprite, no game art submitted",
+  "review_status": "NOT_APPROVED",
+  "frames": [
+    {
+      "x": 0,
+      "lift": 0,
+      "sx": 1,
+      "sy": 1,
+      "flash": 0
+    },
+    {
+      "x": 0,
+      "lift": 0,
+      "sx": 1.2,
+      "sy": 0.7,
+      "flash": 0
+    },
+    {
+      "x": 0,
+      "lift": 2,
+      "sx": 1.4,
+      "sy": 0.6,
+      "flash": 0
+    },
+    {
+      "x": 2,
+      "lift": 8,
+      "sx": 0.8,
+      "sy": 1.2,
+      "flash": 0
+    },
+    {
+      "x": 5,
+      "lift": 16,
+      "sx": 0.7,
+      "sy": 1.4,
+      "flash": 0
+    },
+    {
+      "x": 8,
+      "lift": 24,
+      "sx": 0.7,
+      "sy": 1.5,
+      "flash": 0
+    },
+    {
+      "x": 12,
+      "lift": 28,
+      "sx": 0.7,
+      "sy": 1.5,
+      "flash": 0
+    },
+    {
+      "x": 16,
+      "lift": 30,
+      "sx": 0.8,
+      "sy": 1.3,
+      "flash": 1
+    },
+    {
+      "x": 20,
+      "lift": 32,
+      "sx": 1,
+      "sy": 1,
+      "flash": 1
+    },
+    {
+      "x": 22,
+      "lift": 28,
+      "sx": 1.2,
+      "sy": 0.8,
+      "flash": 0
+    },
+    {
+      "x": 24,
+      "lift": 20,
+      "sx": 1.4,
+      "sy": 0.6,
+      "flash": 0
+    },
+    {
+      "x": 20,
+      "lift": 8,
+      "sx": 1.2,
+      "sy": 0.8,
+      "flash": 0
+    },
+    {
+      "x": 16,
+      "lift": 0,
+      "sx": 1.4,
+      "sy": 0.6,
+      "flash": 0
+    },
+    {
+      "x": 10,
+      "lift": 0,
+      "sx": 1.2,
+      "sy": 0.8,
+      "flash": 0
+    },
+    {
+      "x": 5,
+      "lift": 0,
+      "sx": 1.1,
+      "sy": 0.9,
+      "flash": 0
+    },
+    {
+      "x": 0,
+      "lift": 0,
+      "sx": 1,
+      "sy": 1,
+      "flash": 0
+    }
+  ]
+}
