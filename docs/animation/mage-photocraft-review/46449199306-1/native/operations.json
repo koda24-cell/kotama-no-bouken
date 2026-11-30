@@ -1,0 +1,481 @@
+[
+  {
+    "operation": {
+      "name": "doc_open",
+      "arguments": {
+        "path": "/inputs/mage.ora"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"height\":663,\"index\":0,\"layers\":5,\"name\":\"mage.ora\",\"warnings\":[],\"width\":595}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_inspect",
+      "arguments": {}
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"activeLayer\":1,\"canRedo\":false,\"canUndo\":false,\"channels\":{\"alpha\":[],\"colors\":[{\"name\":\"Red\",\"visible\":true},{\"name\":\"Green\",\"visible\":true},{\"name\":\"Blue\",\"visible\":true}],\"composite\":\"RGB\",\"compositeVisible\":true,\"layerMaskView\":null,\"quickMask\":null,\"selectedColors\":null,\"target\":{\"kind\":\"composite\"}},\"depth\":8,\"hasSelection\":false,\"height\":663,\"history\":[\"Open\"],\"historySource\":{\"label\":\"Open\",\"state\":0},\"isolatedLayers\":[],\"lastAppliedComp\":null,\"layerComps\":[],\"layerMaskView\":null,\"layers\":[{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":1,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"hair_left\",\"opacity\":1.0,\"selected\":true,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":2,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"hair_right\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":3,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"raised_hand\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":4,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"sleeve\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":5,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"base\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true}],\"measurement\":{\"count\":0,\"countGroups\":0,\"ruler\":null,\"scale\":\"1 pixels = 1.0000 pixels\"},\"mode\":\"Rgb\",\"name\":\"mage.ora\",\"notes\":[],\"path\":null,\"quickMask\":false,\"resolution\":72.0,\"revision\":1,\"selectedLayers\":[1],\"selectionBounds\":null,\"snapshots\":[{\"id\":0,\"name\":\"mage.ora\"}],\"symmetry\":null,\"timeline\":null,\"variables\":null,\"width\":595}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_export",
+      "arguments": {
+        "path": "before.png"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"path\":\"before.png\",\"warnings\":[\"5 layer(s) flattened; layers, masks and blend modes are not kept\"]}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_save",
+      "arguments": {
+        "path": "mage.pcraft"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"path\":\"mage.pcraft\",\"warnings\":[]}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_open",
+      "arguments": {
+        "path": "mage.pcraft"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"height\":663,\"index\":1,\"layers\":5,\"name\":\"mage.pcraft\",\"warnings\":[],\"width\":595}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_inspect",
+      "arguments": {}
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"activeLayer\":1,\"canRedo\":false,\"canUndo\":false,\"channels\":{\"alpha\":[],\"colors\":[{\"name\":\"Red\",\"visible\":true},{\"name\":\"Green\",\"visible\":true},{\"name\":\"Blue\",\"visible\":true}],\"composite\":\"RGB\",\"compositeVisible\":true,\"layerMaskView\":null,\"quickMask\":null,\"selectedColors\":null,\"target\":{\"kind\":\"composite\"}},\"depth\":8,\"hasSelection\":false,\"height\":663,\"history\":[\"Open\"],\"historySource\":{\"label\":\"Open\",\"state\":0},\"isolatedLayers\":[],\"lastAppliedComp\":null,\"layerComps\":[],\"layerMaskView\":null,\"layers\":[{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":1,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"hair_left\",\"opacity\":1.0,\"selected\":true,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":2,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"hair_right\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":3,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"raised_hand\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":4,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"sleeve\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":5,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"base\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true}],\"measurement\":{\"count\":0,\"countGroups\":0,\"ruler\":null,\"scale\":\"1 pixels = 1.0000 pixels\"},\"mode\":\"Rgb\",\"name\":\"mage.pcraft\",\"notes\":[],\"path\":\"mage.pcraft\",\"quickMask\":false,\"resolution\":72.0,\"revision\":1,\"selectedLayers\":[1],\"selectionBounds\":null,\"snapshots\":[{\"id\":0,\"name\":\"mage.pcraft\"}],\"symmetry\":null,\"timeline\":null,\"variables\":null,\"width\":595}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_export",
+      "arguments": {
+        "path": "after.png"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"path\":\"after.png\",\"warnings\":[\"5 layer(s) flattened; layers, masks and blend modes are not kept\"]}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_open",
+      "arguments": {
+        "path": "mage.pcraft"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"height\":663,\"index\":2,\"layers\":5,\"name\":\"mage.pcraft\",\"warnings\":[],\"width\":595}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_inspect",
+      "arguments": {}
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"activeLayer\":1,\"canRedo\":false,\"canUndo\":false,\"channels\":{\"alpha\":[],\"colors\":[{\"name\":\"Red\",\"visible\":true},{\"name\":\"Green\",\"visible\":true},{\"name\":\"Blue\",\"visible\":true}],\"composite\":\"RGB\",\"compositeVisible\":true,\"layerMaskView\":null,\"quickMask\":null,\"selectedColors\":null,\"target\":{\"kind\":\"composite\"}},\"depth\":8,\"hasSelection\":false,\"height\":663,\"history\":[\"Open\"],\"historySource\":{\"label\":\"Open\",\"state\":0},\"isolatedLayers\":[],\"lastAppliedComp\":null,\"layerComps\":[],\"layerMaskView\":null,\"layers\":[{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":1,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"hair_left\",\"opacity\":1.0,\"selected\":true,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":2,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"hair_right\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":3,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"raised_hand\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":4,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"sleeve\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":5,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"base\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true}],\"measurement\":{\"count\":0,\"countGroups\":0,\"ruler\":null,\"scale\":\"1 pixels = 1.0000 pixels\"},\"mode\":\"Rgb\",\"name\":\"mage.pcraft\",\"notes\":[],\"path\":\"mage.pcraft\",\"quickMask\":false,\"resolution\":72.0,\"revision\":1,\"selectedLayers\":[1],\"selectionBounds\":null,\"snapshots\":[{\"id\":0,\"name\":\"mage.pcraft\"}],\"symmetry\":null,\"timeline\":null,\"variables\":null,\"width\":595}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_export",
+      "arguments": {
+        "path": "reopened.png"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"path\":\"reopened.png\",\"warnings\":[\"5 layer(s) flattened; layers, masks and blend modes are not kept\"]}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_save",
+      "arguments": {
+        "path": "mage.psd"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"path\":\"mage.psd\",\"warnings\":[]}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_open",
+      "arguments": {
+        "path": "mage.psd"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"height\":663,\"index\":3,\"layers\":5,\"name\":\"mage.psd\",\"warnings\":[],\"width\":595}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_inspect",
+      "arguments": {}
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"activeLayer\":16,\"canRedo\":false,\"canUndo\":false,\"channels\":{\"alpha\":[],\"colors\":[{\"name\":\"Red\",\"visible\":true},{\"name\":\"Green\",\"visible\":true},{\"name\":\"Blue\",\"visible\":true}],\"composite\":\"RGB\",\"compositeVisible\":true,\"layerMaskView\":null,\"quickMask\":null,\"selectedColors\":null,\"target\":{\"kind\":\"composite\"}},\"depth\":8,\"hasSelection\":false,\"height\":663,\"history\":[\"Open\"],\"historySource\":{\"label\":\"Open\",\"state\":0},\"isolatedLayers\":[],\"lastAppliedComp\":null,\"layerComps\":[],\"layerMaskView\":null,\"layers\":[{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":16,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"hair_left\",\"opacity\":1.0,\"selected\":true,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":15,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"hair_right\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":14,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"raised_hand\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":13,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"sleeve\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":12,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"base\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true}],\"measurement\":{\"count\":0,\"countGroups\":0,\"ruler\":null,\"scale\":\"1 pixels = 1.0000 pixels\"},\"mode\":\"Rgb\",\"name\":\"mage.psd\",\"notes\":[],\"path\":\"mage.psd\",\"quickMask\":false,\"resolution\":72.0,\"revision\":1,\"selectedLayers\":[16],\"selectionBounds\":null,\"snapshots\":[{\"id\":0,\"name\":\"mage.psd\"}],\"symmetry\":null,\"timeline\":null,\"variables\":null,\"width\":595}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_export",
+      "arguments": {
+        "path": "format-psd.png"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"path\":\"format-psd.png\",\"warnings\":[\"5 layer(s) flattened; layers, masks and blend modes are not kept\"]}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_open",
+      "arguments": {
+        "path": "mage.pcraft"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"height\":663,\"index\":4,\"layers\":5,\"name\":\"mage.pcraft\",\"warnings\":[],\"width\":595}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_save",
+      "arguments": {
+        "path": "mage.psb"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"path\":\"mage.psb\",\"warnings\":[]}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_open",
+      "arguments": {
+        "path": "mage.psb"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"height\":663,\"index\":5,\"layers\":5,\"name\":\"mage.psb\",\"warnings\":[],\"width\":595}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_inspect",
+      "arguments": {}
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"activeLayer\":24,\"canRedo\":false,\"canUndo\":false,\"channels\":{\"alpha\":[],\"colors\":[{\"name\":\"Red\",\"visible\":true},{\"name\":\"Green\",\"visible\":true},{\"name\":\"Blue\",\"visible\":true}],\"composite\":\"RGB\",\"compositeVisible\":true,\"layerMaskView\":null,\"quickMask\":null,\"selectedColors\":null,\"target\":{\"kind\":\"composite\"}},\"depth\":8,\"hasSelection\":false,\"height\":663,\"history\":[\"Open\"],\"historySource\":{\"label\":\"Open\",\"state\":0},\"isolatedLayers\":[],\"lastAppliedComp\":null,\"layerComps\":[],\"layerMaskView\":null,\"layers\":[{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":24,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"hair_left\",\"opacity\":1.0,\"selected\":true,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":23,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"hair_right\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":22,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"raised_hand\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":21,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"sleeve\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":20,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"base\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true}],\"measurement\":{\"count\":0,\"countGroups\":0,\"ruler\":null,\"scale\":\"1 pixels = 1.0000 pixels\"},\"mode\":\"Rgb\",\"name\":\"mage.psb\",\"notes\":[],\"path\":\"mage.psb\",\"quickMask\":false,\"resolution\":72.0,\"revision\":1,\"selectedLayers\":[24],\"selectionBounds\":null,\"snapshots\":[{\"id\":0,\"name\":\"mage.psb\"}],\"symmetry\":null,\"timeline\":null,\"variables\":null,\"width\":595}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_export",
+      "arguments": {
+        "path": "format-psb.png"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"path\":\"format-psb.png\",\"warnings\":[\"5 layer(s) flattened; layers, masks and blend modes are not kept\"]}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_open",
+      "arguments": {
+        "path": "mage.pcraft"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"height\":663,\"index\":6,\"layers\":5,\"name\":\"mage.pcraft\",\"warnings\":[],\"width\":595}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "command_run",
+      "arguments": {
+        "id": "layer.new.layer",
+        "params": {
+          "name": "ROUNDTRIP_TEST_ONLY"
+        }
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"layer\":27}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "command_run",
+      "arguments": {
+        "id": "select.all",
+        "params": {}
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "null"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "command_run",
+      "arguments": {
+        "id": "edit.fill",
+        "params": {
+          "color": "#f45928"
+        }
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"contents\":\"color\"}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "command_run",
+      "arguments": {
+        "id": "select.rect",
+        "params": {
+          "x": 16,
+          "y": 12,
+          "width": 32,
+          "height": 24,
+          "ellipse": true
+        }
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "null"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "command_run",
+      "arguments": {
+        "id": "layer.layerMask.revealSelection",
+        "params": {}
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "null"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_inspect",
+      "arguments": {}
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"activeLayer\":27,\"canRedo\":false,\"canUndo\":true,\"channels\":{\"alpha\":[],\"colors\":[{\"name\":\"Red\",\"visible\":true},{\"name\":\"Green\",\"visible\":true},{\"name\":\"Blue\",\"visible\":true}],\"composite\":\"RGB\",\"compositeVisible\":true,\"layerMaskView\":null,\"quickMask\":null,\"selectedColors\":null,\"target\":{\"kind\":\"composite\"}},\"depth\":8,\"hasSelection\":false,\"height\":663,\"history\":[\"Open\",\"New Layer\",\"Select All\",\"Fill\",\"Elliptical Marquee\",\"Add Layer Mask\"],\"historySource\":{\"label\":\"Open\",\"state\":0},\"isolatedLayers\":[],\"lastAppliedComp\":null,\"layerComps\":[],\"layerMaskView\":null,\"layers\":[{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":true,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":27,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"ROUNDTRIP_TEST_ONLY\",\"opacity\":1.0,\"selected\":true,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":1,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"hair_left\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":2,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"hair_right\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":3,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"raised_hand\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":4,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"sleeve\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true},{\"blend\":\"Normal\",\"bounds\":[0,0,595,663],\"clipped\":false,\"fill\":1.0,\"hasMask\":false,\"hasVectorMask\":false,\"hasXmp\":false,\"id\":5,\"kind\":\"Pixel\",\"labelColor\":\"none\",\"linkGroup\":null,\"name\":\"base\",\"opacity\":1.0,\"selected\":false,\"vectorMaskEnabled\":null,\"visible\":true}],\"measurement\":{\"count\":0,\"countGroups\":0,\"ruler\":null,\"scale\":\"1 pixels = 1.0000 pixels\"},\"mode\":\"Rgb\",\"name\":\"mage.pcraft\",\"notes\":[],\"path\":\"mage.pcraft\",\"quickMask\":false,\"resolution\":72.0,\"revision\":6,\"selectedLayers\":[27],\"selectionBounds\":null,\"snapshots\":[{\"id\":0,\"name\":\"mage.pcraft\"}],\"symmetry\":null,\"timeline\":null,\"variables\":null,\"width\":595}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_export",
+      "arguments": {
+        "path": "edit-test.png"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"path\":\"edit-test.png\",\"warnings\":[\"6 layer(s) flattened; layers, masks and blend modes are not kept\"]}"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "operation": {
+      "name": "doc_save",
+      "arguments": {
+        "path": "edit-test.pcraft"
+      }
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"path\":\"edit-test.pcraft\",\"warnings\":[]}"
+        }
+      ],
+      "isError": false
+    }
+  }
+]

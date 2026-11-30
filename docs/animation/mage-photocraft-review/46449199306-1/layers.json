@@ -1,0 +1,77 @@
+[
+  {
+    "name": "hair_left",
+    "source": "data/hair_left.png",
+    "x": 0,
+    "y": 0,
+    "opacity": 1.0,
+    "visibility": "visible",
+    "alpha_bbox": [
+      118,
+      272,
+      180,
+      524
+    ],
+    "sha256": "afe1c7bf75fded4918c190b474d684fa9fcdc1419077138970694a480822eca8"
+  },
+  {
+    "name": "hair_right",
+    "source": "data/hair_right.png",
+    "x": 0,
+    "y": 0,
+    "opacity": 1.0,
+    "visibility": "visible",
+    "alpha_bbox": [
+      303,
+      270,
+      364,
+      517
+    ],
+    "sha256": "01d1f8a75c06268303f3d42726c4a63a07d69623c8f9922775943eabd190290a"
+  },
+  {
+    "name": "raised_hand",
+    "source": "data/raised_hand.png",
+    "x": 0,
+    "y": 0,
+    "opacity": 1.0,
+    "visibility": "visible",
+    "alpha_bbox": [
+      339,
+      146,
+      420,
+      346
+    ],
+    "sha256": "0400085107a49775e0fa81457ae789ade2080c7d91e38e473e4e6115f2be50f3"
+  },
+  {
+    "name": "sleeve",
+    "source": "data/sleeve.png",
+    "x": 0,
+    "y": 0,
+    "opacity": 1.0,
+    "visibility": "visible",
+    "alpha_bbox": [
+      478,
+      345,
+      577,
+      510
+    ],
+    "sha256": "82710ae2b83850cde1efa6c38e127ca210195dce2b2204d4da4a8375c233f790"
+  },
+  {
+    "name": "base",
+    "source": "data/base.png",
+    "x": 0,
+    "y": 0,
+    "opacity": 1.0,
+    "visibility": "visible",
+    "alpha_bbox": [
+      3,
+      21,
+      582,
+      659
+    ],
+    "sha256": "792ff7e9137f9db3d9236530b71a6e801c1f453adafd2fe0e3ceb748f728e4a0"
+  }
+]

@@ -1,0 +1,23 @@
+inputs/gemini-source.json: OK
+inputs/mage.ora: OK
+inputs/ora-expanded/mergedimage.png: OK
+inputs/ora-expanded/data/raised_hand.png: OK
+inputs/ora-expanded/data/base.png: OK
+inputs/ora-expanded/data/hair_right.png: OK
+inputs/ora-expanded/data/hair_left.png: OK
+inputs/ora-expanded/data/sleeve.png: OK
+inputs/ora-expanded/stack.xml: OK
+inputs/ora-expanded/mimetype: OK
+inputs/original.png: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628221
+Engine version: 1.4.6
+Scanned directories: 3
+Scanned files: 11
+Infected files: 0
+Data scanned: 3.14 MB
+Data read: 2.98 MB (ratio 1.06:1)
+Time: 7.571 sec (0 m 7 s)
+Start Date: 2026:11:30 15:22:22
+End Date:   2026:11:30 15:22:29
