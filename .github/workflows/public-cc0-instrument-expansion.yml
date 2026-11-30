@@ -1,0 +1,177 @@
+name: CC0 audio expansion and large-file transfer pilot
+on:
+  pull_request:
+    branches: [development]
+    paths: ['.github/workflows/public-cc0-instrument-expansion.yml']
+permissions:
+  contents: read
+concurrency:
+  group: public-cc0-instrument-banks
+  cancel-in-progress: false
+jobs:
+  bank:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/public-cc0-instrument-expansion-20261130'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        pack: [vsco-cello, vsco-harp, vsco-flute]
+    env:
+      PACK: ${{ matrix.pack }}
+    steps:
+      - name: Scanner and audio tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y clamav clamav-freshclam ffmpeg
+          sudo systemctl stop clamav-freshclam || true
+          sudo sed -i '/^[[:space:]]*NotifyClamd[[:space:]]/d' /etc/clamav/freshclam.conf
+          sudo freshclam
+          clamscan --version
+      - name: Verify public source bank, with bounded retries
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,re,subprocess,tempfile,time,urllib.request,urllib.parse,urllib.error
+          from concurrent.futures import ThreadPoolExecutor
+          pack=os.environ["PACK"]
+          meta=pack.startswith("meta-")
+          repo="facebookincubator/Meta-open-sound" if meta else "sgossner/VSCO-2-CE"
+          rev="514c926efecdb3c7812bf00eedf8e5c8d61dd681" if meta else "440300901dfe9275fd84e0b7763af1f8443ae62e"
+          root=""
+          prefix=root+"ogg/" if meta else root
+          license_path=root+"LICENSE" if meta else "LICENSE"
+          license_blob="0e259d42c996742e9e3cba14c677129b2c1b6311" if meta else "670154e3538863b2d9891fd5483160fbdfc89164"
+          counts={"meta-piano":352,"meta-nylon-guitar":348,"meta-steel-guitar":375}
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):
+                  raise RuntimeError("Unexpected redirect; authentication never forwarded")
+          opener=urllib.request.build_opener(NoRedirect())
+          def get(url,cap):
+              parsed=urllib.parse.urlsplit(url)
+              if parsed.scheme!="https" or parsed.hostname not in ("api.github.com","raw.githubusercontent.com"):
+                  raise ValueError("Unapproved download host")
+              api=parsed.hostname=="api.github.com"
+              headers={"User-Agent":"public-cc0-instrument-verification"}
+              if api:
+                  token=os.environ.get("GH_TOKEN")
+                  if not token: raise RuntimeError("Missing Actions token; do not fall back to anonymous API")
+                  headers.update({"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"})
+              for attempt in range(3):
+                  try:
+                      req=urllib.request.Request(url,headers=headers)
+                      with opener.open(req,timeout=45) as r:
+                          if api:
+                              print("API_QUOTA "+json.dumps({"authenticated":True,"remaining":r.headers.get("x-ratelimit-remaining"),"reset":r.headers.get("x-ratelimit-reset")}),flush=True)
+                          data=r.read(cap+1)
+                      if len(data)>cap: raise ValueError("size limit")
+                      return data
+                  except urllib.error.HTTPError as e:
+                      remaining=e.headers.get("x-ratelimit-remaining")
+                      reset=e.headers.get("x-ratelimit-reset")
+                      retry=e.headers.get("retry-after")
+                      body=e.read(4096).lower()
+                      limited=e.code==429 or (e.code==403 and (remaining=="0" or retry is not None or b"rate limit" in body or b"abuse" in body))
+                      if not limited and e.code not in (408,500,502,503,504): raise
+                      if attempt==2: raise
+                      delays=[60*2**attempt if limited else 3*2**attempt]
+                      if retry:
+                          try: delays.append(float(retry))
+                          except ValueError:
+                              from email.utils import parsedate_to_datetime
+                              delays.append(parsedate_to_datetime(retry).timestamp()-time.time())
+                      if limited and remaining=="0":
+                          if not reset: raise RuntimeError("Rate limited without reset time; defer")
+                          delays.append(float(reset)-time.time()+2)
+                      delay=max(delays)
+                      print("API_BACKOFF "+json.dumps({"status":e.code,"remaining":remaining,"reset":reset,"wait_seconds":round(delay),"attempt":attempt+1}),flush=True)
+                      if delay>600: raise RuntimeError("Rate limit exceeds bounded wait; defer until reset")
+                      time.sleep(delay)
+                  except (urllib.error.URLError,TimeoutError):
+                      if attempt==2: raise
+                      time.sleep(3*2**attempt)
+          def blob(d): return hashlib.sha1(b"blob "+str(len(d)).encode()+b"\0"+d).hexdigest()
+          tree=json.loads(get("https://api.github.com/repos/"+repo+"/git/trees/"+rev+"?recursive=1",24_000_000))
+          if tree.get("truncated"): raise ValueError("tree truncated")
+          # One authenticated tree request, reused for the entire bank. No per-file API calls.
+          all_files={x["path"]:x for x in tree["tree"] if x["type"]=="blob" and x["mode"]=="100644"}
+          def raw(path):
+              e=all_files[path]; n=e["size"]
+              if not 0<n<=48*1024*1024: raise ValueError("file size")
+              d=get("https://raw.githubusercontent.com/"+repo+"/"+rev+"/"+urllib.parse.quote(path,safe="/"),n)
+              if len(d)!=n or blob(d)!=e["sha"]: raise ValueError("blob mismatch")
+              return d
+          # Discover only the requested instrument by exact normalized directory words.
+          wanted={"vsco-cello":"cello","vsco-harp":"harp","vsco-flute":"flute"}[pack]
+          def selected(path):
+              parts=path.split("/")[:-1]
+              return path.lower().endswith(".wav") and any(wanted in re.findall(r"[a-z]+",part.lower()) for part in parts)
+          paths=sorted(p for p in all_files if selected(p))
+          print("INSTRUMENT_DIRS "+json.dumps(sorted(set("/".join(p.split("/")[:2]) for p in paths))),flush=True)
+          total=sum(all_files[p]["size"] for p in paths)
+          print("BANK_INVENTORY "+json.dumps({"pack":pack,"count":len(paths),"bytes":total}),flush=True)
+          if not paths or len(paths)>2000 or total>250_000_000 or (meta and len(paths)!=counts[pack]): raise ValueError("bank exceeds bounds or missing samples")
+          with tempfile.TemporaryDirectory() as td:
+              base=pathlib.Path(td)
+              lic=raw(license_path)
+              if blob(lic)!=license_blob or b"CC0 1.0 Universal" not in lic: raise ValueError("license")
+              (base/"LICENSE.txt").write_bytes(lic)
+              expected={}
+              if meta:
+                  sums=raw(root+"SHA256SUMS"); sfz=raw(root+pack+".sfz")
+                  (base/"UPSTREAM_SHA256SUMS").write_bytes(sums); (base/(pack+".sfz")).write_bytes(sfz)
+                  expected=dict((p,h) for h,p in (l.split("  ",1) for l in sums.decode().splitlines() if "  " in l))
+                  for p,d in [("LICENSE",lic),(pack+".sfz",sfz)]:
+                      if hashlib.sha256(d).hexdigest()!=expected.get(p): raise ValueError("metadata checksum")
+              def download(item):
+                  i,path=item; d=raw(path); h=hashlib.sha256(d).hexdigest()
+                  if meta and h!=expected.get(path[len(root):]): raise ValueError("sample checksum")
+                  f=base/(str(i)+pathlib.PurePosixPath(path).suffix.lower())
+                  f.write_bytes(d)
+                  return f,{"path":path,"bytes":len(d),"git_blob":blob(d),"sha256":h}
+              with ThreadPoolExecutor(max_workers=3) as ex:
+                  records=list(ex.map(download,enumerate(paths)))
+              result=subprocess.run(["clamscan","--recursive","--max-filesize=100M","--max-scansize=300M","--alert-exceeds-max=yes",td],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+              print(result.stdout,flush=True)
+              if result.returncode or re.search(r"^\s*(ERROR|WARNING):",result.stdout,re.M) or not re.search(r"Infected files:\s*0",result.stdout): raise ValueError("malware gate")
+              if meta:
+                  sfz_text=(base/(pack+".sfz")).read_text()
+                  if set(re.findall(r"\bsample=([^\s]+)",sfz_text))!={p[len(prefix):] for p in paths}: raise ValueError("SFZ inventory mismatch")
+              def decode(item):
+                  f,record=item
+                  subprocess.run(["ffmpeg","-v","error","-xerror","-threads","1","-i",str(f),"-f","null","-"],check=True,timeout=60)
+                  if hashlib.sha256(f.read_bytes()).hexdigest()!=record["sha256"]: raise ValueError("post-scan checksum")
+                  return record
+              with ThreadPoolExecutor(max_workers=2) as ex:
+                  verified=list(ex.map(decode,records))
+              for row in verified: print("VERIFIED_BANK_SAMPLE "+json.dumps(row,ensure_ascii=False),flush=True)
+              print("BANK_PASS "+json.dumps({"pack":pack,"repo":repo,"revision":rev,"count":len(verified),"bytes":total,"license":"CC0-1.0","scan_exit":0,"decode":True,"mapping_inventory":meta}),flush=True)
+          PY
+  transfer-pilot:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/public-cc0-instrument-expansion-20261130'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Transport one previously verified public CC0 WAV in bounded log chunks
+        run: |
+          python3 - <<'PY'
+          import base64,hashlib,urllib.request,urllib.parse,json
+          repo="sgossner/VSCO-2-CE"
+          rev="440300901dfe9275fd84e0b7763af1f8443ae62e"
+          path="Strings/Violin Section/susVib/VlnEns_susVib_F#3_v1.wav"
+          expected="8dc13d197373f0d1fe1b0744de57796800bde372906d3667398c55d473a383ea"
+          expected_blob="996ca7e6b1d9541d2f2fd7f53ba88294693893e7"
+          url="https://raw.githubusercontent.com/"+repo+"/"+rev+"/"+urllib.parse.quote(path,safe="/")
+          with urllib.request.urlopen(url,timeout=45) as response:
+              data=response.read(1585613)
+          assert len(data)==1585612 and hashlib.sha256(data).hexdigest()==expected
+          assert hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest()==expected_blob
+          # No private content, secrets, generated songs or other files in this public log.
+          encoded=base64.b64encode(data).decode("ascii")
+          chunks=[encoded[i:i+24000] for i in range(0,len(encoded),24000)]
+          print("TRANSFER_HEADER "+json.dumps({"bytes":len(data),"chunks":len(chunks),"sha256":expected,"git_blob":expected_blob,"path":path}),flush=True)
+          for i,part in enumerate(chunks): print("TRANSFER_CHUNK "+str(i)+" "+part,flush=True)
+          print("TRANSFER_END "+expected,flush=True)
+          PY
