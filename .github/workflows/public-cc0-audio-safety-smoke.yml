@@ -1,0 +1,81 @@
+name: Public CC0 audio source safety smoke
+on:
+  pull_request:
+    branches: [development]
+    paths: ['.github/workflows/public-cc0-audio-safety-smoke.yml']
+permissions:
+  contents: read
+jobs:
+  inspect-public-samples:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/public-cc0-audio-safety-smoke-20261130'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Install and refresh scanner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+          clamscan --version
+          command -v ffmpeg
+      - name: Download and verify pinned public CC0 sample pilot
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, urllib.request, urllib.parse, tempfile, subprocess, re
+          def get(url, limit):
+              req=urllib.request.Request(url,headers={"User-Agent":"public-cc0-audio-safety-test"})
+              with urllib.request.urlopen(req,timeout=45) as r:
+                  if urllib.parse.urlsplit(r.geturl()).hostname!=urllib.parse.urlsplit(url).hostname:
+                      raise RuntimeError("Unexpected redirect")
+                  d=r.read(limit+1)
+              if len(d)>limit: raise RuntimeError("Download limit")
+              return d
+          def blob(d):
+              return hashlib.sha1(b"blob "+str(len(d)).encode()+b"\0"+d).hexdigest()
+          def load(repo,rev,path,sha=None):
+              d=get("https://raw.githubusercontent.com/"+repo+"/"+rev+"/"+urllib.parse.quote(path,safe="/"),2_000_000)
+              if sha and blob(d)!=sha: raise RuntimeError("Git blob mismatch")
+              return d
+          meta="facebookincubator/Meta-open-sound"; mrev="514c926efecdb3c7812bf00eedf8e5c8d61dd681"
+          vs="sgossner/VSCO-2-CE"; vrev="440300901dfe9275fd84e0b7763af1f8443ae62e"
+          with tempfile.TemporaryDirectory() as td:
+              base=pathlib.Path(td)
+              mroot="systems/instruments/meta-piano/"
+              ml=load(meta,mrev,mroot+"LICENSE","0e259d42c996742e9e3cba14c677129b2c1b6311")
+              vl=load(vs,vrev,"LICENSE","670154e3538863b2d9891fd5483160fbdfc89164")
+              if b"CC0 1.0 Universal" not in ml or b"CC0 1.0 Universal" not in vl: raise RuntimeError("License mismatch")
+              (base/"meta-license.txt").write_bytes(ml); (base/"vsco-license.txt").write_bytes(vl)
+              sums=load(meta,mrev,mroot+"SHA256SUMS","584964dd30ac27897e4704f259ec5986b9b38d4d")
+              expected=dict((p,h) for h,p in (line.split("  ",1) for line in sums.decode().splitlines() if "  " in line))
+              records=[]
+              def add(repo,rev,path,sha=None,expected_sha256=None):
+                  d=load(repo,rev,path,sha)
+                  h=hashlib.sha256(d).hexdigest()
+                  if expected_sha256 and h!=expected_sha256: raise RuntimeError("Publisher checksum mismatch")
+                  f=base/(str(len(records))+pathlib.PurePosixPath(path).suffix.lower())
+                  f.write_bytes(d)
+                  records.append((f,{"repo":repo,"revision":rev,"path":path,"bytes":len(d),"git_blob":blob(d),"sha256":h}))
+              for v in range(1,5):
+                  rel=f"ogg/INSPiano_Vel{v:02d}_C4_01.ogg"
+                  add(meta,mrev,mroot+rel,expected_sha256=expected[rel])
+              tree=json.loads(get("https://api.github.com/repos/"+vs+"/git/trees/"+vrev+"?recursive=1",12_000_000))
+              if tree.get("truncated"): raise RuntimeError("Incomplete upstream tree")
+              for prefix in ("Strings/Solo Violin/","Strings/Violin Section/"):
+                  entries=[e for e in tree["tree"] if e["path"].startswith(prefix) and e["path"].lower().endswith(".wav") and e["type"]=="blob" and e["mode"]=="100644" and 10000<=e.get("size",0)<=900000]
+                  if not entries: raise RuntimeError("No bounded candidates in "+prefix)
+                  groups={}
+                  for e in entries:
+                      group=e["path"][len(prefix):].split("/")[0]
+                      if group not in groups or e["size"]<groups[group]["size"]: groups[group]=e
+                  for e in sorted(groups.values(),key=lambda x:x["path"])[:4]:
+                      add(vs,vrev,e["path"],sha=e["sha"])
+              scan=subprocess.run(["clamscan","--recursive","--max-filesize=100M","--max-scansize=300M","--alert-exceeds-max=yes",td],text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+              print(scan.stdout,flush=True)
+              if scan.returncode or re.search(r"^\s*(ERROR|WARNING):",scan.stdout,re.M): raise RuntimeError("Scan failed")
+              for f,meta_record in records:
+                  subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(f),"-f","null","-"],check=True,timeout=30)
+                  if hashlib.sha256(f.read_bytes()).hexdigest()!=meta_record["sha256"]: raise RuntimeError("Post-scan hash mismatch")
+                  print("VERIFIED_SAMPLE "+json.dumps(meta_record,ensure_ascii=False),flush=True)
+              print("PUBLIC_CC0_PILOT_PASS "+str(len(records)),flush=True)
+          PY
