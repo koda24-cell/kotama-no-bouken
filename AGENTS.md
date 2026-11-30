@@ -2,6 +2,19 @@
 
 This file is an entry point for ChatGPT, Claude and other AI development sessions.
 
+## MUST — 作業開始前の必須確認・制作者の直接保存（2026-11-30 ユーザー指示）
+
+全AI（GPT / Claude / Gemini / Codex）、全チャット・Work・Actions経由の作業に適用する。以下の MUST / MUST NOT は任意の推奨事項ではない。既存の安全・公開範囲・承認規定を維持する。
+
+1. **MUST — 作業開始前に最新の `development` と対象リポジトリの `AGENTS.md` を冒頭から末尾まで全文確認する。** 必須の参照資料と対象ブランチ・PR・既存の実装・運用も確認する。取得結果の省略・切断がある場合は範囲を分けて残りを読み、全文確認が完了するまで変更・制作・転送を開始してはならない。前回の会話や要約だけで代用してはならない。
+2. **MUST — 制作者自身が、原本を持つ制作セッション・実行環境から、制作コード・実データ・確認画像・台帳を許可されたGitHub保存先へ直接保存する。** 制作途中も検査済みの区切りごとにコミットし、保存先・ブランチ・コミットSHA・欠損有無を実際に確認する。未公開素材は非公開の許可済み保存先に限る。保存と正式採用は別であり、承認規定を維持する。
+3. **MUST — 引き継ぎはGitHub上の保存済み実データと固定コミットを基準とする。** Claude制作物はClaudeが直接保存し、GPTは保存済みデータの確認・品質検証・必要なゲーム統合を担当する。GPTやGemini等が制作した場合も同じ制作者責任を適用する。各AIの実際のツール能力の範囲で行う。
+4. **MUST NOT — 通常の制作フローで別AIや別チャットに原本の再転送を肩代わりさせたり、ユーザーにZIPのダウンロード・再添付を繰り返させたりしてはならない。** 原本の消失・権限不足などで直接保存できない場合に限り、原因と安全な復旧経路を確認し、必要最小限の例外対応を行う。保存済みファイルは保持し、原本未取得のファイルを捏造しない。
+5. **MUST — 保存先や実行権限を制作前に確認し、保存未完了のまま完了報告しない。** 既存の仕組みを優先し、不要な転送・新規システム構築・重複処理を避ける。確認不能な工程は未確認と明記する。
+
+以下の既存規定も引き続き適用する。特に「制作者による成果物の直接保存・開発確認サイトへの反映」を省略してはならない。
+
+
 ## Shared Blender 5.3 default for all current and future 3D work (2026-11-20)
 
 - **Default**: Use the proven GitHub Actions Blender **5.3.0 + ClamAV** pinned Docker environment for all new 3D model/render tasks, regardless of ChatGPT normal/Work or AI assistant. Do not claim any particular chat has Blender MCP or direct workflow dispatch permissions.
@@ -132,6 +145,7 @@ Build a separately versioned original rear cranium first, then own temporal/ear/
 - ユーザーに「確認サイトを更新して」と言われたら: (1) 指示された PR に `preview` ラベルを付ける（指示がなければ現状維持）、(2) development の最新コミットの上で `tools/cloudflare-preview/refresh-stamp.txt` に現在時刻を書いた1コミットを作り、`git push --force origin HEAD:refs/heads/preview/refresh`（同じSHAをそのまま push しても workflow は起動しないため。実行時は常に最新の development を使う。run 46015813140 で動作確認済み）、(3) workflow `Cloudflare private dev preview` の run を確認（gate-before / deploy / gate-after がすべて success）、(4) 含めた PR・除外した PR・run URL を報告。run 未確認で「更新した」と言わない。
 - **手動更新専用（2026-11-28 ユーザー方針）**: development や main への push・PR マージで確認サイトを更新しない。明示的な「確認サイトを更新して」の依頼時のみ `preview/refresh` の refresh-stamp を変更して配信。緊急停止は変数 `KOTAMA_GAME_PREVIEW_ENABLED` を `true` 以外に。通常の開発・素材制作 Actions は変更しない。
 - 配信ファイルは `tools/cloudflare-preview/build_runtime_bundle.py` が runtime の参照から選別する。新しい素材が表示されない場合は run の Artifact `bundle-report` の `missing_references` を確認し、選別ツールを直す（日本語・空白入りファイル名も対象）。
+- 未公開の試遊（現在: 第3層V4）は公開リポジトリに置かず、非公開 `koda24-cell/3d-asset-studio` のブランチ `kotama-private/f3-v4-20261130` の `kotama/f3-v4/`（MANIFEST.json で SHA256 照合）から、配信時だけ `PRIVATE_ASSETS_READ_TOKEN`（Contents: Read-only、期限 2026-12-30）で取り込む（`tools/cloudflare-preview/private_overlay.py`）。通常ゲーム・V3 は変えず、V4 は `/preview/f3-ruins-v4-playtest.html`（通常セーブ非接触）。公開ログ・bundle-report にはファイル名を出さない。取込失敗時は V4 なしで配信し Summary に SKIPPED と出る。
 - 詳細: `docs/CLOUDFLARE_ACCESS_SETUP.md`。
 
 
@@ -150,3 +164,7 @@ Build a separately versioned original rear cranium first, then own temporal/ear/
 - 第1層の旧素材への表示回帰は再発済みの重点不具合。承認済みの1F/2F V7装飾・照明、3F神域 closed_ruins_v4・水面V4を通常ゲーム（試遊フラグなし）で維持する。PR #865 と tools/f1-v6/verify-normal-v7.mjs の基準を参照。
 - field.js、field/field-3d-view.js、index.html、マップ、素材、配信選別の変更時は、1〜3Fの実ブラウザ回帰テスト、ハッシュ、旧版フォールバックなし、セーブ・報酬・階段保持を確認。マージ後の実際の配信バンドルでも確認し、コードの存在だけを反映完了としない。失敗時は未反映と明記し旧表示へ無断で戻さない。
 - 第3層（7〜9F）V3は承認前の独立試遊。パスワード付きCloudflareの /preview-info.html から /preview/f3-city-v3-playtest.html に案内し、通常ゲーム・セーブから隔離する。試遊用コード、カタログ、実行時GLB・画像を同じ認証付き配信に含める。通常ゲームへの正式採用、公開、main変更は別途承認が必要。RawGitHackは使用しない。
+
+## Gemini共同開発（2026-11-30）
+- Geminiも共同開発担当として扱う。作業前に [GEMINI_COLLABORATION.md](docs/GEMINI_COLLABORATION.md) と最新development・対象資料を確認する。
+- 画像認識・2Dモーション生成・Pillow出力・ActionsによるDraft PR作成は実証済み。汎用コード編集、全資料自動同期、別repoの直接操作は未検証。鍵・認証情報は共有しない。未承認素材を正式採用せず、mainへ自動マージしない。

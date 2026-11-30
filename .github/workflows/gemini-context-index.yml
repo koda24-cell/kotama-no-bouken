@@ -1,0 +1,44 @@
+name: Gemini context index check
+on:
+  pull_request:
+    branches: [development]
+    paths:
+      - 'tools/gemini/context_index.py'
+      - '.github/workflows/gemini-context-index.yml'
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  index:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Checkout development
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: development
+          path: development-source
+          persist-credentials: false
+      - name: Collect PR metadata only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr list --repo "$GITHUB_REPOSITORY" --base development --state all --limit 20 --json number,state,isDraft,headRefOid,baseRefName > "$RUNNER_TEMP/prs.json"
+      - name: Generate and validate metadata index
+        run: |
+          python3 tools/gemini/context_index.py --source development-source --prs "$RUNNER_TEMP/prs.json" --output "$RUNNER_TEMP/context-index.json"
+          python3 tools/gemini/context_index.py --source development-source --prs "$RUNNER_TEMP/prs.json" --output "$RUNNER_TEMP/context-repeat.json"
+          cmp "$RUNNER_TEMP/context-index.json" "$RUNNER_TEMP/context-repeat.json"
+          python3 -m json.tool "$RUNNER_TEMP/context-index.json" > /dev/null
+      - name: Save metadata-only index
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-development-context-index
+          path: ${{ runner.temp }}/context-index.json
+          retention-days: 7
+          if-no-files-found: error

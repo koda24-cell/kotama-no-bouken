@@ -61,6 +61,27 @@ jobs:
           git checkout -q --detach origin/development
           cp tools/cloudflare-preview/integrate_prs.py tools/cloudflare-preview/preview-sources.json "$RUNNER_TEMP/"
           python3 "$RUNNER_TEMP/integrate_prs.py" "$RUNNER_TEMP/preview-sources-report.json"
+      - name: Private overlay (unpublished playtest from private repository; names not logged)
+        env:
+          PRIVATE_TOKEN: ${{ secrets.PRIVATE_ASSETS_READ_TOKEN }}
+          OVERLAY_REPO: koda24-cell/3d-asset-studio
+          OVERLAY_BRANCH: kotama-private/f3-v4-20261130
+          OVERLAY_DIR: kotama/f3-v4
+        run: |
+          set -euo pipefail
+          state="$RUNNER_TEMP/overlay-state.json"; echo '{"ok":false,"copied":[]}' > "$state"
+          if [[ -z "${PRIVATE_TOKEN:-}" ]]; then echo "Private overlay: SKIPPED — PRIVATE_ASSETS_READ_TOKEN not set" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          auth="$(printf 'x-access-token:%s' "$PRIVATE_TOKEN" | base64 -w0)"; echo "::add-mask::$auth"
+          priv="$RUNNER_TEMP/private"
+          if git -c http.extraHeader="Authorization: Basic $auth" clone -q --depth 1 --filter=blob:none --no-checkout --branch "$OVERLAY_BRANCH" "https://github.com/$OVERLAY_REPO" "$priv" >/dev/null 2>&1 \
+             && git -C "$priv" config http.extraHeader "Authorization: Basic $auth" \
+             && git -C "$priv" sparse-checkout set --no-cone "/$OVERLAY_DIR/" >/dev/null 2>&1 \
+             && git -C "$priv" checkout -q >/dev/null 2>&1; then
+            python3 tools/cloudflare-preview/private_overlay.py apply . "$priv/$OVERLAY_DIR" "$state"
+          else
+            echo "Private overlay: SKIPPED — private repository could not be read with PRIVATE_ASSETS_READ_TOKEN" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          rm -rf "$priv"
       - name: Select runtime files (allowlist, size, LFS, internal-file exclusion)
         run: |
           set -euo pipefail
@@ -71,6 +92,8 @@ jobs:
           print(f"Bundle: {r['file_count']} files, {r['total_bytes']/1e6:.1f} MB, "
                 f"missing refs {len(r['missing_references'])}, external {len(r['external_urls'])}")
           PY
+      - name: Ship private overlay files (removed from the public bundle report)
+        run: python3 tools/cloudflare-preview/private_overlay.py finish . "$RUNNER_TEMP/site" "$RUNNER_TEMP/overlay-state.json" "$RUNNER_TEMP/bundle-report.json"
       - uses: actions/upload-artifact@v4
         with:
           name: bundle-report
