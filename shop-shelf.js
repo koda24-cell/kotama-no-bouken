@@ -17,7 +17,9 @@
     if(original)art.append(original.cloneNode(true));else{art.classList.add("shop-shelf-art-empty");art.textContent="◇";}
     // Future item illustrations use existing item ID, no guessed file requests.
     const image=window.KotamaShopArt?.items?.[key];
-    if(typeof image==="string"&&image.startsWith("./assets/")) {
+    const previewBase="https://koda24-cell.github.io/koda24-cell-illustration-ai-studio/runs/";
+    const validPreview=typeof image==="string"&&image.startsWith(previewBase)&&image.endsWith(".png")&&!image.includes("..");
+    if(typeof image==="string"&&(image.startsWith("./assets/")||validPreview)) {
       const img=document.createElement("img");img.alt="";img.loading="lazy";img.decoding="async";img.hidden=false;img.style.position="absolute";img.style.opacity="0";
       img.onload=()=>{if(img.parentNode!==art||!art.isConnected)return;img.style.position="";img.style.opacity="";art.replaceChildren(img);};img.onerror=()=>img.remove();art.append(img);img.src=image;
     }
