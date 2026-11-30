@@ -1,0 +1,14 @@
+{
+  "review_status": "NOT_APPROVED",
+  "files": {
+    "frames.zip": "5f6367982ff91985713bad3bd17af9a07cd8d2bc891ba04252b1061c1fc8616c",
+    "metadata.json": "18fcda5eef6cd3b5b237397ee9feaeb5fcde9d31cccb9328d21510aff4f72fd9",
+    "wheel-sha256.txt": "3056f2bd33c49186df84237f60d26b0997ace3d3f2459ca476cb821ad177976a",
+    "sheet.png": "1147010cb81b76683e5eaae2dba022083ce04ab8b476a99c100407a29600fc1b",
+    "scanner.txt": "fa906bc191b9545e567b3b5b896d0abeb61c8d4eccfd157108553760df60d706",
+    "output-scan.txt": "f17e1f203af26bbfb9f5522662b445eb5825e844a7527bfe4c01279ecf714f5b",
+    "sample.png": "8121ddb3a08054a57927e179907fa66f5cfdba15664bf82615dc9eae3ca9361a",
+    "cast.png": "2abe067aa1f72dae826c6cb04b3b4178d22586d788cf7d1f8340965834b2a54d",
+    "input-scan.txt": "cd518b4b4eaa7fae05f7c3c45770e926aaee55efd61c234428ab6e5bfc212b1a"
+  }
+}
