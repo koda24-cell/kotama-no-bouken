@@ -1,0 +1,72 @@
+[
+  {
+    "name": "hair_left",
+    "alpha_bbox": [
+      118,
+      250,
+      184,
+      527
+    ],
+    "sha256": "da3a653db01027358ce9cbbe899d0adae7632dc71e521c6754cd936dc88363c5"
+  },
+  {
+    "name": "hair_right",
+    "alpha_bbox": [
+      299,
+      254,
+      366,
+      525
+    ],
+    "sha256": "24f73faf4077979c7230f6d5ef557c0238d474fe525d1d877c6d05054468144d"
+  },
+  {
+    "name": "forearm",
+    "alpha_bbox": [
+      399,
+      314,
+      486,
+      400
+    ],
+    "sha256": "713183eecd7fc4d7ea10420255895aa63682a7cc29753c0209aeefa55e74b06c"
+  },
+  {
+    "name": "raised_hand",
+    "alpha_bbox": [
+      343,
+      146,
+      420,
+      345
+    ],
+    "sha256": "03b76211537f050e58463683bf6cb2039a653d111b03b5e9294f0e645b08fa9b"
+  },
+  {
+    "name": "sleeve",
+    "alpha_bbox": [
+      478,
+      345,
+      580,
+      514
+    ],
+    "sha256": "8d1c4841f6fc7209130ea934f6208a879b97cc38b93f1088d21f6d9195160b2e"
+  },
+  {
+    "name": "ribbon",
+    "alpha_bbox": [
+      205,
+      344,
+      286,
+      460
+    ],
+    "sha256": "e7e8d165fe6837070186324e56c9f2a85e6630426eaf935695bc5931ccf0a415"
+  },
+  {
+    "name": "base",
+    "alpha_bbox": [
+      3,
+      21,
+      582,
+      659
+    ],
+    "sha256": "370dd896af08b5bc70dd32a5f290f2f658a43c858d4c2b6507bfc43ff21960bf"
+  }
+]
