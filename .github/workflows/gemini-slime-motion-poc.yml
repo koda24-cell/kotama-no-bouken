@@ -22,14 +22,14 @@ jobs:
           from pathlib import Path
           model = 'gemini-3.1-flash-lite'
           prompt = """You are the 2D motion designer for a browser dungeon RPG. Design a readable, expressive small blue slime's jump attack: anticipation, squash, spring forward and upward, brief apex, impact, recoil, return to original position. No external art is supplied. Return JSON only with a frames array of exactly 16 entries. Each entry contains numeric x (horizontal offset -24 to 24 px), lift (0 to 32 px), sx (0.65 to 1.45), sy (0.55 to 1.55), and flash (0 to 1). Sprite is centered at x=64 with ground y=106; 128x128 canvas. First and last frames must be x=0,lift=0,sx=1,sy=1,flash=0. Include visibly distinct squash and airborne stretch. At least one lift >=20 and one sy <=0.75. Attack is one-shot; no permanent position change. 16 frames at 14 FPS. Do not output source code or markdown."""
-          req = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent', data=json.dumps({'contents':[{'parts':[{'text':prompt}]}],'generationConfig':{'responseMimeType':'application/json','maxOutputTokens':2500,'temperature':0.55}}).encode(), headers={'Content-Type':'application/json','x-goog-api-key':os.environ['GEMINI_API_KEY']})
+          req = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent', data=json.dumps({'contents':[{'parts':[{'text':prompt}]}],'generationConfig':{'responseMimeType':'application/json','responseSchema':{'type':'OBJECT','properties':{'frames':{'type':'ARRAY','minItems':16,'maxItems':16,'items':{'type':'OBJECT','properties':{k:{'type':'NUMBER'} for k in ['x','lift','sx','sy','flash']},'required':['x','lift','sx','sy','flash']}}},'required':['frames']},'maxOutputTokens':2500,'temperature':0.55}}).encode(), headers={'Content-Type':'application/json','x-goog-api-key':os.environ['GEMINI_API_KEY']})
           try:
               with urllib.request.urlopen(req, timeout=75) as res: raw=json.load(res)
           except urllib.error.HTTPError as exc:
               raise SystemExit(f'Gemini generation HTTP {exc.code}; no retry')
           parts=raw['candidates'][0]['content']['parts']
           data=json.loads(''.join(p.get('text','') for p in parts if not p.get('thought',False)))
-          fs=data['frames']
+          fs=data if isinstance(data,list) else data['frames']
           assert isinstance(fs,list) and len(fs)==16
           bounds={'x':(-24,24),'lift':(0,32),'sx':(.65,1.45),'sy':(.55,1.55),'flash':(0,1)}
           for f in fs:
