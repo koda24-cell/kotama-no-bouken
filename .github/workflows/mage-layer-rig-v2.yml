@@ -1,0 +1,77 @@
+name: Mage V2 independent motion candidates
+on:
+  push:
+    branches: [feature/gpt-mage-layer-rig-v2]
+    paths: ['tools/gemini/mage_rig_v2.py', '.github/workflows/mage-layer-rig-v2.yml']
+permissions:
+  contents: write
+concurrency:
+  group: mage-layer-rig-v2
+  cancel-in-progress: false
+jobs:
+  candidate:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        candidate: [conservative, expressive]
+    env:
+      BASE: ghcr.io/koda24-cell/illustration-ai-studio-cpu@sha256:27e0eba5b7f8bed255649f519494285495522df2ef388ff88b3e9988d6e4f030
+      CANDIDATE: ${{ matrix.candidate }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 3cacbc363e1b72be3f5964f294087b971e370b13
+          path: prior-source
+          persist-credentials: false
+          sparse-checkout: tools/gemini/mage_motion_source.json
+          sparse-checkout-cone-mode: false
+      - name: Verify original and Gemini numeric plan
+        run: |
+          mkdir -p evidence
+          cp prior-source/tools/gemini/mage_motion_source.json evidence/gemini-motion-source.json
+          docker pull "$BASE"
+          docker run --rm -v "$PWD:/work:ro" -v "$PWD/evidence:/evidence" -w /work "$BASE" sh -ec 'freshclam --stdout && clamscan --version > /evidence/scanner.txt && clamscan --stdout "assets/characters/イラスト131.png" /evidence/gemini-motion-source.json > /evidence/input-scan.txt'
+          sudo chown -R "$(id -u):$(id -g)" evidence
+      - name: Render independent candidate with bounded technical correction
+        run: |
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=64m -e HOME=/tmp -v "$PWD:/work:ro" -v "$PWD/evidence:/evidence" -w /work "$BASE" python tools/gemini/mage_rig_v2.py "$CANDIDATE" /evidence/gemini-motion-source.json /evidence/result
+      - name: Scan and hash all generated data
+        run: |
+          docker run --rm -v "$PWD/evidence:/evidence" "$BASE" sh -ec 'freshclam --stdout && clamscan -r --stdout /evidence > /tmp/scan.txt && cp /tmp/scan.txt /evidence/output-scan.txt'
+          sudo chown -R "$(id -u):$(id -g)" evidence
+          python3 - <<'PY'
+          import hashlib,json,pathlib,os
+          root=pathlib.Path("evidence")
+          assert json.loads((root/"result/quality.json").read_text())["passed"]
+          files={str(p.relative_to(root)):{"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"bytes":p.stat().st_size} for p in sorted(root.rglob("*")) if p.is_file()}
+          assert all(f["bytes"]<95_000_000 for f in files.values())
+          (root/"manifest.json").write_text(json.dumps({"review_status":"NOT_APPROVED","run_id":os.environ["GITHUB_RUN_ID"],"source_commit":os.environ["GITHUB_SHA"],"files":files},indent=2))
+          PY
+      - name: Save this candidate directly; bounded non-force retry
+        run: |
+          dest="docs/animation/mage-rig-v2/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/$CANDIDATE"
+          test ! -e "$dest"
+          mkdir -p "$dest"
+          cp -a evidence/. "$dest/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$dest"
+          git commit -m "Save NOT_APPROVED mage V2 $CANDIDATE $GITHUB_RUN_ID"
+          for attempt in 0 1 2 3; do
+            if git push origin HEAD:refs/heads/feature/gpt-mage-layer-rig-v2; then git rev-parse HEAD; exit 0; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            git fetch origin feature/gpt-mage-layer-rig-v2
+            git rebase FETCH_HEAD
+            sleep 3
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mage-rig-v2-${{ matrix.candidate }}
+          path: evidence/
+          retention-days: 14
