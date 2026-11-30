@@ -1,0 +1,2 @@
+vectorcraft-cli: files confined: read /inputs, /results/native; write /results/native
+vectorcraft-cli: MCP server on stdio (headless)

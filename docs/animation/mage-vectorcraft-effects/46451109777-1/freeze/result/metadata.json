@@ -1,0 +1,12 @@
+{
+  "attribute": "freeze",
+  "source": "VectorCraft native MCP export",
+  "source_png_sha256": "5ad6dbc1f3be76695d4a3a05842ac0aa32d52ff3d8d14ca99cbe7919df711af4",
+  "fps": 24,
+  "frame_samples": 48,
+  "duration_ms": 2000,
+  "review_status": "NOT_APPROVED",
+  "separate_effect": true,
+  "game_integration": "not yet tested",
+  "animation": "Pillow temporal composition of actual VectorCraft ring plus generated particles"
+}
