@@ -25,6 +25,7 @@ jobs:
           bash -n agy-install.sh
           sudo apt-get update -qq
           sudo apt-get install -y clamav
+          sudo systemctl stop clamav-freshclam.service
           sudo freshclam --stdout
           clamscan --no-summary agy-install.sh
       - name: Install and verify version only
@@ -32,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          bash agy-install.sh
+          bash agy-install.sh --skip-aliases --skip-path
           test -x "$HOME/.local/bin/agy"
           clamscan --no-summary "$HOME/.local/bin/agy"
           "$HOME/.local/bin/agy" --version
