@@ -1,0 +1,21 @@
+name: B5 Work plan to Blender
+on:
+  push:
+    branches: ['feature/gpt-b5-throne-work-ab-20261201']
+    paths: ['tools/b5-throne-work-ab/work-plan-d.json']
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: b5-throne-work-plan-d
+  cancel-in-progress: false
+jobs:
+  render:
+    uses: koda24-cell/kotama-no-bouken/.github/workflows/shared-blender53-render.yml@ffe8b950197f81c478b9d2faeb7a582f5d936e7c
+    with:
+      script: tools/b5-throne-work-ab/render_work_b.py
+      output_dir: render-output/b5-throne-work-b
+      checkout_paths: |
+        tools/b5-throne-work-ab/
+        tools/security/
+        assets/3d/dungeons/b5_abyssal_star_realm/models/floor5_abyss_throne_refined_v2.glb
