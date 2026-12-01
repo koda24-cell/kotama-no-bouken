@@ -53,7 +53,7 @@ const EXT_NEW_JOBS = [
       { id:"thunder-enchant", name:"雷の加護", cost:20, target:"allAllies", type:"xj", description:"味方全体の通常攻撃に3ターン雷属性を付与する。", xj:{ enchant:{element:"雷",turns:3} } },
       { id:"victory-hymn", name:"凱歌", cost:45, target:"allAllies", type:"xj", description:"味方全体の攻撃・防御を25%、スピードを30%、3ターンの間上げる。", xj:{ buff:{ attackUp:{ turns:3, power:.25 }, defenseUp:{ turns:3, power:.25 }, speedUp:{ turns:3, power:.30 } } } }
     ] },
-  { id:"reaper", name:"リーパー", image:"assets/characters/reaper.svg", emblem:"鎌", speed:55, hp:95, maxHp:95, attack:105, spAttack:60, defense:18, guardCut:.30, sp:70, maxSp:70,
+  { id:"reaper", name:"リーパー", image:"assets/characters/イラスト131.3.png", emblem:"鎌", speed:55, hp:95, maxHp:95, attack:105, spAttack:60, defense:18, guardCut:.30, sp:70, maxSp:70,
     spSkills:[
       { id:"curse-blade", name:"呪詛の刃", cost:20, target:"enemy", type:"xj", description:"斬撃で攻撃し、3ターンの間、敵の攻撃力と防御力を20%下げる。", xj:{ kind:"phys", mult:1.0, element:"斬撃", fx:"slash", status:[{ type:"attackDown", chance:.9, turns:3, power:.20, bossMul:.8 }, { type:"defenseDown", chance:.9, turns:3, power:.20, bossMul:.8 }] } },
       { id:"withering-mist", name:"衰弱の霧", cost:26, target:"allEnemies", type:"xj", description:"敵全体を弱らせ、3ターンの間、攻撃力を25%下げる。", xj:{ kind:"sp", mult:.7, element:"無属性", fx:"magic", status:{ type:"attackDown", chance:.9, turns:3, power:.25, bossMul:.8 } } },
