@@ -13,3 +13,6 @@ GPT・Claude・Geminiはdevelopmentの最新状態、AGENTS.md、対象分野の
 - 画像/3D/アニメはNOT_APPROVED。ユーザー確認、実ブラウザ/レンダリング検査後、正式統合PR。main・確認サイトの手動配信方針を保持。
 - 並列最大5は予算・APIレート・既存稼働を確認して実装。自動承認/自動マージは禁止。
 - Geminiの通常チャットアプリに常時同期する仕組みではない。Actions内のAPI実行時に最新情報を読む。
+
+## Antigravity 個人契約の追加経路（2026-12-01）
+[ANTIGRAVITY_SETUP.md](ANTIGRAVITY_SETUP.md) を参照。公式個人ログインの月額枠と、既存 Actions API の無料枠は別。認証情報を転用せず、CI の推論・自動書込は未検証のまま分離する。

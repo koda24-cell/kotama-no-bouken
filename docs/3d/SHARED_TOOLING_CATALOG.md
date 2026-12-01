@@ -614,3 +614,9 @@
 - 認証実証: [run 46383357397](https://github.com/koda24-cell/kotama-no-bouken/actions/runs/46383357397) completed/success、job 141727524387、commit 8101f1a761e7e016fff564bd79f0bfed5f0711ea、branch feature/gpt-gemini-connection-smoke-20261130。GitHub Secret GEMINI_API_KEY を使用し models GET のみ。生成・課金設定変更・ゲームデータ送信なし。モデル一覧には gemini-4-argon, gemini-3.8-flash, gemini-3.5-flash-lite, gemini-nano-banana-2.1, gemini-omni-1.2-flash 等が存在。実推論のアクセス権・料金・CLI・画像送信・コード編集・PR・制作ツール接続は未検証。
 - 安全: API無料枠はサービス改善へのデータ利用あり。非公開素材を送らず合成素材で確認。課金はユーザーが明示的に予算を承認するまで設定変更なし。秘密をログに出さず、生成コードを自動実行・本番反映しない。既存の承認・保存・公開範囲を維持。公開リポジトリには非公開入力を置かない。
 - 次の検証: 合成2D素材の画像解析、アニメーション用仕様/コードの生成と独立テスト、Draft PR。機能カタログ確認後に既存スタジオへ接続。最大5並列は費用・レート・既存稼働を確認してから。
+
+
+### Antigravity 個人契約・CLI 認証境界 (2026-12-01 / GPT)
+- [導入・検証手順](../ANTIGRAVITY_SETUP.md)。公式個人ログインで月額契約の枠を利用。Plus/無料は週次枠。契約価格・本人の残量は未確認。
+- 公式 CLI の直接スクリプト/CI は対応するが、第三者エージェントへのラップや認証情報の転用は行わない。CI の API key/ADC は別の認証・課金経路。既存 Gemini API を保持し、追加課金禁止。
+- 導入・CLI 実行・本人認証は未検証。最初は秘密なしの version 検査、ローカルは本人による公式認証。公式利用条件はリンク先を参照。外部配布物の再配布は未確認のためしない。
