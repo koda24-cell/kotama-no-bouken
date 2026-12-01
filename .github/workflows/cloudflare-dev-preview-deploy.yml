@@ -65,7 +65,7 @@ jobs:
         env:
           PRIVATE_TOKEN: ${{ secrets.PRIVATE_ASSETS_READ_TOKEN }}
           OVERLAY_REPO: koda24-cell/3d-asset-studio
-          OVERLAY_BRANCH: kotama-private/f3-v4-fix1-20261130
+          OVERLAY_BRANCH: kotama-private/f3-v4-fix4-20261201
           OVERLAY_DIR: kotama/f3-v4
         run: |
           set -euo pipefail
