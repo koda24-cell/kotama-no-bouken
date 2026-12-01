@@ -1,0 +1,23 @@
+name: B5 Phase2 plan and review regression tests
+on:
+  push:
+    branches: ['feature/gpt-b5-throne-work-ab-20261201']
+    paths:
+      - 'tools/b5-throne-work-ab/phase2_plan.py'
+      - 'tools/b5-throne-work-ab/phase2_review_gate.py'
+      - 'tools/b5-throne-work-ab/test_phase2.py'
+      - '.github/workflows/b5-throne-phase2-tests.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/b5-throne-work-ab/
+          sparse-checkout-cone-mode: false
+      - run: python3 -m unittest discover -s tools/b5-throne-work-ab -p test_phase2.py -v
+      - run: python3 -m py_compile tools/b5-throne-work-ab/render_phase2.py

@@ -1,0 +1,21 @@
+name: B5 Work phase2 geometry design
+on:
+  push:
+    branches: ['feature/gpt-b5-throne-work-ab-20261201']
+    paths: ['tools/b5-throne-work-ab/phase2/round-1.json']
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: b5-throne-phase2-round1
+  cancel-in-progress: false
+jobs:
+  render:
+    uses: koda24-cell/kotama-no-bouken/.github/workflows/shared-blender53-render.yml@ffe8b950197f81c478b9d2faeb7a582f5d936e7c
+    with:
+      script: tools/b5-throne-work-ab/render_phase2.py
+      output_dir: render-output/b5-throne-phase2
+      checkout_paths: |
+        tools/b5-throne-work-ab/
+        tools/security/
+        assets/3d/dungeons/b5_abyssal_star_realm/models/floor5_abyss_throne_refined_v2.glb

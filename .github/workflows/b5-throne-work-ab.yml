@@ -1,0 +1,22 @@
+name: B5 actual throne Work A B baseline
+on:
+  push:
+    branches: ['feature/gpt-b5-throne-work-ab-20261201']
+    paths: ['tools/b5-throne-work-ab/render_baseline.py', '.github/workflows/b5-throne-work-ab.yml']
+permissions:
+  contents: read
+  packages: read
+jobs:
+  baseline:
+    uses: koda24-cell/kotama-no-bouken/.github/workflows/shared-blender53-render.yml@ffe8b950197f81c478b9d2faeb7a582f5d936e7c
+    with:
+      script: tools/b5-throne-work-ab/render_baseline.py
+      output_dir: render-output/b5-throne-work-ab
+      checkout_paths: |
+        tools/b5-throne-work-ab/
+        tools/security/
+        assets/3d/dungeons/b5_abyssal_star_realm/models/floor5_abyss_throne_refined_v2.glb
+  source-audit:
+    uses: koda24-cell/kotama-no-bouken/.github/workflows/shared-3d-performance-audit.yml@ffe8b950197f81c478b9d2faeb7a582f5d936e7c
+    with:
+      asset_glob: assets/3d/dungeons/b5_abyssal_star_realm/models/floor5_abyss_throne_refined_v2.glb

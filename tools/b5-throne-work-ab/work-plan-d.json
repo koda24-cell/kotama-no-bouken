@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "origin": "work_event",
+  "source_run": 46627344670,
+  "review_pr": 35,
+  "source_sha256": "e2e6d47ad250055fca87e4460b50396211dc9ba7bcdb0e6dec225bc9ddae5f35",
+  "original_renders": {
+    "front": "9d585f365a733fab2a4799246a5a71f9b96f1a68bb3cdadd414430e60c795280",
+    "side": "3a7d025e01bb18e6508962ad2b588692c5c778e4e538c6356b49bc708d85df95",
+    "angle": "26d17530c34a267c12de729f410bd9574c881a0c2cb83bdbb0e1c74b3ef9d642"
+  },
+  "operations": {
+    "arch_crown": 2,
+    "stone_support": 2,
+    "iron_trim": 1
+  },
+  "rationale": "正面では平らな背板が左右の尖塔に比べて弱く見えるため、尖頭アーチと王冠の浮彫りを中程度にして中央の輪郭を立てる。側面では背板が薄く、斜めでは壇と階段の面が均一に見えるため、控え柱の厚みと石積みの継ぎ目を中程度にする。斜めでは肘掛けの明るい金色が広く目立つため、黒鉄の縁と古金色の鋲は控えめに加え、既存の輪郭と中央の紋章を引き立てる。"
+}
