@@ -1,0 +1,39 @@
+name: Antigravity CLI install-only smoke
+on:
+  push:
+    branches:
+      - feature/antigravity-cli-smoke-20261201
+    paths:
+      - '.github/workflows/antigravity-cli-smoke.yml'
+permissions: {}
+concurrency:
+  group: antigravity-cli-install-smoke
+  cancel-in-progress: false
+jobs:
+  cli-version:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Fetch official installer and scan
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' https://antigravity.google/cli/install.sh -o agy-install.sh
+          sha256sum agy-install.sh
+          bash -n agy-install.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y clamav
+          sudo freshclam --stdout
+          clamscan --no-summary agy-install.sh
+      - name: Install and verify version only
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          bash agy-install.sh
+          test -x "$HOME/.local/bin/agy"
+          clamscan --no-summary "$HOME/.local/bin/agy"
+          "$HOME/.local/bin/agy" --version
+          echo "Install and version only; no account, API key, source checkout or inference."
