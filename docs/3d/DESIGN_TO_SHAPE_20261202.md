@@ -30,3 +30,5 @@
 - SAM (facebook/sam-vit-base, Apache-2.0, https://huggingface.co/facebook/sam-vit-base) revision bdccba0edd5be41d39e2d1ab417fc9c536508544, weights SHA256 892c410e496344e527255ccdcb2cb7244a609acb5389c7c4fdba1288f861c579。既存Depth Anything V2 Small とCPU併用。公式Safetensors固定版・隔離・ClamAVを使用。実行結果未確認。
 - tools/rgb-shape/infer.py / build.py と .github/workflows/rgb-shape.yml を実装。既存の陰影付き通常RGBレンダー2枚（3部品を離して配置、正投影カメラ既知）だけを入力。正解マスク・元GLB・正解深度は読まない。背景差分の連結成分からbox候補→SAM推論→材質色で対応付け→相対深度推論→Bezier輪郭→2視点visual hull→内側に最大35mmの保守的深度制約。輪郭のみとの同条件A/B、個別3メッシュ、3方向レンダー、Blend/GLBを出力する試験。絶対寸法・任意画像の意味的部品認識・隠れた形状・実際の外部写真での汎用性は未検証。Workの新規実行も未確認。
 - 前回の深度融合成果物104点は run 46798380289 successで恒久保存済み。今回の結果は別版として保存する。外部画像収集はしていないためPinterest参照は未使用。
+
+- RGB-only run 46809697422 success、artifact 15571405164。SAM全6マスク・CPU深度推論・3部品×2方式の実生成、6PNG/2GLB/2Blend、ClamAV感染0。ZIP CRC、報告書記載32ファイルSHA256照合済み。入力マスクとのIoU平均A約97.31%、B約97.18%、281300→268212tris。実画像で正面/斜め輪郭は近いが、未使用側面に長い押し出し形状が残り、深度併用の見た目改善は小さい。2視点の奥行き拘束不足。SAMの予測IoU出力は1超もあり実測精度とは扱わない。Bの2部品の斜め深度係数は0、全視点で深度が有効だったとは言わない。元立体との真の精度は未評価。保存workflow rgb-shape-preserve.yml 起動。次は側面/背面の通常画像を加える。Work・重なり認識未検証。
