@@ -78,9 +78,17 @@ try:
         ct=PointRef.create(sk,(1,1),fixed=True);circ=CircleRef.create(sk,ct,.7)
         sk.constraints.add_diameter(curve_id_1=circ.curve_id).value=1.4
         assert sk.solve(bpy.context),"CAD constraint solve failed"
-        obj=en.target_object;assert obj.type=="CURVE" and len(obj.data.splines)>0
-        report["constraint_solve"]={"horizontal":True,"distance":2,"diameter":1.4,"splines":len(obj.data.splines)}
-        obj.rotation_euler.x=math.pi/2;meshify(obj)
+        # CAD Sketcher 0.32+ uses new native Curves, not legacy Curve.splines.
+        obj=en.target_object;assert obj.type in ("CURVE","CURVES"),obj.type
+        q0,q1=tuple(p0.co),tuple(p1.co);center2=tuple(ct.co);radius=float(circ.radius)
+        assert abs(q0[1]-q1[1])<1e-4 and abs(float(ln.length)-2)<1e-4 and abs(radius-.7)<1e-4,(q0,q1,radius)
+        # Export the actual solved coordinates through a legacy-curve-to-mesh
+        # adapter. This verifies the solver+geometry handoff, not CAD's native solid modifier.
+        for name,points,cyclic in [("Solved line",[q0,q1],False),("Solved circle",[(center2[0]+radius*math.cos(2*math.pi*i/64),center2[1]+radius*math.sin(2*math.pi*i/64)) for i in range(64)],True)]:
+            c=bpy.data.curves.new(name,"CURVE");c.dimensions="3D";s=c.splines.new("POLY");s.points.add(len(points)-1);s.use_cyclic_u=cyclic
+            for pt,(x,y) in zip(s.points,points):pt.co=(x,0,y,1)
+            ob=bpy.data.objects.new(name,c);scene.collection.objects.link(ob);meshify(ob)
+        report["constraint_solve"]={"horizontal_error":abs(q0[1]-q1[1]),"distance":float(ln.length),"diameter":radius*2,"source_type":obj.type,"scope":"actual solved points/radius to export mesh adapter"}
     else:raise ValueError(kind)
     objs=[o for o in scene.objects if o.type=="MESH" and len(o.data.polygons)>0]
     assert objs,"no generated mesh"
