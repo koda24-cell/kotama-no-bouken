@@ -1,0 +1,114 @@
+name: Refresh Gemini import snapshot
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: gemini-context-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.repository == 'koda24-cell/kotama-gemini-context' && github.event.repository.private == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          persist-credentials: true
+      - name: Export public development text without executing source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth=1 --single-branch --branch development --filter=blob:none --no-checkout https://github.com/koda24-cell/kotama-no-bouken.git "$RUNNER_TEMP/kotama-source"
+          python3 - <<'PY'
+          import hashlib, json, os, re, subprocess
+          from pathlib import Path, PurePosixPath
+          source = Path(os.environ['RUNNER_TEMP']) / 'kotama-source'
+          out = Path(os.environ['RUNNER_TEMP']) / 'gemini-snapshot'
+          out.mkdir()
+          def git(*args, **kwargs):
+              return subprocess.check_output(['git', '-C', str(source), *args], **kwargs)
+          sha = git('rev-parse', 'HEAD').decode().strip()
+          docs = {
+              'AGENTS.md', 'AI_DEVELOPMENT_RULES.md', 'AI_HANDOFF.md', 'ASSETS_CREDITS.md',
+              'docs/GEMINI_COLLABORATION.md', 'docs/3d/BLENDER_DOCKER_HANDOFF.md',
+              'docs/3d/ASSET_PROMOTION_POLICY.md', 'docs/3d/BLENDER_SHARED_EXECUTION_ENTRYPOINT.md',
+              'docs/3d/TOOLING_AUTO_SHARE_POLICY.md', 'docs/3d/SHARED_TOOLING_CATALOG.md',
+              'docs/field-and-story/STORY_CORE_HANDOFF_20261116.md',
+              'docs/field-and-story/STRATUM_NARRATION_20261116.md',
+          }
+          suffixes = {'.js', '.mjs', '.ts', '.css', '.html', '.json', '.glsl', '.vert', '.frag'}
+          deny = re.compile(r'(^|[/. _-])(secret|secrets|credential|credentials|password|token|tokens|private|auth|admin|api[_-]?key|env)([/. _-]|$)', re.I)
+          sensitive = re.compile(rb'-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[0-9A-Za-z_-]{35}|gh[pousr]_[0-9A-Za-z]{30,}|github_pat_[0-9A-Za-z_]{30,}|sk-[0-9A-Za-z_-]{30,}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', re.I)
+          selected = []
+          assets = []
+          for item in git('ls-tree', '-r', '-l', '-z', sha).split(b'\0'):
+              if not item:
+                  continue
+              meta, raw_path = item.split(b'\t', 1)
+              mode, typ, oid, size = meta.decode().split()
+              path = raw_path.decode('utf-8')
+              p = PurePosixPath(path)
+              if typ != 'blob' or mode not in ('100644', '100755') or deny.search(path):
+                  continue
+              size = int(size)
+              if p.parts[0] == 'assets':
+                  assets.append({'path': path, 'bytes': size, 'git_blob': oid})
+              candidate = path in docs or (p.suffix.lower() in suffixes and (len(p.parts) == 1 or p.parts[0] in {'css', 'data', 'field'}))
+              if not candidate:
+                  continue
+              if size > 2_000_000 or any(c in path for c in '\r\n\\*?[]') or path.endswith(' '):
+                  raise SystemExit('Selected path exceeds size or safe path policy')
+              selected.append((path, oid, size))
+          if not docs.issubset({p for p, _, _ in selected}) or not {'index.html', 'script.js', 'style.css'}.issubset({p for p, _, _ in selected}):
+              raise SystemExit('Required context missing; retain previous snapshot')
+          if len(selected) > 3900 or sum(s for _, _, s in selected) > 45_000_000:
+              raise SystemExit('Selection exceeds safe import budget')
+          git('sparse-checkout', 'set', '--no-cone', '--stdin', input=''.join('/'+p+'\n' for p, _, _ in selected).encode())
+          git('checkout', '--detach', sha)
+          manifest = []
+          excluded = 0
+          for path, oid, size in selected:
+              src = source / path
+              data = src.read_bytes()
+              if len(data) != size or hashlib.sha1(b'blob '+str(size).encode()+b'\0'+data).hexdigest() != oid:
+                  raise SystemExit('Git blob verification failed')
+              try:
+                  data.decode('utf-8')
+              except UnicodeDecodeError:
+                  raise SystemExit('Non-UTF8 candidate')
+              if b'\0' in data or data.startswith(b'version https://git-lfs.github.com/spec/') or sensitive.search(data):
+                  if path in docs or path in {'index.html', 'script.js', 'style.css'}:
+                      raise SystemExit('Required source failed privacy screen; review manually')
+                  excluded += 1
+                  continue
+              dst = out / path
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              dst.write_bytes(data)
+              manifest.append({'path': path, 'bytes': size, 'sha256': hashlib.sha256(data).hexdigest()})
+          def write_json(name, obj):
+              (out / name).write_text(json.dumps(obj, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+          write_json('ASSET_INDEX.json', assets)
+          write_json('CONTEXT_MANIFEST.json', {'source_repository': 'koda24-cell/kotama-no-bouken', 'source_ref': 'development', 'source_sha': sha, 'files': manifest, 'privacy_excluded_count': excluded, 'scope': 'public source only; read-only reference; no binaries; heuristic privacy screening is not a guarantee'})
+          (out / 'README.md').write_text('# Kotama Gemini context\nRead-only code reference. Not a playable build. Make changes in the original repository on a feature branch and open a development PR. Never merge main automatically. Read AGENTS.md first.\n', encoding='utf-8')
+          files = [p for p in out.rglob('*') if p.is_file()]
+          if len(files) > 4000 or sum(p.stat().st_size for p in files) > 48_000_000:
+              raise SystemExit('Final snapshot exceeds budget')
+          print(f'Validated snapshot: {len(files)} files, {sum(p.stat().st_size for p in files)} bytes; excluded {excluded} candidates')
+          PY
+      - name: Publish validated snapshot only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p snapshot
+          rsync -a --delete "$RUNNER_TEMP/gemini-snapshot/" snapshot/
+          git add -- snapshot
+          if git diff --cached --quiet; then
+            echo "No context changes"
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh validated development context'
+          git push origin HEAD:main
