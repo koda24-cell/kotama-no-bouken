@@ -1,0 +1,130 @@
+name: Gemini original mage animation
+on:
+  push:
+    branches: [feature/gemini-mage-original-animation-20261130]
+    paths: ['.github/workflows/gemini-mage-original-animation.yml']
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: gemini-mage-original-animation
+  cancel-in-progress: false
+jobs:
+  mage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Retrieve exact original and ask Gemini to animate it
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, math, os, urllib.request, urllib.error, urllib.parse, time
+          from pathlib import Path
+          sha='e8842969fee856d7eba5ac2422944a362a552260'
+          path='assets/characters/イラスト131.png'
+          source=urllib.request.urlopen('https://raw.githubusercontent.com/koda24-cell/kotama-no-bouken/'+sha+'/'+urllib.parse.quote(path),timeout=30).read()
+          expected='72951500683f06d83da90f2a4d4406c0bab9566c673633f93364e5397d4e279c'
+          assert hashlib.sha256(source).hexdigest()==expected and source[:8]==b'\x89PNG\r\n\x1a\n'
+          Path('source.png').write_bytes(source)
+          print('Original PNG verified, bytes:',len(source),'SHA256:',expected)
+          prompt="""You are an animation director for a browser JRPG. Inspect this exact source illustration; preserve the character's face, clothes, colors and silhouette. Design a 2-second magic casting animation (anticipation, gathering magic at the raised hand, release, settle). The existing portrait will be composited intact, not redrawn. Return exactly 24 frames at 12 fps, each with x (-8 to 8 px), y (-12 to 12 px), angle (-3 to 3 degrees), scale (0.98 to 1.03), glow (0 to 1). Return also focus_x and focus_y, pixel coordinates of the raised hand's magic focal point within the original 595 x 663 image; choose based on the attached actual image. First and last frames must be x=0,y=0,angle=0,scale=1,glow=0. At least one glow >=0.85. Make the motion subtle but readable. Return JSON only."""
+          fields=['x','y','angle','scale','glow']
+          schema={'type':'OBJECT','properties':{'focus_x':{'type':'NUMBER'},'focus_y':{'type':'NUMBER'},'frames':{'type':'ARRAY','minItems':24,'maxItems':24,'items':{'type':'OBJECT','properties':{k:{'type':'NUMBER'} for k in fields},'required':fields}}},'required':['focus_x','focus_y','frames']}
+          model='gemini-3.1-flash-lite'
+          payload={'contents':[{'parts':[{'text':prompt},{'inline_data':{'mime_type':'image/png','data':base64.b64encode(source).decode()}}]}],'generationConfig':{'responseMimeType':'application/json','responseSchema':schema,'maxOutputTokens':4000,'temperature':0.5}}
+          req=urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','x-goog-api-key':os.environ['GEMINI_API_KEY']})
+          for attempt in range(2):
+              try:
+                  with urllib.request.urlopen(req,timeout=90) as res: raw=json.load(res)
+                  break
+              except urllib.error.HTTPError as e:
+                  if e.code==503 and attempt==0: time.sleep(5);continue
+                  raise SystemExit(f'Gemini HTTP {e.code}; body withheld')
+          parts=raw['candidates'][0]['content']['parts']
+          d=json.loads(''.join(p.get('text','') for p in parts if not p.get('thought',False)))
+          assert isinstance(d,dict)
+          def check(v,lo,hi): assert type(v) in (int,float) and math.isfinite(v) and lo<=v<=hi
+          check(d['focus_x'],0,594);check(d['focus_y'],0,662)
+          fs=d['frames'];assert len(fs)==24
+          bounds={'x':(-8,8),'y':(-12,12),'angle':(-3,3),'scale':(.98,1.03),'glow':(0,1)}
+          for f in fs:
+              assert set(f)==set(bounds)
+              for k,(lo,hi) in bounds.items():check(f[k],lo,hi)
+          assert fs[0]==fs[-1]=={'x':0,'y':0,'angle':0,'scale':1,'glow':0}
+          assert max(f['glow'] for f in fs)>=.85
+          d.update(model=model,source_path=path,source_commit=sha,source_sha256=expected,fps=12,width=595,height=663,frame_count=24,review_status='NOT_APPROVED',method='original portrait compositing; not limb rigging or generative video')
+          out=Path('out');out.mkdir()
+          (out/'motion.json').write_text(json.dumps(d,indent=2)+'\n')
+          print('Gemini vision response accepted:',d['focus_x'],d['focus_y'],'24 frames; usage:',raw.get('usageMetadata',{}))
+          PY
+      - name: Build original-art animation preview and optional rendered PNG
+        run: |
+          python3 - <<'PY'
+          import json,base64,hashlib,math
+          from pathlib import Path
+          out=Path('out');d=json.loads((out/'motion.json').read_text())
+          frames=d['frames'];focus=(d['focus_x'],d['focus_y'])
+          # Embed the original byte-for-byte, use only validated numeric animation data.
+          src=base64.b64encode(Path('source.png').read_bytes()).decode()
+          poses=''.join(f'{i/23*100:.6f}%{{transform:translate({f["x"]}px,{f["y"]}px) rotate({f["angle"]}deg) scale({f["scale"]})}}' for i,f in enumerate(frames))
+          glows=''.join(f'{i/23*100:.6f}%{{opacity:{f["glow"]};transform:translate(-50%,-50%) scale({.65+f["glow"]*.85})}}' for i,f in enumerate(frames))
+          html='<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>魔術師 魔法詠唱試作</title><style>body{background:#181723;color:white;text-align:center;font-family:sans-serif;margin:0}main{display:inline-block;max-width:96vw}.stage{width:595px;height:663px;max-width:96vw;aspect-ratio:595/663;height:auto;position:relative;overflow:hidden;background:radial-gradient(ellipse,#323047,#171722)}.actor{position:relative;animation:pose 2s infinite;transform-origin:50% 95%}img{width:100%;display:block}.glow{position:absolute;border-radius:50%;width:23%;aspect-ratio:1;background:radial-gradient(circle,#fff 0%,#fff3a5 8%,#ffc73c99 25%,#ffab2222 55%,transparent 72%);mix-blend-mode:screen;animation:glow 2s infinite;pointer-events:none;left:'+str(focus[0]/595*100)+'%;top:'+str(focus[1]/663*100)+'%}@keyframes pose{'+poses+'}@keyframes glow{'+glows+'}@media(prefers-reduced-motion:reduce){.actor,.glow{animation:none}.glow{display:none}}</style><main><h2>魔術師：魔法詠唱</h2><div class="stage"><div class="actor"><img alt="現行魔術師の原本" src="data:image/png;base64,'+src+'"><div class="glow"></div></div></div><p>Gemini motion / 原画保持・未承認</p></main></html>'
+          (out/'preview.html').write_text(html)
+          assert base64.b64decode(src)==Path('source.png').read_bytes()
+          try:
+              from PIL import Image,ImageDraw,ImageFilter
+          except ImportError:
+              print('Pillow unavailable; HTML preview only')
+          else:
+              im=Image.open('source.png').convert('RGBA')
+              assert im.size==(595,663)
+              pics=[]
+              for f in frames:
+                  actor=im.copy()
+                  rad=65
+                  halo=Image.new('RGBA',im.size)
+                  draw=ImageDraw.Draw(halo)
+                  fx,fy=focus
+                  for r in range(rad,0,-1):
+                      a=round(160*f['glow']*(1-r/rad)**2)
+                      draw.ellipse((fx-r,fy-r,fx+r,fy+r),fill=(255,209,95,a))
+                  actor=Image.alpha_composite(actor,halo)
+                  w,h=round(595*f['scale']),round(663*f['scale'])
+                  actor=actor.resize((w,h),Image.Resampling.BICUBIC)
+                  actor=actor.rotate(-f['angle'],resample=Image.Resampling.BICUBIC,expand=True)
+                  canvas=Image.new('RGBA',(675,743))
+                  canvas.alpha_composite(actor,(round((675-actor.width)/2+f['x']),round(703-actor.height+f['y'])))
+                  pics.append(canvas)
+              pics[0].save(out/'cast.png',save_all=True,append_images=pics[1:],duration=83,loop=0,disposal=1,blend=0)
+              with Image.open(out/'cast.png') as ap:
+                  assert ap.n_frames==24 and ap.size==(675,743)
+              print('Verified 24-frame APNG')
+          manifest={'source_sha256':d['source_sha256'],'review_status':'NOT_APPROVED','files':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(out.iterdir())}}
+          (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          print('Preview generated; artistic review still required')
+          PY
+      - name: Commit candidates and attempt automatic draft PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import base64,json,os,urllib.request,urllib.error
+          from pathlib import Path
+          assert os.environ['BRANCH']=='feature/gemini-mage-original-animation-20261130'
+          for p in sorted(Path('out').iterdir()):
+              path='docs/animation/gemini-mage-original/'+p.name
+              url='https://api.github.com/repos/'+os.environ['REPO']+'/contents/'+path
+              headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}
+              body={'message':'Save Gemini mage animation candidate: '+p.name,'content':base64.b64encode(p.read_bytes()).decode(),'branch':os.environ['BRANCH']}
+              try:
+                  q=urllib.request.Request(url+'?ref='+os.environ['BRANCH'],headers=headers)
+                  with urllib.request.urlopen(q,timeout=20) as res:body['sha']=json.load(res)['sha']
+              except urllib.error.HTTPError as e:
+                  if e.code!=404:raise
+              q=urllib.request.Request(url,data=json.dumps(body).encode(),method='PUT',headers=headers)
+              with urllib.request.urlopen(q,timeout=30) as res: print(p.name,json.load(res)['commit']['sha'])
+          PY
+          gh pr create --repo "$REPO" --head "$BRANCH" --base development --draft --title "Gemini: original mage casting animation" --body "Gemini analyzed the exact current mage PNG and generated validated motion data. Preview uses the unchanged illustration with composited magic effects. NOT_APPROVED; no game integration or main changes. Run: https://github.com/$REPO/actions/runs/$GITHUB_RUN_ID"

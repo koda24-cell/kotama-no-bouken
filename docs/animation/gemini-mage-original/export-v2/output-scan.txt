@@ -1,0 +1,41 @@
+frames/frame-06.png: OK
+frames/frame-05.png: OK
+frames/frame-17.png: OK
+frames/frame-18.png: OK
+frames/frame-14.png: OK
+frames/frame-20.png: OK
+frames/frame-07.png: OK
+frames/frame-19.png: OK
+frames/frame-04.png: OK
+frames/frame-22.png: OK
+frames/frame-16.png: OK
+frames/frame-09.png: OK
+frames/frame-15.png: OK
+frames/frame-23.png: OK
+frames/frame-11.png: OK
+frames/frame-02.png: OK
+frames/frame-03.png: OK
+frames/frame-10.png: OK
+frames/frame-12.png: OK
+frames/frame-13.png: OK
+frames/frame-00.png: OK
+frames/frame-21.png: OK
+frames/frame-01.png: OK
+frames/frame-08.png: OK
+output/frames.zip: OK
+output/metadata.json: OK
+output/sheet.png: OK
+output/sample.png: OK
+output/cast.png: OK
+
+----------- SCAN SUMMARY -----------
+Known viruses: 3628221
+Engine version: 1.5.4
+Scanned directories: 2
+Scanned files: 29
+Infected files: 0
+Data scanned: 31.07 MiB
+Data read: 29.85 MiB (ratio 1.04:1)
+Time: 15.331 sec (0 m 15 s)
+Start Date: 2026:11:30 09:06:50
+End Date:   2026:11:30 09:07:05
