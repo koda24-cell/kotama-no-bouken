@@ -1,0 +1,20 @@
+name: Design to shape reproduction
+on:
+  push:
+    branches: ['feature/gpt-design-to-shape-20261202']
+    paths: ['tools/design-to-shape/**','.github/workflows/design-to-shape.yml']
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: design-to-shape
+  cancel-in-progress: false
+jobs:
+  render:
+    uses: koda24-cell/kotama-no-bouken/.github/workflows/shared-blender53-render.yml@ffe8b950197f81c478b9d2faeb7a582f5d936e7c
+    with:
+      script: tools/design-to-shape/generate.py
+      output_dir: render-output/design-to-shape
+      checkout_paths: |
+        tools/design-to-shape/
+        tools/security/
