@@ -1,0 +1,112 @@
+name: Gemini slime motion proof of concept
+on:
+  push:
+    branches: [feature/gemini-slime-motion-poc-20261130]
+    paths: ['.github/workflows/gemini-slime-motion-poc.yml']
+permissions:
+  contents: write
+concurrency:
+  group: gemini-slime-motion-poc
+  cancel-in-progress: false
+jobs:
+  motion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask Gemini for bounded animation keyframes
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error, math
+          from pathlib import Path
+          model = 'gemini-3.1-flash-lite'
+          prompt = """You are the 2D motion designer for a browser dungeon RPG. Design a readable, expressive small blue slime's jump attack: anticipation, squash, spring forward and upward, brief apex, impact, recoil, return to original position. No external art is supplied. Return JSON only with a frames array of exactly 16 entries. Each entry contains numeric x (horizontal offset -24 to 24 px), lift (0 to 32 px), sx (0.65 to 1.45), sy (0.55 to 1.55), and flash (0 to 1). Sprite is centered at x=64 with ground y=106; 128x128 canvas. First and last frames must be x=0,lift=0,sx=1,sy=1,flash=0. Include visibly distinct squash and airborne stretch. At least one lift >=20 and one sy <=0.75. Attack is one-shot; no permanent position change. 16 frames at 14 FPS. Do not output source code or markdown."""
+          req = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent', data=json.dumps({'contents':[{'parts':[{'text':prompt}]}],'generationConfig':{'responseMimeType':'application/json','responseSchema':{'type':'OBJECT','properties':{'frames':{'type':'ARRAY','minItems':16,'maxItems':16,'items':{'type':'OBJECT','properties':{k:{'type':'NUMBER'} for k in ['x','lift','sx','sy','flash']},'required':['x','lift','sx','sy','flash']}}},'required':['frames']},'maxOutputTokens':2500,'temperature':0.55}}).encode(), headers={'Content-Type':'application/json','x-goog-api-key':os.environ['GEMINI_API_KEY']})
+          try:
+              with urllib.request.urlopen(req, timeout=75) as res: raw=json.load(res)
+          except urllib.error.HTTPError as exc:
+              raise SystemExit(f'Gemini generation HTTP {exc.code}; no retry')
+          parts=raw['candidates'][0]['content']['parts']
+          data=json.loads(''.join(p.get('text','') for p in parts if not p.get('thought',False)))
+          fs=data if isinstance(data,list) else data['frames']
+          assert isinstance(fs,list) and len(fs)==16
+          bounds={'x':(-24,24),'lift':(0,32),'sx':(.65,1.45),'sy':(.55,1.55),'flash':(0,1)}
+          for f in fs:
+              assert isinstance(f,dict) and set(f)==set(bounds)
+              for k,(lo,hi) in bounds.items():
+                  v=f[k]
+                  assert type(v) in (int,float) and math.isfinite(v) and lo<=v<=hi
+          neutral={'x':0,'lift':0,'sx':1,'sy':1,'flash':0}
+          assert fs[0]==fs[-1]==neutral
+          assert max(f['lift'] for f in fs)>=20 and min(f['sy'] for f in fs)<=.75
+          out=Path('motion-output');out.mkdir()
+          result={'model':model,'fps':14,'width':128,'height':128,'ground_y':106,'frame_count':16,'loop':False,'direction':'right','source':'synthetic original test sprite, no game art submitted','review_status':'NOT_APPROVED','frames':fs}
+          (out/'motion.json').write_text(json.dumps(result,indent=2)+'\n')
+          print('Gemini generated 16 validated motion frames; usage:',raw.get('usageMetadata',{}))
+          PY
+      - name: Render transparent sprite sheet and animated PNG using trusted renderer
+        run: |
+          python3 - <<'PY'
+          import struct,zlib,json,math,hashlib
+          from pathlib import Path
+          out=Path('motion-output')
+          d=json.loads((out/'motion.json').read_text()); w=h=128
+          def chunk(t,b):return struct.pack('>I',len(b))+t+b+struct.pack('>I',zlib.crc32(t+b)&0xffffffff)
+          sig=b'\x89PNG\r\n\x1a\n'
+          def head(w,h):return sig+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))
+          def scan(p,w,h):return zlib.compress(b''.join(b'\0'+p[y*w*4:(y+1)*w*4] for y in range(h)),9)
+          def pixel(px,py,f):
+              cx=64+f['x']; base=106-f['lift']; rx=27*f['sx']; ry=22*f['sy']; cy=base-ry
+              nx=(px-cx)/rx; ny=(py-cy)/ry
+              q=nx*nx+ny*ny
+              if q>1:return (0,0,0,0)
+              if q>.91:return (23,66,116,255)
+              shade=max(0,min(1,.5-.37*ny-.17*nx))
+              c=(int(35+65*shade),int(120+100*shade),int(185+65*shade))
+              if ((nx+.36)/.24)**2+((ny+.47)/.15)**2<1:c=(175,233,255)
+              for ex in (-.29,.29):
+                  if ((nx-ex)/.09)**2+((ny+.02)/.15)**2<1:c=(20,46,79)
+              if ((nx-.04)/.15)**2+((ny-.28)/.045)**2<1:c=(24,57,92)
+              k=f['flash']*.45
+              return tuple(int(v+(255-v)*k) for v in c)+(255,)
+          def frame(f):
+              return bytes(c for y in range(h) for x in range(w) for c in pixel(x+.5,y+.5,f))
+          frames=[frame(f) for f in d['frames']]
+          assert len(set(frames))>=6
+          for p in frames:
+              assert any(p[i] for i in range(3,len(p),4)) and all(p[i]==0 for i in range(3,w*4,4))
+          sheet=b''.join(b''.join(frames[row*4+col][y*w*4:(y+1)*w*4] for col in range(4)) for row in range(4) for y in range(h))
+          (out/'slime-attack-sheet.png').write_bytes(head(512,512)+chunk(b'IDAT',scan(sheet,512,512))+chunk(b'IEND',b''))
+          ap=head(w,h)+chunk(b'acTL',struct.pack('>II',16,0)); seq=0
+          for i,p in enumerate(frames):
+              ap+=chunk(b'fcTL',struct.pack('>IIIIIHHBB',seq,w,h,0,0,1,14,0,0));seq+=1
+              if i==0:ap+=chunk(b'IDAT',scan(p,w,h))
+              else:ap+=chunk(b'fdAT',struct.pack('>I',seq)+scan(p,w,h));seq+=1
+          (out/'slime-attack-preview.png').write_bytes(ap+chunk(b'IEND',b''))
+          for i,p in enumerate(frames):
+              (out/f'frame-{i:02}.png').write_bytes(head(w,h)+chunk(b'IDAT',scan(p,w,h))+chunk(b'IEND',b''))
+          manifest={'review_status':'NOT_APPROVED','source':'Gemini motion JSON and deterministic synthetic renderer','preview_loop':True,'files':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(out.iterdir())}}
+          (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          print('Rendered',len(frames),'frames, unique:',len(set(frames)), 'sheet 512x512, animated PNG 128x128')
+          PY
+      - name: Save review candidates on isolated branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REPO: ${{ github.repository }}
+          TARGET_BRANCH: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os,json,base64,urllib.request,urllib.error
+          from pathlib import Path
+          assert os.environ['TARGET_BRANCH']=='feature/gemini-slime-motion-poc-20261130'
+          for p in sorted(Path('motion-output').iterdir()):
+              path='docs/animation/gemini-slime-poc/'+p.name
+              body={'message':'Save unapproved Gemini motion candidate '+p.name,'content':base64.b64encode(p.read_bytes()).decode(),'branch':os.environ['TARGET_BRANCH']}
+              req=urllib.request.Request('https://api.github.com/repos/'+os.environ['TARGET_REPO']+'/contents/'+path,data=json.dumps(body).encode(),method='PUT',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'})
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as res: result=json.load(res)
+              except urllib.error.HTTPError as exc:
+                  raise SystemExit(f'Save failed for {p.name}: HTTP {exc.code}')
+              print(p.name,result['commit']['sha'])
+          PY
