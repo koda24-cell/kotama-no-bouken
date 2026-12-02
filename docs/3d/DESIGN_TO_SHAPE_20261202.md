@@ -25,3 +25,8 @@
 
 - 深度統合 run 46797597833 success、artifact 15564950985。104出力、103ファイルSHA256/ZIP CRC確認済み、ClamAV感染0。未使用視点の深度MAE(mm): crown 9.322→2.853, wing_r 10.562→4.044, lower_l 12.135→1.775（共通画素のみ）、IoU 0.9445→0.8632, 0.9385→0.8697, 0.8764→0.9080。175124→153012tris。実レンダーで筋状段差の軽減、中央葉の先端や縁の痩せ、右葉の細かな筋を確認。深度統合は効果ありだが全形状の改善は未達。AI多視点深度推定への接続未実施。輪郭保持・不確実領域を弱める処理が次の課題。
 - 進捗サイト PR https://github.com/koda24-cell/kotama-3d-progress/pull/36 に前回6PNGを既存intakeへ登録候補として保存。公開状態は未確認。
+
+## 通常RGB参考画像による部品認識・深度統合実験
+- SAM (facebook/sam-vit-base, Apache-2.0, https://huggingface.co/facebook/sam-vit-base) revision bdccba0edd5be41d39e2d1ab417fc9c536508544, weights SHA256 892c410e496344e527255ccdcb2cb7244a609acb5389c7c4fdba1288f861c579。既存Depth Anything V2 Small とCPU併用。公式Safetensors固定版・隔離・ClamAVを使用。実行結果未確認。
+- tools/rgb-shape/infer.py / build.py と .github/workflows/rgb-shape.yml を実装。既存の陰影付き通常RGBレンダー2枚（3部品を離して配置、正投影カメラ既知）だけを入力。正解マスク・元GLB・正解深度は読まない。背景差分の連結成分からbox候補→SAM推論→材質色で対応付け→相対深度推論→Bezier輪郭→2視点visual hull→内側に最大35mmの保守的深度制約。輪郭のみとの同条件A/B、個別3メッシュ、3方向レンダー、Blend/GLBを出力する試験。絶対寸法・任意画像の意味的部品認識・隠れた形状・実際の外部写真での汎用性は未検証。Workの新規実行も未確認。
+- 前回の深度融合成果物104点は run 46798380289 successで恒久保存済み。今回の結果は別版として保存する。外部画像収集はしていないためPinterest参照は未使用。
