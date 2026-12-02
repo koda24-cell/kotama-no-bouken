@@ -1,0 +1,58 @@
+name: Gemini independent layer animation
+on:
+  pull_request:
+    branches: [development]
+    paths:
+      - 'tools/gemini/layer_animation.py'
+      - 'tools/gemini/layer_motion.py'
+      - '.github/workflows/gemini-layer-animation.yml'
+permissions:
+  contents: read
+concurrency:
+  group: gemini-layer-animation
+  cancel-in-progress: false
+jobs:
+  render:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/gemini-layer-animation-20261202'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare existing Pillow and ClamAV environment
+        run: |
+          mkdir -p "$RUNNER_TEMP/layer-qa" "$RUNNER_TEMP/layer-wheels"
+          sudo apt-get update -qq
+          sudo apt-get install -y clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --stdout
+          clamscan --version | tee "$RUNNER_TEMP/layer-qa/scanner.txt"
+          python3 -m venv "$RUNNER_TEMP/layer-venv"
+          "$RUNNER_TEMP/layer-venv/bin/python" -m pip download --only-binary=:all: --no-deps Pillow==13.0.0 -d "$RUNNER_TEMP/layer-wheels"
+          clamscan -r --stdout "$RUNNER_TEMP/layer-wheels" tools/gemini/layer_animation.py tools/gemini/layer_motion.py | tee "$RUNNER_TEMP/layer-qa/input-scan.txt"
+          "$RUNNER_TEMP/layer-venv/bin/python" -m pip install --no-index --no-deps "$RUNNER_TEMP"/layer-wheels/*.whl
+      - name: Prepare synthetic layer input
+        run: |
+          "$RUNNER_TEMP/layer-venv/bin/python" tools/gemini/layer_animation.py fixture "$RUNNER_TEMP/layer-project"
+          clamscan -r --stdout "$RUNNER_TEMP/layer-project" | tee "$RUNNER_TEMP/layer-qa/fixture-scan.txt"
+      - name: Gemini independent motion planning
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 tools/gemini/layer_motion.py "$RUNNER_TEMP/layer-project/rig.json" "$RUNNER_TEMP/layer-motion.json"
+      - name: Render layers and export PNG sequence
+        run: |
+          clamscan --stdout "$RUNNER_TEMP/layer-motion.json"
+          "$RUNNER_TEMP/layer-venv/bin/python" tools/gemini/layer_animation.py render "$RUNNER_TEMP/layer-project" "$RUNNER_TEMP/layer-motion.json" "$RUNNER_TEMP/layer-output"
+          cp "$RUNNER_TEMP/layer-motion.json" "$RUNNER_TEMP/layer-output/motion.json"
+          cp "$RUNNER_TEMP/layer-project/rig.json" "$RUNNER_TEMP/layer-output/rig.json"
+          clamscan -r --stdout "$RUNNER_TEMP/layer-output" | tee "$RUNNER_TEMP/layer-qa/output-scan.txt"
+          cp "$RUNNER_TEMP"/layer-qa/*.txt "$RUNNER_TEMP/layer-output/"
+      - name: Save unapproved animation experiment
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gemini-layer-animation-fixture
+          path: ${{ runner.temp }}/layer-output
+          retention-days: 7
+          if-no-files-found: error
