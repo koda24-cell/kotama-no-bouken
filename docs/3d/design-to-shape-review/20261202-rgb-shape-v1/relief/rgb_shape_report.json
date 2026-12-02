@@ -1,0 +1,163 @@
+{
+  "status": "NOT_APPROVED",
+  "blender": "5.3.0",
+  "scope": "two ordinary RGB views, SAM masks, relative-depth prior calibrated to silhouette hull; no metric accuracy or unseen-side accuracy claimed",
+  "contours": {
+    "part_1_front": {
+      "boundary_edges": 234,
+      "cubic_segments": 117,
+      "mask_iou_after_smoothing": 0.9789663461538461
+    },
+    "part_2_front": {
+      "boundary_edges": 258,
+      "cubic_segments": 129,
+      "mask_iou_after_smoothing": 0.984375
+    },
+    "part_3_front": {
+      "boundary_edges": 272,
+      "cubic_segments": 136,
+      "mask_iou_after_smoothing": 0.989145183175034
+    },
+    "part_1_angle": {
+      "boundary_edges": 198,
+      "cubic_segments": 99,
+      "mask_iou_after_smoothing": 0.9745042492917847
+    },
+    "part_2_angle": {
+      "boundary_edges": 212,
+      "cubic_segments": 106,
+      "mask_iou_after_smoothing": 0.9758064516129032
+    },
+    "part_3_angle": {
+      "boundary_edges": 300,
+      "cubic_segments": 150,
+      "mask_iou_after_smoothing": 0.984820607175713
+    }
+  },
+  "variants": {
+    "silhouette": {
+      "part_1": {
+        "triangles": 66560,
+        "voxels": 27487,
+        "depth_constraints": {},
+        "input_view_iou": {
+          "front": 0.9717208182912154,
+          "angle": 0.9605263157894737
+        }
+      },
+      "part_2": {
+        "triangles": 81008,
+        "voxels": 39123,
+        "depth_constraints": {},
+        "input_view_iou": {
+          "front": 0.9766046790641871,
+          "angle": 0.9663003663003663
+        }
+      },
+      "part_3": {
+        "triangles": 133732,
+        "voxels": 70201,
+        "depth_constraints": {},
+        "input_view_iou": {
+          "front": 0.984629294755877,
+          "angle": 0.9788408463661453
+        }
+      }
+    },
+    "ai_depth": {
+      "part_1": {
+        "triangles": 62420,
+        "voxels": 26033,
+        "depth_constraints": {
+          "front": {
+            "relative_depth_scale": -0.01336530689150095,
+            "offset_m_assumed": -0.9122779965400696,
+            "max_carve_m": 0.03500000014901161,
+            "constrained_voxels": 54978,
+            "calibration": "silhouette hull prior only"
+          },
+          "angle": {
+            "relative_depth_scale": 0.0,
+            "offset_m_assumed": -0.23526665568351746,
+            "max_carve_m": 0.03500000014901161,
+            "constrained_voxels": 20061,
+            "calibration": "silhouette hull prior only"
+          }
+        },
+        "input_view_iou": {
+          "front": 0.970517448856799,
+          "angle": 0.955785512699906
+        }
+      },
+      "part_2": {
+        "triangles": 76688,
+        "voxels": 37254,
+        "depth_constraints": {
+          "front": {
+            "relative_depth_scale": -0.016876447945833206,
+            "offset_m_assumed": -0.10849503427743912,
+            "max_carve_m": 0.03500000014901161,
+            "constrained_voxels": 84672,
+            "calibration": "silhouette hull prior only"
+          },
+          "angle": {
+            "relative_depth_scale": -0.10620862245559692,
+            "offset_m_assumed": 0.07251113653182983,
+            "max_carve_m": 0.03500000014901161,
+            "constrained_voxels": 28938,
+            "calibration": "silhouette hull prior only"
+          }
+        },
+        "input_view_iou": {
+          "front": 0.9754049190161967,
+          "angle": 0.9655677655677656
+        }
+      },
+      "part_3": {
+        "triangles": 129104,
+        "voxels": 67470,
+        "depth_constraints": {
+          "front": {
+            "relative_depth_scale": -0.44736018776893616,
+            "offset_m_assumed": 1.7149873971939087,
+            "max_carve_m": 0.03500000014901161,
+            "constrained_voxels": 141110,
+            "calibration": "silhouette hull prior only"
+          },
+          "angle": {
+            "relative_depth_scale": 0.0,
+            "offset_m_assumed": -0.2720407545566559,
+            "max_carve_m": 0.03500000014901161,
+            "constrained_voxels": 52671,
+            "calibration": "silhouette hull prior only"
+          }
+        },
+        "input_view_iou": {
+          "front": 0.984629294755877,
+          "angle": 0.9788311090658076
+        }
+      }
+    }
+  },
+  "input_inference_sha256": "c305e46f57f38184952da6eebda02a627d7e8d01022be2bc32795b4b1e52db15",
+  "files": {
+    "part_2_angle_smooth.png": "b0f8e8d6f9830324453d77671b48385552c99a52d15c2b2e263e8fd0f0517d10",
+    "silhouette_angle.png": "8fa0a43c0d598591cd21019d70f7d1e36d3d043976a4406737a98df03303958a",
+    "ai_depth.blend": "30f0f162dca7ed3a00db793c3bca3f5eab8b332f904b0cd3c1958afa37646aa2",
+    "silhouette_front.png": "8cfceddcb7d3c917d36013b193adc425c00ca5fe72eb634288ff03aa734e2e65",
+    "ai_depth_front.png": "72301a0ea0f64068aa6d63977fea19501ca563232613c7ddb8430db673f25871",
+    "part_1_angle_smooth.png": "3bcc5ef372a265c19592de0b7d097310599bef14eb91b7aaed518491d4373084",
+    "ai_depth_side.png": "c7babbfed238e316cea848abb6ca5f1b2c348e7780aeb1eed214aca8a895fda1",
+    "front_outline.svg": "c5099106306d716075d8bb690d0496f89d73c308dbf5328afc29aebc00686fef",
+    "silhouette.glb": "380ac1aa7da6f7e84b3ffa8af00afce373d16dd6166c9b992f90a55ff8abfbad",
+    "part_3_angle_smooth.png": "6bedb210d55e6bf6ca70d7a36eaed11329b3e15e79730c1527976201c0b2d3a5",
+    "ai_depth_angle.png": "c43c88d218d1dca97db9e05c1f3f42d6e6b2ecef5f1f4a8190a16c0b18795b50",
+    "part_1_front_smooth.png": "edb5e52cfca03fda443f9df09d5f513e92c1ad3b6ba1d720bf739b59622134f2",
+    "part_3_front_smooth.png": "831d124d982f154ac72378c3df2d001ebb03ae833fc23ec8206ef7f391d6fe7c",
+    "silhouette_side.png": "984a42a18bdb0c90feb9b827d2e0a714744e054cf8c5cae2d23207e1a372d568",
+    "ai_depth.glb": "4b26d8d4e8dd6ed249ee9cc5430def4682da4df429ab6cfe3bd03f8c3b8ccc48",
+    "silhouette.blend": "19bae918bd493b93e54402cbc1bd9922824a601204146717d5c3681b0d934602",
+    "part_2_front_smooth.png": "5d08546edecbc0acad867926c53af61939d5b36348f4c173de2103c29f04cdf3",
+    "angle_outline.svg": "20ab1462d9727b306aec08af5445d454bb3ec1a37ae9a283c38537faa8151d26"
+  }
+}

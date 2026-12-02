@@ -1,0 +1,133 @@
+{
+  "status": "NOT_APPROVED",
+  "scope": "ordinary shaded exploded RGB renders; automatically proposed boxes + SAM, matching by material chromaticity; not general semantic recognition",
+  "input_sha256": {
+    "front": "9601b2bfaa067b6fae9c9a8e82e06626310887c104e546b0db7f25f4ea1764a4",
+    "angle": "8bae5077f5bf94d60ef661d95f4cd86b61358676585a8df017c98be024f0a701"
+  },
+  "models": {
+    "depth": "Depth Anything V2 Small / Apache-2.0",
+    "segmentation": "facebook/sam-vit-base / Apache-2.0"
+  },
+  "metric_depth": false,
+  "parts": {
+    "part_1": {
+      "front": {
+        "mask_pixels": 1660,
+        "sam_predicted_iou": 1.0118250846862793,
+        "seed_overlap": 0.9534750143595635,
+        "box": [
+          199,
+          639,
+          313,
+          847
+        ],
+        "chromaticity": [
+          0.48184818029403687,
+          0.2805280387401581,
+          0.23762376606464386
+        ]
+      },
+      "angle": {
+        "mask_pixels": 1051,
+        "sam_predicted_iou": 1.0081987380981445,
+        "seed_overlap": 0.9309123117803366,
+        "box": [
+          108,
+          684,
+          232,
+          839
+        ],
+        "chromaticity": [
+          0.48064514994621277,
+          0.2806451618671417,
+          0.23870967328548431
+        ]
+      }
+    },
+    "part_2": {
+      "front": {
+        "mask_pixels": 1653,
+        "sam_predicted_iou": 0.9998987317085266,
+        "seed_overlap": 0.9354473386183465,
+        "box": [
+          395,
+          431,
+          604,
+          565
+        ],
+        "chromaticity": [
+          0.30061349272727966,
+          0.38036808371543884,
+          0.3190183937549591
+        ]
+      },
+      "angle": {
+        "mask_pixels": 1347,
+        "sam_predicted_iou": 0.9999608993530273,
+        "seed_overlap": 0.9283252929014473,
+        "box": [
+          428,
+          418,
+          584,
+          550
+        ],
+        "chromaticity": [
+          0.303846150636673,
+          0.375,
+          0.321153849363327
+        ]
+      }
+    },
+    "part_3": {
+      "front": {
+        "mask_pixels": 2199,
+        "sam_predicted_iou": 1.0098683834075928,
+        "seed_overlap": 0.9349489795918368,
+        "box": [
+          639,
+          168,
+          849,
+          339
+        ],
+        "chromaticity": [
+          0.2998204529285431,
+          0.3267504572868347,
+          0.3734290897846222
+        ]
+      },
+      "angle": {
+        "mask_pixels": 2163,
+        "sam_predicted_iou": 1.0044814348220825,
+        "seed_overlap": 0.9331320103537533,
+        "box": [
+          715,
+          142,
+          946,
+          315
+        ],
+        "chromaticity": [
+          0.29802513122558594,
+          0.3267504572868347,
+          0.37522441148757935
+        ]
+      }
+    }
+  },
+  "files": {
+    "angle_parts.png": "d87c9f407e92fa9875654ccdc3ee7ddbca55b26f5ad1163128c9ea5b5a6bd3ef",
+    "part_2_front_mask.png": "d8a695e460332cc836ccd864ef8755ec2752e28a635f286e47f05259e18ed10f",
+    "angle_depth.png": "ec28a84d8c758b88f82a7807494f02716d00cecb210e72f0b44afe56b52b481b",
+    "source_angle.png": "8db6c2125b6d777f7d85626f4ae04b311bd7cba726701cf672d340803ea42d02",
+    "part_3_front_mask.png": "026a39c4b552323f82c38be4cf524c83a161325dc98a406844e2c2110027098f",
+    "front_relative.npy": "2e9ddcdec720a7bc2014173c1ca3c8ba33865baad34a2cb4a6de2941a0c2deaf",
+    "source_front.png": "16961199ab3200f11eb57971c319f9a35a99f46d92fec5c8027dd49954dc0f73",
+    "part_1_angle_mask.png": "a9a049b301256272bb045f0112ffa174f07f45081980b7702b5e2db15ee18286",
+    "angle_relative.npy": "0b41893f0ade4d04df0d90f77aa1ee1d31bf607fbb872bb0c5356d713db00ff5",
+    "part_1_front_mask.png": "e0eb8f4f7b9219485e836cf5b659a9f64e95faf39adac1c6c2629ccb1fb9403f",
+    "part_2_angle_mask.png": "04a91e7e990d66dbced471ffada7957855249a17b9d004ac2b77cbcecd6ede2a",
+    "front_parts.png": "90c038491418457553ebe030adc2926af5337049edd5930fa81fdc3e35a9d383",
+    "front_depth.png": "6eeb820abb892c0a21cb8d7069c2005004e98aae9beecb135938ea40c57f2a40",
+    "part_3_angle_mask.png": "f7d4a1b93ff6df6d07322fbaf0fc4a619b6029f896d11bdbf564a46b7754e17a"
+  }
+}
