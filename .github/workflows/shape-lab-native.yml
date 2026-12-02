@@ -1,0 +1,20 @@
+name: Shape lab native geometry and bake
+on:
+  push:
+    branches: ['feature/gpt-blender-shape-lab-20261202']
+    paths: ['tools/shape-lab/generate.py','.github/workflows/shape-lab-native.yml']
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: shape-lab-native
+  cancel-in-progress: false
+jobs:
+  render:
+    uses: koda24-cell/kotama-no-bouken/.github/workflows/shared-blender53-render.yml@ffe8b950197f81c478b9d2faeb7a582f5d936e7c
+    with:
+      script: tools/shape-lab/generate.py
+      output_dir: render-output/shape-lab
+      checkout_paths: |
+        tools/shape-lab/
+        tools/security/
