@@ -1,4 +1,4 @@
-/* Illustrated shop shell: artwork slots deliberately empty until supplied. */
+/* Illustrated shop shell. */
 body[data-screen="shop"] .game{width:min(1540px,100%)}
 #shop.shop-shelf-ui{--shop-wood:#724328;--shop-gold:#e7c78c;--shop-ink:#32271f;--shop-bg-image:none;--shop-shelf-image:none;--shop-counter-image:none;position:relative;isolation:isolate;display:grid;grid-template-columns:clamp(92px,12%,155px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:12px;padding:clamp(12px,2vw,24px);min-height:min(76dvh,820px);background:linear-gradient(120deg,#213339ba,#12232cdc),var(--shop-bg-image),#25383a;background-size:cover;background-position:center;color:#f0e4cb;border:1px solid #a68256;border-radius:8px;box-shadow:inset 0 0 40px #09151dbb}
 #shop.shop-shelf-ui:not(.active){display:none}
@@ -25,7 +25,7 @@ body[data-screen="shop"] .game{width:min(1540px,100%)}
 #shop.shop-shelf-ui .shop-shelf-locked:before{content:"未解放";position:absolute;top:5px;right:4px;background:#253331df;color:#f0dfba;padding:2px 5px;font-size:10px;z-index:1}
 #shop.shop-shelf-ui .shop-counter{display:grid;grid-template-rows:auto auto;gap:8px;min-width:0}
 #shop.shop-shelf-ui .shop-merchant-art{height:clamp(110px,25dvh,300px);display:grid;place-items:center;position:relative;background:var(--shop-counter-image),radial-gradient(ellipse at 50% 80%,#9a9a7860,#203f4650 75%);background-size:contain;background-position:center bottom;background-repeat:no-repeat;border-bottom:5px solid #997447;overflow:hidden}
-#shop.shop-shelf-ui .shop-merchant-art img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+#shop.shop-shelf-ui .shop-merchant-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%}
 #shop.shop-shelf-ui .shop-merchant-placeholder{border:1px dashed #bcae8a;color:#d7caab;padding:10px;font-size:12px;letter-spacing:.12em}
 #shop.shop-shelf-ui .shop-counter-detail{background:#172e36e8;border:1px solid #ac956c;border-radius:5px;padding:9px;max-height:clamp(190px,35dvh,360px);overflow:auto;min-width:0}
 #shop.shop-shelf-ui .shop-counter-title{color:#e6c68c;font-size:12px;letter-spacing:.15em;margin:0 0 8px}

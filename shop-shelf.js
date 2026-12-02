@@ -1,14 +1,24 @@
 /* Shop presentation only. Original purchase, sale, filters and comparison handlers remain authoritative. */
 (() => {
   "use strict";
-  // Fill only with approved, existing project assets. Empty slots make no requests.
-  window.KotamaShopArt = window.KotamaShopArt || { merchant: null, items: {} };
+  window.KotamaShopArt = window.KotamaShopArt || { merchant: "./assets/characters/shopkeeper.webp", items: {} };
   const baseRender = renderShop;
   let selectedKey = "", lastContext = "";
   const merchant = () => {
-    const node=document.createElement("div");node.className="shop-merchant-art";
-    node.setAttribute("aria-label","店主イラスト（後から追加）");
-    const label=document.createElement("span");label.className="shop-merchant-placeholder";label.textContent="店主イラスト";node.append(label);
+    const node = document.createElement("div");
+    node.className = "shop-merchant-art";
+    const label = document.createElement("span");
+    label.className = "shop-merchant-placeholder";
+    label.textContent = "武具店の店主";
+    node.append(label);
+    const source = window.KotamaShopArt.merchant;
+    if (typeof source === "string" && source.startsWith("./assets/")) {
+      const portrait = new Image(672, 630);
+      portrait.alt = label.textContent;
+      portrait.decoding = "async";
+      portrait.onload = () => node.replaceChildren(portrait);
+      portrait.src = source;
+    }
     return node;
   };
   const artFor=(card,key)=>{
@@ -63,8 +73,6 @@
     }
     if(empty)shelf.append(empty);
     else if(!cards.length){const note=document.createElement("p");note.className="empty-note";note.textContent=box.textContent||"商品がありません。";shelf.append(note);}
-    const img=window.KotamaShopArt?.merchant;
-    if(typeof img==="string"&&img.startsWith("./assets/")){const el=document.createElement("img");el.alt="店主";el.decoding="async";el.onload=()=>{if(el.parentNode===portrait&&portrait.isConnected)portrait.replaceChildren(el);};el.onerror=()=>el.remove();portrait.append(el);el.src=img;}
     box.replaceChildren(shelf,counter);select();
     const gold=document.getElementById("shop-shelf-gold");if(gold)gold.textContent=state.gold.toLocaleString("ja-JP")+" G";
     const tabs=document.getElementById("shop-category-tabs");tabs?.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.classList.contains("active"))));
