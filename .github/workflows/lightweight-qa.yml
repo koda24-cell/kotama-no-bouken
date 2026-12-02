@@ -38,8 +38,13 @@ jobs:
       - name: Install existing image decoder version
         run: python -m pip install Pillow==13.0.0
       - name: Verify checker with good and corrupt fixtures
-        run: python tools/qa/check_changes.py --self-test
+        id: fixtures
+        run: |
+          python tools/qa/check_changes.py --self-test
+          python tools/qa/review_delta.py self-test
+          python tools/qa/triage.py --self-test
       - name: Check changed files
+        id: changes
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -57,20 +62,62 @@ jobs:
           names=subprocess.check_output(["git","diff","--name-only","-z",base,"HEAD"]).decode().split("\0")
           run=any(n.startswith("tools/qa/") or n==".github/workflows/lightweight-qa.yml" or (n.endswith((".js",".mjs",".html",".css")) and not n.startswith(("tools/","docs/"))) for n in names)
           print("browser="+str(run).lower())
+          refs=run or any(n.startswith(("assets/","shared-3d-library/")) for n in names)
+          print("references="+str(refs).lower())
           PY
+      - name: Prepare base checkout (local only)
+        id: baseline
+        if: steps.scope.outputs.references == 'true'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE" ]; then BASE="$(git rev-parse HEAD^)"; fi
+          git worktree add --detach "$RUNNER_TEMP/qa-base" "$BASE"
+      - name: Compare newly missing runtime references
+        id: references
+        if: steps.scope.outputs.references == 'true'
+        run: python tools/qa/review_delta.py references --base "$RUNNER_TEMP/qa-base"
       - name: Install existing Playwright version
         if: steps.scope.outputs.browser == 'true'
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
           npx playwright install --with-deps chromium
       - name: Real desktop click and mobile tap smoke
+        id: buttons
         if: steps.scope.outputs.browser == 'true'
         run: |
           python -m http.server 8000 --bind 127.0.0.1 >/tmp/kotama-qa-http.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/index.html >/dev/null && break; sleep 1; done
-          node tools/qa/button-smoke.mjs
+          QA_CAPTURE_DIR="$RUNNER_TEMP/qa-after" node tools/qa/button-smoke.mjs
+      - name: Capture matching baseline screens (advisory)
+        id: base_browser
+        if: always() && steps.buttons.outcome == 'success' && steps.baseline.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python -m http.server 8001 --bind 127.0.0.1 --directory "$RUNNER_TEMP/qa-base" >/tmp/kotama-qa-base-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8001/index.html >/dev/null && break; sleep 1; done
+          QA_URL=http://127.0.0.1:8001 QA_CAPTURE_DIR="$RUNNER_TEMP/qa-before" QA_REPORT="$RUNNER_TEMP/qa-base-buttons.json" node tools/qa/button-smoke.mjs
+      - name: Compare screenshots (numbers only, no screenshots uploaded)
+        id: visual
+        if: always() && steps.scope.outputs.browser == 'true'
+        run: python tools/qa/review_delta.py visual --before "$RUNNER_TEMP/qa-before" --after "$RUNNER_TEMP/qa-after"
+      - name: Summarize failure candidates
+        if: always()
+        env:
+          QA_JOB_STATUS: ${{ job.status }}
+          QA_STEP_FIXTURES: ${{ steps.fixtures.outcome }}
+          QA_STEP_CHANGES: ${{ steps.changes.outcome }}
+          QA_STEP_SCOPE: ${{ steps.scope.outcome }}
+          QA_STEP_BASELINE: ${{ steps.baseline.outcome }}
+          QA_STEP_REFERENCES: ${{ steps.references.outcome }}
+          QA_STEP_BUTTONS: ${{ steps.buttons.outcome }}
+          QA_STEP_BASE_BROWSER: ${{ steps.base_browser.outcome }}
+          QA_STEP_VISUAL: ${{ steps.visual.outcome }}
+        run: python tools/qa/triage.py
       - name: Report (no image or private data upload)
         if: always()
         uses: actions/upload-artifact@v4
