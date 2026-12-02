@@ -17,8 +17,14 @@ def meshify(o):
     return bpy.context.object
 def register_package(name):
     # Package name fixed by adapter, not archive-provided command.
-    spec=importlib.util.spec_from_file_location(name,ROOT/"__init__.py",submodule_search_locations=[str(ROOT)])
-    mod=importlib.util.module_from_spec(spec);sys.modules[name]=mod;spec.loader.exec_module(mod);mod.register();return mod
+    # Register through Blender's normal enable path so the add-on preferences exist.
+    home=Path(os.environ["HOME"]);home.mkdir(parents=True,exist_ok=True)
+    (home/name).symlink_to(ROOT,target_is_directory=True)
+    sys.path.insert(0,str(home))
+    mod=addon_utils.enable(name,default_set=True,persistent=False)
+    assert mod is not None and addon_utils.check(name)[1], "Blender add-on enable failed"
+    return mod
+os.environ.setdefault("USER","shape-lab");os.environ.setdefault("LOGNAME","shape-lab")
 report={"tool":kind,"blender":bpy.app.version_string,"status":"FAILED_OR_BLOCKED"}
 try:
     if kind=="arch":
