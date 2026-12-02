@@ -1,0 +1,362 @@
+{
+  "schema": 1,
+  "status": "NOT_APPROVED",
+  "blender": "5.3.0",
+  "recipe_sha256": "0277b1424b5e22606e0e266d3e044f2a0a014ff1fd3477eabdb352fca26da33b",
+  "parts": {
+    "crown": {
+      "triangles": 9692,
+      "volume": 0.006826976695635029,
+      "nonmanifold_edges": 0,
+      "cross_sections": [
+        {
+          "station": 0,
+          "expected_width": 0.045,
+          "actual_width": 0.044999998441576095,
+          "abs_error": 1.5584239020788315e-09
+        },
+        {
+          "station": 1,
+          "expected_width": 0.2375,
+          "actual_width": 0.23750002184427677,
+          "abs_error": 2.184427676937828e-08
+        },
+        {
+          "station": 2,
+          "expected_width": 0.325,
+          "actual_width": 0.3250000052473401,
+          "abs_error": 5.24734006246419e-09
+        },
+        {
+          "station": 3,
+          "expected_width": 0.1875,
+          "actual_width": 0.1874999902729091,
+          "abs_error": 9.727090903577373e-09
+        },
+        {
+          "station": 4,
+          "expected_width": 0.08750000000000001,
+          "actual_width": 0.0874999888039435,
+          "abs_error": 1.1196056512452479e-08
+        },
+        {
+          "station": 5,
+          "expected_width": 0.015000000000000003,
+          "actual_width": 0.014999982696323605,
+          "abs_error": 1.7303676397555784e-08
+        }
+      ],
+      "signature": "24d359564733ed4a5498c642c588be86dfdb3521218e9b260231c86fe1e4582a"
+    },
+    "wing_l": {
+      "triangles": 9692,
+      "volume": 0.0041029563251272876,
+      "nonmanifold_edges": 0,
+      "cross_sections": [
+        {
+          "station": 0,
+          "expected_width": 0.038,
+          "actual_width": 0.038000002879549855,
+          "abs_error": 2.8795498555056476e-09
+        },
+        {
+          "station": 1,
+          "expected_width": 0.17,
+          "actual_width": 0.1699999720838713,
+          "abs_error": 2.7916128714222666e-08
+        },
+        {
+          "station": 2,
+          "expected_width": 0.26,
+          "actual_width": 0.2600000472919306,
+          "abs_error": 4.729193059382908e-08
+        },
+        {
+          "station": 3,
+          "expected_width": 0.19,
+          "actual_width": 0.1900000304827163,
+          "abs_error": 3.048271629557675e-08
+        },
+        {
+          "station": 4,
+          "expected_width": 0.09,
+          "actual_width": 0.09000003289150627,
+          "abs_error": 3.2891506268617476e-08
+        },
+        {
+          "station": 5,
+          "expected_width": 0.012000000000000031,
+          "actual_width": 0.012000015518176532,
+          "abs_error": 1.5518176500750602e-08
+        }
+      ],
+      "signature": "d90b94bf1ad187406b9e502b1eb7c0ccc70d7ad941a28521b06ae533689bfd60"
+    },
+    "wing_r": {
+      "triangles": 9692,
+      "volume": 0.0041029563252800065,
+      "nonmanifold_edges": 0,
+      "cross_sections": [
+        {
+          "station": 0,
+          "expected_width": 0.038,
+          "actual_width": 0.038000002879549855,
+          "abs_error": 2.8795498555056476e-09
+        },
+        {
+          "station": 1,
+          "expected_width": 0.17,
+          "actual_width": 0.1699999720838713,
+          "abs_error": 2.7916128714222666e-08
+        },
+        {
+          "station": 2,
+          "expected_width": 0.26,
+          "actual_width": 0.2600000472919306,
+          "abs_error": 4.729193059382908e-08
+        },
+        {
+          "station": 3,
+          "expected_width": 0.19,
+          "actual_width": 0.1900000304827163,
+          "abs_error": 3.048271629557675e-08
+        },
+        {
+          "station": 4,
+          "expected_width": 0.09,
+          "actual_width": 0.09000003289150627,
+          "abs_error": 3.2891506268617476e-08
+        },
+        {
+          "station": 5,
+          "expected_width": 0.012000000000000031,
+          "actual_width": 0.012000015518176532,
+          "abs_error": 1.5518176500750602e-08
+        }
+      ],
+      "signature": "2ac684c65f782de722257c5733049907a19b097cc4e61678f626b6a9493831e0"
+    },
+    "wing_l_small": {
+      "triangles": 9692,
+      "volume": 0.0015961197564245025,
+      "nonmanifold_edges": 0,
+      "cross_sections": [
+        {
+          "station": 0,
+          "expected_width": 0.027739999999999997,
+          "actual_width": 0.027740002102071393,
+          "abs_error": 2.1020713945191228e-09
+        },
+        {
+          "station": 1,
+          "expected_width": 0.1241,
+          "actual_width": 0.12409997962122604,
+          "abs_error": 2.0378773961382544e-08
+        },
+        {
+          "station": 2,
+          "expected_width": 0.1898,
+          "actual_width": 0.18980003452310934,
+          "abs_error": 3.4523109333495224e-08
+        },
+        {
+          "station": 3,
+          "expected_width": 0.1387,
+          "actual_width": 0.1387000222523829,
+          "abs_error": 2.2252382895771027e-08
+        },
+        {
+          "station": 4,
+          "expected_width": 0.0657,
+          "actual_width": 0.06570002401079957,
+          "abs_error": 2.4010799576090756e-08
+        },
+        {
+          "station": 5,
+          "expected_width": 0.008760000000000023,
+          "actual_width": 0.008760011328268869,
+          "abs_error": 1.132826884554794e-08
+        }
+      ],
+      "signature": "600f0a054f5a8c063fa561fe221bc8f7993da88e7ec431b2649d6f28e4e90eed"
+    },
+    "wing_r_small": {
+      "triangles": 9692,
+      "volume": 0.001596119756474917,
+      "nonmanifold_edges": 0,
+      "cross_sections": [
+        {
+          "station": 0,
+          "expected_width": 0.027739999999999997,
+          "actual_width": 0.027740002102071393,
+          "abs_error": 2.1020713945191228e-09
+        },
+        {
+          "station": 1,
+          "expected_width": 0.1241,
+          "actual_width": 0.12409997962122604,
+          "abs_error": 2.0378773961382544e-08
+        },
+        {
+          "station": 2,
+          "expected_width": 0.1898,
+          "actual_width": 0.18980003452310934,
+          "abs_error": 3.4523109333495224e-08
+        },
+        {
+          "station": 3,
+          "expected_width": 0.1387,
+          "actual_width": 0.1387000222523829,
+          "abs_error": 2.2252382895771027e-08
+        },
+        {
+          "station": 4,
+          "expected_width": 0.0657,
+          "actual_width": 0.06570002401079957,
+          "abs_error": 2.4010799576090756e-08
+        },
+        {
+          "station": 5,
+          "expected_width": 0.008760000000000023,
+          "actual_width": 0.008760011328268869,
+          "abs_error": 1.132826884554794e-08
+        }
+      ],
+      "signature": "d8933340cf0edbb11c3de44879817046d79c22cc8179d73b2c45b1bebf51d3d9"
+    },
+    "lower_l": {
+      "triangles": 9692,
+      "volume": 0.0038154243801663103,
+      "nonmanifold_edges": 0,
+      "cross_sections": [
+        {
+          "station": 0,
+          "expected_width": 0.034499999999999996,
+          "actual_width": 0.03450000137763023,
+          "abs_error": 1.3776302307255682e-09
+        },
+        {
+          "station": 1,
+          "expected_width": 0.184,
+          "actual_width": 0.1840000005754718,
+          "abs_error": 5.754718090944522e-10
+        },
+        {
+          "station": 2,
+          "expected_width": 0.253,
+          "actual_width": 0.25299995982637125,
+          "abs_error": 4.017362874725316e-08
+        },
+        {
+          "station": 3,
+          "expected_width": 0.17479999999999998,
+          "actual_width": 0.17479996313217172,
+          "abs_error": 3.686782827500012e-08
+        },
+        {
+          "station": 4,
+          "expected_width": 0.0759,
+          "actual_width": 0.07589998764017486,
+          "abs_error": 1.2359825132812751e-08
+        },
+        {
+          "station": 5,
+          "expected_width": 0.013800000000000003,
+          "actual_width": 0.013800014497832835,
+          "abs_error": 1.4497832831125711e-08
+        }
+      ],
+      "signature": "3df4277cc3ae49697af789f18418a2884804afd192208d57fd776db102247d43"
+    },
+    "lower_r": {
+      "triangles": 9692,
+      "volume": 0.00381542438010228,
+      "nonmanifold_edges": 0,
+      "cross_sections": [
+        {
+          "station": 0,
+          "expected_width": 0.034499999999999996,
+          "actual_width": 0.03450000137763023,
+          "abs_error": 1.3776302307255682e-09
+        },
+        {
+          "station": 1,
+          "expected_width": 0.184,
+          "actual_width": 0.1840000005754718,
+          "abs_error": 5.754718090944522e-10
+        },
+        {
+          "station": 2,
+          "expected_width": 0.253,
+          "actual_width": 0.25299995982637125,
+          "abs_error": 4.017362874725316e-08
+        },
+        {
+          "station": 3,
+          "expected_width": 0.17479999999999998,
+          "actual_width": 0.17479996313217172,
+          "abs_error": 3.686782827500012e-08
+        },
+        {
+          "station": 4,
+          "expected_width": 0.0759,
+          "actual_width": 0.07589998764017486,
+          "abs_error": 1.2359825132812751e-08
+        },
+        {
+          "station": 5,
+          "expected_width": 0.013800000000000003,
+          "actual_width": 0.013800014497832835,
+          "abs_error": 1.4497832831125711e-08
+        }
+      ],
+      "signature": "6094a5815350d085c01278f79a69dac4cc22eac8bb618785ed80bfec4669aec5"
+    }
+  },
+  "existing_design_engine": {
+    "contract": "kotama-build-v1",
+    "parts_exported": 7,
+    "actual_loft_tested": 1,
+    "max_coordinate_error_m": 2.9802322387695312e-08
+  },
+  "independent_edit": {
+    "changed": "wing_r",
+    "others_preserved": 6,
+    "variant_signature": "4845a10c81cb69c12394b886a090885c2a8c8f4198dc162998593038a15d4297",
+    "change": "third station twist +12deg and width -13%"
+  },
+  "raster_reconstruction": {
+    "triangles": 54464,
+    "volume": 0.0810436448896225,
+    "nonmanifold_edges": 0,
+    "input": "authored PNG mask and known depth (not neural estimation)",
+    "contour_loops": 2,
+    "boundary_segments": 896,
+    "silhouette_iou": 1.0,
+    "mean_depth_error_m": 0.0004375115386210382,
+    "p95_depth_error_m": 0.0016764551401138306,
+    "max_depth_error_m": 0.0071176886558532715
+  },
+  "glb": {
+    "triangles": 122308,
+    "bytes": 2091920,
+    "meshes": 8
+  },
+  "scope": "original technical specimen, no game assets or paid services; no generated-photo depth inference, external add-on or Work integration claimed",
+  "files": {
+    "assembly.png": "e5e502a9151f2a2ac472771c001242a8d39920ecf7c5eba9e5eb999038578d35",
+    "target_depth.png": "65834d546b166e0505da9a4fc24254e3a2b7156c6bb8783c8412e11d2d4ba8ec",
+    "extracted_outline.svg": "1f58134480f413f4b84d809ef082d2f1e7ed1432a4aeff011671215f4107ebcd",
+    "assembly_side.png": "16349d8cc005d5f2b322add6cd176bd566fa8eaf0525c43cbe0a25a5b7142d8b",
+    "actual_depth.png": "de86dfcaf70507a7d55be9e6785b90975cce86a358010a245d42f4f9355e68da",
+    "depth_error.png": "d2d774d1a22aa379a1aaa64abf361c6b0af4b59a1f495fdb537003d3a042f005",
+    "design_to_shape.glb": "77e979750ba86fdcb8f4f1ce8033874e9b1e8f43f4b2d78ec4556243cfba23c1",
+    "build_blueprint.json": "27e6be8fde3e12b38e11dd621039e971e798757fc77d0f2b5c6ac9e98225be8b",
+    "crest_front.png": "9756d638550a9ad3760cd63ef8d4cd351c4c0631d6a8bd2abff8fbc31e0fbab8",
+    "target_mask.png": "658db841f8e5594a86a47b9873a7e3c332ef1ac3f91eb903d38f70cb3b6e0317",
+    "actual_mask.png": "658db841f8e5594a86a47b9873a7e3c332ef1ac3f91eb903d38f70cb3b6e0317",
+    "assembly_angle.png": "dad2b4cea8023d6c4bdf6f0e9970d9cb12dd0c26c86d17cea2c5e85c5c7e4333",
+    "crest_angle.png": "07ec71a7858d07131cfed735cd488c3ce1b3aff1baee555faaea96425d79c20a",
+    "design_to_shape.blend": "0092ffb7aaf1e7474d81bccfa2ecd3d2af04de8813c769cc2bae62fda6f7a558"
+  }
+}
