@@ -1,0 +1,20 @@
+name: High poly carving study
+on:
+  push:
+    branches: ['feature/gpt-highpoly-carving-20261202']
+    paths: ['tools/highpoly-carving/sculpt.py','.github/workflows/highpoly-carving.yml']
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: highpoly-carving
+  cancel-in-progress: false
+jobs:
+  render:
+    uses: koda24-cell/kotama-no-bouken/.github/workflows/shared-blender53-render.yml@ffe8b950197f81c478b9d2faeb7a582f5d936e7c
+    with:
+      script: tools/highpoly-carving/sculpt.py
+      output_dir: render-output/highpoly-carving
+      checkout_paths: |
+        tools/highpoly-carving/
+        tools/security/
