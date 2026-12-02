@@ -1,0 +1,60 @@
+name: Preserve design-to-shape reviewed technical specimens
+on:
+  push:
+    branches: ['feature/gpt-design-to-shape-20261202']
+    paths: ['.github/workflows/design-to-shape-preserve.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: design-to-shape-preserve
+  cancel-in-progress: false
+jobs:
+  preserve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/gpt-design-to-shape-20261202
+          fetch-depth: 1
+          sparse-checkout: |
+            docs/3d/
+            tools/3d-performance/
+      - name: Download verified run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 46786617243 --repo "$GITHUB_REPOSITORY" --name shared-blender53-NOT-APPROVED-46786617243 --dir "$RUNNER_TEMP/design-source"
+      - name: Verify exact output bytes and preserve standalone specimens
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,hashlib,os,shutil
+          src=pathlib.Path(os.environ["RUNNER_TEMP"])/"design-source"
+          p=next(src.rglob("SHARED_BLENDER53_QA_NOT_APPROVED.json"));root=p.parent
+          m=json.loads(p.read_text());r=json.loads((root/"design_report.json").read_text())
+          assert m["status"]=="NOT_APPROVED" and m["blender"]=="5.3.0"
+          assert r["existing_design_engine"]["actual_loft_tested"]==1 and r["raster_reconstruction"]["silhouette_iou"]==1.0
+          assert r["glb"]["triangles"]==122308
+          assert any("Infected files: 0" in f.read_text() for f in src.rglob("output.log"))
+          dst=pathlib.Path("docs/3d/design-to-shape-review/20261202-v2")
+          assert not dst.exists()
+          dst.mkdir(parents=True)
+          for name,meta in m["files"].items():
+              f=(root/name).resolve()
+              assert f.is_relative_to(root.resolve()) and f.is_file()
+              assert hashlib.sha256(f.read_bytes()).hexdigest()==meta["sha256"] and f.stat().st_size==meta["bytes"]<50_000_000
+              assert f.suffix.lower() in (".json",".png",".svg",".glb",".blend")
+              out=dst/name;out.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(f,out)
+          shutil.copyfile(p,dst/p.name)
+          (dst/"SOURCE.json").write_text(json.dumps({"run_id":46786617243,"source_sha":"5e46f0e560ac9e2d5c14e0205b574f0ed3f06a46","status":"NOT_APPROVED","scope":"public-safe original technical specimens, no game assets"},indent=2))
+          print("PRESERVED",len(m["files"]))
+          PY
+          python3 tools/3d-performance/audit_glb.py docs/3d/design-to-shape-review/20261202-v2/design_to_shape.glb --output docs/3d/design-to-shape-review/20261202-v2/glb-audit.json
+      - name: Commit review archive to experiment branch
+        run: |
+          set -euo pipefail
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add docs/3d/design-to-shape-review/20261202-v2/
+          git commit -m 'Preserve verified design-to-shape render and geometry specimens'
+          git push origin HEAD:refs/heads/feature/gpt-design-to-shape-20261202
