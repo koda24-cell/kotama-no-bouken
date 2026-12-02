@@ -84,10 +84,27 @@ def leaf_mesh(p,t):
 def signature(ob):
     coords=np.empty(len(ob.data.vertices)*3,dtype=np.float32);ob.data.vertices.foreach_get("co",coords)
     return hashlib.sha256(coords.tobytes()+str(tuple(ob.location)).encode()).hexdigest()
-leafs={};report={"schema":1,"status":"NOT_APPROVED","blender":bpy.app.version_string,"recipe_sha256":hashlib.sha256(raw).hexdigest(),"parts":{}}
+leafs={};blueprint_parts=[];report={"schema":1,"status":"NOT_APPROVED","blender":bpy.app.version_string,"recipe_sha256":hashlib.sha256(raw).hexdigest(),"parts":{}}
 for p in spec["parts"]:
     vs,fs,checks=leaf_mesh(p,spec["leaf_types"][p["type"]]);ob,stats=mesh(p["id"],vs,fs,clay,p["origin"]);leafs[p["id"]]=ob
     report["parts"][p["id"]]={**stats,"cross_sections":checks,"signature":signature(ob)}
+    rings=[[list(np.array(q)*1000) for q in vs[j:j+48]] for j in range(0,len(vs),48)]
+    blueprint_parts.append({"id":p["id"],"shape":"loft","rings_mm":rings,"position_mm":[x*1000 for x in p["origin"]],"material":"clay"})
+# Export to existing kotama-build-v1 and test its real Blender primitive builder.
+blueprint={"schema":"kotama-build-v1","units":"mm","materials":{"clay":{"rgba":[.42,.32,.22,1],"roughness":.72,"metallic":0}},"parts":blueprint_parts}
+(OUT/"build_blueprint.json").write_text(json.dumps(blueprint,separators=(",",":")))
+import sys,subprocess
+engine=Path(__file__).resolve().parent.parent/"design-engine"/"build_blueprint.py"
+assert engine.is_file()
+subprocess.run(["bash","tools/security/clamav_scan_gate.sh","scan",str(engine),"qa/security/design-engine.log"],check=True)
+sys.path.insert(0,str(engine.parent))
+from build_blueprint import primitive as existing_primitive
+first=blueprint_parts[0];test=existing_primitive(dict(first,id="existing_engine_test"))
+expected=np.array([q for ring in first["rings_mm"] for q in ring])/1000
+actual=np.array([v.co[:] for v in test.data.vertices])
+delta=float(np.max(np.abs(actual-expected)));assert actual.shape==expected.shape and delta<1e-6,delta
+report["existing_design_engine"]={"contract":"kotama-build-v1","parts_exported":len(blueprint_parts),"actual_loft_tested":1,"max_coordinate_error_m":delta}
+bpy.data.objects.remove(test,do_unlink=True)
 # Edit one real part and verify all other mesh signatures remain identical, then restore.
 p=next(p for p in spec["parts"] if p["id"]=="wing_r");old=leafs[p["id"]];before={k:signature(v) for k,v in leafs.items()}
 changed=json.loads(json.dumps(spec["leaf_types"][p["type"]]));changed["stations"][2][5]+=12;changed["stations"][2][3]*=.87
@@ -178,11 +195,15 @@ bpy.ops.object.camera_add();cam=bpy.context.object;cam.data.type="ORTHO";scene.c
 def render(name,focus,dir,scale):
     c=Vector(focus);cam.location=c+Vector(dir).normalized()*5;cam.rotation_euler=(c-cam.location).to_track_quat("-Z","Y").to_euler();cam.data.ortho_scale=scale
     scene.render.filepath=str(OUT/(name+".png"));bpy.ops.render.render(write_still=True)
+relief.hide_render=True
 render("assembly",(0,-.08,.36),(0,-1,.1),1.55)
 render("assembly_angle",(0,-.08,.36),(.6,-1,.22),1.55)
 render("assembly_side",(0,-.08,.36),(1,-.04,.08),1.55)
+relief.hide_render=False
+for ob in leafs.values():ob.hide_render=True
 render("crest_angle",(1.7,0,0),(.6,-1,.3),1.4)
 render("crest_front",(1.7,0,0),(0,-1,0),1.35)
+for ob in leafs.values():ob.hide_render=False
 bpy.ops.wm.save_as_mainfile(filepath=str((OUT/"design_to_shape.blend").resolve()),compress=True)
 bpy.ops.object.select_all(action="DESELECT")
 for ob in [*leafs.values(),relief]:ob.select_set(True)
@@ -195,4 +216,4 @@ report["glb"]={"triangles":count,"bytes":len(b),"meshes":len(g["meshes"])}
 report["scope"]="original technical specimen, no game assets or paid services; no generated-photo depth inference, external add-on or Work integration claimed"
 report["files"]={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in OUT.iterdir() if p.is_file()}
 (OUT/"design_report.json").write_text(json.dumps(report,indent=2))
-print("DESIGN_TO_SHAPE_VERIFIED",json.dumps({"raster":report["raster_reconstruction"],"edit":report["independent_edit"],"glb":report["glb"],"parts":len(leafs)}),flush=True)
+print("DESIGN_TO_SHAPE_VERIFIED",json.dumps({"raster":report["raster_reconstruction"],"edit":report["independent_edit"],"glb":report["glb"],"parts":len(leafs),"existing_engine":report["existing_design_engine"]}),flush=True)

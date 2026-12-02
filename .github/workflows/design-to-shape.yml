@@ -17,4 +17,5 @@ jobs:
       output_dir: render-output/design-to-shape
       checkout_paths: |
         tools/design-to-shape/
+        tools/design-engine/
         tools/security/
