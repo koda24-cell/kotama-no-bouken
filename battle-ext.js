@@ -389,13 +389,37 @@ function extJobBadges(c) {
   }
   return html;
 }
-function extEnemyStatusBadges(e) {
-  const bag = extStatusBag(e, false); if (!bag) return [];
-  return Object.entries(bag).filter(([, s]) => s.turns > 0).map(([type, s]) => {
-    const def = EXT_STATUS_DEFS[type];
-    return `<span class="${def.harm ? "enemy-status-debuff" : "enemy-status-buff"}">${def.icon}${def.label} ${s.turns}T</span>`;
+function enemyStatusEntries(enemy) {
+  if (!enemy || enemy.hp <= 0) return [];
+  const bag = extStatusBag(enemy, false) || {};
+  const statuses = Object.entries(bag).filter(([, status]) => status.turns > 0).map(([id, status]) => ({
+    id, turns: status.turns, ...(EXT_STATUS_DEFS[id] || { label: id, icon: "•", harm: true })
+  }));
+  if (enemy._defenseDownTurns > 0 && !(bag.defenseDown?.turns > 0)) {
+    statuses.push({ id: "defenseDown", turns: enemy._defenseDownTurns, ...EXT_STATUS_DEFS.defenseDown });
+  }
+  if (enemy._brokenTurns > 0) statuses.push({ id: "break", label: "ブレイク", icon: "💥", harm: true, turns: enemy._brokenTurns });
+  if (enemy._transformed) statuses.push({ id: "awakened", label: "強化状態", icon: "✦", harm: false });
+  if (enemy === battleState.enemy) {
+    if (battleState.enemyStunned) statuses.push({ id: "stun", label: "スタン", icon: "⛓", harm: true });
+    if (enemy.name === "オオカミ" && battleState.wolfEvasionTurns > 0) {
+      statuses.push({ id: "wolfEvasion", label: "警鐘・回避上昇", icon: "◇", harm: false, turns: battleState.wolfEvasionTurns });
+    }
+    if (enemy.name === "ゴブリン" && (goblinCharging || goblinTeamAttackPending)) {
+      statuses.push({ id: "goblinCharge", label: goblinTeamAttackPending ? "連携攻撃の構え" : "強打の構え", icon: "!", harm: false });
+    }
+  }
+  return statuses;
+}
+
+function extEnemyStatusBadges(enemy, omitWolfEvasion = false) {
+  return enemyStatusEntries(enemy).filter(status => !omitWolfEvasion || status.id !== "wolfEvasion").map(({ label, icon, harm, turns }) => {
+    const timed = Number.isFinite(turns);
+    const description = timed ? `${label} 残り${turns}ターン` : label;
+    return `<span class="${harm ? "enemy-status-debuff" : "enemy-status-buff"} status-icon-only" title="${esc(description)}" aria-label="${esc(description)}">${esc(icon || "•")}<b>${timed ? turns : esc(label)}</b></span>`;
   });
 }
+
 function extBattlePortrait(c) {
   if (!c.image) return `<span class="image-fallback job-emblem" role="img" aria-label="${esc(c.name)}">${esc(c.emblem || c.name.slice(0, 1))}</span>`;
   return `<img src="${esc(c.image)}" alt="${esc(c.name)}" onerror="this.parentElement.classList.add('portrait-missing');this.remove()">`;

@@ -36,7 +36,7 @@ let totalEnemyDefeats=0;
 let bestRanks={};
 let jobVictoryRoster=[];
 let battleSpeed=1;
-let tutorialState={started:false,completed:false,phase:"intro",battlePhase:"tutorial-intro",heroSwordGranted:false,heroSwordEquipped:false,armorBought:false,potionBought:false,healerRemoved:false,healerReadded:false,accessoryExplained:false};
+let tutorialState={started:false,completed:false,phase:"intro",battlePhase:"tutorial-intro",heroSwordGranted:false};
 let tutorialSpotlightTarget=null;
 let retryContext=null;
 const unlockedSkills={};
@@ -50,7 +50,9 @@ let selectedTrainingSkill=null;
 let selectedStartStage=1;
 let battleStartSnapshot=null;
 let pendingBattleResumeEnemy=null;
-let bgmVolume=.15,seVolume=.2;
+const DEFAULT_BGM_VOLUME=.15;
+const DEFAULT_SE_VOLUME=.2;
+let bgmVolume=DEFAULT_BGM_VOLUME,seVolume=DEFAULT_SE_VOLUME;
 const weaponLevels={};
 const inventory={};
 const equipment={};
@@ -70,7 +72,7 @@ const getCharacter=id=>characters.find(c=>c.id===id);
 const getParty=()=>state.party.map(getCharacter).filter(Boolean);
 const itemById=id=>shopItems.find(i=>i.id===id);
 let formationTargetSlot=0;
-let currentCategory="weapon", shopBuyerId="kotama", trainingCharacterId="kotama", purchasePopupTimer, audioContext=null, bgmTimer=null, bossBgmAudio=null, previewAudio=null, previewTimer=null, bgmStep=0, currentBgmKey="", prioritySoundUntil=0, readyChimeKey="", maouOmenTimer=null, goblinCharging=false, goblinTeamAttackPending=false, burnedTurns={}, specialOmenShown={}, soundtrackPreviewActive=false, storyTypingTimer=null, storyTypingComplete=true, retreatConfirmed=false, lastMp3SeAt=0, stageIntroStoryPending=false, maouIntroBgmPersistent=false, battleBgmSelections={}, lastBattleBgmSelections={};
+let currentCategory="weapon", shopBuyerId="kotama", trainingCharacterId="kotama", purchasePopupTimer, audioContext=null, currentBgmKey="", prioritySoundUntil=0, readyChimeKey="", maouOmenTimer=null, goblinCharging=false, goblinTeamAttackPending=false, burnedTurns={}, specialOmenShown={}, storyTypingTimer=null, storyTypingComplete=true, retreatConfirmed=false, lastMp3SeAt=0, stageIntroStoryPending=false, maouIntroBgmPersistent=false, battleBgmSelections={}, lastBattleBgmSelections={};
 let battleState={stage:1,maxStage:5,hiddenBossMode:false,enemy:null,turnCount:0,busy:false,fast:false,turnOrder:[],currentActorIndex:0,actions:[],consumedActors:[],guarding:{},tauntTarget:null,enemyStunned:false,aegisActive:false,defenseCampTurns:0,magicGuardActive:false,fullGuardActive:false,knightFullGuardCooldown:0,unionGauges:{...Object.fromEntries(characters.map(c=>[c.id,0]))},log:[],pending:null,menuMode:"main",targetIds:[],stageFinished:false,lastRewardGold:0,bossBgmChoice:null,koCount:0,rankResult:null,wolfEvasionTurns:0,wolfLastTargetId:null,wolfClones:[],wolfDisplayOrder:[],wolfCloneTurns:0,wolfCloneLastTargetId:null,wolfSplitPending:false,wolfHalfHpEvasionUsed:false,tutorialMode:false};
 let goblinTeamAttackUsed=false, defenseDownFresh=new Set(), lastEnemyAttackMissed=false;
 
@@ -102,6 +104,79 @@ function sound(type="move",force=false){
     osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+dur);if(type==="guard"){const clang=audioContext.createOscillator(),cg=audioContext.createGain();clang.type="sine";clang.frequency.setValueAtTime(920,now);clang.frequency.exponentialRampToValueAtTime(420,now+.2);cg.gain.setValueAtTime(Math.min(.9,.075*seVolume),now);cg.gain.exponentialRampToValueAtTime(.0001,now+.22);clang.connect(cg);cg.connect(audioContext.destination);clang.start(now);clang.stop(now+.23);}
   }catch(e){}
 }
+const BGM_LEVELS={battle:.20,boss:.65625,ending:.21875,story:.27};
+const BGM_SYNTH_TRACKS={
+  home:{notes:[261.63,329.63,392,329.63,293.66,349.23,440,392],gain:.021875,interval:1100,duration:1.22},
+  normal:{notes:[220,277.18,329.63,277.18,196,246.94,293.66,246.94],gain:.025,interval:420,duration:.28}
+};
+let bgmPlayback=null,previewPlayback=null,storyPlayback=null,fadingStoryPlayback=null;
+
+function isBgmEnabled(){return $("bgm-toggle")?.checked!==false;}
+function musicAudioContext(){
+  audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioContext.state==="suspended"||audioContext.state==="interrupted")audioContext.resume().catch(()=>{});
+  return audioContext;
+}
+function updateMusicVolume(playback){
+  if(!playback)return;
+  const volume=isBgmEnabled()?playback.level*bgmVolume*playback.fade:0;
+  if(playback.gain)playback.gain.gain.value=volume;
+  else {
+    playback.audio.muted=volume===0;
+    playback.audio.volume=volume;
+  }
+}
+function createMusicGain(context){
+  const gain=context.createGain();
+  gain.connect(context.destination);
+  return gain;
+}
+function musicFile(path,level){
+  const audio=new Audio(path);
+  audio.loop=true;
+  audio.preload="auto";
+  const playback={audio,level,fade:1};
+  try{
+    const context=musicAudioContext();
+    playback.gain=createMusicGain(context);
+    playback.source=context.createMediaElementSource(audio);
+    playback.source.connect(playback.gain);
+  }catch(error){
+    // Older browsers can still play files directly through the media element.
+    playback.gain?.disconnect();
+    playback.gain=null;
+  }
+  updateMusicVolume(playback);
+  return playback;
+}
+function musicSynth(track){
+  const context=musicAudioContext(),gain=createMusicGain(context);
+  const playback={gain,level:track.gain,fade:1};
+  updateMusicVolume(playback);
+  let step=0;
+  const playNote=()=>{
+    const oscillator=context.createOscillator(),envelope=context.createGain(),now=context.currentTime;
+    oscillator.type="sine";
+    oscillator.frequency.setValueAtTime(track.notes[step++%track.notes.length],now);
+    envelope.gain.setValueAtTime(1,now);
+    envelope.gain.exponentialRampToValueAtTime(.0001,now+track.duration);
+    oscillator.connect(envelope);
+    envelope.connect(gain);
+    oscillator.start(now);
+    oscillator.stop(now+track.duration+.01);
+    oscillator.onended=()=>envelope.disconnect();
+  };
+  playNote();
+  playback.timer=setInterval(playNote,track.interval);
+  return playback;
+}
+function stopMusic(playback){
+  if(!playback)return;
+  clearInterval(playback.timer);
+  playback.audio?.pause();
+  playback.source?.disconnect();
+  playback.gain?.disconnect();
+}
 function currentBgmTrack(){
   if(state.screen==="home")return "home";
   if(state.screen==="clear")return "ending";
@@ -119,13 +194,16 @@ function currentBgmTrack(){
 }
 function startBgm(){
   if(state.screen==="opening"||state.screen==="start-select"){stopBgm();return;}
-  if(soundtrackPreviewActive)return;
+  if(previewPlayback||(!activeEvent&&fadingStoryPlayback))return;
   if((activeEvent&&activeEvent.id!=="maou-intro")||(stageIntroStoryPending&&activeEvent?.id!=="maou-intro"&&!maouIntroBgmPersistent)){stopBgm();return;}
-  const toggle=$("bgm-toggle");
-  if(toggle&&!toggle.checked){stopBgm();return;}
+  if(!isBgmEnabled()){stopBgm();return;}
   const key=currentBgmTrack();
-  if(bossBgmAudio&&currentBgmKey===key){if(bossBgmAudio.paused)bossBgmAudio.play().catch(()=>{});return;}
-  if(bgmTimer||bossBgmAudio||currentBgmKey)stopBgm();
+  if(bgmPlayback&&currentBgmKey===key){
+    if(bgmPlayback.gain)musicAudioContext();
+    if(bgmPlayback.audio?.paused)bgmPlayback.audio.play().catch(()=>{});
+    return;
+  }
+  stopBgm();
   const playlists={
     ending:["assets/music/March_for__delightful_future.mp3"],
     boss:["assets/music/Final%20Battle%20Arc.mp3","assets/music/Final%20Battle%20Overture.mp3"],
@@ -149,26 +227,26 @@ function startBgm(){
         }
         track=battleBgmSelections[key];
       }
-      bossBgmAudio=new Audio(track);bossBgmAudio.loop=true;bossBgmAudio.preload="auto";
-      // 魔王戦の音量を基準に、他の戦闘BGMは少し抑える。
-      const baseVolume=key==="boss"?.2625:(key==="ending"?.0875:.20/3);bossBgmAudio.volume=Math.min(1,baseVolume*bgmVolume);currentBgmKey=key;
-      const playback=bossBgmAudio.play();if(playback&&typeof playback.catch==="function")playback.catch(()=>{});
-    }catch(e){bossBgmAudio=null;currentBgmKey="";}
+      bgmPlayback=musicFile(track,BGM_LEVELS[key]??BGM_LEVELS.battle);
+      currentBgmKey=key;
+      bgmPlayback.audio.play().catch(()=>{});
+    }catch(error){stopBgm();}
     return;
   }
   try{
-    audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
-    if(audioContext.state==="suspended")audioContext.resume();
-    const tracks={home:{notes:[261.63,329.63,392,329.63,293.66,349.23,440,392],wave:"sine",gain:.0175/3,interval:1100,duration:1.22},normal:{notes:[220,277.18,329.63,277.18,196,246.94,293.66,246.94],wave:"sine",gain:.02/3,interval:420,duration:.28}};
-    const track=tracks[key]||tracks.normal;currentBgmKey=key;bgmStep=0;
-    bgmTimer=setInterval(()=>{const liveToggle=$("bgm-toggle");if(liveToggle&&!liveToggle.checked){stopBgm();return;}if(currentBgmTrack()!==currentBgmKey){stopBgm();startBgm();return;}try{const o=audioContext.createOscillator(),g=audioContext.createGain(),now=audioContext.currentTime;o.type=track.wave;o.frequency.setValueAtTime(track.notes[bgmStep++%track.notes.length],now);g.gain.setValueAtTime(Math.min(.9,track.gain*(bgmVolume*1.5)),now);g.gain.exponentialRampToValueAtTime(.0001,now+track.duration);o.connect(g);g.connect(audioContext.destination);o.start(now);o.stop(now+track.duration+.01);}catch(e){}},track.interval);
-  }catch(e){stopBgm();}
+    bgmPlayback=musicSynth(BGM_SYNTH_TRACKS[key]||BGM_SYNTH_TRACKS.normal);
+    currentBgmKey=key;
+  }catch(error){stopBgm();}
 }
 function playReadyChime(){
   prioritySoundUntil=performance.now()+520;
   playSe("assets/se/unionskill/キラーン！",.65/3);
 }
-function stopBgm(){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null;}if(bossBgmAudio){bossBgmAudio.pause();try{bossBgmAudio.currentTime=0;}catch(e){}bossBgmAudio=null;}currentBgmKey="";}
+function stopBgm(){
+  stopMusic(bgmPlayback);
+  bgmPlayback=null;
+  currentBgmKey="";
+}
 function equippedItems(c){return Object.entries(equipment[c.id]||{}).map(([slot,id])=>{const item=itemById(id);if(!item)return null;const lv=weaponLevels[id]||0;if(item.category!=="weapon"||!lv)return item;const mult=1+lv*.1;return {...item,attackBonus:Math.floor((item.attackBonus||0)*mult),spAttackBonus:Math.floor((item.spAttackBonus||0)*mult)};}).filter(Boolean);}
 // 同じアクセサリを2枠に装備しても同一効果は重複しない。別種類の効果は合算する。
 function uniqueEquippedItems(c){const seen=new Set();return equippedItems(c).filter(item=>{const id=item.id||item.name;if(seen.has(id))return false;seen.add(id);return true;});}
@@ -182,20 +260,14 @@ function statWithBonus(base,bonus){return `${base}${bonus?` <b class="stat-bonus
 // Remove only images from panels that are rebuilt on entry. Keep layout, controls and save state.
 function releaseInactiveScreenImages(previous,next){
   if(previous===next)return;
-  const selectors={home:"#home-party img",formation:"#selected-party img,#character-roster img",shop:"#shop-buyer img,#shop-items img",training:"#progression-panel img",compendium:"#compendium-list img",battle:"#battle-enemy img,#battle-party img,#battle .battle-preview-portrait img"};
+  const selectors={home:"#home-party img",formation:"#selected-party img,#character-roster img",shop:"#shop-buyer img,#shop-items img",training:"#progression-panel img",compendium:"#compendium-list img,#compendium-details img",battle:"#battle-enemy img,#battle-party img,#battle .battle-preview-portrait img"};
   if(selectors[previous])document.querySelectorAll(selectors[previous]).forEach(img=>img.remove());
   if(previous==="field"){window.KotamaField3D?.releaseFoeImages?.();const hud=$("field-party-hud");if(hud){hud.replaceChildren();delete hud.dataset.renderKey;}}
 }
-function showScreen(name){const el=$(name);if(!el||!el.classList.contains("screen"))return;if(tutorialState.phase==="complete"&&name!=="home"&&$("tutorial-overlay")&&!$("tutorial-overlay").hidden)tutorialClose();if(name==="home")retryContext=null;document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s===el));releaseInactiveScreenImages(state.screen,name);if(name!=="settings")stopPreview(false);if(name==="shop"&&state.screen!=="shop")shopBuyerId=getParty()[0]?.id||null;state.screen=name;document.body.dataset.screen=name;placeHomeNavigation(name);if(name==="field")window.Kotama3DLoading?.show();else window.Kotama3DLoading?.hide();if($("list-menu"))$("list-menu").hidden=true;$("list-button")?.setAttribute("aria-expanded","false");updateListMenuForScreen();if($("bgm-toggle")?.checked)startBgm();else stopBgm();document.querySelectorAll(".main-nav [data-screen]").forEach(b=>b.toggleAttribute("aria-current",b.dataset.screen===name));renderAll();window.scrollTo({top:0,behavior:"auto"});}
+const townScreens = new Set(["home", "formation", "shop", "training", "settings", "compendium", "achievements"]);
+function showScreen(name){const el=$(name);if(!el||!el.classList.contains("screen"))return;if(name==="home")retryContext=null;document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s===el));releaseInactiveScreenImages(state.screen,name);if(name!=="settings")stopPreview(false);if(name==="shop"&&state.screen!=="shop")shopBuyerId=getParty()[0]?.id||null;state.screen=name;document.body.dataset.screen=name;document.body.classList.toggle("town-shell",townScreens.has(name));if(townScreens.has(name))el.scrollTop=0;if(name==="field")window.Kotama3DLoading?.show();else window.Kotama3DLoading?.hide();if($("list-menu"))$("list-menu").hidden=true;$("list-button")?.setAttribute("aria-expanded","false");updateListMenuForScreen();if($("bgm-toggle")?.checked)startBgm();else stopBgm();document.querySelectorAll(".main-nav [data-screen]").forEach(b=>{if(b.dataset.screen===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});renderAll();window.scrollTo({top:0,behavior:"auto"});}
 function getCharacterImage(c){if(c.emblem&&!c.image)return `<span class="image-fallback job-emblem" role="img" aria-label="${esc(c.name)}">${esc(c.emblem)}</span>`;return c.image?`<img loading="lazy" decoding="async" src="${esc(c.image)}" alt="${esc(c.name)}" onerror="this.style.display='none';if(!this.parentElement.querySelector('.image-fallback')){const f=document.createElement('span');f.className='image-fallback';f.textContent='画像未配置';this.parentElement.appendChild(f)}">`:`<span class="image-fallback">画像準備中</span>`;}
 function renderGold(){if($("gold"))$("gold").textContent=state.gold;}
-// Move the existing nav, rather than duplicate it: tutorial hooks and listeners remain intact.
-function placeHomeNavigation(name){
-  const nav=document.querySelector(".main-nav"),slot=$("home-nav-slot"),top=document.querySelector(".topbar");
-  if(!nav||!slot||!top)return;
-  if(name==="home"){if(nav.parentElement!==slot)slot.append(nav);}
-  else if(nav.parentElement!==top)top.insertBefore(nav,top.querySelector(".gold-display"));
-}
 function homeFormationMembers(party,rows){
   const used=new Set(),mapped=[],unplaced=[];
   for(const c of party){const p=rows?.[c.id];const n=p&&["front","rear"].includes(p.row)&&Number.isInteger(p.slot)&&p.slot>=0&&p.slot<3?(p.row==="rear"?3:0)+p.slot:-1;
@@ -204,11 +276,18 @@ function homeFormationMembers(party,rows){
   return mapped.sort((a,b)=>a.n-b.n);
 }
 function renderHome(){
-  if(state.screen==="home")placeHomeNavigation("home");
   const resume=$("field-resume-button");if(resume){try{resume.hidden=!localStorage.getItem("kotamaFieldSuspend");}catch(e){resume.hidden=true;}}
   const box=$("home-party");if(!box)return;
   const members=homeFormationMembers(getParty(),window.kotamaBattleExportRows?.());
-  box.innerHTML=members.map(({c,n})=>`<article class="home-character home-poster-member" data-party-id="${esc(c.id)}" data-home-slot="${n}" aria-label="${esc(c.name)} ${n<3?"前衛":"後衛"} ${n%3+1}"><div class="character-art">${getCharacterImage(c).replace('loading="lazy"','loading="eager"')}</div><div class="home-member-label"><small>${n<3?"FRONT":"REAR"} / 0${n%3+1}</small><strong>${esc(c.name)}</strong><span>Lv.${levelOf(c)}</span></div></article>`).join("");
+  const heroArt = members.filter(({c}) => c.id === "kotama" || c.id === "mage");
+  box.innerHTML = `<div class="home-featured-party" aria-hidden="true">${heroArt.map(({c}) =>
+    `<div class="home-featured-member" data-hero="${esc(c.id)}">${getCharacterImage(c).replace('loading="lazy"', 'loading="eager"')}</div>`
+  ).join("")}</div><div class="home-party-portraits">${members.map(({c,n}) =>
+    `<article class="home-poster-member" data-party-id="${esc(c.id)}" data-home-slot="${n}">
+      <div class="character-art">${getCharacterImage(c)}</div>
+      <div class="home-member-label"><strong>${esc(c.name)}</strong><span>Lv.${levelOf(c)}</span></div>
+    </article>`
+  ).join("")}</div>`;
 }
 function renderAchievements(){const box=$("achievement-list");if(!box)return;const unlocked=achievementDefinitions.filter(a=>achievementUnlocked[a.id]).length;const progress=$("achievement-progress");if(progress)progress.textContent=`${unlocked} / ${achievementDefinitions.length} 達成`;
  box.innerHTML=achievementDefinitions.map(a=>`<article class="achievement-card ${achievementUnlocked[a.id]?"unlocked":"locked"}"><div><strong>${esc(a.name)}</strong><p>${esc(a.description)}</p></div><span>${achievementUnlocked[a.id]?"達成済み":`報酬 ${a.reward}G`}</span></article>`).join("");
@@ -250,11 +329,22 @@ function renderCompendium(){if(typeof renderMonsterCompendium==="function"){rend
  const unlock=$("hidden-boss-unlock");if(unlock){unlock.innerHTML=hiddenBossUnlocked()?`<h3>隠しステージ解放！</h3><p>「混沌の幻影」への挑戦条件を達成しました。</p><button id="hidden-boss-start" class="primary-button">隠しボスに挑戦</button>`:'<h3>隠しステージ</h3><p>解放条件：魔王・ドラゴン討伐、通常モンスター図鑑80%以上</p>';$("hidden-boss-start")?.addEventListener("click",startHiddenBoss);}
 }
 function renderEventGallery(){const box=$("event-gallery");if(!box)return;box.innerHTML=stageEvents.filter(e=>{const st=e.hiddenBoss?6:(e.stage||({"forest-intro":1,"goblin-intro":2,"wolf-intro":3,"dragon-intro":4,"maou-intro":5}[e.id]));return st?!!stageEntered[st]:!!stageEntered[1];}).map(e=>`<article><strong>${esc(e.title)}</strong><p>${eventRead[e.id]?"閲覧済み":"未読"}</p><button class="secondary-button" data-event-open="${esc(e.id)}">読む</button></article>`).join("")||"<p>ステージに到達すると、ここに冒険の記録が追加されます。</p>";box.querySelectorAll("[data-event-open]").forEach(b=>b.addEventListener("click",()=>playEventById(b.dataset.eventOpen)));}
-let activeEvent=null,activeEventPage=0,eventAfterAction=null,storyRun=0,storySkip=false,storyWake=null,storyBgmAudio=null,storyBgmFadeTimer=null;
+let activeEvent=null,activeEventPage=0,eventAfterAction=null,storyRun=0,storySkip=false,storyWake=null;
 // ストーリー演出：黒い暗転画面に白い文字が一文字ずつ現れ、ゆっくり消えていく。
 // ボタンやタブは無い。画面をクリック（またはEnter/Space）すると演出を飛ばせる。
-function stopStoryBgm(){if(storyBgmFadeTimer){clearInterval(storyBgmFadeTimer);storyBgmFadeTimer=null;}if(storyBgmAudio){storyBgmAudio.pause();try{storyBgmAudio.currentTime=0;}catch(e){}storyBgmAudio=null;}}
-function startStoryBgm(){stopStoryBgm();if($("bgm-toggle")&&!$("bgm-toggle").checked)return;const tracks=["assets/music/ストーリー/古き剣.mp3","assets/music/ストーリー/沈黙の聖堂.mp3"];try{storyBgmAudio=new Audio(tracks[Math.floor(Math.random()*tracks.length)]);storyBgmAudio.loop=true;storyBgmAudio.volume=Math.min(1,.09*bgmVolume);storyBgmAudio.play().catch(()=>{});}catch(e){stopStoryBgm();}}
+function stopStoryBgm(){
+  stopMusic(storyPlayback);
+  storyPlayback=null;
+}
+function startStoryBgm(){
+  stopStoryBgm();
+  if(!isBgmEnabled())return;
+  const tracks=["assets/music/ストーリー/古き剣.mp3","assets/music/ストーリー/沈黙の聖堂.mp3"];
+  try{
+    storyPlayback=musicFile(tracks[Math.floor(Math.random()*tracks.length)],BGM_LEVELS.story);
+    storyPlayback.audio.play().catch(()=>{});
+  }catch(error){stopStoryBgm();}
+}
 function storySleep(ms){return new Promise(resolve=>{if(storySkip){resolve();return;}const t=setTimeout(()=>{storyWake=null;resolve();},ms);storyWake=()=>{clearTimeout(t);storyWake=null;resolve();};});}
 function openEvent(event,onDone){
   const modal=$("story-event");
@@ -294,15 +384,29 @@ async function playStorySequence(event,run){
 }
 function closeStoryEvent(markRead=true){
   if(!activeEvent)return;
-  if(storyBgmFadeTimer){clearInterval(storyBgmFadeTimer);storyBgmFadeTimer=null;}
-  const closingStoryAudio=storyBgmAudio;storyBgmAudio=null;
+  const closingStoryPlayback=storyPlayback;
+  storyPlayback=null;
+  const onDone=eventAfterAction;
+  eventAfterAction=null;
   storyRun++;storySkip=false;if(storyWake)storyWake();
   const id=activeEvent.id;if(markRead)eventRead[id]=true;activeEvent=null;
   const modal=$("story-event");if(modal){modal.hidden=true;modal.classList.remove("story-visible");}
   const text=$("story-event-text");if(text){text.textContent="";text.classList.remove("story-text-fade");}
   renderEventGallery();
-  const finish=()=>{if(closingStoryAudio){closingStoryAudio.pause();try{closingStoryAudio.currentTime=0;}catch(e){}}const cb=eventAfterAction;eventAfterAction=null;if(cb)cb();if($("bgm-toggle")?.checked)startBgm();};
-  if(closingStoryAudio){const initial=closingStoryAudio.volume,started=performance.now(),duration=850;const fade=setInterval(()=>{const t=Math.min(1,(performance.now()-started)/duration);closingStoryAudio.volume=initial*(1-t);if(t>=1){clearInterval(fade);finish();}},50);}else finish();
+  const finish=()=>{
+    stopMusic(closingStoryPlayback);
+    if(fadingStoryPlayback===closingStoryPlayback)fadingStoryPlayback=null;
+    if(onDone)onDone();
+    startBgm();
+  };
+  if(!closingStoryPlayback||!markRead){finish();return;}
+  fadingStoryPlayback=closingStoryPlayback;
+  const started=performance.now(),duration=850;
+  const fadeTimer=setInterval(()=>{
+    closingStoryPlayback.fade=Math.max(0,1-(performance.now()-started)/duration);
+    updateMusicVolume(closingStoryPlayback);
+    if(closingStoryPlayback.fade===0){clearInterval(fadeTimer);finish();}
+  },50);
 }
 function playEventById(id){const ev=stageEvents.find(e=>e.id===id);if(ev)openEvent(ev);}
 function playStageEvent(stage,done){const ids={1:"forest-intro",2:"goblin-intro",3:"wolf-intro",4:"dragon-intro",5:"maou-intro"};const ev=stageEvents.find(e=>e.id===ids[stage]&&!e.trigger);if(ev&&!eventRead[ev.id])openEvent(ev,done);else if(done)done();}
@@ -335,7 +439,7 @@ function renderBgmUnlocks(){
     if(!input.dataset.originalTitle)input.dataset.originalTitle=strong.textContent;
     if(!input.dataset.originalSubtitle)input.dataset.originalSubtitle=small.textContent;
     const locked=bgmUnlocks[key]!==true;
-    input.disabled=locked;row.classList.toggle("track-locked",locked);
+    input.disabled=locked||!isBgmEnabled();row.classList.toggle("track-locked",locked);
     strong.textContent=locked?"？？？（未解放）":input.dataset.originalTitle;
     small.textContent=locked?"未解放の楽曲です":input.dataset.originalSubtitle;
     input.setAttribute("aria-label",locked?"未解放の楽曲":input.dataset.originalTitle+"を試聴");
@@ -400,11 +504,9 @@ function renderFormation(){const selected=$("selected-party"),roster=$("characte
   selected.querySelectorAll("[data-remove-character]").forEach(b=>b.onclick=()=>removeCharacter(b.dataset.removeCharacter));selected.querySelectorAll("[data-select-slot]").forEach(b=>b.onclick=()=>{formationTargetSlot=Number(b.dataset.selectSlot);setSystemMessage(`空き枠${formationTargetSlot+1}を選択しました。仲間候補を選んでください。`);});roster.querySelectorAll("[data-toggle-character]").forEach(b=>b.onclick=()=>toggleCharacter(b.dataset.toggleCharacter));selected.querySelectorAll("[data-equip]").forEach(sel=>sel.onchange=()=>equipItem(sel.dataset.character,sel.dataset.equip,sel.value));}
 function equipmentSlots(c){return c.id==="samurai"?[["katana1","刀1"],["katana2","刀2"],["accessory1","装飾品1"],["accessory2","装飾品2"]]:[["weapon","武器"],["armor","防具"],["accessory1","装飾品1"],["accessory2","装飾品2"]];}
 function equipmentOptions(slot,charId){const current=equipment[charId][slot]||"";const cat=(slot==="armor"?"armor":slot.startsWith("accessory")?"accessory":"weapon");const armorRole=EXT_REAR_IDS.includes(charId)?"back":"front";const owned=shopItems.filter(i=>i.category===cat&&(inventory[i.id]>0||equipment[charId]?.[slot]===i.id)&&((i.classes||[]).includes(charId))&&(slot!=="armor"||i.armorRole===armorRole)&&((slot.startsWith("katana")?i.slot==="katana":!i.slot)));return `<option value="" ${!current?"selected":""}>なし</option>`+owned.map(i=>`<option value="${i.id}" ${current===i.id?"selected":""}>${esc(i.name)}</option>`).join("");}
-function equipItem(charId,slot,newId){const c=getCharacter(charId);if(!c||!equipment[c.id]||!(slot in equipment[c.id]))return;const item=itemById(newId);if(newId&&(!item||!(inventory[newId]>0))){setSystemMessage("所持していない装備です。");sound("error");renderFormation();return;}if(newId&&item.category==="armor"&&(item.armorRole!==(EXT_REAR_IDS.includes(charId)?"back":"front")||!(item.classes||[]).includes(charId))){setSystemMessage("この職業の前衛・後衛区分では装備できない防具です。");sound("error");renderFormation();return;}if(newId&&!(item.classes||[]).includes(charId)&&!window.confirm(`${item.name}は${c.name}の適性装備ではありません。装備するとSPスキルとユニオンスキルが使用できなくなります。装備しますか？`)){renderFormation();return;}const old=equipment[charId][slot];if(old===newId)return;if(old&&!newId&&!carriedRoom()){setSystemMessage("所持品がいっぱいです。");renderFormation();return;}if(old)inventory[old]=(inventory[old]||0)+1;if(newId){inventory[newId]--;if(inventory[newId]<=0)delete inventory[newId];}equipment[charId][slot]=newId||null;renderAll();sound("select");if(tutorialState.started&&!tutorialState.completed&&tutorialState.phase==="equip-hero-sword"&&charId==="kotama"&&slot==="weapon"&&equipment.kotama?.weapon==="hero-sword"){tutorialState.heroSwordEquipped=true;tutorialState.phase="shop-nav";tutorialOverlay("SHOPへ移動しよう","装備できたね！装備品はSHOPで購入できるよ。ショップを押して移動しよう。");tutorialHighlight('.main-nav [data-screen="shop"]');tutorialSave();}
-  // 勇者の剣を装備するまでは、武器欄の発光を保つ（再描画で対象が作り直されるため付け直す）。
-  else if(tutorialState.started&&!tutorialState.completed&&tutorialState.phase==="equip-hero-sword")tutorialHighlight('#selected-party select[data-character="kotama"][data-equip="weapon"]');}
-function toggleCharacter(id){if(state.party.includes(id)){removeCharacter(id);return;}const used=state.party.filter(Boolean).length;if(used>=PARTY_LIMIT){sound("error");return;}let slot=Number.isInteger(formationTargetSlot)?formationTargetSlot:state.party.findIndex(x=>!x);if(slot<0||slot>=PARTY_LIMIT||state.party[slot])slot=state.party.findIndex(x=>!x);if(slot<0)slot=used;state.party[slot]=id;formationTargetSlot=state.party.findIndex(x=>!x);if(formationTargetSlot<0)formationTargetSlot=0;renderAll();sound("select");if(tutorialState.started&&!tutorialState.completed&&tutorialState.phase==="formation-add"&&id==="healer"&&state.party.includes("healer")){tutorialState.healerReadded=true;tutorialState.phase="equipment-intro";tutorialOverlay("装備を確認しよう","キャラクターごとに武器・防具・アクセサリを管理できるよ。");tutorialHighlight("#selected-party");tutorialSave();}}
-function removeCharacter(id){const slot=state.party.indexOf(id);if(slot>=0)delete state.party[slot];formationTargetSlot=slot>=0?slot:state.party.findIndex(x=>!x);renderAll();sound("back");if(tutorialState.started&&!tutorialState.completed&&tutorialState.phase==="formation-remove"&&id==="healer"){tutorialState.healerRemoved=true;tutorialState.phase="formation-add";tutorialOverlay("治癒士を編成に戻そう","仲間候補から治癒士を選び、もう一度編成に加えてみよう。");tutorialHighlight('#character-roster [data-toggle-character="healer"]');tutorialSave();}}
+function equipItem(charId,slot,newId){const c=getCharacter(charId);if(!c||!equipment[c.id]||!(slot in equipment[c.id]))return;const item=itemById(newId);if(newId&&(!item||!(inventory[newId]>0))){setSystemMessage("所持していない装備です。");sound("error");renderFormation();return;}if(newId&&item.category==="armor"&&(item.armorRole!==(EXT_REAR_IDS.includes(charId)?"back":"front")||!(item.classes||[]).includes(charId))){setSystemMessage("この職業の前衛・後衛区分では装備できない防具です。");sound("error");renderFormation();return;}if(newId&&!(item.classes||[]).includes(charId)&&!window.confirm(`${item.name}は${c.name}の適性装備ではありません。装備するとSPスキルとユニオンスキルが使用できなくなります。装備しますか？`)){renderFormation();return;}const old=equipment[charId][slot];if(old===newId)return;if(old&&!newId&&!carriedRoom()){setSystemMessage("所持品がいっぱいです。");renderFormation();return;}if(old)inventory[old]=(inventory[old]||0)+1;if(newId){inventory[newId]--;if(inventory[newId]<=0)delete inventory[newId];}equipment[charId][slot]=newId||null;renderAll();sound("select");}
+function toggleCharacter(id){if(state.party.includes(id)){removeCharacter(id);return;}const used=state.party.filter(Boolean).length;if(used>=PARTY_LIMIT){sound("error");return;}let slot=Number.isInteger(formationTargetSlot)?formationTargetSlot:state.party.findIndex(x=>!x);if(slot<0||slot>=PARTY_LIMIT||state.party[slot])slot=state.party.findIndex(x=>!x);if(slot<0)slot=used;state.party[slot]=id;formationTargetSlot=state.party.findIndex(x=>!x);if(formationTargetSlot<0)formationTargetSlot=0;renderAll();sound("select");}
+function removeCharacter(id){const slot=state.party.indexOf(id);if(slot>=0)delete state.party[slot];formationTargetSlot=slot>=0?slot:state.party.findIndex(x=>!x);renderAll();sound("back");}
 function shopDisplayCategory(item){
   if(item.category==="accessory")return "accessory";
   if(item.category==="healing")return "other";
@@ -454,6 +556,7 @@ function treeBonus(charId,effect){return treeNodes(charId).filter(n=>n.effect===
 const newTreeCharacterIds=["kotama","knight","healer","mage"];
 function getCharacterSkills(c){
  if(!c)return [];
+ if(battleState.tutorialMode)return c.spSkills;
  const tree=skillTreeDefinitions[c.id],extra=skillTreeExtraSkills[c.id],branchB=skillTreeBranchBSkills[c.id],derived=skillTreeDerivedSkills[c.id];
  const skills=[...c.spSkills];
  if(extra&&getTreeLevel(c.id,extra.node)>0)skills.push({...extra.skill,treeLevel:getTreeLevel(c.id,extra.node)});
@@ -857,29 +960,23 @@ function buyItem(id,mode="store"){
     setSystemMessage(`${i.name}を購入して${buyer.name}に装備しました。${old?`以前の装備「${itemById(old)?.name||old}」は所持品に戻りました。`:""}`);
   }else setSystemMessage(`${i.name}を購入し、所持品に保管しました。`);
   renderAll();showPurchasePopup(`${i.name}を購入しました。`);playSe("assets/se/shop/決定ボタンを押す14");
-  if(tutorialState.started&&!tutorialState.completed&&tutorialState.phase==="shop-armor"&&id==="leather-armor"&&mode==="equip"){
-    tutorialState.armorBought=true;tutorialState.phase="shop-accessory";tutorialSave();showScreen("formation");tutorialOverlay("アクセサリについて","装備品には武器・防具のほかに、アクセサリを2種類装備できるよ。今回は説明だけ確認しよう。次はSHOPで回復薬を1つ購入しよう。");tutorialHighlight('#selected-party select[data-equip^="accessory"]');
-  }else if(tutorialState.started&&!tutorialState.completed&&tutorialState.phase==="shop-potion"&&id==="potion"){
-    tutorialState.potionBought=true;tutorialState.phase="complete";tutorialSave();tutorialFinish();
-  }
 }
 function showPurchasePopup(message){const p=$("purchase-popup"),m=$("purchase-popup-message");if(!p||!m)return;clearTimeout(purchasePopupTimer);m.textContent=message;p.hidden=false;purchasePopupTimer=setTimeout(()=>p.hidden=true,2200);}
 function setSystemMessage(m){if($("system-message"))$("system-message").textContent=m;}
 function stopPreview(resumeBgm=true){
-  const wasActive=soundtrackPreviewActive;
-  soundtrackPreviewActive=false;
-  if(previewAudio){previewAudio.pause();try{previewAudio.currentTime=0;}catch(e){}previewAudio=null;}
-  if(previewTimer){clearInterval(previewTimer);previewTimer=null;}
-  document.querySelectorAll(".track-preview").forEach(x=>{if(x.checked)x.checked=false;});
-  if(resumeBgm&&wasActive&&state.screen==="settings"&&$("bgm-toggle")?.checked)startBgm();
+  const wasActive=Boolean(previewPlayback);
+  stopMusic(previewPlayback);
+  previewPlayback=null;
+  document.querySelectorAll(".track-preview:checked").forEach(input=>input.checked=false);
+  if(resumeBgm&&wasActive&&state.screen==="settings")startBgm();
 }
 function previewTrack(key){
+  if(!isBgmEnabled())return;
   if(bgmUnlocks[key]!==true){renderBgmUnlocks();setSystemMessage("この楽曲はまだ解放されていません。");return;}
   stopPreview(false);
-  stopBgm(); // 試聴中はゲーム内BGMを停止し、選択した音源だけを再生する。
+  stopBgm();
   const toggle=document.querySelector(`.track-preview[data-track="${key}"]`);
   if(toggle)toggle.checked=true;
-  soundtrackPreviewActive=true;
   const mp3Tracks={
     arc:"assets/music/Final Battle Arc.mp3",
     overture:"assets/music/Final Battle Overture.mp3",
@@ -896,25 +993,26 @@ function previewTrack(key){
     storySword:"assets/music/ストーリー/古き剣.mp3",
     storySanctum:"assets/music/ストーリー/沈黙の聖堂.mp3"
   };
-  if(mp3Tracks[key]){
-    previewAudio=new Audio(encodeURI(mp3Tracks[key]));previewAudio.loop=true;previewAudio.preload="auto";const isStoryTrack=key==="storySword"||key==="storySanctum";const isBossTrack=key==="arc"||key==="overture";previewAudio.volume=Math.min(1,.65625*bgmVolume*(isStoryTrack||isBossTrack?1:1/3));
-    previewAudio.play().catch(error=>{console.warn("BGM試聴に失敗:",mp3Tracks[key],error);if(toggle)toggle.checked=false;stopPreview(true);});
-    return;
-  }
+  const levels={
+    arc:BGM_LEVELS.boss,overture:BGM_LEVELS.boss,ending:BGM_LEVELS.ending,
+    storySword:BGM_LEVELS.story,storySanctum:BGM_LEVELS.story
+  };
   try{
-    audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
-    if(audioContext.state==="suspended")audioContext.resume();
-    const tracks={home:{notes:[261.63,329.63,392,329.63,293.66,349.23,440,392],interval:1100,duration:1.22},normal:{notes:[220,277.18,329.63,277.18,196,246.94,293.66,246.94],interval:420,duration:.28}};
-    const t=tracks[key];if(!t){stopPreview(true);return;}
-    let i=0;
-    previewTimer=setInterval(()=>{
-      if(!toggle?.checked||!soundtrackPreviewActive){stopPreview(true);return;}
-      const o=audioContext.createOscillator(),g=audioContext.createGain(),now=audioContext.currentTime;
-      o.type="sine";o.frequency.setValueAtTime(t.notes[i++%t.notes.length],now);
-      g.gain.setValueAtTime(Math.min(.9,(key==="home"?.04375/3:.05/3)*(bgmVolume*1.5)),now);g.gain.exponentialRampToValueAtTime(.0001,now+t.duration);
-      o.connect(g);g.connect(audioContext.destination);o.start(now);o.stop(now+t.duration+.01);
-    },t.interval);
-  }catch(e){if(toggle)toggle.checked=false;stopPreview(true);}
+    if(mp3Tracks[key]){
+      const playback=musicFile(encodeURI(mp3Tracks[key]),levels[key]??BGM_LEVELS.battle);
+      previewPlayback=playback;
+      playback.audio.play().catch(error=>{
+        if(previewPlayback!==playback)return;
+        console.warn("BGM試聴に失敗:",mp3Tracks[key],error);
+        stopPreview();
+      });
+    }else{
+      previewPlayback=musicSynth(BGM_SYNTH_TRACKS[key]);
+    }
+  }catch(error){
+    stopPreview(false);
+    startBgm();
+  }
 }
 function setupNavigation(){
   const tutorialCommandBox=$("battle-commands");
@@ -925,63 +1023,22 @@ function setupNavigation(){
   }
   $("tutorial-next")?.addEventListener("click",()=>{
     const phase=tutorialState.phase;
-    if(phase==="welcome"){
-      tutorialClose();
-      beginTutorial(false);
-      return;
-    }
-    if(phase==="battle"){
-      tutorialClose();tutorialState.battlePhase="enemy-ui";tutorialOverlay("敵の表示","敵のHPゲージを確認しよう。敵のHPを減らして撃破するのが戦闘の基本だよ。");tutorialHighlight("#battle-enemy");tutorialState.phase="battle-enemy";
-    }else if(phase==="battle-enemy"){
-      tutorialClose();tutorialState.battlePhase="event-ui";tutorialOverlay("EVENT画面","戦闘中の重要な情報や、大技の予告がここに表示されるよ。");tutorialHighlight(".event-window");tutorialState.phase="battle-event";
-    }else if(phase==="battle-event"){
-      tutorialClose();tutorialState.battlePhase="party-ui";tutorialOverlay("プレイヤー枠","HPは体力、SPを消費してスキルを発動するよ。");tutorialHighlight("#battle-party");tutorialState.phase="battle-party";
-    }else if(phase==="battle-event-warning"){
-      // 赤文字の予告が出た後の説明が終わったら、ターン数の説明へ進む。
-      tutorialClose();tutorialState.phase="battle-guard-command";tutorialOverlay("全員で防御しよう","コマンドから防御を選択してね。チュートリアルでは味方全員が防御するよ。");tutorialHighlight('#battle-commands [data-action="guard"]');
-    }else if(phase==="battle-party"){
-      tutorialClose();tutorialOverlay("コマンド欄について","ここから攻撃・SPスキル・防御・道具を選びます。今はまだ操作せず、次に右側の説明欄を確認しよう。");tutorialHighlight(".command-window");tutorialState.phase="battle-command-ui";
-    }else if(phase==="battle-command-ui"){
-      tutorialClose();tutorialOverlay("コマンド説明欄について","ここには選択中の攻撃やスキルの効果、消費SP、属性、対象などの様々な情報が表示されます。SPスキルを選んだときは特にここを確認しよう。");tutorialHighlight(".command-info-window");tutorialState.phase="battle-info-ui";
-    }else if(phase==="battle-info-ui"){
-      tutorialClose();tutorialOverlay("通常攻撃を試そう","まずは全員でスライムに【攻撃】をしてみよう。緑に光っている攻撃コマンドを押してね。");tutorialHighlight('#battle-commands [data-action="attack"]');tutorialState.phase="battle-command";tutorialState.battlePhase="intro";
-    }else if(phase==="battle-command"||phase==="battle-sp-command"||phase==="battle-guard-command"){
-      tutorialClose();tutorialSave();
-      const selector=phase==="battle-command"?'#battle-commands [data-action="attack"]':phase==="battle-sp-command"?'#battle-commands [data-action="skill"]':'#battle-commands [data-action="guard"]';tutorialHighlight(selector);
-    }else if(phase==="battle-sp"){
-      tutorialClose();tutorialOverlay("SPスキルを選ぼう","SPスキルを押すと、技の名前・消費SP・効果を確認できるよ。選択したら右側のCOMMAND INFOが点滅するので、ここに表示されるスキルや様々な情報を確認してから使用しよう。");tutorialHighlight('#battle-commands [data-action="skill"]');tutorialState.phase="battle-sp-command";
-    }else if(phase==="battle-guard"){
-      tutorialClose();tutorialOverlay("全員で防御しよう","コマンドから防御を選択してね。チュートリアルでは味方全員が防御するよ。");tutorialHighlight('#battle-commands [data-action="guard"]');tutorialState.phase="battle-guard-command";
-    }else if(phase==="battle-union"){
-      tutorialClose();tutorialState.phase="battle-union-command";tutorialHighlight("#battle-commands [data-preview-union-toggle]");
-    }else if(phase==="battle-union-command"){
-      tutorialClose();tutorialHighlight("#battle-commands [data-preview-union-toggle]");
-    }else if(phase==="battle-retreat"){
-      tutorialClose();tutorialHighlight("#retreat-button");
-    }else if(phase==="formation-intro"){
-      tutorialClose();tutorialOverlay("編成タブを開こう","編成タブをクリックして、仲間の編成を確認しよう。");tutorialHighlight('.main-nav [data-screen="formation"]');
-    }else if(phase==="formation-remove"){
-      tutorialClose();tutorialHighlight('#selected-party [data-remove-character="healer"]');
-    }else if(phase==="formation-add"){
-      tutorialClose();tutorialHighlight('#character-roster [data-toggle-character="healer"]');
-    }else if(phase==="equipment-intro"){
-      tutorialClose();if(!tutorialState.heroSwordGranted){inventory["hero-sword"]=(inventory["hero-sword"]||0)+1;tutorialState.heroSwordGranted=true;showPurchasePopup("勇者の剣を手に入れた！");}renderAll();tutorialState.phase="equip-hero-sword";tutorialOverlay("勇者の剣を入手！","勇者の剣を1本受け取ったよ。コタマの武器欄から装備してみよう。");tutorialHighlight('#selected-party select[data-character="kotama"][data-equip="weapon"]');
-    }else if(phase==="equip-hero-sword"){
-      tutorialClose();tutorialHighlight('#selected-party select[data-character="kotama"][data-equip="weapon"]');
-    }else if(phase==="shop-intro"){
-      tutorialClose();showScreen("shop");shopBuyerId="kotama";currentCategory="frontArmor";renderShop();tutorialState.phase="shop-armor";tutorialOverlay("革の鎧を購入しよう","防具は防御力を高める装備だよ。革の鎧をコタマに購入して装備しよう。");tutorialHighlight('#shop-items [data-buy-item="leather-armor"][data-buy-mode="equip"]');
-    }else if(phase==="shop-armor"){
-      tutorialClose();tutorialHighlight('#shop-items [data-buy-item="leather-armor"][data-buy-mode="equip"]');
-    }else if(phase==="shop-accessory"){
-      tutorialClose();showScreen("shop");shopBuyerId="kotama";tutorialState.phase="shop-potion";currentCategory="other";renderShop();tutorialOverlay("回復薬を購入しよう","その他カテゴリから回復薬を1個購入しよう。回復薬は冒険中にHPを回復できるよ。");tutorialHighlight('#shop-items [data-buy-item="potion"]');
-    }else if(phase==="shop-potion"){
-      tutorialClose();tutorialHighlight('#shop-items [data-buy-item="potion"]');
-    }else if(phase==="complete"){
-      tutorialClose();
-    }
-    // フェーズ更新後に必ず再同期する。ハイライト対象だけでなく、操作可否も最新段階に合わせる。
-    tutorialSyncCommandLock();
-    tutorialSave();
+    const lessons={
+      "battle-enemy":["battle-event","event-ui","戦闘の予告","イベント欄には敵の行動や大技の予告が表示されます。",".event-window"],
+      "battle-event":["battle-party","party-ui","仲間の状態","HPが0になると戦闘不能になり、SPを消費するとスキルを使えます。","#battle-party"],
+      "battle-party":["battle-command-ui","party-ui","戦闘コマンド","攻撃・SPスキル・防御・道具を選びます。",".command-window"],
+      "battle-command-ui":["battle-info-ui","party-ui","技の詳細","コマンドの説明欄で消費SP、効果、対象を確認できます。",".command-info-window"],
+      "battle-info-ui":["battle-command","intro","通常攻撃","「攻撃」を選び、スライムを指定しましょう。この練習では全員が続けて攻撃します。",'#battle-commands [data-action="attack"]'],
+      "battle-sp":["battle-sp-command","sp","SPスキル","「SPスキル」から攻撃技を選びましょう。物理攻撃が効きにくい敵に有効です。",'#battle-commands [data-action="skill"]'],
+      "battle-event-warning":["battle-guard-command","guard","全員で防御","強力な全体攻撃に備えて「防御」を選びましょう。",'#battle-commands [data-action="guard"]'],
+    };
+    const next=lessons[phase];
+    if(!next)return;
+    const [nextPhase,battlePhase,title,message,selector]=next;
+    tutorialClose();
+    Object.assign(tutorialState,{phase:nextPhase,battlePhase});
+    tutorialOverlay(title,message);
+    tutorialHighlight(selector);
   });
   document.addEventListener("click",e=>{
     if(!tutorialState.started||tutorialState.completed)return;
@@ -991,16 +1048,10 @@ function setupNavigation(){
     if(target.closest("#tutorial-overlay .tutorial-panel"))return;
     const phase=tutorialState.phase;
     const hit=(selector)=>!!target.closest(selector);
-    // 最初の案内：STARTを押すとガイドが消え、そのままチュートリアル戦闘が始まる。
-    if((phase==="intro"||phase==="welcome")&&hit("#start-button")){e.preventDefault();e.stopImmediatePropagation();tutorialClose();beginTutorial(false);return;}
-    if(phase==="formation-intro"&&hit('.main-nav [data-screen="formation"]')){e.preventDefault();e.stopImmediatePropagation();showScreen("formation");tutorialState.phase="formation-remove";tutorialOverlay("治癒士を外そう","編成中の治癒士の『編成から外す』を押してみよう。");tutorialHighlight('#selected-party [data-remove-character="healer"]');tutorialSave();return;}
-    if(phase==="shop-nav"&&hit('.main-nav [data-screen="shop"]')){e.preventDefault();e.stopImmediatePropagation();showScreen("shop");shopBuyerId="kotama";currentCategory="frontArmor";renderShop();tutorialState.phase="shop-armor";tutorialOverlay("革の鎧を購入しよう","防具は防御力を高める装備だよ。革の鎧をコタマに購入して装備しよう。");tutorialHighlight('#shop-items [data-buy-item="leather-armor"][data-buy-mode="equip"]');tutorialSave();return;}
     if(phase==="battle-enemy"&&hit("#battle-enemy")){e.preventDefault();e.stopImmediatePropagation();$("tutorial-next").click();return;}
     if((phase==="battle-event"||phase==="battle-event-warning")&&hit(".event-window")){e.preventDefault();e.stopImmediatePropagation();$("tutorial-next").click();return;}
     if(phase==="battle-party"&&hit("#battle-party")){e.preventDefault();e.stopImmediatePropagation();$("tutorial-next").click();return;}
     let allowed=hit("#tutorial-next");
-    // 初回ホーム画面では、チュートリアル開始ボタンだけは必ず押せるようにする。
-    if(phase==="intro"&&hit("#start-button"))allowed=true;
     if(battleState.tutorialMode&&hit("#battle-commands button")){
       const command=target.closest("#battle-commands button");
       allowed=!!command&&tutorialCommandAllowed(command);
@@ -1012,31 +1063,73 @@ function setupNavigation(){
     else if(phase==="battle-guard-command")allowed=allowed||hit('#battle-commands [data-action="guard"]');
     else if(phase==="battle-union-command")allowed=allowed||hit("#battle-commands [data-preview-union-toggle]")||hit("#battle-commands [data-union]");
     else if(phase==="battle-retreat")allowed=allowed||hit("#retreat-button")||hit("#retreat-yes")||hit("#retreat-no");
-    else if(phase==="formation-remove")allowed=allowed||hit('[data-remove-character="healer"]');
-    else if(phase==="formation-add")allowed=allowed||hit('[data-toggle-character="healer"]');
-    else if(phase==="equip-hero-sword")allowed=allowed||hit('select[data-character="kotama"][data-equip="weapon"]');
-    else if(phase==="shop-armor")allowed=allowed||hit('[data-buy-item="leather-armor"][data-buy-mode="equip"]');
-    else if(phase==="shop-potion")allowed=allowed||hit('[data-buy-item="potion"]');
     // 「次へ」の無い案内中は、光っている対象を押した時点でガイドを閉じる。
-    if(allowed&&TUTORIAL_NO_NEXT.includes(phase)&&phase!=="equip-hero-sword"&&!hit("#tutorial-next")&&!$("tutorial-overlay")?.hidden)tutorialClose();
+    if(allowed&&TUTORIAL_NO_NEXT.includes(phase)&&!hit("#tutorial-next")&&!$("tutorial-overlay")?.hidden)tutorialClose();
     if(!allowed){e.preventDefault();e.stopImmediatePropagation();setSystemMessage("チュートリアルで案内している操作を進めよう。");}
   },true);
-  document.addEventListener("change",e=>{
-    if(!tutorialState.started||tutorialState.completed)return;
-    const target=e.target;if(!(target instanceof HTMLSelectElement))return;
-    if(tutorialState.phase==="equip-hero-sword"&&target.matches('select[data-character="kotama"][data-equip="weapon"]'))return;
-    e.preventDefault();e.stopImmediatePropagation();setSystemMessage("今は案内している装備欄だけ操作できます。");
-  },true);
   $("battle-log-open")?.addEventListener("click",()=>{const modal=$("battle-log-dialog");if(modal){renderBattleLogDialog();modal.hidden=false;const content=$("battle-log-dialog-content");if(content)content.scrollTop=content.scrollHeight;}});$("battle-log-close")?.addEventListener("click",()=>{$("battle-log-dialog").hidden=true;});$("battle-log-dialog")?.addEventListener("click",e=>{if(e.target===$("battle-log-dialog"))$("battle-log-dialog").hidden=true;});
-  setupStoryEvents();$("event-gallery-button")?.addEventListener("click",()=>{$("event-gallery").hidden=!$("event-gallery").hidden;if(!$("event-gallery").hidden)renderEventGallery();});document.querySelectorAll("button[data-screen]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();if(tutorialState.started&&!tutorialState.completed)return;if(state.screen==="battle"&&b.dataset.screen!=="battle")return;showScreen(b.dataset.screen);playSe("assets/se/home/決定ボタンを押す33");if(b.dataset.screen==="training")renderProgressionPanel();}));document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{currentCategory=b.dataset.category;renderShop();sound("select");}));$("formation-done")?.addEventListener("click",()=>{if(tutorialState.started&&!tutorialState.completed){setSystemMessage("チュートリアルの指示に沿って操作を進めよう。");return;}if(state.party.filter(Boolean).length<4){setSystemMessage("仲間を4〜5人選んでください。");sound("error");return;}if(retryContext){startStageFromRetryContext();return;}showScreen("home");});$("start-button")?.addEventListener("click",()=>{if(tutorialState.phase==="complete"&&!$("tutorial-overlay")?.hidden)tutorialClose();if(tutorialState.started&&!tutorialState.completed){if(tutorialState.phase==="intro"||tutorialState.phase==="welcome"){tutorialClose();beginTutorial(false);}else resumeTutorial();return;}if(state.party.filter(Boolean).length<4){$("start-warning").textContent="戦闘を始めるには仲間を4〜5人編成してください。";sound("error");return;}if(typeof fieldStartFromHome==="function"){fieldStartFromHome();return;}// [FIELD] フィールドから冒険を始める
-if(!state.firstStageStarted){startBattle(1);return;}openStageSelectDialog();});$("se-toggle")?.addEventListener("change",()=>{persistAudioSettings();sound("select");});$("bgm-toggle")?.addEventListener("change",()=>{persistAudioSettings();$("bgm-toggle").checked?startBgm():stopBgm();});$("bgm-volume")?.addEventListener("input",e=>{bgmVolume=Number(e.target.value)/100;applyVolumeControls();persistAudioSettings();if(bossBgmAudio)bossBgmAudio.volume=(currentBgmKey==="boss"?.2625:(currentBgmKey==="ending"?.0875:.20/3))*bgmVolume;if(storyBgmAudio&&!storyBgmFadeTimer)storyBgmAudio.volume=.09*bgmVolume;if(previewAudio){const selectedTrack=document.querySelector(".track-preview:checked")?.dataset.track;const fullVolumeTrack=["arc","overture","storySword","storySanctum"].includes(selectedTrack);previewAudio.volume=.65625*bgmVolume*(fullVolumeTrack?1:1/3);}});$("se-volume")?.addEventListener("input",e=>{seVolume=Number(e.target.value)/100;applyVolumeControls();persistAudioSettings();});document.querySelectorAll(".track-preview").forEach(ch=>ch.addEventListener("change",()=>{if(ch.checked)previewTrack(ch.dataset.track);else if(soundtrackPreviewActive)stopPreview(true);}));$("save-button")?.addEventListener("click",saveGame);$("load-button")?.addEventListener("click",openLoadDialog);$("skip-button")?.addEventListener("click",()=>{battleSpeed=battleSpeed===1?2:1;battleState.fast=battleSpeed===2;syncBattleSpeedUI();setSystemMessage(battleSpeed===2?"戦闘速度を2.0倍にしました。":"戦闘速度を1.0倍に戻しました。");});$("list-button")?.addEventListener("click",()=>{const m=$("list-menu");m.hidden=!m.hidden;$("list-button").setAttribute("aria-expanded",String(!m.hidden));updateListMenuForScreen();});document.addEventListener("click",e=>{const m=$("list-menu"),b=$("list-button");if(!m||m.hidden)return;const target=e.target;if(m.contains(target)||b?.contains(target))return;m.hidden=true;b?.setAttribute("aria-expanded","false");});$("compendium-menu-button")?.addEventListener("click",()=>{showScreen("compendium");$("list-menu").hidden=true;});$("achievements-menu-button")?.addEventListener("click",()=>{showScreen("achievements");$("list-menu").hidden=true;});$("save-dialog-close")?.addEventListener("click",()=>$("save-dialog").hidden=true);$("load-dialog-close")?.addEventListener("click",()=>$("load-dialog").hidden=true);$("new-game-button")?.addEventListener("click",startNewGameFromLoad);$("retreat-button")?.addEventListener("click",()=>{playSe("assets/se/senntou/決定ボタンを押す15");if(battleState.tutorialMode&&tutorialState.phase!=="battle-retreat"){setSystemMessage("まずはチュートリアルの戦闘を進めよう。");return;}if((battleState.busy&&!(battleState.tutorialMode&&tutorialState.phase==="battle-retreat"))||battleState.stageFinished){setSystemMessage("行動処理中は撤退できません。行動選択中に操作してください。");return;}if(battleState.tutorialMode)tutorialClose();const modal=$("retreat-dialog");if(modal){$("retreat-stage-name").textContent=battleState.tutorialMode?"チュートリアル戦（スライムa）":`${battleState.enemy?.name||`STAGE ${battleState.stage}`}戦`;modal.hidden=false;retreatConfirmed=false;}});$("retreat-no")?.addEventListener("click",()=>{$("retreat-dialog").hidden=true;if(battleState.tutorialMode&&tutorialState.phase==="battle-retreat"){tutorialOverlay("戦い方の基本は完了！","撤退ボタンを押して拠点へ戻ろう。");tutorialHighlight("#retreat-button");}});$("retreat-yes")?.addEventListener("click",()=>{if(retreatConfirmed)return;retreatConfirmed=true;battleEmit("end",{result:"retreat"});// [EVT]
-const modal=$("retreat-dialog");if(modal)modal.hidden=true;retryContext=null;battleStartSnapshot=null;battleState.busy=true;if(battleState.tutorialMode){tutorialClose();tutorialAfterRetreat();return;}if(battleState.encounterMode&&typeof fieldReturnFromBattle==="function"){fieldReturnFromBattle({retreat:true});return;}// [FIELD] 雑魚戦の撤退はフィールドへ
+  setupStoryEvents();$("event-gallery-button")?.addEventListener("click",()=>{$("event-gallery").hidden=!$("event-gallery").hidden;if(!$("event-gallery").hidden)renderEventGallery();});document.querySelectorAll("button[data-screen]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();if(tutorialState.started&&!tutorialState.completed)return;if(state.screen==="battle"&&b.dataset.screen!=="battle")return;showScreen(b.dataset.screen);playSe("assets/se/home/決定ボタンを押す33");if(b.dataset.screen==="training")renderProgressionPanel();}));document.querySelectorAll("[data-category]").forEach(b=>b.addEventListener("click",()=>{currentCategory=b.dataset.category;renderShop();sound("select");}));$("formation-done")?.addEventListener("click",()=>{if(state.party.filter(Boolean).length<4){setSystemMessage("仲間を4〜5人選んでください。");sound("error");return;}if(retryContext){startStageFromRetryContext();return;}showScreen("home");});$("start-button")?.addEventListener("click",()=>{if(state.party.filter(Boolean).length<4){$("start-warning").textContent="戦闘を始めるには仲間を4〜5人編成してください。";sound("error");return;}if(typeof fieldStartFromHome==="function"){fieldStartFromHome();return;}// [FIELD] フィールドから冒険を始める
+if(!state.firstStageStarted){startBattle(1);return;}openStageSelectDialog();});setupAudioSettings();$("save-button")?.addEventListener("click",saveGame);$("load-button")?.addEventListener("click",openLoadDialog);$("skip-button")?.addEventListener("click",()=>{battleSpeed=battleSpeed===1?2:1;battleState.fast=battleSpeed===2;syncBattleSpeedUI();setSystemMessage(battleSpeed===2?"戦闘速度を2.0倍にしました。":"戦闘速度を1.0倍に戻しました。");});$("list-button")?.addEventListener("click",()=>{const m=$("list-menu");m.hidden=!m.hidden;$("list-button").setAttribute("aria-expanded",String(!m.hidden));updateListMenuForScreen();});document.addEventListener("click",e=>{const m=$("list-menu"),b=$("list-button");if(!m||m.hidden)return;const target=e.target;if(m.contains(target)||b?.contains(target))return;m.hidden=true;b?.setAttribute("aria-expanded","false");});$("compendium-menu-button")?.addEventListener("click",()=>{showScreen("compendium");$("list-menu").hidden=true;});$("achievements-menu-button")?.addEventListener("click",()=>{showScreen("achievements");$("list-menu").hidden=true;});$("save-dialog-close")?.addEventListener("click",()=>$("save-dialog").hidden=true);$("load-dialog-close")?.addEventListener("click",()=>$("load-dialog").hidden=true);$("new-game-button")?.addEventListener("click",startNewGameFromLoad);$("retreat-button")?.addEventListener("click",()=>{playSe("assets/se/senntou/決定ボタンを押す15");if(battleState.tutorialMode&&tutorialState.phase!=="battle-retreat"){setSystemMessage("まずはチュートリアルの戦闘を進めよう。");return;}if((battleState.busy&&!(battleState.tutorialMode&&tutorialState.phase==="battle-retreat"))||battleState.stageFinished){setSystemMessage("行動処理中は撤退できません。行動選択中に操作してください。");return;}if(battleState.tutorialMode)tutorialClose();const modal=$("retreat-dialog");if(modal){$("retreat-stage-name").textContent=battleState.tutorialMode?"チュートリアル戦（練習用スライム）":`${battleState.enemy?.name||`STAGE ${battleState.stage}`}戦`;modal.hidden=false;retreatConfirmed=false;}});$("retreat-no")?.addEventListener("click",()=>{$("retreat-dialog").hidden=true;if(battleState.tutorialMode&&tutorialState.phase==="battle-retreat"){tutorialOverlay("戦い方の基本は完了！","「撤退」を選んで入口に戻りましょう。");tutorialHighlight("#retreat-button");}});$("retreat-yes")?.addEventListener("click",()=>{if(retreatConfirmed)return;retreatConfirmed=true;battleEmit("end",{result:"retreat"});// [EVT]
+const modal=$("retreat-dialog");if(modal)modal.hidden=true;retryContext=null;battleStartSnapshot=null;battleState.busy=true;if(battleState.tutorialMode){tutorialFinish(true);return;}if(battleState.encounterMode&&typeof fieldReturnFromBattle==="function"){fieldReturnFromBattle({retreat:true});return;}// [FIELD] 雑魚戦の撤退はフィールドへ
 showScreen("home");setSystemMessage("撤退しました。次の冒険ではステージを選択できます。");});$("save-dialog")?.addEventListener("click",e=>{if(e.target===$("save-dialog"))$("save-dialog").hidden=true;});$("load-dialog")?.addEventListener("click",e=>{if(e.target===$("load-dialog"))$("load-dialog").hidden=true;});}
 
 
 function openStageSelectDialog(){const dlg=$("stage-select-dialog");if(!dlg)return;const box=$("stage-select-list");box.innerHTML=Array.from({length:5},(_,i)=>i+1).map(n=>{const open=n<=(state.maxUnlockedStage||1),clear=!!stageCleared[n];return `<button type="button" class="stage-select-card ${clear?"stage-cleared":""}" data-stage="${n}" ${open?"":"disabled"}><strong>STAGE ${n}</strong><span>${["樹海の入り口","ゴブリンの森","霧の森","炎竜の巣","魔王の城"][n-1]}</span><small>${clear?"CLEAR済み":open?"挑戦可能":"未解放"}</small></button>`;}).join("");box.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>{const n=Number(b.dataset.stage);dlg.hidden=true;if(typeof fieldEnterArea==="function")fieldEnterArea(n,{fromHome:true});else startBattle(n);});dlg.hidden=false;}// [FIELD] エリア選択からフィールドへ
 function persistAudioSettings(){try{localStorage.setItem("kotamaAudioSettings",JSON.stringify({bgmEnabled:$("bgm-toggle")?.checked??true,seEnabled:$("se-toggle")?.checked??true,bgmVolume,seVolume}));}catch(e){}}
-function applyVolumeControls(){const b=$("bgm-volume"),s=$("se-volume");if(b){b.value=String(Math.round(bgmVolume*100));$("bgm-volume-value").textContent=`${b.value}%`;}if(s){s.value=String(Math.round(seVolume*100));$("se-volume-value").textContent=`${s.value}%`;}if(bossBgmAudio)bossBgmAudio.volume=(currentBgmKey==="boss"?.2625:(currentBgmKey==="ending"?.0875:.20/3))*bgmVolume;if(storyBgmAudio&&!storyBgmFadeTimer)storyBgmAudio.volume=.09*bgmVolume;if(previewAudio){const selectedTrack=document.querySelector(".track-preview:checked")?.dataset.track;const fullVolumeTrack=["arc","overture","storySword","storySanctum"].includes(selectedTrack);previewAudio.volume=.65625*bgmVolume*(fullVolumeTrack?1:1/3);}}
+function readAudioVolume(value,fallback){
+  const volume=Number(value??fallback);
+  return Number.isFinite(volume)?Math.max(0,Math.min(1,volume)):fallback;
+}
+function savedAudioSettings(){
+  try{return JSON.parse(localStorage.getItem("kotamaAudioSettings")||"null");}
+  catch(error){return null;}
+}
+function restoreAudioSettings(audio){
+  if(!audio||typeof audio!=="object")return;
+  const bgmToggle=$("bgm-toggle"),seToggle=$("se-toggle");
+  if(bgmToggle&&typeof audio.bgmEnabled==="boolean")bgmToggle.checked=audio.bgmEnabled;
+  if(seToggle&&typeof audio.seEnabled==="boolean")seToggle.checked=audio.seEnabled;
+  bgmVolume=readAudioVolume(audio.bgmVolume,DEFAULT_BGM_VOLUME);
+  seVolume=readAudioVolume(audio.seVolume,DEFAULT_SE_VOLUME);
+}
+function applyVolumeControls(){
+  for(const [id,volume] of [["bgm-volume",bgmVolume],["se-volume",seVolume]]){
+    const input=$(id),output=$(`${id}-value`);
+    if(input)input.value=String(Math.round(volume*100));
+    if(output)output.textContent=`${Math.round(volume*100)}%`;
+  }
+  for(const playback of [bgmPlayback,previewPlayback,storyPlayback,fadingStoryPlayback])updateMusicVolume(playback);
+}
+function setupAudioSettings(){
+  $("se-toggle")?.addEventListener("change",()=>{persistAudioSettings();sound("select");});
+  $("bgm-toggle")?.addEventListener("change",()=>{
+    applyVolumeControls();
+    renderBgmUnlocks();
+    if(isBgmEnabled()){
+      if(activeEvent&&activeEvent.id!=="maou-intro")startStoryBgm();
+      else startBgm();
+    }else{
+      stopPreview(false);
+      stopBgm();
+      stopStoryBgm();
+    }
+    persistAudioSettings();
+  });
+  $("bgm-volume")?.addEventListener("input",event=>{
+    bgmVolume=readAudioVolume(Number(event.currentTarget.value)/100,DEFAULT_BGM_VOLUME);
+    applyVolumeControls();
+    persistAudioSettings();
+  });
+  $("se-volume")?.addEventListener("input",event=>{
+    seVolume=readAudioVolume(Number(event.currentTarget.value)/100,DEFAULT_SE_VOLUME);
+    applyVolumeControls();
+    persistAudioSettings();
+  });
+  document.querySelectorAll(".track-preview").forEach(input=>input.addEventListener("change",()=>{
+    if(input.checked)previewTrack(input.dataset.track);
+    else stopPreview();
+  }));
+}
 function updateListMenuForScreen(){const inBattle=state.screen==="battle";["compendium-menu-button","achievements-menu-button"].forEach(id=>{const el=$(id);if(el)el.hidden=inBattle;});$("save-button")?.toggleAttribute("hidden",false);$("load-button")?.toggleAttribute("hidden",false);$("skip-button")?.toggleAttribute("hidden",false);}
 
 function buildEquipmentState(savedEquipment,migrateStarterGear=true){
@@ -1060,7 +1153,7 @@ function buildEquipmentState(savedEquipment,migrateStarterGear=true){
 }
 function createSaveData(){return {saveVersion:12,formationRows:window.kotamaBattleExportRows?.(),/* [FIELD] saveVersion 11: gathering state */levelExp:(typeof levelSerialize==="function"?levelSerialize():undefined),/* [LEVEL] */field:(typeof fieldSerialize==="function"?fieldSerialize():undefined),/* [FIELD] */tutorial:JSON.parse(JSON.stringify(tutorialState)),enemyEncounterCounts:{...enemyEncounterCounts},bgmUnlocks:{...bgmUnlocks},state:{gold:state.gold,party:[...state.party],maxUnlockedStage:state.maxUnlockedStage||1,firstStageStarted:state.firstStageStarted===true,unlockedJobs:[...(state.unlockedJobs||[])]},inventory:{...inventory},equipment:JSON.parse(JSON.stringify(equipment)),materials:{...materials},weaponLevels:{...weaponLevels},growth:JSON.parse(JSON.stringify(growth)),characterLevels:{...characterLevels},unlockedSkills:JSON.parse(JSON.stringify(unlockedSkills)),skillLevels:JSON.parse(JSON.stringify(skillLevels)),legacyTreeBonuses:JSON.parse(JSON.stringify(legacyTreeBonuses)),trainingPoints:{...trainingPoints},stageCleared:{...stageCleared},stageEntered:{...stageEntered},stageSkillPointAwarded:JSON.parse(JSON.stringify(stageSkillPointAwarded)),compendium:JSON.parse(JSON.stringify(compendium)),monsterRecords:(typeof compendiumSerialize==="function"?compendiumSerialize():undefined),adminCompendiumReveal:typeof adminCompendiumReveal!=="undefined"&&adminCompendiumReveal===true,/* [COMPENDIUM] */eventRead:{...eventRead},hiddenBossFirstClear,achievementUnlocked:{...achievementUnlocked},totalEnemyDefeats,bestRanks:{...bestRanks},jobVictoryRoster:[...jobVictoryRoster],battleSpeed,audioSettings:{bgmEnabled:$("bgm-toggle")?.checked??true,seEnabled:$("se-toggle")?.checked??true,bgmVolume,seVolume},combatants:characters.map(c=>({id:c.id,hp:c.hp,sp:c.sp}))};}
 
-function persistAutoSave(){if(state.screen==="opening"||state.screen==="start-select")return false;try{localStorage.setItem("fantasyRpgSave",JSON.stringify(createSaveData()));return true;}catch(error){console.warn("オートセーブに失敗:",error);return false;}}
+function persistAutoSave(){if(tutorialSession)return false;if(state.screen==="opening"||state.screen==="start-select")return false;try{localStorage.setItem("fantasyRpgSave",JSON.stringify(createSaveData()));return true;}catch(error){console.warn("オートセーブに失敗:",error);return false;}}
 function createBattleStartSnapshot(){return {game:createSaveData(),battle:{encounterMode:!!battleState.encounterMode,fieldEnemyId:battleState.fieldEnemyId||null,fieldFoeKey:battleState.fieldFoeKey||null,/* [FIELD] */stage:battleState.stage,hiddenBossMode:!!battleState.hiddenBossMode,adminBossId:battleState.adminBossId||null,maxStage:battleState.maxStage,enemy:JSON.parse(JSON.stringify(battleState.enemy)),bossBgmChoice:battleState.bossBgmChoice,unionGauges:{...battleState.unionGauges},formationRows:(typeof window.kotamaBattleExportRows==="function"?window.kotamaBattleExportRows():undefined)}};}
 function migrateLegacySlot(){if(localStorage.getItem("kotamaSaveSlot1"))return;const old=localStorage.getItem("fantasyRpgSave");if(!old)return;try{const game=JSON.parse(old);localStorage.setItem("kotamaSaveSlot1",JSON.stringify({savedAt:new Date().toISOString(),game,battle:null}));}catch(e){}}
 function openSaveDialog(){migrateLegacySlot();renderSaveSlots("save");$("save-dialog").hidden=false;$("list-menu").hidden=true;$("list-button")?.setAttribute("aria-expanded","false");}
@@ -1076,7 +1169,11 @@ function loadGame(){try{
   let repairedStageProgress=false;
   if(!d||!d.state||!Number.isFinite(d.state.gold)||!Array.isArray(d.state.party)||d.state.party.some(id=>id!==null&&!characters.some(c=>c.id===id))||d.state.party.length>PARTY_LIMIT)throw new Error("invalid save");
   state.gold=Math.max(0,Math.floor(d.state.gold));state.party=d.state.party.map(id=>id===null?null:id);window.kotamaBattleImportRows?.(d.formationRows);state.maxUnlockedStage=Math.max(1,Math.min(5,Number(d.state.maxUnlockedStage)||1));state.firstStageStarted=d.state.firstStageStarted!==false;state.unlockedJobs=Array.isArray(d.state.unlockedJobs)?d.state.unlockedJobs.filter(id=>EXT_NEW_JOB_IDS.includes(id)):[];
-  if(d.tutorial&&typeof d.tutorial==="object"){tutorialState={...tutorialState,...d.tutorial};}else{tutorialState={...tutorialState,started:false,completed:true,phase:"complete"};}
+  const savedTutorial=d.tutorial&&typeof d.tutorial==="object"?d.tutorial:{};
+  tutorialState={...savedTutorial,started:false,completed:savedTutorial.completed===true,
+    phase:savedTutorial.completed===true?"complete":"intro",
+    battlePhase:savedTutorial.completed===true?"done":"tutorial-intro",
+    heroSwordGranted:savedTutorial.heroSwordGranted===true};
   Object.keys(inventory).forEach(k=>delete inventory[k]);
   if(d.inventory&&typeof d.inventory==="object")for(const [id,count] of Object.entries(d.inventory)){if(shopItems.some(i=>i.id===id)&&Number.isFinite(count)&&count>0)inventory[id]=Math.floor(count);}
   const migrated=buildEquipmentState(d.equipment,Number(d.saveVersion)<5);for(const id of Object.keys(equipment))equipment[id]=migrated[id];if(equipment.samurai?.armor){const oldSamuraiArmor=equipment.samurai.armor;inventory[oldSamuraiArmor]=(inventory[oldSamuraiArmor]||0)+1;equipment.samurai.armor=null;}
@@ -1106,7 +1203,11 @@ function loadGame(){try{
   jobVictoryRoster=Array.isArray(d.jobVictoryRoster)?[...new Set(d.jobVictoryRoster.filter(id=>characters.some(c=>c.id===id)))]:[];
   battleSpeed=Number(d.battleSpeed)===2?2:1;battleState.fast=battleSpeed===2;syncBattleSpeedUI();
   for(const k of Object.keys(eventRead))delete eventRead[k];if(d.eventRead&&typeof d.eventRead==="object")for(const [k,v] of Object.entries(d.eventRead))if(stageEvents.some(e=>e.id===k)&&v===true)eventRead[k]=true;
-  if(d.audioSettings){if($("bgm-toggle")&&typeof d.audioSettings.bgmEnabled==="boolean")$("bgm-toggle").checked=d.audioSettings.bgmEnabled;if($("se-toggle")&&typeof d.audioSettings.seEnabled==="boolean")$("se-toggle").checked=d.audioSettings.seEnabled;bgmVolume=Math.max(0,Math.min(1,Number(d.audioSettings.bgmVolume??.15)));seVolume=Math.max(0,Math.min(1,Number(d.audioSettings.seVolume??.5)));}applyVolumeControls();persistAudioSettings();
+  restoreAudioSettings(savedAudioSettings()??d.audioSettings);
+  applyVolumeControls();
+  renderBgmUnlocks();
+  if(!isBgmEnabled()){stopPreview(false);stopStoryBgm();}
+  persistAudioSettings();
   if(typeof levelDeserialize==="function")levelDeserialize(d.levelExp);// [LEVEL]
   if(typeof fieldDeserialize==="function")fieldDeserialize(d.field);// [FIELD] フィールド位置・既読フラグ（旧セーブは初期値で補う）
   if(repairedStageProgress)persistAutoSave();
@@ -1555,6 +1656,11 @@ function checkBossTransformation(enemy){if(!enemy||!(["ドラゴン","魔王"].i
 function displayBreakTrack(){const track=document.getElementById("enemy-break-track");return track;}
 function renderBattle(){const e=battleState.enemy;if(!e)return;$("turn-counter").textContent=`第${battleState.turnCount+1}ターン　${battleState.busy?"行動処理中":"行動選択"}`;$("enemy-name").textContent=e.name;$("enemy-hp-text").textContent="";$("enemy-hp-text").setAttribute("aria-hidden","true");const enemyCurrentPct=enemyHpTotal(e)/e.maxHp*100;
   const enemyBar=$("enemy-hp-bar");enemyBar.style.width=`${enemyCurrentPct}%`;
+  enemyBar.parentElement.setAttribute("role","meter");
+  enemyBar.parentElement.setAttribute("aria-label",`${e.name}のHP`);
+  enemyBar.parentElement.setAttribute("aria-valuemin","0");
+  enemyBar.parentElement.setAttribute("aria-valuemax","100");
+  enemyBar.parentElement.setAttribute("aria-valuenow",String(Math.round(Math.max(0,Math.min(100,enemyCurrentPct)))));
   const breakMax=e._breakMax||0;let breakTrack=displayBreakTrack();breakTrack?.classList.toggle("maou-break-track",e.name==="魔王");if(breakMax){breakTrack.hidden=false;breakTrack.querySelector("i").style.width=`${Math.max(0,e._breakCurrent??breakMax)/breakMax*100}%`;breakTrack.querySelector("span").textContent=e._brokenTurns>0?"BREAK！":`BREAK ${Math.max(0,e._breakCurrent??breakMax)} / ${breakMax}`;}else if(breakTrack)breakTrack.hidden=true;
   let enemyTrack=enemyBar.parentElement;let enemyLoss=enemyTrack.querySelector(".hp-loss-preview");if(!enemyLoss){enemyLoss=document.createElement("div");enemyLoss.className="hp-loss-preview";enemyTrack.appendChild(enemyLoss);}const enemyBefore=Number(e._hpBeforeDamage);if(Number.isFinite(enemyBefore)&&enemyBefore>e.hp){enemyLoss.style.left=`${Math.max(0,e.hp)/e.maxHp*100}%`;enemyLoss.style.width=`${(Math.min(e.maxHp,enemyBefore)-Math.max(0,e.hp))/e.maxHp*100}%`;enemyLoss.hidden=false;}else enemyLoss.hidden=true;
   const display=$("battle-enemy"),placeholder=display.querySelector(".enemy-placeholder");display.dataset.variant=e.variantId||"";
@@ -1577,7 +1683,7 @@ function renderBattle(){const e=battleState.enemy;if(!e)return;$("turn-counter")
       img?.remove();
       let group=display.querySelector(".enemy-group");if(!group){group=document.createElement("div");group.className="enemy-group wolf-enemy-group";display.prepend(group);}
       const wolfBuffs=battleState.wolfEvasionTurns>0?`<span class="enemy-unit-buff">警鐘・回避上昇 ${battleState.wolfEvasionTurns}T</span>`:"";
-      const realUnit=`<div class="enemy-group-unit wolf-unit" data-enemy-id="wolf-main"><img src="${esc(e.image||"")}" alt="オオカミ"><span>オオカミ</span><div class="enemy-unit-hp"><i style="width:${Math.max(0,e.hp)/e.maxHp*100}%"></i></div><div class="enemy-unit-status">${extEnemyStatusBadges(e).join("")}</div><div class="enemy-unit-buffs">${wolfBuffs}</div></div>`;
+      const realUnit=`<div class="enemy-group-unit wolf-unit" data-enemy-id="wolf-main"><img src="${esc(e.image||"")}" alt="オオカミ"><span>オオカミ</span><div class="enemy-unit-hp"><i style="width:${Math.max(0,e.hp)/e.maxHp*100}%"></i></div><div class="enemy-unit-status">${extEnemyStatusBadges(e,true).join("")}</div><div class="enemy-unit-buffs">${wolfBuffs}</div></div>`;
       const fakeUnits=liveWolfClones.map(c=>`<div class="enemy-group-unit wolf-unit" data-enemy-id="${esc(c.id)}"><img src="${esc(e.image||"")}" alt="オオカミ"><span>オオカミ</span><div class="enemy-unit-hp"><i style="width:${Math.max(0,c.hp)/c.maxHp*100}%"></i></div><div class="enemy-unit-status">${extEnemyStatusBadges(c).join("")}</div><div class="enemy-unit-buffs">${wolfBuffs}</div></div>`);
       // 表示順だけ毎回の分身時にランダム化。本物のHPは本体、偽物は個別HPで管理。
       const unitMarkup={"wolf-main":realUnit,...Object.fromEntries(liveWolfClones.map((c,i)=>[c.id,fakeUnits[i]]))};
@@ -1585,16 +1691,11 @@ function renderBattle(){const e=battleState.enemy;if(!e)return;$("turn-counter")
     }
   }
   const statusHost=display.querySelector(".enemy-status-list")||document.createElement("div");statusHost.className="enemy-status-list";
-  const enemyStatuses=[];
-  if(e.name==="オオカミ"&&!splitWolf&&battleState.wolfEvasionTurns>0)enemyStatuses.push(`<span class="enemy-status-buff">警鐘 回避上昇 ${battleState.wolfEvasionTurns}T</span>`);
-  
-  enemyStatuses.push(...extEnemyStatusBadges(e));
-  if(Number(e._brokenTurns)>0)enemyStatuses.push(`<span class="enemy-status-debuff">💥 ブレイク ${e._brokenTurns}T</span>`);
-  if(e._transformed)enemyStatuses.push(`<span class="enemy-status-buff">✦ 強化状態</span>`);
+  const enemyStatuses=splitWolf?[]:extEnemyStatusBadges(e);
   statusHost.innerHTML=enemyStatuses.join("");
   const hpTrack=display.querySelector(".hp-track");if(hpTrack&&statusHost.parentElement!==display)display.insertBefore(statusHost,hpTrack);
   statusHost.hidden=enemyStatuses.length===0;
-  $("battle-party").innerHTML=getParty().map(c=>{const u=unionSkills[c.id],g=battleState.unionGauges[c.id]||0,ready=!!u&&g>=u.requiredHits,active=c.id===currentActor()?.id,incapacitated=isActionIncapacitated(c);return `<article class="battle-member ${active&&!battleState.busy?"active-turn":""} ${(battleState.actingIds||[]).includes(c.id)?"acting-turn":""} ${incapacitated&&c.hp>0?"action-incapacitated":""}${c.hp<=0?"dead":""} ${ready?"union-ready":""}" data-party-id="${c.id}"><div class="battle-portrait ${c.id==="healer"?"healer-portrait":c.id==="mage"?"mage-portrait":""}">${extBattlePortrait(c)}</div><div class="member-head"><strong>${typeof levelBadge==="function"?levelBadge(c):""}${esc(c.name)}${extStatusBadges(c)}${extJobBadges(c)}${(c._stunTurns||c._actionDisabledTurns||c.stunTurns||c.actionDisabledTurns||0)>0?' <span class="status-chip status-stun" title="行動不能：残り'+(c._actionDisabledTurns||c._stunTurns||c.actionDisabledTurns||c.stunTurns)+'ターン">⛓ 行動不能 '+(c._actionDisabledTurns||c._stunTurns||c.actionDisabledTurns||c.stunTurns)+'T</span>':""}${battleState.guarding[c.id]?' <span class="status-chip status-guard" title="現在ターン防御中">🛡 防御</span>':""}${battleState.tauntTarget===c.id?' <span class="status-chip status-taunt" title="挑発対象">⚑ 挑発</span>':""}</strong>${(()=>{const st=battleMemberActionStatus(c);return `<span class="member-action-label member-action-${st.kind}" title="${esc(st.text)}">${esc(st.text)}</span>`;})()}</div><div class="battle-gauge-label"><span>HP</span><strong>${Math.max(0,c.hp)} / ${effectiveStats(c).maxHp}</strong></div><div class="hp-track"><div class="hp-fill" style="width:${Math.max(0,c.hp)/effectiveStats(c).maxHp*100}%"></div><div class="hp-loss-preview" style="left:${Math.max(0,c.hp)/effectiveStats(c).maxHp*100}%;width:${Number.isFinite(c._hpBeforeDamage)&&c._hpBeforeDamage>c.hp?(Math.min(effectiveStats(c).maxHp,c._hpBeforeDamage)-Math.max(0,c.hp))/effectiveStats(c).maxHp*100:0}%" ${Number.isFinite(c._hpBeforeDamage)&&c._hpBeforeDamage>c.hp?"":"hidden"}></div></div><div class="battle-gauge-label sp-gauge-label"><span>SP</span><strong>${c.sp} / ${c.maxSp}</strong></div><div class="sp-track"><div class="sp-fill" style="width:${c.sp/c.maxSp*100}%"></div></div><div class="union-mini">UNION ${g}/${u?.requiredHits||0}<div class="union-track"><i style="width:${u?g/u.requiredHits*100:0}%"></i></div></div></article>`;}).join("");renderEnemyAnalysis();renderImperialStatus();extEmitStateChanges();/* [EVT] */}
+  $("battle-party").innerHTML=getParty().map(c=>{const u=unionSkills[c.id],g=battleState.unionGauges[c.id]||0,ready=!!u&&g>=u.requiredHits,active=c.id===currentActor()?.id,incapacitated=isActionIncapacitated(c);return `<article class="battle-member ${active&&!battleState.busy?"active-turn":""} ${(battleState.actingIds||[]).includes(c.id)?"acting-turn":""} ${incapacitated&&c.hp>0?"action-incapacitated":""}${c.hp<=0?"dead":""} ${ready?"union-ready":""}" data-party-id="${c.id}"><div class="battle-portrait ${c.id==="healer"?"healer-portrait":c.id==="mage"?"mage-portrait":""}">${extBattlePortrait(c)}</div><div class="member-head"><strong>${typeof levelBadge==="function"?levelBadge(c):""}${esc(c.name)}${extStatusBadges(c)}${extJobBadges(c)}${(c._stunTurns||c._actionDisabledTurns||c.stunTurns||c.actionDisabledTurns||0)>0?' <span class="status-chip status-stun" title="行動不能：残り'+(c._actionDisabledTurns||c._stunTurns||c.actionDisabledTurns||c.stunTurns)+'ターン">⛓ 行動不能 '+(c._actionDisabledTurns||c._stunTurns||c.actionDisabledTurns||c.stunTurns)+'T</span>':""}${battleState.guarding[c.id]?' <span class="status-chip status-guard" title="現在ターン防御中">🛡 防御</span>':""}${battleState.tauntTarget===c.id?' <span class="status-chip status-taunt" title="挑発対象">⚑ 挑発</span>':""}</strong>${(()=>{const st=battleMemberActionStatus(c);return `<span class="member-action-label member-action-${st.kind}" title="${esc(st.text)}">${esc(st.text)}</span>`;})()}</div><div class="battle-gauge-label"><span>HP</span><strong>${Math.max(0,c.hp)} / ${effectiveStats(c).maxHp}</strong></div><div class="hp-track"><div class="hp-fill" style="width:${Math.max(0,c.hp)/effectiveStats(c).maxHp*100}%"></div><div class="hp-loss-preview" style="left:${Math.max(0,c.hp)/effectiveStats(c).maxHp*100}%;width:${Number.isFinite(c._hpBeforeDamage)&&c._hpBeforeDamage>c.hp?(Math.min(effectiveStats(c).maxHp,c._hpBeforeDamage)-Math.max(0,c.hp))/effectiveStats(c).maxHp*100:0}%" ${Number.isFinite(c._hpBeforeDamage)&&c._hpBeforeDamage>c.hp?"":"hidden"}></div></div><div class="battle-gauge-label sp-gauge-label"><span>SP</span><strong>${c.sp} / ${c.maxSp}</strong></div><div class="sp-track"><div class="sp-fill" style="width:${c.sp/c.maxSp*100}%"></div></div><div class="union-mini">UNION ${g}/${u?.requiredHits||0}<div class="union-track"><i style="width:${u?g/u.requiredHits*100:0}%"></i></div></div></article>`;}).join("");renderEnemyAnalysis();renderImperialStatus();window.renderAdminBattleLive?.();extEmitStateChanges();/* [EVT] */}
 function renderActionMenu(forceRender=false){if(battleState.busy&&!forceRender)return;let skipped=0;while(currentActor()&&currentActor().hp>0&&(isActionIncapacitated(currentActor())||extIsChargeLocked(currentActor()))){const blocked=currentActor();if(isActionIncapacitated(blocked)){extCancelCharge(blocked);consumeIncapacitatedTurn(blocked);}battleState.currentActorIndex++;skipped++;}if(skipped)renderBattle();if(skipped&&battleState.currentActorIndex>=battleState.turnOrder.length){battleState.busy=true;renderBattle();executeTurn();return;}setCommandDescription("攻撃：敵に通常攻撃を行います。敵の防御力によってダメージが変化します。SPスキル：SPを消費して、敵の防御を貫通する攻撃などを行います。防御：敵の攻撃に備えて受けるダメージを軽減します。");const actor=currentActor(),box=$("battle-commands");if(!actor){executeTurn();return;}const uReady=unionSkills[actor.id]&&(battleState.unionGauges[actor.id]||0)>=unionSkills[actor.id].requiredHits;const chimeKey=`${battleState.stage}:${battleState.turnCount}:${actor.id}`;if(uReady&&readyChimeKey!==chimeKey){readyChimeKey=chimeKey;playReadyChime();}$("command-title").textContent=`${actor.name}　どうする？`;box.hidden=false;battleState.menuMode="main";box.innerHTML=`<button class="command-option" data-action="attack" data-description="敵に通常攻撃を行います。敵の防御力によってダメージが変化します。">攻撃</button><button class="command-option" data-action="skill" data-description="SPを消費して強力なスキルを使用します。スキルごとに効果や属性が異なります。${unavailableNote(isSkillRestricted(actor)?SKILL_RESTRICTED_REASON:"")}"${unavailableAttrs(isSkillRestricted(actor)?SKILL_RESTRICTED_REASON:"")}>SPスキル${isSkillRestricted(actor)?"（装備適性なし）":""}</button><button class="command-option" data-action="guard" data-description="このターンに受けるダメージを軽減します。防御中はユニオンゲージが増加しません。">防御</button><button class="command-option" data-action="item" data-description="所持している道具を使用します。回復薬などで味方を支援できます。">道具</button><div class="union-panel"><div class="window-title">ユニオンスキル</div><div class="union-list">${unionOption(actor)}</div></div>${battleState.currentActorIndex>0?'<button class="command-option back-option" data-action="back">前のキャラへ戻る</button>':''}`;
   box.querySelectorAll("[data-description]").forEach(b=>b.addEventListener("focus",()=>setCommandDescription(b.dataset.description)));box.querySelectorAll("[data-description]").forEach(b=>b.addEventListener("pointerenter",()=>setCommandDescription(b.dataset.description)));box.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.description)setCommandDescription(b.dataset.description);sound("select");const a=b.dataset.action;if(a==="attack")targetEnemy({type:"attack",actor:actor.id});else if(a==="guard")commitAction({type:"guard",actor:actor.id});else if(a==="skill")renderSkillMenu(actor);else if(a==="item")renderItemMenu(actor);else if(a==="back")undoPrevious();}));box.querySelectorAll("[data-union]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.description)setCommandDescription(b.dataset.description);sound("select",true);const type=b.dataset.union;if(type==="cross-break")renderPartnerMenu(actor);else commitAction({type:"union",actor:actor.id});}));$("command-hint").textContent=`${actor.name}の行動を選択してください。全員の選択後、行動が順番に再生されます。`;tutorialSyncCommandLock();}
 function setCommandDescription(message){const panel=$("command-description");if(panel)panel.textContent=message||"コマンドを選択すると、効果の説明がここに表示されます。";}
@@ -1675,7 +1776,7 @@ function targetEnemy(action){
     commitAction(allMode?{...action}:{...action,targetId:id});
     return;
   }
-  box.innerHTML=allMode?`<button class="command-option" data-enemy-target="all">敵全体 <small>全体攻撃</small></button><button class="command-option" data-action="back">戻る</button>`:targets.map(t=>{const label=t.kind==="member"?(battleState.tutorialMode?`スライムa ${Number(t.ref.id.split("-").pop())}`:`ゴブリン ${Number(t.ref.id.split("-").pop())}`):t.kind==="clone"?"オオカミ":e.name==="オオカミ"?"オオカミ":e.name;const id=t.kind==="member"||t.kind==="clone"?t.ref.id:t.kind;return `<button class="command-option" data-enemy-target="${esc(id)}">${esc(label)} <small>HP ${Math.max(0,t.ref.hp)}/${t.ref.maxHp}</small></button>`;}).join("")+`<button class="command-option" data-action="back">戻る</button>`;
+  box.innerHTML=allMode?`<button class="command-option" data-enemy-target="all">敵全体 <small>全体攻撃</small></button><button class="command-option" data-action="back">戻る</button>`:targets.map(t=>{const label=t.kind==="member"?(t.ref.displayName||t.ref.name||t.ref.id):t.kind==="clone"?"オオカミ":e.name==="オオカミ"?"オオカミ":e.name;const id=t.kind==="member"||t.kind==="clone"?t.ref.id:t.kind;return `<button class="command-option" data-enemy-target="${esc(id)}">${esc(label)} <small>HP ${Math.max(0,t.ref.hp)}/${t.ref.maxHp}</small></button>`;}).join("")+`<button class="command-option" data-action="back">戻る</button>`;
   box.querySelectorAll("[data-enemy-target]").forEach(b=>{
     const id=b.dataset.enemyTarget;
     b.addEventListener("pointerenter",()=>highlightEnemyTarget(id));
@@ -1703,7 +1804,7 @@ function commitAction(action){if(battleState.busy)return;const actor=getCharacte
       if(tutorialState.battlePhase==="union"&&action.type!=="union"){setSystemMessage("ユニオンスキルを発動しよう。");return;}
     }
     if(tutorialState.battlePhase==="intro"&&action.type==="attack"){
-      tutorialState.battlePhase="normal-resolved";battleState.actions=battleState.turnOrder.map(id=>({type:"attack",actor:id}));battleState.currentActorIndex=battleState.turnOrder.length;battleState.busy=true;renderBattle();setTimeout(executeTurn,battleDelayMs(200));return;
+      tutorialState.battlePhase="normal-resolved";battleState.actions=battleState.turnOrder.map(id=>({type:"attack",actor:id,targetId:action.targetId}));battleState.currentActorIndex=battleState.turnOrder.length;battleState.busy=true;renderBattle();setTimeout(executeTurn,battleDelayMs(200));return;
     }
     if(tutorialState.battlePhase==="sp"&&action.type==="skill"){tutorialState.battlePhase="sp-resolved";}
     if(tutorialState.battlePhase==="guard"&&action.type==="guard"){
@@ -1714,7 +1815,7 @@ function commitAction(action){if(battleState.busy)return;const actor=getCharacte
   }battleState.actions[battleState.currentActorIndex]=action;if(action.type==="union"&&action.partner){battleState.consumedActors.push(action.partner);const pi=battleState.turnOrder.indexOf(action.partner);if(pi>=0)battleState.actions[pi]=null;}$("battle-support").textContent=`${actor.name}は「${actionLabel(action)}」を選択しました。`;battleState.currentActorIndex++;while(battleState.currentActorIndex<battleState.turnOrder.length&&(getCharacter(battleState.turnOrder[battleState.currentActorIndex])?.hp<=0||battleState.consumedActors.includes(battleState.turnOrder[battleState.currentActorIndex])))battleState.currentActorIndex++;if(battleState.currentActorIndex>=battleState.turnOrder.length){battleState.busy=true;renderBattle();$("command-title").textContent="行動を実行中…";$("battle-commands").innerHTML='<p class="command-option">味方全員の行動を開始します。</p>';setTimeout(executeTurn,battleDelayMs(250));}else{renderBattle();renderActionMenu();}}
 // [P5-0] 味方カードの行動欄に出す表示専用ラベル。battleState を読むだけで書き換えない。
 // actionLabel は battle-support の文言に使われているため変更せず、ここで対象名を足す。
-function enemyTargetDisplayName(id){const e=battleState.enemy;if(!id||id==="all")return "全体";if(id==="main")return e?.name||"敵";const member=e?.members?.find(m=>m.id===id);if(member){const n=Number(String(id).split("-").pop());return battleState.tutorialMode?`スライムa ${n}`:`ゴブリン ${n}`;}if((battleState.wolfClones||[]).some(c=>c.id===id))return "オオカミ";return e?.name||"敵";}
+function enemyTargetDisplayName(id){const e=battleState.enemy;if(!id||id==="all")return "全体";if(id==="main")return e?.name||"敵";const member=e?.members?.find(m=>m.id===id);if(member){return member.displayName||member.name||id;}if((battleState.wolfClones||[]).some(c=>c.id===id))return "オオカミ";return e?.name||"敵";}
 function actionDisplayLabel(a){if(!a)return "";const ally=id=>getCharacter(id)?.name||"味方";
   if(a.type==="attack")return a.targetId?`攻撃▶${enemyTargetDisplayName(a.targetId)}`:"攻撃";
   if(a.type==="guard")return "防御";
@@ -1811,17 +1912,17 @@ async function executeTurn(){
   battleState.guarding={};
   renderBattle();
   if(battleState.tutorialMode&&tutorialState.battlePhase==="retreat"){
-    tutorialState.phase="battle-retreat";battleState.busy=true;$("battle-commands").hidden=true;tutorialOverlay("戦い方の基本は完了！","撤退ボタンを押して拠点に戻ろう。");tutorialHighlight("#retreat-button");tutorialSave();return;
+    tutorialState.phase="battle-retreat";battleState.busy=true;$("battle-commands").hidden=true;tutorialOverlay("戦い方の基本は完了！","「撤退」を選んで入口に戻りましょう。");tutorialHighlight("#retreat-button");return;
   }
   if(battleState.tutorialMode&&battleState.turnOrder.length===0){battleState.busy=true;return;}
-  tutorialSave();renderActionMenu();
+  renderActionMenu();
   if(battleState.tutorialMode&&tutorialState.battlePhase==="sp"){
-    tutorialState.phase="battle-sp";tutorialOverlay("2ターン目に進んだよ","スライムは通常の攻撃を受け付けないみたいだ。次はSPスキルを使ってみよう");tutorialHighlight("#turn-counter");document.querySelector(".tutorial-panel")?.classList.add("tutorial-bottom-log");tutorialSave();
+    tutorialState.phase="battle-sp";tutorialOverlay("物理攻撃に強い敵","このスライムには通常攻撃が通りにくいので、次はSPスキルを試しましょう。");tutorialHighlight("#turn-counter");document.querySelector(".tutorial-panel")?.classList.add("tutorial-bottom-log");
   }else if(battleState.tutorialMode&&tutorialState.battlePhase==="guard"){
     // スライムの赤文字の予告が表示された直後に、赤い警告表示の説明を行う。
-    tutorialState.phase="battle-event-warning";tutorialOverlay("赤い警告表示について","いま表示された赤い文字が警告表示だよ。赤い警告は、敵が次の行動で強力な攻撃や特殊行動を行う合図です。表示されたら敵の属性や攻撃範囲を確認し、防御・回復・ユニオンスキルなどで備えましょう。警告はイベント欄に追加されるので、見逃さないようにしてください。");tutorialHighlight(".event-window");tutorialSave();
+    tutorialState.phase="battle-event-warning";tutorialOverlay("敵の大技の予告","赤い予告が出たら、次の敵の行動に備えます。この模擬戦では全員で防御してダメージを抑えます。");tutorialHighlight(".event-window");
   }else if(battleState.tutorialMode&&tutorialState.battlePhase==="union"){
-    tutorialState.phase="battle-union-command";tutorialOverlay("ユニオンスキルを使おう","コタマのユニオンゲージが満タンになったよ。通常行動とは異なる特別な技を使ってみよう。");tutorialHighlight("#battle-commands [data-preview-union-toggle]");tutorialSave();
+    tutorialState.phase="battle-union-command";tutorialOverlay("ユニオンスキルを使おう","コタマのユニオンゲージが満タンになったよ。通常行動とは異なる特別な技を使ってみよう。");tutorialHighlight("#battle-commands [data-preview-union-toggle]");
   }
 }
 function enemyHitTargetNode(target){
@@ -2073,11 +2174,11 @@ async function enemyTurn(){
   if(battleState.tutorialMode){
     const phase=tutorialState.battlePhase;
     if(phase==="normal-resolved"){
-      pushEvent("このスライムは物理攻撃に強いみたいだ。通常攻撃ではほとんどダメージを与えられないぞ！");tutorialState.battlePhase="sp";tutorialSave();
+      pushEvent("このスライムは物理攻撃に強いみたいだ。通常攻撃ではほとんどダメージを与えられないぞ！");tutorialState.battlePhase="sp";
       return;
     }
     if(phase==="sp-resolved"){
-      pushEvent("次のターン、強力な攻撃が来るみたいだ……！ 全員で防御しよう。","warning");tutorialState.battlePhase="guard";tutorialSave();
+      pushEvent("次のターン、強力な攻撃が来るみたいだ……！ 全員で防御しよう。","warning");tutorialState.battlePhase="guard";
       return;
     }
     if(phase==="guard-resolved"){
@@ -2088,11 +2189,11 @@ async function enemyTurn(){
         const dealt=Math.max(1,Math.floor(raw*(1-reduction)));
         await applyPartyDamageAnimated(c,dealt,{sureHit:true,bypassMitigation:true});
       }
-      pushEvent("防御していれば、受けるダメージを大きく抑えられる！");tutorialState.battlePhase="union";tutorialSave();
+      pushEvent("防御していれば、受けるダメージを大きく抑えられる！");tutorialState.battlePhase="union";
       return;
     }
     if(phase==="union-resolved"){
-      pushEvent("ユニオンスキルの体験は完了だ！ 撤退を選んで拠点へ戻ろう。");tutorialState.battlePhase="retreat";tutorialSave();
+      pushEvent("模擬戦を修了しました。「撤退」で入口に戻れます。");tutorialState.battlePhase="retreat";
       return;
     }
     return;
@@ -2239,6 +2340,7 @@ async function playEnemyDefeatAnimation(){
   }else{arena.classList.add("enemy-defeating");await wait(900);arena.classList.remove("enemy-defeating");arena.classList.add("enemy-defeated");}
 }
 async function finishStage(){
+  if(battleState.tutorialMode){tutorialFinish(true);return;}
   if(battleState.stageFinished)return;
   battleEmit("end",{result:"win"});// [EVT]
   const e=battleState.enemy;
@@ -2297,6 +2399,7 @@ async function finishStage(){
   if(!battleState.tutorialMode && typeof showVictoryResult==="function") showVictoryResult(levelResult,droppedItems);
 }
 function finishDefeat(){
+  if(battleState.tutorialMode){tutorialFinish(false);return;}
   battleEmit("end",{result:"lose"});// [EVT]
   playSe("assets/se/haiboku/おやすみ");
   battleState.busy=true;
@@ -2454,57 +2557,31 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(!b.dataset.silentSound&&!b.matches("[data-action],[data-skill],[data-item],[data-target],[data-partner],[data-union]"))sound("select");if($("bgm-toggle")?.checked)startBgm();});
 
 document.addEventListener("DOMContentLoaded",()=>{initAdminTools();setupNavigation();setupBattleButtons();$("stage-select-close")?.addEventListener("click",()=>$("stage-select-dialog").hidden=true);
+  restoreAudioSettings(savedAudioSettings());
+  applyVolumeControls();
+  renderBgmUnlocks();
   const forceNewGame=localStorage.getItem("kotamaStartNewGameNow")==="1";
   if(!forceNewGame&&!new URLSearchParams(location.search).has("skipOpening")&&window.KotamaSacredPlaytest!==true){
     state.screen="opening";document.body.dataset.screen="opening";document.querySelectorAll(".screen").forEach(el=>el.classList.toggle("active",el.id==="opening"));setupOpening();return;
   }
   if(forceNewGame){
     localStorage.removeItem("kotamaStartNewGameNow");localStorage.removeItem("fantasyRpgSave");
-    tutorialState={started:true,completed:false,phase:"intro",battlePhase:"tutorial-intro",heroSwordGranted:false,heroSwordEquipped:false,armorBought:false,potionBought:false,healerRemoved:false,healerReadded:false,accessoryExplained:false};
     state.gold=50;state.party=["kotama","knight","mage","healer"];window.kotamaBattleImportRows?.(null);state.maxUnlockedStage=1;state.firstStageStarted=false;state.unlockedJobs=[];
     for(const id of Object.keys(equipment))equipment[id]={weapon:null,armor:null,accessory1:null,accessory2:null,katana1:null,katana2:null};
-    equipment.kotama.weapon=null;equipment.kotama.armor=null;ensureStarterGear();
+    equipment.kotama.weapon="sword";equipment.kotama.armor="leather-armor";ensureStarterGear();
     for(const id of Object.keys(inventory))delete inventory[id];
     inventory.sword=1;inventory["mage-staff"]=1;inventory["leather-armor"]=2;inventory.katana=2;inventory["charm-hp"]=1;
   }else{
     const hasPriorSave=!!(localStorage.getItem("fantasyRpgSave")||localStorage.getItem("kotamaSaveSlot1")||localStorage.getItem("kotamaSaveSlot2"));
     if(localStorage.getItem("fantasyRpgSave")){loadGame();}
-    else if(hasPriorSave){tutorialState.completed=true;tutorialState.started=false;tutorialState.phase="complete";state.firstStageStarted=true;}
-    else {tutorialState.started=true;tutorialState.completed=false;tutorialState.phase="intro";state.firstStageStarted=false;equipment.kotama.weapon=null;equipment.kotama.armor=null;ensureStarterGear();inventory.sword=1;inventory["mage-staff"]=1;inventory["leather-armor"]=2;inventory.katana=2;inventory["charm-hp"]=1;}
+    else if(hasPriorSave)state.firstStageStarted=true;
+    else {ensureStarterGear();inventory.sword=1;inventory["mage-staff"]=1;inventory["leather-armor"]=2;inventory.katana=2;inventory["charm-hp"]=1;}
   }
-  // 旧版では、未実施のユーザーも tutorial.completed=true と保存される場合があった。
-  // この移行は一度だけ実施し、ゲーム進行・所持品・育成値は触らず、初回案内だけを再開可能にする。
-  const tutorialStartMigrationKey="kotamaTutorialStartMigrationV2";
-  if(localStorage.getItem(tutorialStartMigrationKey)!=="done"){
-    tutorialState={...tutorialState,started:true,completed:false,phase:"intro",battlePhase:"tutorial-intro",heroSwordGranted:false,heroSwordEquipped:false,armorBought:false,potionBought:false,healerRemoved:false,healerReadded:false,accessoryExplained:false};
-    state.firstStageStarted=false;
-    tutorialSave();
-    localStorage.setItem(tutorialStartMigrationKey,"done");
-  }
-  try{const audio=JSON.parse(localStorage.getItem("kotamaAudioSettings")||"null");if(audio){if($("bgm-toggle"))$("bgm-toggle").checked=audio.bgmEnabled!==false;if($("se-toggle"))$("se-toggle").checked=audio.seEnabled!==false;bgmVolume=Math.max(0,Math.min(1,Number(audio.bgmVolume??.15)));seVolume=Math.max(0,Math.min(1,Number(audio.seVolume??.2)));}}catch(e){}applyVolumeControls();
-  // Reload時に途中のチュートリアル状態や操作ロックを持ち越さず、拠点から安全に再開できるようにする。
-  if(tutorialState.started&&!tutorialState.completed){
-    tutorialState.started=true;tutorialState.phase="intro";tutorialState.battlePhase="tutorial-intro";
-    battleState.tutorialMode=false;
-    $("tutorial-overlay").hidden=true;
-    $("tutorial-spotlight").hidden=true;
-    document.querySelectorAll(".tutorial-highlight,.tutorial-command-allowed,.tutorial-command-blocked").forEach(n=>n.classList.remove("tutorial-highlight","tutorial-command-allowed","tutorial-command-blocked"));
-    document.querySelectorAll("#battle-commands button").forEach(b=>{if(b.dataset.tutorialLocked==="1"){b.disabled=b.dataset.tutorialWasDisabled==="1";delete b.dataset.tutorialLocked;delete b.dataset.tutorialWasDisabled;}});
-    tutorialSave();
-  }
-  syncBattleSpeedUI();showScreen("home");renderAll();if(tutorialState.started&&!tutorialState.completed){document.body.classList.add("tutorial-home-focus");$("start-button").textContent="チュートリアル開始";showTutorialWelcome();}syncTutorialActive();});
+  syncBattleSpeedUI();showScreen("home");syncTutorialActive();});
 
 
 function openingRead(key){
  try{const raw=localStorage.getItem(key);if(!raw)return null;const data=JSON.parse(raw),g=data?.game||data;return g?.state&&Array.isArray(g.state.party)&&Number.isFinite(g.state.gold)?{game:g,savedAt:data.savedAt||null,battle:data.battle||null}:null;}catch(_){return null;}
-}
-function openingHome(){
- showScreen("home");
- if(tutorialState.started&&!tutorialState.completed){
-  tutorialState.phase="intro";tutorialState.battlePhase="tutorial-intro";battleState.tutorialMode=false;
-  document.body.classList.add("tutorial-home-focus");$("start-button").textContent="チュートリアル開始";showTutorialWelcome();
- }else document.body.classList.remove("tutorial-home-focus");
- syncTutorialActive();
 }
 function setupOpening(){
  const status=msg=>{$("opening-status").textContent=msg;};
@@ -2522,7 +2599,7 @@ function setupOpening(){
      localStorage.setItem("fantasyRpgSave",JSON.stringify(d.game));
     }
     if(!loadGame()){status("セーブデータを読み込めませんでした。");return;}
-    openingHome();
+    showScreen("home");
    }catch(e){status("セーブデータを読み込めませんでした。");}
   });
  };

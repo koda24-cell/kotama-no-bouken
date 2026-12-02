@@ -148,37 +148,90 @@ function monsterDescription(d, entry) {
   if (entry.fieldScaled) lines.push("※ 深いフロアほど強くなる（表示はフロア補正なしの値）");
   return lines;
 }
-function monsterCardHtml(entry, r, legacy) {
-  // ステージボスと隠しボスは、従来どおり名前キーの compendium で表示する（隠しボス条件と表示を一致させるため）。
-  const encountered = legacy ? !!legacy.encountered : !!r?.encountered;
-  const defeated = legacy ? !!legacy.defeated : !!r?.defeated;
-  const revealed = adminCompendiumReveal || defeated;
-  const named = adminCompendiumReveal || encountered;
-  const d = entry.data() || {};
-  const img = d.image;
-  const art = revealed && img ? `<img loading="lazy" decoding="async" src="${esc(img)}" alt="${esc(entry.name)}" onerror="this.remove()">` : `<span>${encountered ? "影" : "?"}</span>`;
-  let body;
-  if (!named) body = "未遭遇";
-  else if (!revealed) body = "名前のみ登録（討伐すると詳細が解放されます）";
-  else {
-    const stats = [`HP ${d.hp ?? d.maxHp ?? "?"}`, `ATK ${d.attack ?? "?"}`, `DEF ${d.defense ?? "?"}`];
-    if (Number.isFinite(d.spAttack)) stats.push(`SP攻撃 ${d.spAttack}`);
-    if (Number.isFinite(d.spDefense)) stats.push(`SP防御 ${d.spDefense}`);
-    body = [stats.join(" ／ "), `属性：${esc(d.element || "無属性")}`, `弱点：${esc(monsterListText(d.weaknesses))} ／ 耐性：${esc(monsterListText([...(d.resistances || []), ...(d.physicalResistances || [])]))}`, ...monsterDescription(d, entry).map(esc)].join("<br>");
-  }
-  const counts = !legacy && r && encountered ? `　遭遇 ${r.encounters || 0} ／ 討伐 ${r.defeats || 0}` : "";
-  return `<article class="compendium-card compendium-${entry.category} ${revealed ? "unlocked" : ""}" data-monster-id="${esc(entry.id)}"><div class="compendium-art">${art}</div><span class="compendium-category">${esc(MONSTER_CATEGORY_LABELS[entry.category])}</span><h3>${named ? esc(entry.name) : "？？？？"}</h3><p>${body}</p><small>${defeated ? "討伐済み" : adminCompendiumReveal ? "管理者開放・未討伐" : encountered ? "未討伐" : "未発見"}${counts}</small></article>`;
+let compendiumCategory = "all";
+let selectedMonsterId = null;
+
+function compendiumDisplay(entry) {
+  // ボスは従来のセーブと隠しボス解放条件に合わせ、名前キーの記録を使う。
+  const record = entry.legacyName ? compendium[entry.legacyName] : monsterRecords[entry.id];
+  const encountered = !!record?.encountered;
+  const defeated = !!record?.defeated;
+  return {
+    entry, record, encountered, defeated,
+    revealed: adminCompendiumReveal || defeated,
+    name: adminCompendiumReveal || encountered ? entry.name : "？？？？"
+  };
 }
+
+function monsterArt(display, lazy = true) {
+  const img = display.revealed && display.entry.data()?.image;
+  return img
+    ? `<img ${lazy ? 'loading="lazy"' : ""} decoding="async" src="${esc(img)}" alt="" onerror="this.replaceWith(document.createTextNode('◇'))">`
+    : `<span aria-hidden="true">${display.encountered ? "影" : "◇"}</span>`;
+}
+
+function renderCompendiumDetails(display, details) {
+  if (!display) {
+    details.innerHTML = "";
+    return;
+  }
+  const { entry, record, encountered, defeated, revealed, name } = display;
+  const d = entry.data() || {};
+  const stats = [["HP", d.hp ?? d.maxHp], ["攻撃", d.attack], ["防御", d.defense],
+    ["SP攻撃", d.spAttack], ["SP防御", d.spDefense]].filter(([, value]) => value != null);
+  const status = defeated ? "討伐済み" : adminCompendiumReveal ? "管理者開放・未討伐" : encountered ? "未討伐" : "未発見";
+  const counts = !entry.legacyName && record && encountered
+    ? `<p class="compendium-counts">遭遇 ${record.encounters || 0} ／ 討伐 ${record.defeats || 0}</p>` : "";
+  const body = revealed ? `
+    <dl class="compendium-stats">${stats.map(([label, value]) => `<div><dt>${label}</dt><dd>${esc(String(value))}</dd></div>`).join("")}</dl>
+    <p>属性　${esc(d.element || "無属性")}<br>弱点　${esc(monsterListText(d.weaknesses))}<br>耐性　${esc(monsterListText([...(d.resistances || []), ...(d.physicalResistances || [])]))}</p>
+    ${monsterDescription(d, entry).map(line => `<p>${esc(line)}</p>`).join("")}`
+    : `<p>${encountered ? "討伐すると詳細が解放されます。" : "迷宮で遭遇すると図鑑に登録されます。"}</p>`;
+  details.innerHTML = `<div class="compendium-art">${monsterArt(display, false)}</div>
+    <span class="compendium-category">${esc(MONSTER_CATEGORY_LABELS[entry.category])}</span>
+    <h3>${esc(name)}</h3><small>${status}</small>${counts}${body}`;
+}
+
 function renderMonsterCompendium() {
-  const box = $("compendium-list"); if (!box) return;
+  const box = $("compendium-list");
+  const categories = $("compendium-categories");
+  const details = $("compendium-details");
+  if (!box || !categories || !details) return;
   const entries = monsterCompendiumEntries();
-  const html = MONSTER_CATEGORY_ORDER.map(cat => {
-    const items = entries.filter(e => e.category === cat); if (!items.length) return "";
-    const done = items.filter(e => (e.legacyName ? compendium[e.legacyName]?.defeated : monsterRecords[e.id]?.defeated)).length;
-    return `<h3 class="compendium-section-title">${esc(MONSTER_CATEGORY_LABELS[cat])}　<small>${done} / ${items.length} 討伐</small></h3>` +
-      items.map(e => monsterCardHtml(e, monsterRecords[e.id], e.legacyName ? (compendium[e.legacyName] || {}) : null)).join("");
-  }).join("");
-  box.innerHTML = html;
+  const displays = entries.map(compendiumDisplay);
+  const filters = [["all", "すべて", displays.length], ...MONSTER_CATEGORY_ORDER.map(category =>
+    [category, MONSTER_CATEGORY_LABELS[category], displays.filter(d => d.entry.category === category).length])];
+  categories.innerHTML = filters.filter(([, , count]) => count).map(([id, label, count]) =>
+    `<button type="button" data-monster-category="${id}" aria-pressed="${id === compendiumCategory}">${esc(label)} <span>${count}</span></button>`).join("");
+  const items = displays.filter(d => compendiumCategory === "all" || compendiumCategory === d.entry.category);
+  const selected = items.find(d => d.entry.id === selectedMonsterId) ||
+    items.find(d => d.revealed) || items.find(d => d.encountered) || items[0];
+  selectedMonsterId = selected?.entry.id;
+  box.innerHTML = items.map(d => `<button type="button" class="compendium-card compendium-${d.entry.category} ${d.revealed ? "unlocked" : ""}"
+      data-monster-id="${esc(d.entry.id)}" aria-pressed="${d === selected}" aria-controls="compendium-details">
+      <span class="compendium-art">${monsterArt(d)}</span><strong>${esc(d.name)}</strong>
+      <small>${d.defeated ? "討伐済み" : d.encountered ? "遭遇済み" : d.revealed ? "管理者開放" : "未発見"}</small></button>`).join("");
+  renderCompendiumDetails(selected, details);
+  categories.onclick = event => {
+    const button = event.target.closest("[data-monster-category]");
+    if (!button || compendiumCategory === button.dataset.monsterCategory) return;
+    compendiumCategory = button.dataset.monsterCategory;
+    renderMonsterCompendium();
+    categories.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  };
+  box.onclick = event => {
+    const button = event.target.closest("[data-monster-id]");
+    if (!button || selectedMonsterId === button.dataset.monsterId) return;
+    const next = items.find(item => item.entry.id === button.dataset.monsterId);
+    if (!next) return;
+    box.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-pressed", "true");
+    selectedMonsterId = next.entry.id;
+    renderCompendiumDetails(next, details);
+    if (matchMedia("(max-width: 620px) and (orientation: portrait)").matches) {
+      details.scrollIntoView({ block: "nearest" });
+    }
+  };
   // 見出しの数字は従来どおり「ステージボス5種の討伐数」（隠しボス解放条件の基準）。全体の数も併記する。
   const bossNames = compendiumNames().slice(0, 5);
   const allDone = entries.filter(e => (e.legacyName ? compendium[e.legacyName]?.defeated : monsterRecords[e.id]?.defeated)).length;
