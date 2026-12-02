@@ -216,8 +216,7 @@ body.town-shell {
 .town-shell .section-title h2 { color: var(--adventure-gold); font-size: 1.0625rem; }
 .town-shell .section-title span { color: var(--adventure-muted); font-size: var(--adventure-small); }
 
-.town-shell :is(.primary-button, .secondary-button, .page-actions button),
-.town-shell #formation.formation-gallery :is(.page-actions button, button.fg-switch, .fg-filters button) {
+.town-shell :is(.primary-button, .secondary-button, .page-actions button) {
   min-height: 42px;
   border: 1px solid var(--adventure-line);
   border-radius: 6px;
@@ -228,9 +227,7 @@ body.town-shell {
   text-shadow: none;
 }
 
-.town-shell button.primary-button,
-.town-shell #formation.formation-gallery .page-actions #formation-done,
-.town-shell #formation.formation-gallery .fg-filters button[aria-pressed="true"] {
+.town-shell button.primary-button {
   background: linear-gradient(#f2daa7, #c3a165);
   border-color: #f8dfab;
   color: #19242b;
@@ -269,60 +266,6 @@ body.town-shell {
 }
 body[data-screen="battle"] .adventure-fullscreen { top: auto; bottom: calc(52px + env(safe-area-inset-bottom)); }
 body[data-screen="field"] .adventure-fullscreen { top: calc(var(--field-control-top, 8px) + max(12px, env(safe-area-inset-top))); right: calc(clamp(145px, 15vw, 220px) + 24px); }
-.town-shell #formation.formation-gallery {
-  --fg-ink: var(--adventure-ink);
-  --fg-muted: var(--adventure-muted);
-  --fg-line: var(--adventure-line);
-  --fg-accent: var(--adventure-gold);
-}
-.town-shell #formation.formation-gallery .fg-detail select {
-  background: #0e2534;
-  color: var(--adventure-ink);
-  font-size: var(--adventure-text);
-}
-.town-shell #formation.formation-gallery #selected-party .selected-character:not([hidden]) { min-height: 0; }
-.town-shell #formation.formation-gallery #selected-party .character-art {
-  height: clamp(180px, 51dvh, 590px);
-  background: radial-gradient(ellipse at center, #61879150, transparent 67%);
-}
-.town-shell #formation.formation-gallery #character-roster :is(.character-card, .character-art) {
-  border-radius: 8px;
-  background: radial-gradient(ellipse at 50% 0, #426a78, #132a38 80%);
-}
-.town-shell #formation.formation-gallery #character-roster .character-card.selected { border-color: #e5c37f; box-shadow: inset 0 0 0 1px #e5c37f; }
-.town-shell #formation.formation-gallery .fg-detail .stat-bonus { color: #93e2c4; }
-
-.town-shell #shop.shop-shelf-ui { grid-template-rows: auto auto auto auto; align-content: start; }
-.town-shell #shop.shop-shelf-ui .page-heading { padding: 0 0 13px; margin: 0 0 6px; border: 0; border-bottom: 1px solid var(--adventure-line); background: none; box-shadow: none; }
-.town-shell #shop.shop-shelf-ui #shop-shelf-heading { justify-content: flex-start; }
-.town-shell #shop-shelf-gold { display: none; }
-.town-shell #shop.shop-shelf-ui .shop-buyer-head { flex-wrap: nowrap; justify-content: flex-start; }
-.town-shell #shop.shop-shelf-ui .shop-buyer-head button { background: #1c3846; border-color: var(--adventure-line); }
-.town-shell #shop.shop-shelf-ui :is(.shop-shelf, #shop-buyer, .shop-counter-detail) {
-  border: 1px solid var(--adventure-line);
-  border-radius: 8px;
-  background: #0c212c;
-  box-shadow: none;
-}
-.town-shell #shop.shop-shelf-ui :is(#shop-category-tabs button, button.shop-shelf-product) {
-  min-width: 0;
-  border: 1px solid var(--adventure-line);
-  border-radius: 6px;
-  background: radial-gradient(at 50% 35%, #2d535e, #172e3b 80%);
-  color: var(--adventure-ink);
-  box-shadow: none;
-}
-.town-shell #shop.shop-shelf-ui :is(#shop-category-tabs button.active, button.shop-shelf-product[aria-pressed="true"]) {
-  border-color: #f0d18b;
-  color: #ffedbf;
-  box-shadow: inset 0 0 0 1px #ecce8e88, 0 0 12px #eccf7c26;
-}
-.town-shell #shop.shop-shelf-ui .shop-shelf { gap: 8px; }
-.town-shell #shop.shop-shelf-ui .shop-shelf-product { margin: 0; min-height: clamp(106px, 20dvh, 184px); }
-.town-shell #shop.shop-shelf-ui .shop-shelf-price { box-shadow: none; }
-.town-shell #shop.shop-shelf-ui .shop-shelf-name { background: transparent; color: var(--adventure-ink); }
-.town-shell #shop.shop-shelf-ui .shop-counter-detail .shop-item p { font-size: var(--adventure-small); }
-
 .town-shell #settings .settings-panel {
   width: min(100%, 940px);
   margin-inline: 0;
@@ -360,16 +303,6 @@ body[data-screen="field"] .adventure-fullscreen { top: calc(var(--field-control-
 
 @media (orientation: portrait) and (max-width: 620px) {
   #opening-save-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
-  .town-shell #shop.shop-shelf-ui.active { display: block; }
-  .town-shell #shop.shop-shelf-ui #shop-category-tabs {
-    flex-direction: row;
-    overflow-x: auto;
-    margin-bottom: 8px;
-  }
-  .town-shell #shop.shop-shelf-ui #shop-category-tabs button { flex: 0 0 auto; padding-inline: 8px; }
-  .town-shell #shop.shop-shelf-ui #shop-buyer { margin: 0 0 8px; }
-  .town-shell #shop.shop-shelf-ui .shop-counter { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
-  .town-shell #formation.formation-gallery #selected-party .character-art { height: clamp(160px, 36dvh, 280px); }
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
@@ -569,6 +502,4 @@ body[data-screen="field"] .adventure-fullscreen { top: calc(var(--field-control-
 @media (max-width: 620px) and (orientation: portrait) {
   .town-shell #settings .settings-panel, .town-shell .compendium-workspace { grid-template-columns: minmax(0, 1fr); }
   .town-shell #compendium-list { max-height: max(160px, 32dvh); }
-  .town-shell #shop.shop-shelf-ui .shop-shelf { max-height: max(146px, 27dvh); }
-  .town-shell #shop.shop-shelf-ui .shop-buyer-head button { padding-inline: 4px; min-width: 32px; }
 }

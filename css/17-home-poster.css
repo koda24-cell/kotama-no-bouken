@@ -1,58 +1,156 @@
-/* Town landing screen and party portrait composition. */
-.town-shell #home.screen.active { overflow: hidden; padding: 0; }
+/* Home composition: title and navigation on the left, party in the center,
+   chapter information and departure on the right. */
+body.town-shell[data-screen="home"] { --home-rail: clamp(125px, 19vw, 285px); --home-edge: clamp(9px, 1.8vw, 29px); }
+.town-shell[data-screen="home"] .game { grid-template-rows: minmax(0, 1fr) auto; position: relative; }
+.town-shell[data-screen="home"] .game > .topbar {
+  position: absolute;
+  inset: var(--home-edge) var(--home-edge) auto var(--home-edge);
+  min-height: 0;
+  width: auto;
+  padding: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.town-shell[data-screen="home"] .topbar .logo { display: none; }
+.town-shell[data-screen="home"] .topbar :is(button, .list-menu) { pointer-events: auto; }
+.town-shell[data-screen="home"] .topbar #list-button { order: 3; }
+.town-shell[data-screen="home"] .topbar .adventure-fullscreen { order: 2; }
+.town-shell[data-screen="home"] .topbar .main-nav {
+  position: absolute;
+  inset: clamp(47px, 8vw, 116px) auto auto 0;
+  width: var(--home-rail);
+  display: grid;
+  padding: 6px;
+  gap: 5px;
+  background: linear-gradient(107deg, #122b3deb, #19323f9b);
+  border: 1px solid #b6d1e078;
+  border-radius: 7px;
+  box-shadow: inset 0 0 14px #86b6d530, 0 4px 18px #020d18a1;
+}
+.town-shell[data-screen="home"] .topbar .main-nav button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  padding: 0 8px;
+  color: #f3f5ed;
+  min-height: clamp(29px, 5.5dvh, 52px);
+  font-size: clamp(12px, 1.35vw, 20px);
+  border: 1px solid #a3bcc62e;
+  border-radius: 4px;
+  background: linear-gradient(0deg, #132632ba, #223c4861);
+}
+.town-shell[data-screen="home"] .topbar .main-nav button:is([aria-current="page"], :hover) {
+  background: var(--steel-gold);
+  border-color: #f2d69a;
+}
+.town-shell[data-screen="home"] .topbar .main-nav span { width: 1.15em; text-align: center; color: #f1d4a2; }
+body:not([data-screen="home"]) .main-nav :is(button span, #event-gallery-button) { display: none; }
 
+.town-shell #home.screen.active { overflow: hidden; padding: 0; }
 #home .home-poster-background {
   position: absolute;
   inset: 0;
   z-index: 0;
   background:
-    linear-gradient(90deg, #081620ef 0%, #0c1c29ad 34%, #0d1c2810 77%),
-    linear-gradient(0deg, #0b1a26ef, transparent 37%),
+    linear-gradient(90deg, #071b2cc4, #102c3a20 47%, #122c4020 80%, #142b45a0),
+    linear-gradient(0deg, #0b1a26ed, transparent 36%),
     url("../assets/8091ad13-a63c-469c-b31a-8c16f3d1d70d.png") center / cover,
     #243b45;
   pointer-events: none;
 }
-
-#home .home-menu {
-  position: absolute;
-  z-index: 2;
-  inset: 0 auto 0 0;
-  width: min(46%, 610px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow: auto;
-  padding: clamp(14px, 3vw, 52px);
-}
-
+#home .home-title-block { position: absolute; z-index: 3; inset: var(--home-edge) auto auto var(--home-edge); }
 #home .home-title-logo {
-  margin: 0 0 clamp(10px, 2.3vh, 26px);
-  padding: 0 0 clamp(9px, 1.4vh, 16px);
-  border: 0;
-  border-bottom: 1px solid #f1d59870;
-  border-radius: 0;
-  color: #ffefd0;
-  font: 800 clamp(1.5rem, 3.1vw, 3.5rem)/1.25 "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  margin: 0; padding: 0; border: 0;
+  color: #fff2db;
+  font: 800 clamp(1.4rem, 3.4vw, 3.4rem)/1.15 "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
   text-align: left;
   letter-spacing: .025em;
-  text-shadow: 0 4px 18px #000a;
+  text-shadow: 0 2px 2px #07111a, 0 3px 15px #142433;
 }
+#home .home-title-block > span {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  width: max-content;
+  color: #f3deb7;
+  font: 600 clamp(8px, 1.25vw, 16px)/1.25 Georgia, serif;
+  text-shadow: 0 2px 3px #03080c;
+}
+#home .home-title-block > span::before,
+#home .home-title-block > span::after { content: ""; width: clamp(12px, 3vw, 40px); height: 1px; background: linear-gradient(90deg, transparent, #e5c888, transparent); }
 
-#home .home-title-logo span { white-space: nowrap; }
-#home .home-actions { display: grid; gap: 8px; justify-items: stretch; max-width: 260px; margin: 0; }
-#home .home-actions button { padding: 8px 12px; }
-#home .home-actions #start-button {
-  min-height: 48px;
-  width: 100%;
-  font-size: clamp(1rem, 1.6vw, 1.25rem);
-  letter-spacing: .1em;
+#home .home-chapter {
+  position: absolute;
+  z-index: 2;
+  inset: 23% var(--home-edge) auto auto;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(2px, 1vh, 10px);
+  width: clamp(109px, 18vw, 250px);
+  aspect-ratio: 1;
+  padding: 9px;
+  padding-inline: 1%;
+  border: 1px solid #bed9e7bf;
+  outline: 1px solid #bfd8e85e;
+  outline-offset: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #1a3543d9, #182a37e0 65%, #88abc1a8 100%);
+  color: #f7f3e7;
+  text-align: center;
+  box-shadow: inset 0 0 0 4px #8da9bb30, 0 4px 18px #050d19b3;
+  font-size: clamp(10px, 1.35vw, 17px);
 }
+#home .home-chapter::before { content: "✧"; position: absolute; top: 0; left: 50%; transform: translate(-50%, -58%); color: #ffdea1; text-shadow: 0 0 10px #ffd27a; font-size: 2em; }
+#home .home-chapter strong { font-family: "Yu Mincho", Georgia, serif; font-size: clamp(13px, 2.25vw, 33px); line-height: 1.12; text-wrap: balance; }
+#home #home-chapter-progress { color: #ffdf9f; }
+#home .home-actions {
+  position: absolute;
+  z-index: 3;
+  inset: auto var(--home-edge) var(--home-edge) auto;
+  display: grid;
+  justify-items: stretch;
+  gap: 5px;
+  width: clamp(150px, 29vw, 450px);
+  margin: 0;
+}
+#home .home-actions #start-button {
+  width: 100%;
+  min-height: clamp(39px, 8dvh, 78px);
+  padding: 4px 12px;
+  border: 2px solid #f6d88d;
+  border-radius: 30px 8px;
+  background:
+    radial-gradient(ellipse at 50% 1%, #ffe3a56b, transparent 50%),
+    linear-gradient(180deg, #9b8052 0%, #4a4938 20%, #273340 60%, #8b6f42);
+  color: #fff4d2;
+  box-shadow: inset 0 0 20px #ffdf8a9c, 0 0 18px #ecbd596b;
+  font: 800 clamp(14px, 2.6vw, 39px)/1.15 "Yu Mincho", Georgia, serif;
+  text-shadow: 0 2px 2px #101628;
+}
+#home #start-button > span { color: #ffe4a4; font-size: 1.25em; }
 #home .home-actions .warning { margin: 0; }
 #home .home-actions .warning:empty { display: none; }
-
+#home #event-gallery:not([hidden]) {
+  position: absolute;
+  z-index: 9;
+  inset: 12% 4% 11% calc(var(--home-rail) + var(--home-edge) + 12px);
+  overflow: auto;
+  margin: 0;
+  padding: var(--adventure-gutter);
+  background: #112735f7;
+  border: 1px solid var(--adventure-line);
+  border-radius: var(--adventure-radius);
+}
 #home #home-party {
   position: absolute;
-  inset: 0 2% 0 40%;
+  inset: 10% 17% 0 17%;
   z-index: 1;
   display: block;
   width: auto;
@@ -64,77 +162,39 @@
   box-shadow: none;
   pointer-events: none;
 }
-
-#home .home-featured-party { position: absolute; inset: 1% 0 0; }
-#home .home-featured-member { position: absolute; inset: 0 28% 5% 0; display: grid; place-items: end center; }
-#home .home-featured-member[data-hero="mage"] { inset: 14% -2% 5% 42%; z-index: -1; }
-#home .home-featured-member img {
-  width: 100%;
-  height: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-  filter: drop-shadow(0 10px 18px #071420db);
-}
-
+#home .home-featured-party { position: absolute; inset: 0 0 14%; }
+#home .home-featured-member { position: absolute; inset: 0 29% -10% 0; display: grid; place-items: end center; }
+#home .home-featured-member[data-hero="mage"] { inset: 18% 9% -8% 47%; z-index: -1; }
+#home .home-featured-member img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 7px 10px #081b2add); }
 #home .home-party-portraits {
   position: absolute;
-  bottom: clamp(8px, 2vh, 20px);
-  right: 0;
-  left: 0;
+  inset: auto 19% var(--home-edge) 9%;
   display: flex;
-  justify-content: flex-end;
-  align-content: flex-end;
-  flex-wrap: wrap;
-  gap: 6px;
+  justify-content: center;
+  gap: clamp(3px, .7vw, 10px);
 }
-
-#home-party .home-poster-member {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  padding: 4px 8px 4px 4px;
-  border: 1px solid #809ba486;
-  border-radius: 6px;
-  background: #0a1c2aec;
-}
-
+#home-party .home-poster-member { display: grid; align-content: start; justify-items: center; min-width: 0; color: #f9f4e7; }
 #home-party .home-poster-member .character-art {
-  width: clamp(27px, 3.1vw, 43px);
-  height: clamp(27px, 3.1vw, 43px);
-  flex: none;
-  background: radial-gradient(ellipse at center, #416d7e, #1a3443);
-  border-radius: 4px;
+  width: clamp(29px, 4.4vw, 68px);
+  height: clamp(29px, 4.4vw, 68px);
+  border: 1px solid #efcea4;
+  border-radius: 50%;
+  background: radial-gradient(circle, #648a95, #122c3c);
+  box-shadow: 0 0 0 2px #c1d6df57, 0 4px 10px #051524c9;
 }
-
 #home-party .home-poster-member img { object-fit: cover; object-position: center 20%; }
-#home-party .home-member-label { display: grid; gap: 0; color: var(--adventure-ink); font-size: var(--adventure-small); line-height: 1.15; }
-#home-party .home-member-label span { color: var(--adventure-gold); font-size: .7rem; }
-
-#home #event-gallery:not([hidden]) {
-  position: absolute;
-  z-index: 9;
-  inset: 5% 4% 5% 34%;
-  overflow: auto;
-  margin: 0;
-  padding: var(--adventure-gutter);
-  background: #112735f7;
-  border: 1px solid var(--adventure-line);
-  border-radius: var(--adventure-radius);
+#home-party .home-member-label {
+  display: grid; text-align: center; margin-top: 3px; min-width: 0;
+  font-size: clamp(8px, 1vw, 14px);
+  line-height: 1.15; text-shadow: 0 2px 3px #000, 0 0 6px #000;
 }
+#home-party .home-member-label span { color: #ffe0a2; }
+#home-party .home-member-label strong { max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-@media (orientation: landscape) and (max-height: 540px) {
-  #home .home-menu { padding: 13px; }
-  #home .home-title-logo { margin-bottom: 9px; }
-  #home .home-actions { gap: 5px; }
-  #home .home-actions button, #home .home-actions #start-button { min-height: 38px; padding-block: 4px; }
-  #home .home-party-portraits { gap: 4px; }
-  #home-party .home-poster-member { padding: 3px 5px 3px 3px; }
-}
+@media (orientation: landscape) and (max-height: 480px) {
+  .town-shell[data-screen="home"] .topbar .main-nav { gap: 3px; inset-block-start: clamp(40px, 12dvh, 60px); }
+  .town-shell[data-screen="home"] .topbar .main-nav button { min-height: 28px; }
+  #home .home-chapter { padding: 9px; }
+  #home #home-party { inset-block-start: 8%; }
 
-@media (orientation: portrait) and (max-width: 620px) {
-  #home .home-menu { inset: auto 0 0; width: 100%; max-height: 53%; padding: 14px; }
-  #home #home-party { inset: 0 2% 43%; }
-  #home #event-gallery:not([hidden]) { inset: 4%; }
 }

@@ -12,7 +12,7 @@
  .game .page-heading{margin:4px 0 8px}
  .game .page-heading h1,.game .page-heading h2{font-size:20px}
  .game .page-heading p,.game .footer-controls{font-size:13px}
- .game .screen:not(#battle):not(#field) button,.game .screen:not(#battle):not(#field) select{min-height:40px;font-size:14px}
+ .game .screen:not(#battle):not(#field):not(:where(#home,#formation,#training,#shop,#settings,#compendium)) :is(button,select){min-height:40px;font-size:14px}
  .game .home-party{min-height:0;padding:6px;gap:5px}
  .game .home-character{min-width:0;padding:4px}
  .game .home-character .character-art{height:clamp(85px,30dvh,160px)}

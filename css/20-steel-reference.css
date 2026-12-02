@@ -1,0 +1,92 @@
+/* Shared blue-steel frame, engraved navigation lines, and gold selection state. */
+.town-shell {
+  --adventure-ink: #edf1ef;
+  --adventure-muted: #bdd0d7;
+  --adventure-gold: #ffe2a1;
+  --adventure-line: #829eae80;
+  --adventure-radius: 7px;
+  --adventure-gutter: clamp(10px, 1.7vw, 26px);
+  --adventure-panel: #152732;
+  --adventure-title: clamp(1.2rem, 2.5vw, 2.35rem);
+  --steel-panel: linear-gradient(145deg, #304753d9, #182a36eb 58%, #263b46eb);
+  --steel-gold: linear-gradient(180deg, #af8b55, #454332 17%, #2c3940 61%, #a18852);
+  --steel-focus: inset 0 0 11px #ffdb826b, 0 0 10px #ffdb8240;
+  --steel-engraving:
+    repeating-radial-gradient(ellipse at 52% -4%, transparent 0 11.5%, #c6e1ee15 11.65% 11.71%, transparent 11.9% 16%),
+    repeating-conic-gradient(from 3deg at 52% 0, #c6e1ee10 0 .09deg, transparent .32deg 22.5deg);
+}
+body.town-shell { background: #0b131b; padding: 0; display: flow-root; }
+.town-shell .game {
+  width: min(calc(100% - 20px), 1600px);
+  height: calc(100dvh - 16px);
+  margin: 8px auto;
+  gap: 5px;
+}
+.town-shell .game > .topbar {
+  min-height: 38px;
+  padding-block: 3px;
+  border-color: #8199a364;
+  border-radius: 5px;
+  background: linear-gradient(110deg, #263a47, #101e27 68%, #2b414d);
+}
+.town-shell .topbar .logo { color: #eef2ef; }
+.town-shell .topbar .main-nav button {
+  min-height: 33px;
+  background: transparent;
+  border-radius: 20px;
+}
+.town-shell .topbar .main-nav button:is([aria-current="page"], :hover) {
+  background: var(--steel-gold);
+  box-shadow: var(--steel-focus);
+}
+.town-shell #list-button, .town-shell .topbar .adventure-fullscreen { height: 34px; min-height: 34px; width: 37px; border-radius: 50%; background: #152632d9; }
+.town-shell .topbar .gold-display { min-height: 28px; border-radius: 18px; background: #12242de6; }
+.town-shell .topbar .gold-display::before {
+  content: "";
+  width: 12px; height: 12px; border: 1px solid #ffe6a9; border-radius: 50%;
+  background: radial-gradient(circle at 30% 26%, #fff7c4, #b48440 60%, #634524);
+  box-shadow: 0 0 5px #ebc37560;
+}
+.town-shell main > :is(#home, #training, #formation, #shop, #settings, #compendium, #achievements).active {
+  border: 1px solid #bfdae9c7;
+  background:
+    var(--steel-engraving),
+    radial-gradient(ellipse at 51% -12%, #a4bdcb9c, transparent 40%),
+    radial-gradient(ellipse at 95% 103%, #7496ab66, transparent 33%),
+    linear-gradient(135deg, #344c5c, #162734 53%, #2d4552);
+  box-shadow: inset 0 0 0 2px #e6f1fc23, inset 0 0 24px #95bfdf4a, 0 6px 18px #03080e;
+}
+.town-shell .page-heading {
+  border-image: linear-gradient(90deg, #b2cadab3, #ccdfeb52 72%, transparent) 1;
+}
+.town-shell .page-heading h2,
+.town-shell #formation-gallery-toolbar h2,
+.town-shell #shop-shelf-heading h2 {
+  font-family: "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  color: #f1f2e8;
+  text-shadow: 0 2px 4px #08131a;
+}
+.town-shell button.primary-button {
+  background: var(--steel-gold);
+  box-shadow: var(--steel-focus);
+  color: #fff6db;
+  border-color: #f4daa0;
+}
+.town-shell .game > .footer-controls { min-height: 14px; }
+@media (orientation: landscape) and (max-height: 540px) {
+  .town-shell .game { width: calc(100% - 12px); height: calc(100dvh - 10px); margin: 5px auto; gap: 4px; }
+  .town-shell .game > .footer-controls { min-height: 12px; }
+  .town-shell .topbar .main-nav button { min-height: 30px; }
+}
+.town-shell :is(.page-heading h2, #formation-gallery-toolbar h2, #shop-shelf-heading h2)::after {
+  margin-inline-start: 13px;
+  vertical-align: middle;
+  font: 600 clamp(7px, .72vw, 12px)/1 Georgia, serif;
+  letter-spacing: .18em;
+  color: #c5d4dc;
+}
+.town-shell #training .page-heading h2::after { content: "TRAINING"; }
+.town-shell #settings .page-heading h2::after { content: "SETTINGS"; }
+.town-shell #formation-gallery-toolbar h2::after { content: "FORMATION"; }
+.town-shell #shop-shelf-heading h2::after { content: "SHOP"; }
+.town-shell #compendium .page-heading h2::after { content: "COMPENDIUM"; }

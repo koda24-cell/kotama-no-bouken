@@ -1,0 +1,409 @@
+/* Town skill training. The field inventory keeps its compact, list-based training panel. */
+#training .training-reference {
+  --skill-gold: var(--adventure-gold, #f1d598);
+  --skill-sky: #a6dbe9;
+  --skill-border: #7398a780;
+  --skill-dark: #102531;
+  --skill-muted: #a8c4ce;
+  display: grid;
+  container: training-reference / inline-size;
+  gap: 10px;
+}
+#training .training-ref-roster {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+#training .training-ref-roster .training-character-tabs {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+#training .training-ref-roster .training-character-tabs button,
+#training :is(.training-ref-tabs, .training-ref-routes) button {
+  box-sizing: border-box;
+  min-height: 34px;
+  padding: 3px 10px;
+  border: 1px solid var(--skill-border);
+  border-radius: 5px;
+  background: linear-gradient(180deg, #263e48, #122a36);
+  color: #e3f0f1;
+  font-size: .8rem;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+#training :is(.training-ref-roster, .training-ref-tabs, .training-ref-routes) button[aria-pressed="true"] {
+  border-color: #f1d492;
+  background: linear-gradient(180deg, #7c6d42, #433922 55%, #28281f);
+  color: #fff4cd;
+  box-shadow: inset 0 0 0 1px #f0d48d66, 0 0 9px #f5c77e38;
+}
+#training .training-ref-points {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 10px;
+  border: 1px solid #a5906166;
+  border-radius: 5px;
+  background: #0f222b;
+  color: var(--skill-gold);
+  font-size: .8rem;
+  white-space: nowrap;
+}
+#training .training-ref-points b { font-size: 1rem; font-variant-numeric: tabular-nums; }
+
+#training .training-ref-columns {
+  display: grid;
+  grid-template-columns: minmax(114px, 15%) minmax(0, 1fr) minmax(194px, 24%);
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+  min-height: clamp(384px, 54dvh, 520px);
+}
+#training .training-ref-secondary { grid-template-columns: minmax(114px, 15%) minmax(0, 1fr); }
+#training :is(.training-ref-profile, .training-ref-tree, .training-ref-detail, .training-ref-content) {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--skill-border);
+  border-radius: 8px;
+  background: linear-gradient(155deg, #294a58 0%, #142e3c 48%, #102531 100%);
+  box-shadow: inset 0 1px #d0f4ff26, inset 0 0 0 3px #0c202936, 0 8px 18px #070f1660;
+}
+#training .training-ref-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 10px;
+  text-align: center;
+}
+#training .training-ref-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(82%, 116px);
+  aspect-ratio: 1;
+  margin: 2px auto 8px;
+  overflow: hidden;
+  border: 1px solid #bbd4d7;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 49% 68%, #93bdc97c, transparent 69%),
+    repeating-conic-gradient(from 20deg, #cfedff0c 0deg 1deg, transparent 1deg 18deg),
+    #0e2536;
+  box-shadow: 0 0 0 3px #56788050, 0 0 0 4px #d5edf431, 0 6px 12px #081421;
+}
+#training .training-ref-portrait img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+}
+#training .training-ref-profile > strong { color: #f2f7f5; font-size: 1.02rem; }
+#training .training-ref-profile > small { color: var(--skill-muted); font-size: .78rem; }
+#training .training-ref-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin: 10px 0;
+}
+#training .training-ref-stats > div {
+  padding: 3px;
+  border: 1px solid #8cb7c330;
+  border-radius: 4px;
+  background: #0b1e2b80;
+}
+#training .training-ref-stats dt { color: var(--skill-muted); font-size: .68rem; }
+#training .training-ref-stats dd { margin: 0; color: #eff8f6; font: 700 .85rem/1.25 system-ui, sans-serif; }
+#training .training-ref-tabs {
+  display: grid;
+  gap: 5px;
+  margin-top: 3px;
+}
+#training .training-ref-tabs button { width: 100%; padding-inline: 4px; }
+#training .training-ref-content { padding: clamp(12px, 2vw, 22px); }
+#training .training-ref-content li { margin: 4px 0; }
+#training .training-ref-content .progression-grid section {
+  border-color: var(--skill-border);
+  background: #102a38;
+}
+#training .training-ref-content .material-line { border-color: var(--skill-border); background: #0b202c; }
+
+#training .training-ref-tree { display: flex; flex-direction: column; min-height: 360px; overflow: hidden; }
+#training .training-ref-routes {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 9px;
+}
+#training .training-ref-routes button { min-height: 31px; }
+#training .training-ref-scroll {
+  flex: 1 1 auto;
+  min-height: 310px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #698995 transparent;
+}
+#training .training-ref-graph {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 410px;
+  height: 100%;
+  min-height: inherit;
+  background: radial-gradient(ellipse at 48% 56%, #15344500 20%, #0b2233ab 100%);
+}
+#training .training-ref-rings {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 19.5%, #addef42a 20%, transparent 20.4% 27%, #c2dbdc38 27.3%, transparent 27.6% 37%, #b5f3ff19 37.3%, transparent 38%),
+    radial-gradient(circle at 50% 50%, transparent 43%, #b5d8e525 43.4%, transparent 43.7%),
+    repeating-conic-gradient(from 22deg at 50% 50%, #b8e4ef09 0deg 1deg, transparent 1deg 45deg);
+  pointer-events: none;
+}
+#training .training-ref-edge { position: absolute; inset: 0; pointer-events: none; }
+#training .training-ref-edge i { position: absolute; width: 1px; height: 1px; background: #8aaebc90; }
+#training .training-ref-edge.is-active i { background: #ebd194; box-shadow: 0 0 6px #eac77c8c; }
+#training .training-ref-point {
+  position: absolute;
+  z-index: 1;
+  left: var(--node-x);
+  top: var(--node-y);
+  transform: translate(-50%, -50%);
+}
+#training .training-ref-node.skill-node-select {
+  --node-size: clamp(36px, 4vw, 55px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--node-size);
+  min-width: var(--node-size);
+  height: var(--node-size);
+  min-height: var(--node-size);
+  margin: 0;
+  padding: 0;
+  border: 1px solid #9bc8d7;
+  border-radius: 50%;
+  background: radial-gradient(circle at 39% 33%, #476b7d, #183644 64%, #112532);
+  color: var(--skill-sky);
+  line-height: 1;
+  box-shadow: inset 0 0 0 3px #111f2c73, 0 0 0 2px #a4d8eb23, 0 5px 11px #080f1ab3;
+  transform: none;
+}
+#training .training-ref-node.is-locked { border-color: #718893; background: #152832; color: #bbcdd3; }
+#training .training-ref-node.is-available { border-color: #e6c87d; color: #fff1c9; }
+#training .training-ref-node.selected {
+  z-index: 3;
+  border-color: #ffe4a0;
+  background: radial-gradient(circle at 42% 37%, #9d8854, #50452e 53%, #1f292a);
+  color: #fff6ce;
+  box-shadow: 0 0 0 2px #f8d68c55, 0 0 16px #ffe1a266, inset 0 0 0 3px #f3d18b35;
+}
+#training .training-ref-node-icon { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(16px, 2vw, 23px); }
+#training .training-ref-lock {
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 9px;
+  margin-top: 6px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+#training .training-ref-lock::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: -7px;
+  width: 6px;
+  height: 7px;
+  border: 1px solid currentColor;
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+}
+#training .training-ref-node-name {
+  position: absolute;
+  display: block;
+  top: calc(100% + 5px);
+  left: 50%;
+  width: clamp(53px, 7vw, 105px);
+  transform: translateX(-50%);
+  color: #c6e2e7;
+  font-size: clamp(.64rem, 1vw, .78rem);
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 3px #08151a, 0 1px 4px #08151a;
+}
+#training .training-ref-node.selected .training-ref-node-name { color: #fff0bf; }
+
+#training .training-ref-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(11px, 1.5vw, 16px);
+}
+#training .training-ref-detail header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: first baseline;
+  justify-content: space-between;
+  gap: 3px 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #c2d9dd4a;
+}
+#training .training-ref-detail h3 { margin: 0; color: #f5f6ed; font-size: 1.06rem; }
+#training .training-ref-detail header span { color: var(--skill-gold); font-size: .78rem; white-space: nowrap; }
+#training .training-ref-detail-scroll {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+#training .training-ref-detail p { margin: 0; color: #d1e3e6; font-size: .82rem; line-height: 1.5; }
+#training .training-ref-effects { margin: 0; padding-block: 4px; border-block: 1px solid #a9c8d43a; }
+#training .training-ref-effects > div { display: grid; gap: 2px; padding: 4px 0; }
+#training .training-ref-effects dt, #training .training-ref-condition small {
+  display: block;
+  color: var(--skill-gold);
+  font-size: .75rem;
+}
+#training .training-ref-effects dd { margin: 0; color: #d3e6e6; font-size: .82rem; overflow-wrap: anywhere; }
+#training .training-ref-effects dd b { color: #a1f2ba; }
+#training .training-ref-detail .skill-upgrade-reasons { color: #dba89b; font-size: .75rem; }
+#training .training-ref-detail .primary-button { width: 100%; min-height: 40px; margin-top: auto; }
+
+@container training-reference (max-width: 850px) {
+  #training .training-ref-columns { grid-template-columns: minmax(110px, 16%) minmax(0, 1fr); min-height: 0; }
+  #training .training-ref-detail { grid-column: 2; }
+  #training .training-ref-profile { grid-row: 1 / span 2; }
+  #training .training-ref-tree { min-height: 310px; }
+  #training .training-ref-scroll { min-height: 262px; }
+}
+@container training-reference (max-width: 530px) {
+  #training .training-ref-columns { grid-template-columns: minmax(0, 1fr); }
+  #training .training-ref-detail, #training .training-ref-profile { grid-column: 1; grid-row: auto; }
+  #training .training-ref-profile {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 9px;
+    padding: 7px;
+    text-align: left;
+  }
+  #training .training-ref-portrait { grid-row: span 2; width: 52px; margin: 0; }
+  #training .training-ref-profile > strong { grid-column: 2; }
+  #training .training-ref-profile > small { grid-column: 2; grid-row: 2; }
+  #training .training-ref-stats { grid-column: 3; grid-row: 1 / span 2; grid-template-columns: repeat(4, minmax(2rem, 1fr)); margin: 0; text-align: center; }
+  #training .training-ref-tabs { grid-column: 1 / -1; display: flex; justify-content: stretch; }
+  #training .training-ref-tabs button { flex: 1; min-width: 0; white-space: normal; font-size: .72rem; }
+  #training .training-ref-tree { min-height: 255px; }
+  #training .training-ref-scroll { min-height: 214px; }
+  #training .training-ref-graph { min-width: 0; }
+  #training .training-ref-routes { padding: 6px; }
+  #training .training-ref-routes button { min-height: 28px; padding-inline: 6px; font-size: .69rem; }
+  #training .training-ref-node.skill-node-select { --node-size: 33px; }
+  #training .training-ref-node-name { width: 51px; }
+}
+#training .training-ref-learned-stats {
+  max-width: 480px;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--skill-border);
+}
+
+@media (orientation: landscape) and (min-width: 568px) and (max-width: 1023px) and (max-height: 550px) {
+  body.town-shell .game #training.active { padding: 7px 9px; }
+  #training > .page-heading { padding: 0 0 5px; margin: 0 0 5px; }
+  #training > .page-heading h2 { font-size: 1.16rem; }
+  #training > .page-heading p, #training > .page-actions { display: none; }
+  #training .training-reference { gap: 5px; }
+  #training .training-ref-roster { gap: 6px; }
+  #training .training-ref-roster .training-character-tabs {
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    overscroll-behavior-inline: contain;
+  }
+  #training .training-ref-roster .training-character-tabs button {
+    flex: 0 0 auto;
+    min-height: 27px;
+    padding: 2px 7px;
+    font-size: .7rem;
+  }
+  #training .training-ref-points { padding: 3px 6px; font-size: .7rem; }
+  #training .training-ref-points b { font-size: .86rem; }
+  #training .training-ref-columns {
+    grid-template-columns: minmax(82px, 13%) minmax(0, 1fr) minmax(136px, 25%);
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    height: clamp(162px, calc(100dvh - 165px), 325px);
+    gap: 5px;
+  }
+  #training .training-ref-secondary { grid-template-columns: minmax(82px, 13%) minmax(0, 1fr); grid-template-rows: auto; height: auto; }
+  #training .training-ref-profile {
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+    padding: 4px;
+    text-align: center;
+  }
+  #training .training-ref-portrait { flex: 0 0 auto; width: 42px; margin: 0 auto 2px; }
+  #training .training-ref-profile > strong { font-size: .78rem; line-height: 1.15; }
+  #training .training-ref-profile > small { font-size: .67rem; line-height: 1.25; }
+  #training .training-ref-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; margin: 4px 0; }
+  #training .training-ref-stats > div { padding: 1px; }
+  #training .training-ref-stats dt, #training .training-ref-stats dd { font-size: .65rem; line-height: 1.15; }
+  #training .training-ref-tabs { display: grid; gap: 2px; margin-top: auto; }
+  #training .training-ref-tabs button {
+    min-height: 23px;
+    padding: 1px;
+    white-space: normal;
+    font-size: .64rem;
+  }
+  #training .training-ref-tree, #training .training-ref-scroll { min-height: 0; }
+  #training .training-ref-profile { overflow-y: auto; }
+  #training .training-ref-graph { min-width: 0; }
+  #training .training-ref-routes { padding: 4px; gap: 3px; }
+  #training .training-ref-routes button { min-height: 24px; padding: 1px 4px; font-size: .64rem; }
+  #training .training-ref-node.skill-node-select { --node-size: 29px; }
+  #training .training-ref-node-icon { font-size: 15px; }
+  #training .training-ref-node-name { width: clamp(30px, 7vw, 62px); font-size: .61rem; }
+  #training .training-ref-detail {
+    grid-column: 3;
+    grid-row: 1;
+    min-height: 0;
+    gap: 4px;
+    padding: 6px;
+  }
+  #training .training-ref-detail header { padding-bottom: 3px; }
+  #training .training-ref-detail h3 { font-size: .79rem; line-height: 1.25; }
+  #training .training-ref-detail header span { font-size: .67rem; }
+  #training .training-ref-detail-scroll { gap: 4px; flex: 1; }
+  #training .training-ref-detail p, #training .training-ref-effects dd { font-size: .68rem; line-height: 1.32; }
+  #training .training-ref-effects dt, #training .training-ref-condition small { font-size: .65rem; }
+  #training .training-ref-effects { padding-block: 2px; }
+  #training .training-ref-effects > div { padding-block: 2px; }
+  #training .training-ref-detail .primary-button { flex-shrink: 0; min-height: 28px; padding: 2px 4px; font-size: .68rem; }
+}

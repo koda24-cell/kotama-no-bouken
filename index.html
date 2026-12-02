@@ -51,11 +51,11 @@
   <script src="./data/levels.js?v=20261106-15" defer></script>
   <script src="./data/story.js?v=20261202-ui" defer></script>
   <script src="./battle-ext.js?v=20261202-ui" defer></script>
-  <script src="./script.js?v=20261202-ui3" defer onerror="document.addEventListener('DOMContentLoaded',function(){var m=document.getElementById('system-message');if(m)m.textContent='JavaScriptを読み込めません。index.html・style.css・script.jsを同じフォルダに置いてください。';});"></script>
-  <link rel="stylesheet" href="./css/15-formation-gallery.css?v=20261126-party-hud">
-  <script src="./formation-gallery.js?v=20261126-party-hud" defer></script>
-  <link rel="stylesheet" href="./css/18-shop-shelf.css?v=20261202-ui">
-  <script src="./shop-shelf.js?v=20261202-ui" defer></script>
+  <script src="./script.js?v=20261202-reference" defer onerror="document.addEventListener('DOMContentLoaded',function(){var m=document.getElementById('system-message');if(m)m.textContent='JavaScriptを読み込めません。index.html・style.css・script.jsを同じフォルダに置いてください。';});"></script>
+  <link rel="stylesheet" href="./css/15-formation-gallery.css?v=20261202-reference">
+  <script src="./formation-gallery.js?v=20261202-reference" defer></script>
+  <link rel="stylesheet" href="./css/18-shop-shelf.css?v=20261202-reference">
+  <script src="./shop-shelf.js?v=20261202-reference" defer></script>
   <script src="./shop-preview-art.js?v=20261130-provisional" defer></script>
   <script src="./tutorial.js?v=20261202-ui3" defer></script>
   <script src="./admin-tools.js?v=20261202-ui2" defer></script>
@@ -73,7 +73,7 @@
   <script src="./field/field-persistence.js?v=20261126-dark-knight" defer></script>
   <script type="module" src="./field/field-3d-view.js?v=20261128-f1-v7-normal"></script>
 
-  <script src="./monster-compendium.js?v=20261202-ui" defer></script>
+  <script src="./monster-compendium.js?v=20261202-reference" defer></script>
   <script src="./battle-formation-ext.js?v=20261202-ui" defer></script>
   <script src="./battle-formation-move-preview.js?v=20261112-02" defer></script>
   <script src="./battle-ui-preview.js?v=20261126-asset-organized" defer></script>
@@ -345,7 +345,7 @@ body[data-screen="field"] #field-minimap-legend{font-size:10px;gap:5px}
  #field-inventory-dialog[open],#victory-screen[open]{padding-left:max(12px,env(safe-area-inset-left))!important;padding-right:max(12px,env(safe-area-inset-right))!important}
 }
 </style>
-  <link id="mobile-landscape-css" rel="stylesheet" href="./css/16-mobile-landscape.css?v=20261126-field-hud-load">
+  <link id="mobile-landscape-css" rel="stylesheet" href="./css/16-mobile-landscape.css?v=20261202-reference">
 <style id="opening-layout">
 body:is([data-screen="opening"],[data-screen="start-select"]){margin:0;padding:0!important;background:#071019}
 body:is([data-screen="opening"],[data-screen="start-select"]) .game{width:100%;max-width:none;min-height:100dvh;margin:0;padding:0}
@@ -523,8 +523,12 @@ body[data-screen="field"] #field-inventory-open,body[data-screen="field"] #field
  #field-status-detail .field-status-art::after{background:linear-gradient(0deg,#08141ef5 0%,#08141e99 55%,transparent 80%)}
 }
 </style>
-<link rel="stylesheet" href="./css/19-adventure-shell.css?v=20261202-ui2">
-<link rel="stylesheet" href="./css/17-home-poster.css?v=20261202-ui">
+<link rel="stylesheet" href="./css/19-adventure-shell.css?v=20261202-reference">
+  <link rel="stylesheet" href="./css/22-settings-reference.css?v=20261202">
+<link rel="stylesheet" href="./css/20-steel-reference.css?v=20261202-reference">
+<link rel="stylesheet" href="./css/17-home-poster.css?v=20261202-reference">
+<link rel="stylesheet" href="./css/23-compendium-reference.css?v=20261202-reference">
+<link rel="stylesheet" href="./css/21-training-reference.css?v=20261202-reference">
 <script src="./adventure-display.js?v=20261202-ui" defer></script>
 </head>
 <body data-screen="opening">
@@ -552,12 +556,13 @@ body[data-screen="field"] #field-inventory-open,body[data-screen="field"] #field
       </div>
 
       <nav class="main-nav" aria-label="ゲームメニュー">
-        <button data-screen="home">ホーム</button>
-        <button data-screen="formation">編成</button>
-        <button data-screen="shop">ショップ</button>
-        <button data-screen="training">強化・育成</button>
-        <button data-screen="compendium">図鑑</button>
-        <button data-screen="settings">設定</button>
+        <button data-screen="home"><span aria-hidden="true">⌂</span>ホーム</button>
+        <button data-screen="formation"><span aria-hidden="true">♟︎</span>編成</button>
+        <button data-screen="shop"><span aria-hidden="true">♜</span>ショップ</button>
+        <button data-screen="training"><span aria-hidden="true">⚔︎</span>強化・育成</button>
+        <button data-screen="compendium"><span aria-hidden="true">◇</span>図鑑</button>
+        <button data-screen="settings"><span aria-hidden="true">⚙︎</span>設定</button>
+        <button id="event-gallery-button" type="button"><span aria-hidden="true">▤</span>冒険の記録</button>
       </nav>
 
       <div class="gold-display">
@@ -577,29 +582,41 @@ body[data-screen="field"] #field-inventory-open,body[data-screen="field"] #field
 <section id="home" class="screen" aria-label="ホーム">
         <div class="home-poster-background" aria-hidden="true"></div>
         <div id="home-party" class="home-party" aria-label="編成中の仲間"></div>
-        <div class="home-menu">
-          <h1 class="home-title-logo"><span>コタマの</span><wbr><span>ぼうけん</span></h1>
-          <div class="home-actions">
-            <button id="start-button" class="primary-button">冒険へ出発</button>
-            <button id="field-resume-button" type="button" hidden onclick="resumeFieldGame()">探索を再開</button>
-            <button id="event-gallery-button" class="secondary-button">冒険の記録</button>
-            <p id="start-warning" class="warning" role="alert"></p>
-          </div>
+        <div class="home-title-block">
+          <h1 class="home-title-logo">コタマのぼうけん</h1>
+          <span>Dungeon Dawner</span>
+        </div>
+        <aside class="home-chapter" aria-label="現在の探索エリア">
+          <span id="home-chapter-number"></span>
+          <strong id="home-chapter-name"></strong>
+          <span id="home-chapter-progress"></span>
+        </aside>
+        <div class="home-actions">
+          <button id="start-button" class="primary-button"><span aria-hidden="true">✧</span> 迷宮へ出発</button>
+          <button id="field-resume-button" class="secondary-button" type="button" hidden onclick="resumeFieldGame()">探索を再開</button>
+          <p id="start-warning" class="warning" role="alert"></p>
         </div>
         <section id="event-gallery" class="event-gallery" hidden></section>
       </section>
 
       <!-- モンスター図鑑 -->
       <section id="compendium" class="screen">
-        <div class="page-heading"><h2>モンスター図鑑</h2><p>モンスターを討伐すると、図鑑の詳細が解放されます。</p></div>
-        <div class="section-title"><h2>登録状況</h2><span id="compendium-progress">0 / 5</span></div>
-        <div id="compendium-categories" class="compendium-categories" role="group" aria-label="モンスターの分類"></div>
+        <div class="page-heading compendium-heading">
+          <button class="reference-return" data-screen="home" aria-label="ホームへ戻る">‹</button>
+          <h2>モンスター図鑑</h2>
+          <div class="compendium-completion">
+            <span>図鑑完成率</span>
+            <strong id="compendium-percent">0%</strong>
+            <span id="compendium-progress">0 / 0</span>
+            <progress id="compendium-meter" aria-label="図鑑完成率" max="100" value="0"></progress>
+          </div>
+        </div>
         <div class="compendium-workspace">
+          <div id="compendium-categories" class="compendium-categories" role="group" aria-label="モンスターの分類"></div>
           <div id="compendium-list" class="compendium-grid" aria-label="モンスター一覧"></div>
           <aside id="compendium-details" class="compendium-details" aria-label="モンスターの詳細" aria-live="polite"></aside>
         </div>
-        <section id="hidden-boss-unlock" class="hidden-boss-unlock"></section>
-        <div class="page-actions"><button class="secondary-button" data-screen="home">ホームへ</button></div>
+        <details class="compendium-secret"><summary>隠しステージ</summary><div id="hidden-boss-unlock" class="hidden-boss-unlock"></div></details>
       </section>
 
       <!-- 実績 -->
@@ -668,33 +685,84 @@ body[data-screen="field"] #field-inventory-open,body[data-screen="field"] #field
         </div>
 
         <div class="settings-panel">
-          <section class="settings-mixer" aria-labelledby="settings-mixer-heading">
-            <h3 id="settings-mixer-heading">音量</h3>
-            <label class="setting-row"><span>BGM</span><input id="bgm-toggle" type="checkbox" checked></label>
-            <label class="setting-row volume-row"><span>BGM音量 <output id="bgm-volume-value">15%</output></span><input id="bgm-volume" type="range" min="0" max="100" value="15"></label>
-            <label class="setting-row"><span>効果音</span><input id="se-toggle" type="checkbox" checked></label>
-            <label class="setting-row volume-row"><span>SE音量 <output id="se-volume-value">20%</output></span><input id="se-volume" type="range" min="0" max="100" value="20"></label>
+          <nav class="settings-rail" aria-label="設定項目">
+            <button type="button" data-settings-section="sound" aria-controls="settings-sound" aria-pressed="true">
+              <span aria-hidden="true">♫</span> サウンド
+            </button>
+            <button type="button" data-settings-section="display" aria-controls="settings-display" aria-pressed="false">
+              <span aria-hidden="true">▣</span> 表示
+            </button>
+            <button type="button" data-settings-section="game" aria-controls="settings-game" aria-pressed="false">
+              <span aria-hidden="true">◇</span> ゲームプレイ
+            </button>
+            <button type="button" data-settings-section="data" aria-controls="settings-data" aria-pressed="false">
+              <span aria-hidden="true">▤</span> データ管理
+            </button>
+          </nav>
+          <div id="settings-sound" class="settings-section settings-sound" data-settings-panel>
+            <div class="settings-sound-main">
+              <section class="settings-mixer" aria-labelledby="settings-mixer-heading">
+                <h3 id="settings-mixer-heading">音量設定</h3>
+                <div class="settings-mix-channel">
+                  <label class="settings-mute" title="BGM のオン・オフ"><input id="bgm-toggle" type="checkbox" checked><span>BGM</span></label>
+                  <input id="bgm-volume" type="range" min="0" max="100" value="15" aria-label="BGM音量">
+                  <output id="bgm-volume-value" for="bgm-volume">15%</output>
+                </div>
+                <div class="settings-mix-channel">
+                  <label class="settings-mute" title="効果音のオン・オフ"><input id="se-toggle" type="checkbox" checked><span>効果音</span></label>
+                  <input id="se-volume" type="range" min="0" max="100" value="20" aria-label="効果音の音量">
+                  <output id="se-volume-value" for="se-volume">20%</output>
+                </div>
+              </section>
+              <section class="settings-library" aria-labelledby="settings-soundtrack-heading">
+                <h3 id="settings-soundtrack-heading" class="soundtrack-heading">サウンドトラック</h3>
+                <div class="soundtrack-list">
+                  <label class="soundtrack-row"><span><strong>ホーム BGM</strong><small>ゲーム内シンセサウンド</small></span><input type="checkbox" class="track-preview" data-track="home" aria-label="ホームBGMを試聴"></label>
+                  <label class="soundtrack-row"><span><strong>通常戦闘 BGM</strong><small>ゲーム内シンセサウンド</small></span><input type="checkbox" class="track-preview" data-track="normal" aria-label="通常戦闘BGMを試聴"></label>
+                  <label class="soundtrack-row"><span><strong>ファイナルバトル・アーク</strong><small>魔王戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="arc" aria-label="ファイナルバトル・アークを試聴"></label>
+                  <label class="soundtrack-row"><span><strong>ファイナルバトル・オーバーチュア</strong><small>魔王戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="overture" aria-label="ファイナルバトル・オーバーチュアを試聴"></label>
+                  <label class="soundtrack-row"><span><strong>March for a Delightful Future</strong><small>ENDING画面 BGM</small></span><input type="checkbox" class="track-preview" data-track="ending" aria-label="ENDING BGMを試聴"></label>
+                  <label class="soundtrack-row"><span><strong>Deckrail</strong><small>ドラゴン戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="dragonDeckrail" aria-label="Deckrailを試聴"></label>
+                  <label class="soundtrack-row"><span><strong>Derringer</strong><small>ドラゴン戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="dragonDerringer" aria-label="Derringerを試聴"></label>
+                  <label class="soundtrack-row"><span><strong>Zero Defects</strong><small>裏ボス戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="hiddenZero" aria-label="Zero Defectsを試聴"></label>
+                  <label class="soundtrack-row"><span><strong>Do not go against me</strong><small>裏ボス戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="hiddenAgainst" aria-label="Do not go against meを試聴"></label>
+                  <label class="soundtrack-row"><span><strong>Swirling Black</strong><small>裏ボス戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="hiddenSwirling" aria-label="Swirling Blackを試聴"></label>
+                  <label class="soundtrack-row"><span><strong>Soldiers</strong><small>ゴブリン戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="goblinSoldiers" aria-label="Soldiersを試聴"></label>
+                  <label class="soundtrack-row"><span><strong>Leathers Motorcycle</strong><small>ゴブリン戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="goblinLeathers" aria-label="Leathers Motorcycleを試聴"></label>
+                  <label class="soundtrack-row"><span><strong>Lower Sanctum</strong><small>スライム戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="slimeLower" aria-label="Lower Sanctumを試聴"></label>
+                  <label class="soundtrack-row"><span><strong>Sakura Mellows</strong><small>スライム戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="slimeSakura" aria-label="Sakura Mellowsを試聴"></label>
+                  <label class="soundtrack-row"><span><strong>古き剣</strong><small>ストーリーアニメーション BGM</small></span><input type="checkbox" class="track-preview" data-track="storySword" aria-label="古き剣を試聴"></label>
+                  <label class="soundtrack-row"><span><strong>沈黙の聖堂</strong><small>ストーリーアニメーション BGM</small></span><input type="checkbox" class="track-preview" data-track="storySanctum" aria-label="沈黙の聖堂を試聴"></label>
+                </div>
+              </section>
+            </div>
+            <aside class="settings-player" aria-label="サウンドトラック試聴">
+              <img class="settings-player-art" src="./assets/8091ad13-a63c-469c-b31a-8c16f3d1d70d.png" alt="" decoding="async" loading="lazy">
+              <div class="settings-player-info" aria-live="polite">
+                <strong id="settings-track-title">ホーム BGM</strong>
+                <small id="settings-track-status">試聴する曲を選べます</small>
+              </div>
+              <progress id="settings-track-progress" max="1" value="0" aria-label="再生位置" hidden></progress>
+              <div class="settings-player-controls">
+                <button type="button" id="settings-track-prev" aria-label="前の曲"><span aria-hidden="true">◀</span></button>
+                <button type="button" id="settings-track-play" aria-label="試聴を開始"><span aria-hidden="true">▶</span></button>
+                <button type="button" id="settings-track-next" aria-label="次の曲"><span aria-hidden="true">▶</span></button>
+              </div>
+            </aside>
+          </div>
+          <section id="settings-display" class="settings-section settings-options" data-settings-panel hidden>
+            <h3>表示</h3>
+            <button class="secondary-button" type="button" data-settings-command="adventure-fullscreen">全画面に切り替える</button>
           </section>
-          <section class="settings-library" aria-labelledby="settings-soundtrack-heading">
-            <h3 id="settings-soundtrack-heading" class="soundtrack-heading">サウンドトラック</h3>
-            <p class="soundtrack-help">チェックを付けると試聴できます。別の曲にチェックすると、前の曲は停止します。</p>
-            <div class="soundtrack-list">
-              <label class="soundtrack-row"><span><strong>ファイナルバトル・アーク</strong><small>魔王戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="arc" aria-label="ファイナルバトル・アークを試聴"></label>
-              <label class="soundtrack-row"><span><strong>ファイナルバトル・オーバーチュア</strong><small>魔王戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="overture" aria-label="ファイナルバトル・オーバーチュアを試聴"></label>
-              <label class="soundtrack-row"><span><strong>March for a Delightful Future</strong><small>ENDING画面 BGM</small></span><input type="checkbox" class="track-preview" data-track="ending" aria-label="ENDING BGMを試聴"></label>
-              <label class="soundtrack-row"><span><strong>Deckrail</strong><small>ドラゴン戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="dragonDeckrail" aria-label="Deckrailを試聴"></label>
-              <label class="soundtrack-row"><span><strong>Derringer</strong><small>ドラゴン戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="dragonDerringer" aria-label="Derringerを試聴"></label>
-              <label class="soundtrack-row"><span><strong>Zero Defects</strong><small>裏ボス戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="hiddenZero" aria-label="Zero Defectsを試聴"></label>
-              <label class="soundtrack-row"><span><strong>Do not go against me</strong><small>裏ボス戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="hiddenAgainst" aria-label="Do not go against meを試聴"></label>
-              <label class="soundtrack-row"><span><strong>Swirling Black</strong><small>裏ボス戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="hiddenSwirling" aria-label="Swirling Blackを試聴"></label>
-              <label class="soundtrack-row"><span><strong>Soldiers</strong><small>ゴブリン戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="goblinSoldiers" aria-label="Soldiersを試聴"></label>
-              <label class="soundtrack-row"><span><strong>Leathers Motorcycle</strong><small>ゴブリン戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="goblinLeathers" aria-label="Leathers Motorcycleを試聴"></label>
-              <label class="soundtrack-row"><span><strong>Lower Sanctum</strong><small>スライム戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="slimeLower" aria-label="Lower Sanctumを試聴"></label>
-              <label class="soundtrack-row"><span><strong>Sakura Mellows</strong><small>スライム戦 BGM</small></span><input type="checkbox" class="track-preview" data-track="slimeSakura" aria-label="Sakura Mellowsを試聴"></label>
-              <label class="soundtrack-row"><span><strong>古き剣</strong><small>ストーリーアニメーション BGM</small></span><input type="checkbox" class="track-preview" data-track="storySword" aria-label="古き剣を試聴"></label>
-              <label class="soundtrack-row"><span><strong>沈黙の聖堂</strong><small>ストーリーアニメーション BGM</small></span><input type="checkbox" class="track-preview" data-track="storySanctum" aria-label="沈黙の聖堂を試聴"></label>
-              <label class="soundtrack-row"><span><strong>ホーム BGM</strong><small>ゲーム内シンセサウンド</small></span><input type="checkbox" class="track-preview" data-track="home" aria-label="ホームBGMを試聴"></label>
-              <label class="soundtrack-row"><span><strong>通常戦闘 BGM</strong><small>ゲーム内シンセサウンド</small></span><input type="checkbox" class="track-preview" data-track="normal" aria-label="通常戦闘BGMを試聴"></label>
+          <section id="settings-game" class="settings-section settings-options" data-settings-panel hidden>
+            <h3>ゲームプレイ</h3>
+            <button class="secondary-button" type="button" data-settings-command="skip-button">戦闘速度：通常</button>
+          </section>
+          <section id="settings-data" class="settings-section settings-options" data-settings-panel hidden>
+            <h3>セーブ・ロード</h3>
+            <div class="settings-option-actions">
+              <button class="secondary-button" type="button" data-settings-command="save-button">セーブ</button>
+              <button class="secondary-button" type="button" data-settings-command="load-button">ロード</button>
             </div>
           </section>
         </div>

@@ -47,6 +47,7 @@ let stageCleared={};
 let stageEntered={};
 let stageSkillPointAwarded={};
 let selectedTrainingSkill=null;
+let trainingTownView="tree",trainingTownRoute="base";
 let selectedStartStage=1;
 let battleStartSnapshot=null;
 let pendingBattleResumeEnemy=null;
@@ -277,6 +278,14 @@ function homeFormationMembers(party,rows){
 }
 function renderHome(){
   const resume=$("field-resume-button");if(resume){try{resume.hidden=!localStorage.getItem("kotamaFieldSuspend");}catch(e){resume.hidden=true;}}
+  const areaNumber = state.maxUnlockedStage || 1;
+  const area = typeof FIELD_AREAS === "undefined" ? null : FIELD_AREAS[areaNumber];
+  if (area && $("home-chapter-number")) {
+    const visited = area.floors.filter((_, index) => fieldState.flags[`floor:${areaNumber}-${index}`]).length;
+    $("home-chapter-number").textContent = `第 ${areaNumber} 階層`;
+    $("home-chapter-name").textContent = area.name;
+    $("home-chapter-progress").textContent = `到達フロア ${visited} / ${area.floors.length}`;
+  }
   const box=$("home-party");if(!box)return;
   const members=homeFormationMembers(getParty(),window.kotamaBattleExportRows?.());
   const heroArt = members.filter(({c}) => c.id === "kotama" || c.id === "mage");
@@ -284,7 +293,7 @@ function renderHome(){
     `<div class="home-featured-member" data-hero="${esc(c.id)}">${getCharacterImage(c).replace('loading="lazy"', 'loading="eager"')}</div>`
   ).join("")}</div><div class="home-party-portraits">${members.map(({c,n}) =>
     `<article class="home-poster-member" data-party-id="${esc(c.id)}" data-home-slot="${n}">
-      <div class="character-art">${getCharacterImage(c)}</div>
+      <div class="character-art">${getCharacterImage(c).replace('loading="lazy"', 'loading="eager"')}</div>
       <div class="home-member-label"><strong>${esc(c.name)}</strong><span>Lv.${levelOf(c)}</span></div>
     </article>`
   ).join("")}</div>`;
@@ -444,6 +453,7 @@ function renderBgmUnlocks(){
     small.textContent=locked?"未解放の楽曲です":input.dataset.originalSubtitle;
     input.setAttribute("aria-label",locked?"未解放の楽曲":input.dataset.originalTitle+"を試聴");
   });
+  syncSoundtrackPlayer();
 }
 function renderStageEnvironment(stage){
   const arena=document.querySelector(".battle-arena"),banner=$("stage-environment");
@@ -801,6 +811,48 @@ function respecCharacterSkillTree(charId){
   setSystemMessage(c.name+"のスキルを振り直しました。SPポイントを"+refund+"pt返還し、キャラクターレベルが"+level+"→"+(level-1)+"になりました。");
   return {ok:true,refund,level:level-1};
 }
+function trainingGraph(tree,expansions,route,nodeCard,level){
+ const nodes=[],links=[];
+ const put=(node,x,y,icon)=>{const point={node,x,y,icon};nodes.push(point);return point;};
+ const link=(from,to,requiredLevel=1)=>links.push({from,to,available:level(from.node)>=requiredLevel});
+ const roots=side=>expansions.filter(node=>node.kind==="root"&&node.sourceNode===side);
+ if(route==="solo"){
+  const skills=expansions.filter(node=>node.kind==="solo");
+  skills.forEach((skill,i)=>put(skill,100*(i+1)/(skills.length+1),50,"✦"));
+ }else if(route==="base"){
+  const mastery=put(tree.passive,10,50,"⚔︎");
+  const first=put(tree.a,32,23,"↯"),second=put(tree.b,32,77,"◇");
+  const joint=put(tree.derived,73,50,"✦");
+  link(mastery,first);
+  link(mastery,second);
+  link(first,joint,3);
+  link(second,joint,3);
+  for(const [side,source] of [["a",first],["b",second]]){
+   roots(side).forEach((node,i,branch)=>link(source,put(node,56+(i%2)*34,source.y+(i-(branch.length-1)/2)*14,"✦"),3));
+  }
+ }else{
+  const source=put(tree[route],11,50,route==="a"?"↯":"◇");
+  roots(route).forEach((root,i,branch)=>{
+   const band=84/branch.length,center=8+band*(i+.5),fork=put(root,40,center,"✦");
+   link(source,fork);
+   const children=expansions.filter(node=>node.parentId===root.id);
+   children.forEach((child,index)=>link(fork,put(child,68+(index%2)*21,center+(index-(children.length-1)/2)*band/2,"✦"),3));
+  });
+ }
+ return `<div class="training-ref-scroll"><div class="training-ref-graph" aria-label="スキルの前提関係">
+  <div class="training-ref-rings" aria-hidden="true"></div>
+  ${links.map(({from,to,available})=>{
+   const mid=(from.x+to.x)/2,top=Math.min(from.y,to.y),height=Math.abs(from.y-to.y);
+   return `<span class="training-ref-edge${available?" is-active":""}" aria-hidden="true">
+    <i style="left:${from.x}%;top:${from.y}%;width:${mid-from.x}%"></i>
+    <i style="left:${mid}%;top:${top}%;height:${height}%"></i>
+    <i style="left:${mid}%;top:${to.y}%;width:${to.x-mid}%"></i>
+   </span>`;
+  }).join("")}
+  ${nodes.map(({node,x,y,icon})=>`<div class="training-ref-point" style="--node-x:${x}%;--node-y:${y}%">${nodeCard(node,icon,true)}</div>`).join("")}
+ </div></div>`;
+}
+
 function renderProgressionPanelUnsafe(){
  const box=$("progression-panel");if(!box)return;
  const fieldTraining=!!box.closest("#field-inventory-dialog");
@@ -810,27 +862,76 @@ function renderProgressionPanelUnsafe(){
  const c=(skillTreeDefinitions[(getCharacter(trainingCharacterId)||characters[0]).id]?(getCharacter(trainingCharacterId)||characters[0]):characters[0]),stats=effectiveStats(c),tree=skillTreeDefinitions[c.id],points=trainingPoints[c.id]||0;
  const passive=tree.passive,a=tree.a,b=tree.b,derived=tree.derived;
  const isNewTree=newTreeCharacterIds.includes(c.id);
- const level=getTreeLevel(c.id,passive.id),la=getTreeLevel(c.id,a.id),lb=getTreeLevel(c.id,b.id),ld=getTreeLevel(c.id,derived.id);
  const selectedNode=treeNodes(c.id).find(n=>n.id===selectedTrainingSkill)||passive;
  const stageForLevel=n=>n===0?1:n<=2?2:n===3?3:n===4?4:5;
  const conditionFor=node=>{const ex=(skillTreeExpansionDefinitions[c.id]||[]).find(n=>n.id===node.id);if(ex)return ex.kind==="root"?"派生元SPスキルLv.3・第4ステージ到達":ex.kind==="branch"?"前段階の派生スキルLv.3・第4ステージ到達":"基礎パッシブLv.1以上・第4ステージ到達";if(!isNewTree){if(node===passive)return "第1ステージ到達・キャラクターLv.1";if(node===a||node===b)return `基礎パッシブ取得後・第${stageForLevel(Math.max(getTreeLevel(c.id,node.id)+1,1))}ステージ到達・キャラクターLv.1以上`;return "SP A・SP Bを両方Lv.3以上・第4ステージ到達";}if(node===passive)return "第1ステージ到達";if(node===a||node===b)return "基礎マスタリーLv.1以上・第2ステージ到達";return "SP A・SP Bを両方Lv.3以上・第4ステージ到達";};
  const canUpgrade=node=>getTrainingUpgradeEligibility(c.id,node.id).allowed;
  const stateLabel=node=>{const lv=getTreeLevel(c.id,node.id),expansion=(skillTreeExpansionDefinitions[c.id]||[]).some(n=>n.id===node.id),max=expansion?(node.kind==="root"?3:1):(isNewTree?10:(node===a||node===b?5:1));if(lv>=max)return "最大レベル";return canUpgrade(node)?(lv>0?"強化可能":"取得可能"):"条件未達成";};
- const nodeCard=(node,kind)=>{
+ const nodeCard=(node,icon,graph=false)=>{
   const lv=getTreeLevel(c.id,node.id),ex=(skillTreeExpansionDefinitions[c.id]||[]).find(n=>n.id===node.id);
   const max=ex?(ex.kind==="root"?3:1):(isNewTree?10:(node===a||node===b?5:1));
   const available=canUpgrade(node),selected=selectedNode.id===node.id;
+  if(graph){
+   const status=available?"available":lv>0?"opened":"locked";
+   return `<button type="button" class="skill-node-select training-ref-node is-${status}${selected?" selected":""}" data-select-skill="${node.id}" aria-pressed="${selected}" aria-label="${esc(node.name)} Lv.${lv} / ${max}・${stateLabel(node)}" title="${esc(node.name)} Lv.${lv}/${max}・${stateLabel(node)}"><span class="training-ref-node-icon" aria-hidden="true">${status==="locked"?'<i class="training-ref-lock"></i>':icon}</span><span class="training-ref-node-name">${esc(node.name)}</span></button>`;
+  }
   return `<button type="button" class="skill-node-select skill-${available?"available":lv>0?"opened":"locked"} ${selected?"selected":""}" data-select-skill="${node.id}" aria-pressed="${selected}" title="${esc(node.name)} Lv.${lv}/${max}"><span class="skill-node-name">${esc(node.name)}</span><span class="skill-node-level"><span class="skill-level-current">${lv}</span><span class="skill-level-divider"> / </span>${max}</span></button>`;
  };
  const mat=Object.entries(materials).map(([id,n])=>`${materialNames[id]||id} ×${n||0}`).join("　／　")||"素材なし";
  const selectedLevel=getTreeLevel(c.id,selectedNode.id),selectedExpansion=(skillTreeExpansionDefinitions[c.id]||[]).find(n=>n.id===selectedNode.id),selectedMax=selectedExpansion?(selectedExpansion.kind==="root"?3:1):(isNewTree?10:selectedNode===a||selectedNode===b?5:1);
 
- box.innerHTML=`<div class="training-character-select"><h2>強化・育成</h2><div class="training-character-tabs">${trainingRoster.map(ch=>`<button type="button" data-training-character="${ch.id}" class="${ch.id===c.id?"active":""}">${esc(ch.name)}</button>`).join("")}</div></div>
+ const gearWorkshop=fieldTraining||trainingTownView!=="gear"?"":`<p class="material-line">所持素材：${esc(mat)}</p><div class="progression-grid"><section><h3>武器製作</h3>${recipes.map(r=>{const ok=adminInfiniteResources()||(Object.entries(r.needs).every(([id,n])=>(materials[id]||0)>=n)&&state.gold>=r.cost);return `<article><strong>${esc(r.name)}</strong><small>${r.attackBonus?`ATK +${r.attackBonus}`:`SP攻撃 +${r.spAttackBonus}`} ／ ${r.classes.map(id=>getCharacter(id)?.name).join("・")}</small><small>${Object.entries(r.needs).map(([id,n])=>`${materialNames[id]}×${n}（${materials[id]||0}）`).join("、")} ／ ${r.cost}G</small><button data-craft="${r.id}" ${ok?"":"disabled"}>製作</button></article>`;}).join("")}</section><section><h3>装備中の武器強化</h3><p>${esc(c.name)}が現在装備している武器のみ対象です。最大+5。</p>${[...new Set(Object.values(equipment[c.id]||{}).filter(Boolean))].filter(id=>itemById(id)?.category==="weapon").map(id=>{const lv=weaponLevels[id]||0,cost=enhancementCosts[lv+1]||0,material=enhancementMaterials[id]||"slime_jelly",need=lv+1;return `<article><strong>${esc(itemById(id).name)} +${lv}</strong><small>強化後：${itemById(id).attackBonus?"攻撃力":"SP攻撃力"}補正 +${Math.floor((itemById(id).attackBonus||itemById(id).spAttackBonus||0)*(1+(lv+1)*.1))}</small><small>必要：${lv<5?`${cost}G・${materialNames[material]}×${need}（所持 ${materials[material]||0}）`:"最大強化"}</small><button data-enhance="${id}" ${lv>=5||(!adminInfiniteResources()&&(state.gold<cost||(materials[material]||0)<need))?"disabled":""}>${lv>=5?"強化上限":"強化する"}</button></article>`;}).join("")||"<p>装備中の武器がありません。</p>"}</section></div>`;
+ const characterTabs=trainingRoster.map(ch=>`<button type="button" data-training-character="${ch.id}" aria-pressed="${ch.id===c.id}" class="${ch.id===c.id?"active":""}">${esc(ch.name)}</button>`).join("");
+ const skillRespec=`<button type="button" class="skill-respec-button" data-skill-respec="${c.id}" ${(characterLevels[c.id]||1)>=5?"":"disabled"}>スキル振り直し（Lv.5解放）</button>`;
+ const selectedEligibility=getTrainingUpgradeEligibility(c.id,selectedNode.id);
+ const effectRows=getTrainingEffectPreview(c.id,selectedNode.id,selectedLevel,Math.min(selectedMax,selectedLevel+1));
+ const canSelect=selectedEligibility.allowed?"":"disabled";
+ const graphScroll=box.querySelector(".training-ref-scroll")?.scrollLeft||0;
+ if(!fieldTraining){
+  const expansions=skillTreeExpansionDefinitions[c.id]||[];
+  const routes=[["base","基本ルート"],...["a","b"].filter(side=>expansions.some(n=>n.kind==="root"&&n.sourceNode===side)).map(side=>[side,`SP ${side.toUpperCase()}`]),...(expansions.some(n=>n.kind==="solo")?[["solo","独立スキル"]]:[])];
+  if(!routes.some(([route])=>route===trainingTownRoute))trainingTownRoute="base";
+  const learned=treeNodes(c.id).filter(n=>getTreeLevel(c.id,n.id)>0);
+  const sideTabs=[["tree","スキルツリー"],["learned","習得スキル一覧"],["gear","武具工房"]];
+  const description=selectedNode.desc||selectedExpansion?.skill?.description||"";
+  box.innerHTML=`<div class="training-reference">
+    <div class="training-ref-roster">
+     <div class="training-character-tabs" aria-label="強化する仲間">${characterTabs}</div>
+     <span class="training-ref-points">所持 SP <b>${points}</b></span>
+    </div>
+    <div class="training-ref-columns${trainingTownView==="tree"?"":" training-ref-secondary"}">
+     <aside class="training-ref-profile">
+      <div class="training-ref-portrait">${getCharacterImage(c)}</div>
+      <strong>${esc(c.name)}</strong>
+      <small>Lv.${characterLevels[c.id]||1}</small>
+      <dl class="training-ref-stats"><div><dt>HP</dt><dd>${stats.maxHp}</dd></div><div><dt>SP</dt><dd>${stats.maxSp}</dd></div><div><dt>攻撃</dt><dd>${stats.attack}</dd></div><div><dt>防御</dt><dd>${stats.defense}</dd></div></dl>
+      <nav class="training-ref-tabs" aria-label="育成メニュー">${sideTabs.map(([view,label])=>`<button type="button" data-training-view="${view}" aria-pressed="${view===trainingTownView}">${label}</button>`).join("")}</nav>
+     </aside>
+     ${trainingTownView==="tree"?`<section class="training-ref-tree" aria-label="${esc(c.name)}のスキルツリー">
+      <div class="training-ref-routes" aria-label="スキル系統">${routes.map(([route,label])=>`<button type="button" data-training-route="${route}" aria-pressed="${route===trainingTownRoute}">${label}</button>`).join("")}</div>
+      ${trainingGraph(tree,expansions,trainingTownRoute,nodeCard,node=>getTreeLevel(c.id,node.id))}
+     </section>
+     <aside class="training-ref-detail" aria-label="選択中のスキル">
+      <header><h3>${esc(selectedNode.name)}</h3><span>Lv.${selectedLevel}/${selectedMax}</span></header>
+      <div class="training-ref-detail-scroll" tabindex="0">
+      <p class="training-ref-description">${esc(description)}</p>
+      <dl class="training-ref-effects">${effectRows.map(row=>`<div><dt>${esc(row.label)}</dt><dd>${esc(row.before)}${selectedLevel<selectedMax?`<span aria-hidden="true"> → </span><b>${esc(row.after)}</b>`:""}</dd></div>`).join("")}</dl>
+      <p class="training-ref-condition"><small>解放条件</small>${esc(conditionFor(selectedNode))}</p>
+      ${!selectedEligibility.allowed?`<p class="skill-upgrade-reasons">${selectedEligibility.reasons.map(esc).join(" ")}</p>`:""}
+      </div>
+      <button type="button" class="primary-button" data-upgrade-skill="${selectedNode.id}" ${canSelect}>${selectedLevel?"強化する":"習得する"}（${selectedEligibility.cost} SP）</button>
+     </aside>`:trainingTownView==="learned"?`<section class="training-ref-content"><h3>習得スキル一覧</h3>${learned.length?`<ul>${learned.map(node=>`<li><strong>${esc(node.name)}</strong> Lv.${getTreeLevel(c.id,node.id)}</li>`).join("")}</ul>`:"<p>まだスキルを習得していません。</p>"}${skillRespec}<section class="training-ref-learned-stats"><h3>ステータス詳細</h3><dl class="training-ref-stats"><div><dt>SP攻撃</dt><dd>${stats.spAttack}</dd></div><div><dt>SP防御</dt><dd>${stats.spDefense}</dd></div></dl><p>装備補正：${equippedItems(c).map(item=>`${esc(item.name)}（${esc(item.effect||"装備効果")}）`).join("、")||"なし"}</p></section></section>`:`<section class="training-ref-content"><h3>武具工房</h3>${gearWorkshop}</section>`}
+    </div>
+   </div>`;
+  const scroll=box.querySelector(".training-ref-scroll");
+  if(scroll)scroll.scrollLeft=graphScroll;
+ }else{
+ box.innerHTML=`<div class="training-character-select"><h2>強化・育成</h2><div class="training-character-tabs">${characterTabs}</div></div>
  <section class="training-tree training-showcase">
  <aside class="training-character-showcase">
   <div class="training-character-art"><img src="${esc(c.image||"")}" alt="${esc(c.name)}" loading="lazy" onerror="this.hidden=true"></div>
   <h3>${esc(c.name)}</h3>
-  <p>Lv.${characterLevels[c.id]||1} ／ SPポイント ${points}pt</p><button type="button" class="skill-respec-button" data-skill-respec="${c.id}" ${((characterLevels[c.id]||1)>=5?"":"disabled")}>スキル振り直し（Lv.5解放）</button>
+  <p>Lv.${characterLevels[c.id]||1} ／ SPポイント ${points}pt</p>
   <div class="training-character-stats"><span>HP <b>${stats.maxHp}</b></span><span>ATK <b>${stats.attack}</b></span><span>DEF <b>${stats.defense}</b></span><span>SP <b>${stats.maxSp}</b></span></div>
  </aside>
  <div class="training-skill-main">
@@ -859,10 +960,31 @@ function renderProgressionPanelUnsafe(){
  </div>
  </section>
  <section class="training-stats"><h3>${esc(c.name)}のステータス</h3><p>Lv.${characterLevels[c.id]||1}　／　取得スキル：${treeNodes(c.id).filter(n=>getTreeLevel(c.id,n.id)>0).length}系統</p><div class="training-stat-grid"><span>HP <b>${stats.maxHp}</b></span><span>ATK <b>${stats.attack}</b></span><span>DEF <b>${stats.defense}</b></span><span>最大SP <b>${stats.maxSp}</b></span><span>SP攻撃力 <b>${stats.spAttack}</b></span><span>SP防御力 <b>${stats.spDefense}</b></span></div><p>装備補正：${equippedItems(c).map(i=>`${esc(i.name)}（${esc(i.effect||"装備効果")}）`).join("、")||"なし"}</p><p>取得済み：${treeNodes(c.id).filter(n=>getTreeLevel(c.id,n.id)>0).map(n=>`${esc(n.name)} Lv.${getTreeLevel(c.id,n.id)}`).join("、")||"なし"}</p></section>
- <p class="material-line">所持素材：${esc(mat)}</p><div class="progression-grid"><section><h3>武器製作</h3>${recipes.map(r=>{const ok=adminInfiniteResources()||(Object.entries(r.needs).every(([id,n])=>(materials[id]||0)>=n)&&state.gold>=r.cost);return `<article><strong>${esc(r.name)}</strong><small>${r.attackBonus?`ATK +${r.attackBonus}`:`SP攻撃 +${r.spAttackBonus}`} ／ ${r.classes.map(id=>getCharacter(id)?.name).join("・")}</small><small>${Object.entries(r.needs).map(([id,n])=>`${materialNames[id]}×${n}（${materials[id]||0}）`).join("、")} ／ ${r.cost}G</small><button data-craft="${r.id}" ${ok?"":"disabled"}>製作</button></article>`;}).join("")}</section><section><h3>装備中の武器強化</h3><p>${esc(c.name)}が現在装備している武器のみ対象です。最大+5。</p>${[...new Set(Object.values(equipment[c.id]||{}).filter(Boolean))].filter(id=>itemById(id)?.category==="weapon").map(id=>{const lv=weaponLevels[id]||0,cost=enhancementCosts[lv+1]||0,material=enhancementMaterials[id]||"slime_jelly",need=lv+1;return `<article><strong>${esc(itemById(id).name)} +${lv}</strong><small>強化後：${itemById(id).attackBonus?"攻撃力":"SP攻撃力"}補正 +${Math.floor((itemById(id).attackBonus||itemById(id).spAttackBonus||0)*(1+(lv+1)*.1))}</small><small>必要：${lv<5?`${cost}G・${materialNames[material]}×${need}（所持 ${materials[material]||0}）`:"最大強化"}</small><button data-enhance="${id}" ${lv>=5||(!adminInfiniteResources()&&(state.gold<cost||(materials[material]||0)<need))?"disabled":""}>${lv>=5?"強化上限":"強化する"}</button></article>`;}).join("")||"<p>装備中の武器がありません。</p>"}</section></div>`;
- if(fieldTraining){box.querySelector(".progression-grid")?.remove();box.querySelector(".material-line")?.remove();box.querySelector(".skill-respec-button")?.remove();}
- box.querySelectorAll("[data-training-character]").forEach(btn=>btn.onclick=()=>{trainingCharacterId=btn.dataset.trainingCharacter;selectedTrainingSkill=null;renderProgressionPanel();});
- box.querySelectorAll("[data-select-skill]").forEach(btn=>btn.onclick=()=>{selectedTrainingSkill=btn.dataset.selectSkill;renderProgressionPanel();});
+`;
+ }
+ const selectTrainingControl=(control,key,change)=>{
+  change();
+  renderProgressionPanel();
+  const next=[...box.querySelectorAll(`[data-${control}]`)].find(button=>button.getAttribute(`data-${control}`)===key);
+  next?.focus({preventScroll:true});
+ };
+ box.querySelectorAll("[data-training-view]").forEach(btn=>btn.onclick=()=>selectTrainingControl("training-view",btn.dataset.trainingView,()=>{
+  trainingTownView=btn.dataset.trainingView;
+ }));
+ box.querySelectorAll("[data-training-route]").forEach(btn=>btn.onclick=()=>selectTrainingControl("training-route",btn.dataset.trainingRoute,()=>{
+  trainingTownRoute=btn.dataset.trainingRoute;
+  selectedTrainingSkill=(tree[trainingTownRoute]|| (trainingTownRoute==="solo" ? (skillTreeExpansionDefinitions[c.id]||[]).find(n=>n.kind==="solo") : passive))?.id;
+  const scroll=box.querySelector(".training-ref-scroll");
+  if(scroll)scroll.scrollLeft=0;
+ }));
+ box.querySelectorAll("[data-training-character]").forEach(btn=>btn.onclick=()=>selectTrainingControl("training-character",btn.dataset.trainingCharacter,()=>{
+  trainingCharacterId=btn.dataset.trainingCharacter;
+  selectedTrainingSkill=null;
+  if(!fieldTraining)trainingTownRoute="base";
+ }));
+ box.querySelectorAll("[data-select-skill]").forEach(btn=>btn.onclick=()=>selectTrainingControl("select-skill",btn.dataset.selectSkill,()=>{
+  selectedTrainingSkill=btn.dataset.selectSkill;
+ }));
  box.querySelectorAll("[data-upgrade-skill]").forEach(btn=>btn.onclick=()=>{const node=treeNodes(c.id).find(n=>n.id===btn.dataset.upgradeSkill);if(!node)return;openSkillUpgradeDialog(c.id,node.id,btn);});
  box.querySelectorAll("[data-skill-respec]").forEach(btn=>btn.onclick=()=>{const id=btn.dataset.skillRespec,ch=getCharacter(id),lv=characterLevels[id]||1;if(lv<5)return;const used=treeNodes(id).reduce((sum,node)=>{const ex=(skillTreeExpansionDefinitions[id]||[]).find(n=>n.id===node.id),per=ex?2:(node===skillTreeDefinitions[id].derived&&!newTreeCharacterIds.includes(id)?2:1);return sum+getTreeLevel(id,node.id)*per;},0);if(!window.confirm(ch.name+"のスキルをすべて振り直します。使用済みSP "+used+"ptを返還し、キャラクターレベルがLv."+lv+"からLv."+(lv-1)+"になります。よろしいですか？"))return;respecCharacterSkillTree(id);});
  box.querySelectorAll("[data-craft]").forEach(btn=>btn.onclick=()=>craftRecipe(btn.dataset.craft));
@@ -878,7 +1000,7 @@ function renderProgressionPanel(){
 
 function adminInfiniteResources(){return !!window.kotamaAdminBattleSettings?.infiniteResources;}
 function craftRecipe(id){const r=recipes.find(x=>x.id===id);if(!r||(!adminInfiniteResources()&&state.gold<r.cost)||(!adminInfiniteResources()&&!Object.entries(r.needs).every(([m,n])=>(materials[m]||0)>=n)))return;if(!carriedRoom()&&(adminInfiniteResources()||!Object.values(r.needs).some(n=>n>0))){setSystemMessage("所持品がいっぱいです。");return;}if(!adminInfiniteResources()){state.gold-=r.cost;for(const [m,n] of Object.entries(r.needs))materials[m]-=n;}inventory[r.id]=(inventory[r.id]||0)+1;unlockAchievement("weapon_smith");renderAll();setSystemMessage(`${r.name}を製作しました。`);}
-function enhanceWeapon(id){const item=itemById(id),lv=weaponLevels[id]||0,cost=enhancementCosts[lv+1];const equippedNow=Object.values(equipment[shopBuyerId]||{}).includes(id);if(!item||item.category!=="weapon"||!equippedNow||lv>=5||(!adminInfiniteResources()&&state.gold<cost))return;const material=enhancementMaterials[id]||"slime_jelly";if(!adminInfiniteResources()&&(materials[material]||0)<lv+1){setSystemMessage(`${materialNames[material]}が不足しています。`);return;}if(!adminInfiniteResources()){state.gold-=cost;materials[material]-=lv+1;}weaponLevels[id]=lv+1;playSe("assets/se/bukikyouka/決定ボタンを押す10");if(lv+1>=5)unlockAchievement("enhancement_master");renderAll();setSystemMessage(`${item.name}を+${lv+1}に強化しました（${materialNames[material]}×${lv+1}消費）。`);}
+function enhanceWeapon(id){const item=itemById(id),lv=weaponLevels[id]||0,cost=enhancementCosts[lv+1];const equippedNow=Object.values(equipment[trainingCharacterId]||{}).includes(id);if(!item||item.category!=="weapon"||!equippedNow||lv>=5||(!adminInfiniteResources()&&state.gold<cost))return;const material=enhancementMaterials[id]||"slime_jelly";if(!adminInfiniteResources()&&(materials[material]||0)<lv+1){setSystemMessage(`${materialNames[material]}が不足しています。`);return;}if(!adminInfiniteResources()){state.gold-=cost;materials[material]-=lv+1;}weaponLevels[id]=lv+1;playSe("assets/se/bukikyouka/決定ボタンを押す10");if(lv+1>=5)unlockAchievement("enhancement_master");renderAll();setSystemMessage(`${item.name}を+${lv+1}に強化しました（${materialNames[material]}×${lv+1}消費）。`);}
 // 経験値・必要経験値が決まった際、この関数をレベルアップ処理から呼び出す。
 // 現在レベルより大きい値だけを受け付けるため、同じレベル通知の重複付与を防止する。
 function registerCharacterLevel(characterId,nextLevel){
@@ -944,30 +1066,68 @@ function previewEquipmentStats(c,item,slot){
 }
 function formatDelta(n){return n>0?`+${n}`:String(n);}
 function renderShopStatPreview(before,after){const rows=[["HP","maxHp",220],["攻撃","attack",220],["SP攻撃","spAttack",220],["防御","defense",120],["SP防御","spDefense",120]];return `<div class="shop-stat-preview"><strong>装備した場合の能力値</strong>${rows.map(([label,key,scale])=>{const a=before[key],b=after[key],diff=b-a,delta=Math.abs(diff),base=Math.min(100,(diff<0?b:a)/scale*100),segment=Math.min(100,delta/scale*100),left=diff<0?Math.min(base,100-segment):base;const deltaText=diff>0?`+${diff}`:diff<0?`−${delta}`:"±0";const deltaClass=diff>0?"shop-preview-added":diff<0?"shop-preview-decreased":"shop-preview-neutral";const segmentClass=diff<0?"decrease":"increase";return `<div class="shop-preview-row"><span>${label} ${a} <b class="${deltaClass}">${deltaText}</b> → <b>${b}</b></span><div class="shop-preview-track"><i style="width:${base}%"></i>${diff?`<em class="${segmentClass}" style="left:${left}%;width:${segment}%"></em>`:""}</div></div>`;}).join("")}</div>`;}
-function buyItem(id,mode="store"){
+function buyItem(id,mode="store",quantity=1){
   const i=itemById(id);if(!i)return;
+  if(!Number.isSafeInteger(quantity)||quantity<1||(mode==="equip"&&quantity!==1))return;
   if((i.unlock||1)>(state.maxUnlockedStage||1)){setSystemMessage("この商品はまだ解放されていません。");sound("error");return;}if((i.unlockLevel||1)>(characterLevels[shopBuyerId]||1)){setSystemMessage(`${getCharacter(shopBuyerId)?.name||"この仲間"}はLv.${i.unlockLevel}以上で装備できるようになります。`);sound("error");return;}
-  if(!adminInfiniteResources()&&state.gold<i.price){setSystemMessage("ゴールドが足りません。");sound("error");return;}
+  const cost=i.price*quantity,free=adminInfiniteResources();
+  if(!free&&state.gold<cost){setSystemMessage("ゴールドが足りません。");sound("error");return;}
   const buyer=getCharacter(shopBuyerId),compatible=(i.classes||[]).includes(shopBuyerId);
   let slot=mode==="equip"?getShopItemSlot(i,shopBuyerId):null;
   if(mode==="equip"&&(!slot||!compatible)){setSystemMessage("この仲間には装備できません。");sound("error");return;}
-  if((mode!=="equip"||equipment[shopBuyerId]?.[slot])&&!carriedRoom()){setSystemMessage("所持品がいっぱいです。");return;}if(!adminInfiniteResources())state.gold-=i.price;inventory[id]=(inventory[id]||0)+1;
+  const slotsNeeded=mode==="equip"?Number(Boolean(equipment[shopBuyerId]?.[slot])):quantity;
+  if(carriedRoom()<slotsNeeded){setSystemMessage("所持品がいっぱいです。");return;}
+  if(!free)state.gold-=cost;
+  inventory[id]=(inventory[id]||0)+quantity;
+  const purchaseName=quantity===1?i.name:`${i.name} ×${quantity}`;
   if(mode==="equip"&&slot){
     const old=equipment[shopBuyerId][slot];
     if(old){inventory[old]=(inventory[old]||0)+1;}
     inventory[id]--;if(inventory[id]<=0)delete inventory[id];
     equipment[shopBuyerId][slot]=id;
     setSystemMessage(`${i.name}を購入して${buyer.name}に装備しました。${old?`以前の装備「${itemById(old)?.name||old}」は所持品に戻りました。`:""}`);
-  }else setSystemMessage(`${i.name}を購入し、所持品に保管しました。`);
-  renderAll();showPurchasePopup(`${i.name}を購入しました。`);playSe("assets/se/shop/決定ボタンを押す14");
+  }else setSystemMessage(`${purchaseName}を購入し、所持品に保管しました。`);
+  renderAll();showPurchasePopup(`${purchaseName}を購入しました。`);playSe("assets/se/shop/決定ボタンを押す14");
 }
 function showPurchasePopup(message){const p=$("purchase-popup"),m=$("purchase-popup-message");if(!p||!m)return;clearTimeout(purchasePopupTimer);m.textContent=message;p.hidden=false;purchasePopupTimer=setTimeout(()=>p.hidden=true,2200);}
 function setSystemMessage(m){if($("system-message"))$("system-message").textContent=m;}
+let selectedSoundtrack="home";
+function unlockedSoundtrackRows(){
+  return Array.from(document.querySelectorAll("#settings .track-preview")).filter(input=>bgmUnlocks[input.dataset.track]);
+}
+function syncSoundtrackPlayer(){
+  const play=$("settings-track-play");
+  if(!play)return;
+  const rows=unlockedSoundtrackRows();
+  const selected=rows.find(input=>input.dataset.track===selectedSoundtrack)||rows[0];
+  selectedSoundtrack=selected?.dataset.track;
+  const playing=Boolean(previewPlayback);
+  const enabled=isBgmEnabled()&&Boolean(selected);
+  $("settings-track-title").textContent=selected?.dataset.originalTitle||"未解放";
+  $("settings-track-status").textContent=!enabled?"BGM オフ":playing?"試聴中":selected.dataset.originalSubtitle;
+  play.disabled=!enabled;
+  play.dataset.playing=String(playing);
+  play.setAttribute("aria-label",playing?"試聴を停止":"試聴を開始");
+  $("settings-track-prev").disabled=!enabled||rows.length<2;
+  $("settings-track-next").disabled=!enabled||rows.length<2;
+  syncSoundtrackProgress();
+}
+function syncSoundtrackProgress(){
+  const progress=$("settings-track-progress"),audio=previewPlayback?.audio;
+  if(!progress)return;
+  const duration=audio?.duration;
+  progress.hidden=!Number.isFinite(duration)||duration<=0;
+  if(!progress.hidden){
+    progress.max=duration;
+    progress.value=audio.currentTime;
+  }
+}
 function stopPreview(resumeBgm=true){
   const wasActive=Boolean(previewPlayback);
   stopMusic(previewPlayback);
   previewPlayback=null;
   document.querySelectorAll(".track-preview:checked").forEach(input=>input.checked=false);
+  syncSoundtrackPlayer();
   if(resumeBgm&&wasActive&&state.screen==="settings")startBgm();
 }
 function previewTrack(key){
@@ -977,6 +1137,7 @@ function previewTrack(key){
   stopBgm();
   const toggle=document.querySelector(`.track-preview[data-track="${key}"]`);
   if(toggle)toggle.checked=true;
+  selectedSoundtrack=key;
   const mp3Tracks={
     arc:"assets/music/Final Battle Arc.mp3",
     overture:"assets/music/Final Battle Overture.mp3",
@@ -1001,6 +1162,7 @@ function previewTrack(key){
     if(mp3Tracks[key]){
       const playback=musicFile(encodeURI(mp3Tracks[key]),levels[key]??BGM_LEVELS.battle);
       previewPlayback=playback;
+      for(const event of ["timeupdate","durationchange"])playback.audio.addEventListener(event,syncSoundtrackProgress);
       playback.audio.play().catch(error=>{
         if(previewPlayback!==playback)return;
         console.warn("BGM試聴に失敗:",mp3Tracks[key],error);
@@ -1013,6 +1175,7 @@ function previewTrack(key){
     stopPreview(false);
     startBgm();
   }
+  syncSoundtrackPlayer();
 }
 function setupNavigation(){
   const tutorialCommandBox=$("battle-commands");
@@ -1101,7 +1264,49 @@ function applyVolumeControls(){
   }
   for(const playback of [bgmPlayback,previewPlayback,storyPlayback,fadingStoryPlayback])updateMusicVolume(playback);
 }
+function setupSettingsPanels(){
+  const tabs=document.querySelectorAll("[data-settings-section]");
+  const panels=document.querySelectorAll("[data-settings-panel]");
+  tabs.forEach(tab=>tab.addEventListener("click",()=>{
+    for(const item of tabs)item.setAttribute("aria-pressed",String(item===tab));
+    for(const panel of panels)panel.hidden=panel.id!==tab.getAttribute("aria-controls");
+    if(tab.dataset.settingsSection!=="sound")stopPreview();
+  }));
+  document.querySelectorAll("[data-settings-command]").forEach(button=>{
+    const target=$(button.dataset.settingsCommand);
+    if(!target){button.disabled=true;return;}
+    button.dataset.silentSound="true";
+    button.addEventListener("click",()=>target.click());
+    if(target.id==="skip-button"||target.id==="adventure-fullscreen"){
+      const sync=()=>{
+        const fullScreen=target.id==="adventure-fullscreen";
+        button.disabled=fullScreen&&target.hidden;
+        button.textContent=fullScreen
+          ? (target.hidden?"全画面表示は利用できません":target.getAttribute("aria-label"))
+          : target.textContent;
+        button.setAttribute("aria-pressed",target.getAttribute("aria-pressed")==="true"?"true":"false");
+      };
+      new MutationObserver(sync).observe(target,{
+        attributes:true,attributeFilter:["hidden","aria-label","aria-pressed"],childList:true
+      });
+      sync();
+    }
+  });
+  $("settings-track-play")?.addEventListener("click",()=>{
+    if(previewPlayback)stopPreview();
+    else if(selectedSoundtrack)previewTrack(selectedSoundtrack);
+  });
+  for(const [id,direction] of [["settings-track-prev",-1],["settings-track-next",1]]){
+    $(id)?.addEventListener("click",()=>{
+      const rows=unlockedSoundtrackRows();
+      if(rows.length<2)return;
+      const index=rows.findIndex(input=>input.dataset.track===selectedSoundtrack);
+      previewTrack(rows[(index+direction+rows.length)%rows.length].dataset.track);
+    });
+  }
+}
 function setupAudioSettings(){
+  setupSettingsPanels();
   $("se-toggle")?.addEventListener("change",()=>{persistAudioSettings();sound("select");});
   $("bgm-toggle")?.addEventListener("change",()=>{
     applyVolumeControls();

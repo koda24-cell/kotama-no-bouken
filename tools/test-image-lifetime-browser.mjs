@@ -70,11 +70,11 @@ try{
       const members=[...stage.querySelectorAll('[data-home-slot]')].map(e=>({id:e.dataset.partyId,slot:Number(e.dataset.homeSlot)}));
       const expected=party.map((c,i)=>({id:c.id,slot:slots[i]})).sort((a,b)=>a.slot-b.slot);
       return {members,expected,navInHeader:nav.parentElement.classList.contains('topbar'),
-        horizontal:getComputedStyle(nav).flexDirection==='row',
+        rail:getComputedStyle(nav).display==='grid',
         featured:[...stage.querySelectorAll('.home-featured-member img')].map(img=>getComputedStyle(img).filter)};
     }finally{window.kotamaBattleImportRows(old);renderHome();}
   });
-  assert.ok(homePoster.navInHeader&&homePoster.horizontal);
+  assert.ok(homePoster.navInHeader&&homePoster.rail);
   assert.deepEqual(homePoster.members,homePoster.expected);
   assert.ok(homePoster.featured.length&&homePoster.featured.every(filter=>!filter.includes('brightness(0)')));
   await tab.screenshot({path:'home-poster-'+viewport.width+'.png'});
