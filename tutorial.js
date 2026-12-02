@@ -28,7 +28,7 @@ function tutorialOverlay(title,message,button="次へ"){
 }
 // 「次へ」を押しても次の説明に進まず消えるだけの段階では、ボタンを出さず、
 // 光っている対象を直接操作させる。
-const TUTORIAL_NO_NEXT=["battle-command","battle-sp-command","battle-guard-command","battle-union-command","battle-retreat"];
+const TUTORIAL_NO_NEXT=["battle-command","battle-sp-command","battle-guard-command","battle-union-command"];
 function tutorialSyncNextButton(){const b=$("tutorial-next");if(!b)return;const hide=TUTORIAL_NO_NEXT.includes(tutorialState.phase);b.hidden=hide;if(b.parentElement)b.parentElement.hidden=hide;}
 function syncTutorialActive(){
   const active=!!(tutorialState.started&&!tutorialState.completed);

@@ -1023,6 +1023,7 @@ function setupNavigation(){
   }
   $("tutorial-next")?.addEventListener("click",()=>{
     const phase=tutorialState.phase;
+    if(battleState.tutorialMode&&phase==="battle-retreat"){tutorialFinish(true);return;}
     const lessons={
       "battle-enemy":["battle-event","event-ui","戦闘の予告","イベント欄には敵の行動や大技の予告が表示されます。",".event-window"],
       "battle-event":["battle-party","party-ui","仲間の状態","HPが0になると戦闘不能になり、SPを消費するとスキルを使えます。","#battle-party"],
@@ -1912,7 +1913,7 @@ async function executeTurn(){
   battleState.guarding={};
   renderBattle();
   if(battleState.tutorialMode&&tutorialState.battlePhase==="retreat"){
-    tutorialState.phase="battle-retreat";battleState.busy=true;$("battle-commands").hidden=true;tutorialOverlay("戦い方の基本は完了！","「撤退」を選んで入口に戻りましょう。");tutorialHighlight("#retreat-button");return;
+    tutorialState.phase="battle-retreat";battleState.busy=true;$("battle-commands").hidden=true;tutorialOverlay("模擬戦を修了しました","報酬を受け取り、迷宮の入口に戻りましょう。","迷宮に戻る");return;
   }
   if(battleState.tutorialMode&&battleState.turnOrder.length===0){battleState.busy=true;return;}
   renderActionMenu();
@@ -2193,7 +2194,7 @@ async function enemyTurn(){
       return;
     }
     if(phase==="union-resolved"){
-      pushEvent("模擬戦を修了しました。「撤退」で入口に戻れます。");tutorialState.battlePhase="retreat";
+      pushEvent("模擬戦を修了しました。");tutorialState.battlePhase="retreat";
       return;
     }
     return;
