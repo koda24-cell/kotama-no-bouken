@@ -20,3 +20,10 @@ npx playwright install chromium
 node tools/qa/button-smoke.mjs
 ```
 結果: qa-output/changes.json, qa-output/buttons.json。CIでは7日間artifact保存。公開不可の素材・認証情報・画面画像を出力に含めない。導入時点では実CI成功を確認するまで未検証。
+
+## 高効果の追加QA（2026-12-02）
+- 既存の配信用 build_runtime_bundle.scan を変更せず再利用。base/head の静的参照欠損の組を比較し、新規・解消・既存件数を references.json に記録。配信・コピー・公開はしない。ヒューリスティックのため新規欠損候補はレビュー扱い（自動的に不合格にしない）。動的生成パスや画像の意味上の誤割当は未保証。
+- 既存のPC/横スマホの実操作テストで7画面ずつ撮影。baseは一時worktreeから同じテストを行い、RGB差分20超の画素率と外接矩形を visual-delta.json に保存。撮影欠損は未検査、差分は意図的な変更も含む。スクリーンショットはrunner内のみ、アップロードしない。美的品質と不具合の最終判断はAI/人間。
+- triage.json: 構造化結果とstepの状態から原因候補（メモリ、通信、欠損、構文、破損、タイムアウト、操作、unknown）を分類。失敗したstepの生ログは必要時だけ参照。ログ全体をアップロードしない。依存インストール等の未分類失敗はjob/step状態を確認。原因の断定や自動修復はしない。
+- 同じ軽量QAの1ジョブを再利用。base checkoutは対象変更時のみ、画像比較は既存browser対象時のみ。15分上限と既存権限を維持。比較用の追加処理時間は実測が必要。
+- 既存QAの初回成功: https://github.com/koda24-cell/kotama-no-bouken/actions/runs/46831896057 (PC/スマホ各22操作)。本拡張は初回CI成功まで未検証。

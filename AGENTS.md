@@ -24,6 +24,7 @@ GPT / Claude / Gemini / Codex、チャット・Work・Actions共通。
 | 非公開試遊・配信・公開範囲 | [配信・公開範囲](docs/agent-guides/preview.md) |
 | field.js・3Dビュー・index.html・マップ・素材・配信選別 | [表示回帰防止](docs/agent-guides/regression.md) |
 | Gemini共同開発 | [Gemini連携](docs/agent-guides/gemini.md) |
+| 構文・破損・操作・回帰QA | [共通軽量QA](docs/LIGHTWEIGHT_QA.md)（既存検査と結果JSONを優先） |
 | GitHub書込・PR障害 | [復旧記録](docs/agent-guides/github-recovery.md) |
 
 ## 維持方法
