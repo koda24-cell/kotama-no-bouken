@@ -1,0 +1,15 @@
+{
+  "tool": "geom",
+  "blender": "5.3.0",
+  "status": "GENERATED",
+  "primitive_lancet_add": {
+    "vertices": 980,
+    "faces": 980
+  },
+  "primitive_foil_add": {
+    "vertices": 1920,
+    "faces": 1920
+  },
+  "meshes": 2,
+  "vertices": 2900
+}

@@ -1,0 +1,93 @@
+{
+  "credit": "Powered by Poly Haven",
+  "approval": "NOT_APPROVED",
+  "assets": {
+    "stone_block_wall": {
+      "state": "GENERATED",
+      "source": {
+        "diff": {
+          "path": "render-output/shape-lab-pbr/stone_block_wall/diff.jpg",
+          "sha256": "00a7acbcc46db2917a4d42640cab860031714ff5ab51a7397b4f70aa6d63ea72",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_block_wall/stone_block_wall_diff_1k.jpg",
+          "bytes": 610046,
+          "license": "CC0"
+        },
+        "nor_gl": {
+          "path": "render-output/shape-lab-pbr/stone_block_wall/nor_gl.jpg",
+          "sha256": "a676e1f7e99207c60f1c75539f1bc19402867cf9393956a6cd02aefd45855507",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_block_wall/stone_block_wall_nor_gl_1k.jpg",
+          "bytes": 1233958,
+          "license": "CC0"
+        },
+        "rough": {
+          "path": "render-output/shape-lab-pbr/stone_block_wall/rough.jpg",
+          "sha256": "5cdbd70cc4d1285dc75af0acca350fbde2dea9921418fc594ae5525482b32c7f",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_block_wall/stone_block_wall_rough_1k.jpg",
+          "bytes": 440405,
+          "license": "CC0"
+        }
+      },
+      "preview_sha256": "09d7f2cc3880982961c3fcc9f48aa870bf12acf48b780dff3ff51126979d86b2",
+      "glb_sha256": "9b414c40b425c4c7b1b1e07178ffa0f623bbdfeead67410a816a440d49a12fa4",
+      "maps_embedded": true
+    },
+    "stone_tile_wall": {
+      "state": "GENERATED",
+      "source": {
+        "diff": {
+          "path": "render-output/shape-lab-pbr/stone_tile_wall/diff.jpg",
+          "sha256": "3e93afc3a1fe84acba1184d816474166c26e04a3e0cc7d7b6e1097be48b1b90c",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_tile_wall/stone_tile_wall_diff_1k.jpg",
+          "bytes": 640274,
+          "license": "CC0"
+        },
+        "nor_gl": {
+          "path": "render-output/shape-lab-pbr/stone_tile_wall/nor_gl.jpg",
+          "sha256": "a8c93f867e4b8428d7543c4c1146667619311983c60dd9fe524e53c1a365bc49",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_tile_wall/stone_tile_wall_nor_gl_1k.jpg",
+          "bytes": 681190,
+          "license": "CC0"
+        },
+        "rough": {
+          "path": "render-output/shape-lab-pbr/stone_tile_wall/rough.jpg",
+          "sha256": "416cb51752adbe662034197b6853a4d72c8d5d78e769f038dd32dc763bc87b0e",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_tile_wall/stone_tile_wall_rough_1k.jpg",
+          "bytes": 135280,
+          "license": "CC0"
+        }
+      },
+      "preview_sha256": "635fcb42cf26fb704caccab6d90189daad876d05a00abcc7a92e28ee8b3e6134",
+      "glb_sha256": "807a20d66bf1bb0dcba90adace7302efacfc05d4281b5002044a496b7bd6a41c",
+      "maps_embedded": true
+    },
+    "old_stone_wall": {
+      "state": "GENERATED",
+      "source": {
+        "diff": {
+          "path": "render-output/shape-lab-pbr/old_stone_wall/diff.jpg",
+          "sha256": "76210155ce0a17f006664f602305583e145a8a00be77bea8a0e3341df5148710",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_stone_wall/old_stone_wall_diff_1k.jpg",
+          "bytes": 880453,
+          "license": "CC0"
+        },
+        "nor_gl": {
+          "path": "render-output/shape-lab-pbr/old_stone_wall/nor_gl.jpg",
+          "sha256": "f847656c8f8e62dd78189ca6ff3ee2f42f9127cfa7834ebd3d313df1699e9c28",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_stone_wall/old_stone_wall_nor_gl_1k.jpg",
+          "bytes": 1186893,
+          "license": "CC0"
+        },
+        "rough": {
+          "path": "render-output/shape-lab-pbr/old_stone_wall/rough.jpg",
+          "sha256": "d6811fb6431f30d3c9295a8b3f3e22b66f61bafcf11f53d98709ad0a8ddcf4d5",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_stone_wall/old_stone_wall_rough_1k.jpg",
+          "bytes": 233946,
+          "license": "CC0"
+        }
+      },
+      "preview_sha256": "c7524eabf56a858f411dc6d241d0908d9d4c3662600ceacb4e1636c6b0605575",
+      "glb_sha256": "17501e498036d93761fdaaba2d321d196402b6cf4a145c64d242f183703678a2",
+      "maps_embedded": true
+    }
+  }
+}

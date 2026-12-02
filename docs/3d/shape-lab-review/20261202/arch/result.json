@@ -1,0 +1,22 @@
+{
+  "tool": "arch",
+  "blender": "5.3.0",
+  "status": "GENERATED",
+  "GOTHIC": {
+    "vertices": 644,
+    "faces": 444,
+    "pillar": "COMPOUND"
+  },
+  "LANCET": {
+    "vertices": 388,
+    "faces": 300,
+    "pillar": "FLUTED"
+  },
+  "TREFOIL": {
+    "vertices": 2372,
+    "faces": 2284,
+    "pillar": "SOLOMONIC"
+  },
+  "meshes": 3,
+  "vertices": 3404
+}
