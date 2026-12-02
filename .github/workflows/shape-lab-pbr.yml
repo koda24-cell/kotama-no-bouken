@@ -1,0 +1,20 @@
+name: Shape lab CC0 PBR material generation
+on:
+  push:
+    branches: ['feature/gpt-blender-shape-lab-20261202']
+    paths: ['tools/shape-lab/pbr.py','.github/workflows/shape-lab-pbr.yml']
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: shape-lab-pbr
+  cancel-in-progress: false
+jobs:
+  render:
+    uses: koda24-cell/kotama-no-bouken/.github/workflows/shared-blender53-render.yml@ffe8b950197f81c478b9d2faeb7a582f5d936e7c
+    with:
+      script: tools/shape-lab/pbr.py
+      output_dir: render-output/shape-lab-pbr
+      checkout_paths: |
+        tools/shape-lab/
+        tools/security/

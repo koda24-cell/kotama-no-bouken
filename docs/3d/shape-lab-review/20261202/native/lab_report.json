@@ -1,0 +1,96 @@
+{
+  "custom_profile": {
+    "vertices": 612,
+    "section_vertices": 12,
+    "path_points": 51
+  },
+  "geometry_nodes_curve_to_mesh": {
+    "vertices": 612
+  },
+  "boolean_carving": {
+    "volumes": [
+      [
+        0.7605665335982701,
+        0.7504606588411569
+      ],
+      [
+        0.7504606588411569,
+        0.7415337596938361
+      ],
+      [
+        0.7415337596938361,
+        0.7326104528189893
+      ],
+      [
+        0.7326104528189893,
+        0.7248570593376492
+      ],
+      [
+        2.469205650403848,
+        2.4636130240429805
+      ],
+      [
+        2.4636130240429805,
+        2.454890699896576
+      ],
+      [
+        2.454890699896576,
+        2.4471015379234617
+      ]
+    ]
+  },
+  "boolean_edge_chips": {
+    "volumes": [
+      [
+        2.469205650403848,
+        2.4636130240429805
+      ],
+      [
+        2.4636130240429805,
+        2.454890699896576
+      ],
+      [
+        2.454890699896576,
+        2.4471015379234617
+      ]
+    ]
+  },
+  "subdivision_displacement": {
+    "vertices": 6146,
+    "max_vertex_movement": 0.024418860202501363
+  },
+  "multiresolution": {
+    "base_vertices": 8,
+    "evaluated_vertices": 98,
+    "levels": 2
+  },
+  "geometry_nodes_instances": {
+    "vertices": 546,
+    "count": 13
+  },
+  "high_to_low_normal_bake": {
+    "high_triangles": 18432,
+    "low_triangles": 2,
+    "resolution": 256,
+    "red_channel_range": 0.7411765307188034
+  },
+  "glb": {
+    "meshes": 12,
+    "primitives": 12,
+    "bytes": 1660612,
+    "baked_normal_embedded": true,
+    "procedural_stone_bake_pending": true,
+    "reimport_ok": true
+  },
+  "blender": "5.3.0",
+  "approval": "NOT_APPROVED",
+  "scope": "public-safe standalone samples, not game asset",
+  "files": {
+    "side.png": "f1c52710f1bd6b08af6849656da87744e922890cff0277378dabed7ee6d91bba",
+    "relief_normal.png": "3128827b782ed789042d242261e461ecc86ca3443c2f0c0b09a6c49d46c14700",
+    "front.png": "bac39716bf1a9bacb0e8a432942954bca5ba821dd2242ef96285eee10dc905fd",
+    "shape_lab.glb": "0faeee197746e984d7eed674384b0ecbbe4ade3c8dc25d0f8b45e478211123a1",
+    "angle.png": "72eb4118159f48f8454d3965dfc1f363a0ad01ff12aa398de8d75c6137843a2d",
+    "shape_lab.blend": "6f64a295c24ed2d30b9338d183c9c1327c9093fee62010ace6637a7f40828714"
+  }
+}

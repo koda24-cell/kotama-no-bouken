@@ -1,0 +1,82 @@
+{
+  "status": "NOT_APPROVED",
+  "blender": "5.3.0",
+  "files": {
+    "old_stone_wall/diff.jpg": {
+      "bytes": 880453,
+      "sha256": "76210155ce0a17f006664f602305583e145a8a00be77bea8a0e3341df5148710"
+    },
+    "old_stone_wall/nor_gl.jpg": {
+      "bytes": 1186893,
+      "sha256": "f847656c8f8e62dd78189ca6ff3ee2f42f9127cfa7834ebd3d313df1699e9c28"
+    },
+    "old_stone_wall/preview.png": {
+      "bytes": 469195,
+      "sha256": "c7524eabf56a858f411dc6d241d0908d9d4c3662600ceacb4e1636c6b0605575"
+    },
+    "old_stone_wall/rough.jpg": {
+      "bytes": 233946,
+      "sha256": "d6811fb6431f30d3c9295a8b3f3e22b66f61bafcf11f53d98709ad0a8ddcf4d5"
+    },
+    "old_stone_wall/sample.blend": {
+      "bytes": 2388484,
+      "sha256": "926adfe2576b69d02c93b8b31b0ec353575765852a395e7b2794835b627e9923"
+    },
+    "old_stone_wall/sample.glb": {
+      "bytes": 2661560,
+      "sha256": "17501e498036d93761fdaaba2d321d196402b6cf4a145c64d242f183703678a2"
+    },
+    "pbr_report.json": {
+      "bytes": 4283,
+      "sha256": "1b030ccd2b2a4addc53b5bfd36ff005edf89aa071e35446f62837f456bb17aaa"
+    },
+    "stone_block_wall/diff.jpg": {
+      "bytes": 610046,
+      "sha256": "00a7acbcc46db2917a4d42640cab860031714ff5ab51a7397b4f70aa6d63ea72"
+    },
+    "stone_block_wall/nor_gl.jpg": {
+      "bytes": 1233958,
+      "sha256": "a676e1f7e99207c60f1c75539f1bc19402867cf9393956a6cd02aefd45855507"
+    },
+    "stone_block_wall/preview.png": {
+      "bytes": 417620,
+      "sha256": "09d7f2cc3880982961c3fcc9f48aa870bf12acf48b780dff3ff51126979d86b2"
+    },
+    "stone_block_wall/rough.jpg": {
+      "bytes": 440405,
+      "sha256": "5cdbd70cc4d1285dc75af0acca350fbde2dea9921418fc594ae5525482b32c7f"
+    },
+    "stone_block_wall/sample.blend": {
+      "bytes": 2378845,
+      "sha256": "fccbaba09cd41704106d599f8f0245508a91cc61e41ad4588af96f3f84a4faee"
+    },
+    "stone_block_wall/sample.glb": {
+      "bytes": 2728868,
+      "sha256": "9b414c40b425c4c7b1b1e07178ffa0f623bbdfeead67410a816a440d49a12fa4"
+    },
+    "stone_tile_wall/diff.jpg": {
+      "bytes": 640274,
+      "sha256": "3e93afc3a1fe84acba1184d816474166c26e04a3e0cc7d7b6e1097be48b1b90c"
+    },
+    "stone_tile_wall/nor_gl.jpg": {
+      "bytes": 681190,
+      "sha256": "a8c93f867e4b8428d7543c4c1146667619311983c60dd9fe524e53c1a365bc49"
+    },
+    "stone_tile_wall/preview.png": {
+      "bytes": 400915,
+      "sha256": "635fcb42cf26fb704caccab6d90189daad876d05a00abcc7a92e28ee8b3e6134"
+    },
+    "stone_tile_wall/rough.jpg": {
+      "bytes": 135280,
+      "sha256": "416cb51752adbe662034197b6853a4d72c8d5d78e769f038dd32dc763bc87b0e"
+    },
+    "stone_tile_wall/sample.blend": {
+      "bytes": 1543158,
+      "sha256": "b1eca7fdebd7e5bd794ccd2d2a25cb51e25e6d040f83b1c4fb94769806e045ba"
+    },
+    "stone_tile_wall/sample.glb": {
+      "bytes": 1686912,
+      "sha256": "807a20d66bf1bb0dcba90adace7302efacfc05d4281b5002044a496b7bd6a41c"
+    }
+  }
+}

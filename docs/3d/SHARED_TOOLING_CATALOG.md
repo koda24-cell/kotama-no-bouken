@@ -620,3 +620,7 @@
 - [導入・検証手順](../ANTIGRAVITY_SETUP.md)。公式個人ログインで月額契約の枠を利用。Plus/無料は週次枠。契約価格・本人の残量は未確認。
 - 公式 CLI の直接スクリプト/CI は対応するが、第三者エージェントへのラップや認証情報の転用は行わない。CI の API key/ADC は別の認証・課金経路。既存 Gemini API を保持し、追加課金禁止。
 - 導入・CLI 実行・本人認証は未検証。最初は秘密なしの version 検査、ローカルは本人による公式認証。公式利用条件はリンク先を参照。外部配布物の再配布は未確認のためしない。
+
+
+## 造形能力拡張ラボ（2026-12-02、GPT）
+- [技術・固定版・ライセンス・実行証拠台帳](SHAPE_LAB_20261202.md) / [PR #897](https://github.com/koda24-cell/kotama-no-bouken/pull/897)。Blender 5.3の標準Geometry Nodes、カスタム断面、Boolean、Subdivision、Multires、Displace、normal bake、GLB再読込を実証。CC0石材3種のPBR実生成、Arch Generator/BlenderGeomの実生成を確認。残りアドオンは再試験中。ゲーム本体や既存原本は変更せず、Work新機能接続・実ゲーム品質は未検証。
