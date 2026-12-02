@@ -16,7 +16,7 @@
 - `docs/3d/BLENDER_DOCKER_HANDOFF.md`
 - `docs/3d/ASSET_PROMOTION_POLICY.md`
 - `docs/3d/TOOLING_AUTO_SHARE_POLICY.md`
-- `docs/3d/SHARED_TOOLING_CATALOG.md`
+- `docs/3d/SHARED_TOOLING_CATALOG.md`（軽量入口。検索で対象記録のみ取得）
 - `docs/3d/GLOBAL_3D_OPTIMIZATION_ACTIONS_HANDOFF.md`（実動作成功済み共通GLB監査・葉バッチ化・剛体LOD・ImpostorのAction入口。ゲームへのLOD/カリング統合は未実施）
 - `docs/3d/GLOBAL_3D_LOD_PERFORMANCE_POLICY.md`（全階層の3Dアセット制作・軽量化の優先方針）
 - 個別素材の最新引き継ぎ文書と、未マージPRの最新差分
@@ -32,9 +32,9 @@
 | Blender MCPでこのチャットから直接編集 | 利用可能なMCP接続があるときだけ | 環境依存 | 公式ラボで別環境の接続実績があっても現在チャットのMCP登録は保証しない |
 | 原本GLB/PNGの正式保存とゲーム実装 | 承認後に別PR | 承認後に別PR | 未承認を勝手にassets/へ昇格しない |
 
-## 最も新しい玉座用作業入口
+## 玉座V2の過去の試験入口（2026-11-16・対象案件のみ）
 
-- **現在の試験実装**: PR #404 — https://github.com/koda24-cell/kotama-no-bouken/pull/404 
+- **当時の試験実装**: PR #404 — https://github.com/koda24-cell/kotama-no-bouken/pull/404 
 - 試験ブランチ: `feature/gpt-b5-throne-work-setup-20261116`
 - 設定とCLI説明: `docs/3d/B5_THRONE_WORK_SETUP_20261116.md`（**上記試験ブランチ側**、未マージのためdevelopmentではファイルが見えない場合がある）
 - 前段: PR #397 (再開・視覚AI接続プロトタイプ)、PR #395 (玉座V2)、PR #383 (玉座V1)
@@ -43,7 +43,7 @@
 - ジョブ間checkpoint復旧成功: https://github.com/koda24-cell/kotama-no-bouken/actions/runs/43794461689
 - 原本は保持、候補は `NOT_APPROVED`、最終ユーザー承認前にdevelopment/mainやゲーム内へ正式素材として統合しない。
 
-## 他チャットから何をお願いすればよいか
+## 玉座V2専用の依頼・実行例（過去記録、他素材では対象を置換）
 依頼例:
 
 > コタマの3D制作をGitHub Actionsで再開してください。最初に `AGENTS.md` と `docs/3d/BLENDER_SHARED_EXECUTION_ENTRYPOINT.md` を読み、最新のPR #404・ブランチ `feature/gpt-b5-throne-work-setup-20261116` と実行runを確認してください。玉座V2の現行モデルを保持し、3方向レンダー、GLB・Blend・PNG・manifest、QAと次の安全な改善を行ってください。結果は実ファイルを確認して表示し、完成候補は承認待ちのまま残してください。
