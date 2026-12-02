@@ -72,4 +72,9 @@ jobs:
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add docs/3d/design-to-shape-review/20261202-multiview-v1/
           git commit -m 'Retain actual hash-verified depth and multiview reconstruction specimens'
-          git push origin HEAD:refs/heads/feature/gpt-design-to-shape-20261202
+          for attempt in 1 2 3; do
+            if git push origin HEAD:refs/heads/feature/gpt-design-to-shape-20261202; then exit 0; fi
+            [ "$attempt" -lt 3 ] || exit 1
+            git fetch --depth=30 origin feature/gpt-design-to-shape-20261202
+            git rebase FETCH_HEAD || { git rebase --abort; exit 1; }
+          done
