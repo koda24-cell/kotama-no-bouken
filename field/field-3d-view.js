@@ -210,7 +210,7 @@ function load(file) {
 }
 // 階層ごとの空気（背景・霧・環境光）。第1階層は ENV_B1（元の値のまま）
 function applyEnv(area, env) {
-  const review=area===1&&(g.sacredTrial!=null||window.KotamaSacredPlaytest===true||new URLSearchParams(location.search).get('f1sacred')==='1');
+  const review=area===1; // V7 illumination is the approved first-stratum default.
   const E = review?{...(env||ENV_B1),hemi:{sky:0xbac6b4,ground:0x626f58,high:1.9,low:2.2}}:(env||ENV_B1);
   if(review&&!g.reviewFill){g.reviewFill=new THREE.AmbientLight(0xbac6ac,.32);g.scene.add(g.reviewFill);}
   if(g.reviewFill)g.reviewFill.intensity=review?.32:0;
@@ -349,8 +349,8 @@ async function buildFloor() {
   }   // 待っている間にフロアが変わった
   report(75,'マップ組み立て');
   const S = {}; for (const k of g.requiredSharedKeys) S[k] = await load(FILES[k]);
-  // The URL-only sacred trial owns no save or interaction state.
-  g.natureV6?.dispose();g.natureV6=null;g.natureV6Error=null;g.cameraPortals=[]; g.firstLayerDress?.dispose(); g.firstLayerDress=null; g.sacredTrial?.dispose(); g.sacredTrial = null; g.sacredTrialError = null;
+  // The sacred presentation owns no save or interaction state.
+  g.natureV6?.dispose();g.natureV6=null;g.natureV6Error=null;g.firstLayerDressError=null;g.sacredWaterError=null;g.cameraPortals=[]; g.firstLayerDress?.dispose(); g.firstLayerDress=null; g.sacredTrial?.dispose(); g.sacredTrial = null; g.sacredTrialError = null;
   // 片付け
   for (const c of [...g.world.children]) g.world.remove(c);
   for (const c of [...g.dyn.children]) if (c !== g.near) g.dyn.remove(c);
@@ -432,17 +432,17 @@ async function buildFloor() {
     // Keep the existing water presentation and interaction objects.
     for (let ty = 0; ty < a.h; ty++) for (let tx = 0; tx < a.w; tx++) if (ch(tx,ty) === '~') addWater(X(tx),Z(ty));
     try { if (['closed_ruins_v3','closed_ruins_v4'].includes(g.sacredTrial.info().presentationRevision)) await g.sacredTrial.attachWater?.(g.world.children.filter(o => o.isMesh && o.geometry === waterGeo)); }
-    catch (error) { console.warn('[field-3d] 地下水の試験材を読めないため従来の水面を使います:', error); }
+    catch (error) { g.sacredWaterError=String(error.message||error); console.warn('[field-3d] 地下水の試験材を読めないため従来の水面を使います:', error); }
     if (token !== g.buildToken || curKey() !== key) return;
   }
-  if(area===1&&a.f<2&&(new URLSearchParams(location.search).get('f1sacred')==='1'||window.KotamaSacredPlaytest===true)){
+  if(area===1&&a.f<2){
     try{const {buildFirstLayerProgression}=await import('./f1-layer-progression-v4.js');
       const dressing=await buildFirstLayerProgression({world:g.world,area:{...a,reviewOpenTiles:Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!wallCell(x,z)),reviewWalkableTiles:Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!fieldCharSolid(a,ch(x,z)))}});
       if(token!==g.buildToken||curKey()!==key){dressing.dispose();return;}
       g.firstLayerDress=dressing;applyEnv(area,dressing.env);
-    }catch(error){console.warn('[field-3d] 一層の段階装飾を読み込めません:',error);}
+    }catch(error){g.firstLayerDressError=String(error.message||error);console.warn('[field-3d] 一層の段階装飾を読み込めません:',error);}
   }
-  if(area===1&&(a.f===2||new URLSearchParams(location.search).get('f1sacred')==='1'||window.KotamaSacredPlaytest===true)){
+  if(area===1){
     try{const {buildFirstLayerNatureV6}=await import('./f1-nature-v6.js');
       const tiles=Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat();
       const nature=await buildFirstLayerNatureV6({world:g.world,area:a,openTiles:tiles.filter(([x,z])=>!wallCell(x,z)),walkTiles:tiles.filter(([x,z])=>!fieldCharSolid(a,ch(x,z)))});
@@ -457,7 +457,7 @@ async function buildFloor() {
     switch (o.kind) {
       case 'stairs':
         if (o.dir === 'down') e.obj = place(g.world, S.stairsDown, x, 0, z, ry);
-        else { if (!sacred) place(g.world, S.floor, x, 0, z); e.obj = place(g.world, S.stairsUp, x, 0, z - 0, (area===1&&(a.f===2||window.KotamaSacredPlaytest===true||new URLSearchParams(location.search).get('f1sacred')==='1'))?ry:ry + Math.PI, 0.75); }
+        else { if (!sacred) place(g.world, S.floor, x, 0, z); e.obj = place(g.world, S.stairsUp, x, 0, z - 0, area===1?ry:ry + Math.PI, 0.75); }
         break;
       case 'save': place(g.world, S.seal, x, 0.005, z, 0, 0.8); e.obj = place(g.world, S.torch, x, 0, z); e.at.y = 1.9; break;
       case 'chest': case 'cache': e.ry = ry; break;   // 開閉に応じて sync で置く
@@ -786,7 +786,7 @@ function gameReviewState() {
     entries:g.entries.map(e=>({key:e.o.key,kind:e.kind,state:e.state,at:e.at.toArray(),objectId:e.o.id||null,sprite:e.o.sprite,hasObject:!!e.obj,modelName:e.obj?.name||null,objectUuid:e.obj?.uuid||null,modelRotationY:e.obj?.rotation.y??null,modelBounds:e.obj?new THREE.Box3().setFromObject(e.obj).getSize(new THREE.Vector3()).toArray():null,childNames:e.obj?e.obj.children.map(c=>c.name):[]})),
     waterMeshCount:g.world?.children.filter(o=>o.isMesh&&o.geometry===waterGeo).length??0,
     foes:[...g.foes].map(([key,v])=>({key,visible:v.grp.visible,meshOrSprite:v.sp.type,textureLoaded:!!v.sp.material.map?.image,textureRasterized:!!v.sp.material.map?.userData.svgRasterized,textureSize:v.sp.material.map?.image?[v.sp.material.map.image.width,v.sp.material.map.image.height]:null})),
-    natureV6Info:g.natureV6?.info()||null,natureV6Error:g.natureV6Error||null,firstLayerProgressionInfo:g.firstLayerDress?.info()||null,staticTrialInfo:g.sacredTrial?.info()||null,trialFallback:g.sacredTrialError||null };
+    natureV6Info:g.natureV6?.info()||null,natureV6Error:g.natureV6Error||null,firstLayerProgressionInfo:g.firstLayerDress?.info()||null,firstLayerProgressionError:g.firstLayerDressError||null,sacredWaterError:g.sacredWaterError||null,staticTrialInfo:g.sacredTrial?.info()||null,trialFallback:g.sacredTrialError||null };
 }
 window.KotamaField3D = { active, input, build, frame, toggle, releaseFoeImages, retryLoad:()=>{if(document.body.dataset.screen!=='field')return;if(g.renderer?.getContext().isContextLost()){window.Kotama3DLoading?.fail('GPUの復旧を待ってから再試行してください');return;}if(g.buildingKey){g.retryRequested=true;window.Kotama3DLoading?.waiting?.('現在の読み込みを完了後に再試行します');return;}g.floorFailures.delete(curKey());g.failed=false;g.webgl=true;g.pref=true;window.Kotama3DLoading?.show();build();}, gameReviewState, natureGeometryReview:()=>g.natureV6?.geometryReview()||null, sacredTrialInfo: () => g.sacredTrial?.info() || (g.sacredTrialError ? {active:false,fallbackReason:g.sacredTrialError} : null), isEnabled: () => g.pref, setPreview, previewOn: (n) => g.preview.has(n), themeInfo: () => g.theme?.info(), renderInfo: () => ({ calls: g.renderer?.info.render.calls, triangles: g.renderer?.info.render.triangles, memory: { ...g.renderer?.info.memory } }),
   // 診断用：直近の描画の回数・三角形数と、GPU に残っているジオメトリ・テクスチャの数（後処理の分も含めて1フレーム）

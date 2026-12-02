@@ -71,7 +71,16 @@ function fieldArea(n = fieldState.area, f = fieldState.floor) {
   if (fieldAreaCache[cacheKey]) return fieldAreaCache[cacheKey];
   const def = FIELD_AREAS[n]; if (!def) return null;
   let floor = rnd ? rnd.floor : def.floors[f];
-  if(n===1 && !rnd && typeof fieldFirstStratumReviewFloorV6==='function' && typeof window!=='undefined' && (window.KotamaSacredPlaytest===true || new URLSearchParams(location.search).get('f1sacred')==='1')) floor=fieldFirstStratumReviewFloorV6(def,floor,f);
+  if(n===1 && !rnd && typeof fieldFirstStratumReviewFloorV6==='function' && typeof window!=='undefined') {
+    const explicitReview=window.KotamaSacredPlaytest===true || new URLSearchParams(location.search).get('f1sacred')==='1';
+    // The approved 3F sacred descriptor is pinned to the reviewed alcove map.
+    // Only migrate the exact original map; never relocate future story layouts blindly.
+    const approved3F=f===2 && floor.map.join('\n')==="############################\n#,,,,,#,,,###,,,,,,,##B,,,##\n#,#,#,###,###,###,#,##__#,##\n#,,,#,,,,,##,,#,,,#,###_S,##\n#,#,#,#,#,###,#####,###,####\n#,#,#,,,#,,,,,#####,,,,,,,##\n#,###,#,#,T##,#####,#####,##\n#,,,,,#,,,###,~~~##,,,#,,,##\n#,#######,###,~~~~~####,####\n#,,,#####,#,,,#~~~#,,,?,,,##\n#,#######,#,#,#####,#,#,#,##\n#,,,,,#,,,#,#,,,,,,,#,,,#,,#\n###,#,#,###,#########,#b#,##\n###,#,#,,,,,###,,,,,#,#,,,,#\n###a#,#,###,###,###,#,#,####\n#,P,,,,,###,,,,,###,,,,,####\n#<#############,,,,,########\n############################";
+    if(explicitReview || approved3F) {
+      try { floor=fieldFirstStratumReviewFloorV6(def,floor,f); }
+      catch(error) { if(explicitReview) throw error; console.warn('[field] approved 3F map unavailable; keeping original map',error); }
+    }
+  }
   if(n===3&&window.KotamaCityV3Playtest===true&&window.KotamaCityV3Layout)floor=window.KotamaCityV3Layout.create(f,floor).floor;
   const grid = floor.map.map(row => row.split(""));
   const h = grid.length, w = Math.max(...grid.map(r => r.length));
