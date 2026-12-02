@@ -48,6 +48,7 @@ try{
   await press(page.locator('#load-dialog-close'));
   assert.equal(await page.locator('#load-dialog').isVisible(),false);
   const home=await inspect('#home-party [data-home-slot] img');
+  await page.waitForFunction(()=>document.querySelector('#home .home-party-portraits')?.getBoundingClientRect().height>0);
   const townBackground=await page.evaluate(async()=>{
     const style=getComputedStyle(document.querySelector('#home .home-poster-background'));
     const match=style.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/);
@@ -60,7 +61,6 @@ try{
   assert.ok(townBackground.size.includes('cover'));
   const homePoster=await page.evaluate(()=>{
     const nav=document.querySelector('.main-nav'),stage=document.getElementById('home-party');
-    const portraits=stage.querySelector('.home-party-portraits');
     const old=window.kotamaBattleExportRows();
     const party=getParty();
     const slots=[5,0,4,2,1,3];
@@ -70,13 +70,12 @@ try{
       const members=[...stage.querySelectorAll('[data-home-slot]')].map(e=>({id:e.dataset.partyId,slot:Number(e.dataset.homeSlot)}));
       const expected=party.map((c,i)=>({id:c.id,slot:slots[i]})).sort((a,b)=>a.slot-b.slot);
       return {members,expected,navInHeader:nav.parentElement.classList.contains('topbar'),
-        horizontal:getComputedStyle(nav).flexDirection==='row', portraitsVisible:portraits.getBoundingClientRect().height>0,
+        horizontal:getComputedStyle(nav).flexDirection==='row',
         featured:[...stage.querySelectorAll('.home-featured-member img')].map(img=>getComputedStyle(img).filter)};
     }finally{window.kotamaBattleImportRows(old);renderHome();}
   });
   assert.ok(homePoster.navInHeader&&homePoster.horizontal);
   assert.deepEqual(homePoster.members,homePoster.expected);
-  assert.ok(homePoster.portraitsVisible);
   assert.ok(homePoster.featured.length&&homePoster.featured.every(filter=>!filter.includes('brightness(0)')));
   await tab.screenshot({path:'home-poster-'+viewport.width+'.png'});
 
