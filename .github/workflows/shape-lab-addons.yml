@@ -1,0 +1,90 @@
+name: Shape lab isolated add-on generation
+on:
+  push:
+    branches: ['feature/gpt-blender-shape-lab-20261202']
+    paths: ['.github/workflows/shape-lab-addons.yml','tools/shape-lab/addon_probe.py','tools/shape-lab/prepare_addon.py']
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: shape-lab-addons
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - kind: arch
+            url: https://codeload.github.com/Aniruddhyagoswami/arch_generator/zip/89215e3e1d86d3e913f52678773283b27da46a8e
+            sha: none
+          - kind: geom
+            url: https://codeload.github.com/behreajj/BlenderGeom/zip/54bd43e3ab12d8b614cc6db8d9fe88fa84511de6
+            sha: none
+          - kind: sverchok
+            url: https://codeload.github.com/nortikin/sverchok/zip/b0f8ad82db9019980b7a0fb7eb979c7701b20c9e
+            sha: none
+          - kind: cad
+            url: https://github.com/hlorus/CAD_Sketcher/releases/download/v0.32.1/CAD_Sketcher-0.32.1-linux_x64.zip
+            sha: c679cccd8ae955c440787e6be4a8eaebfb77cb1909eb8de04ffc182e97774541
+    env:
+      IMAGE: ghcr.io/koda24-cell/kotama-blender53-clamav@sha256:5ce601f79b1ab09405b3ebc36b1a596be76cb8b105b1524fcbafcb186ebf7e99
+      KIND: ${{ matrix.kind }}
+      URL: ${{ matrix.url }}
+      EXPECTED: ${{ matrix.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/shape-lab/
+            tools/security/
+      - name: Prepare and scan original package
+        run: |
+          set -euo pipefail
+          mkdir -p sandbox/{input,output,security}
+          curl --proto '=https' --proto-redir '=https' --fail --location --max-time 120 --max-filesize 100000000 "$URL" -o sandbox/archive.zip
+          docker pull "$IMAGE"
+          docker run -d --name scanner --entrypoint sh -v "$PWD/sandbox:/lab" -v "$PWD/tools/security:/sec:ro" "$IMAGE" -c 'sleep 900'
+          docker exec scanner bash /sec/clamav_scan_gate.sh update /lab/security
+          docker exec scanner bash /sec/clamav_scan_gate.sh scan /lab/archive.zip /lab/security/archive.log
+          python3 tools/shape-lab/prepare_addon.py extract "$KIND" "$EXPECTED" "$URL"
+          docker exec scanner bash /sec/clamav_scan_gate.sh scan /lab/input /lab/security/extracted.log
+          if [ "$KIND" = cad ]; then
+            python3 tools/shape-lab/prepare_addon.py wheel 313
+            docker exec scanner bash /sec/clamav_scan_gate.sh scan /lab/input/wheel /lab/security/wheel.log
+          fi
+          cp tools/shape-lab/addon_probe.py sandbox/input/probe.py
+          docker exec scanner bash /sec/clamav_scan_gate.sh scan /lab/input/probe.py /lab/security/probe.log
+      - name: Generate in isolated Blender
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 256 --memory 6g --cpus 2 --user "$(id -u):$(id -g)" \
+            --tmpfs /tmp:rw,nosuid,nodev,size=1g -e HOME=/tmp/home -e PYTHONDONTWRITEBYTECODE=1 \
+            -v "$PWD/sandbox/input:/input:ro" -v "$PWD/sandbox/output:/output" \
+            --entrypoint sh "$IMAGE" -c 'mkdir -p "$HOME"; exec blender -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 --python /input/probe.py -- "$1"' sh "$KIND"
+          docker exec scanner bash /sec/clamav_scan_gate.sh scan /lab/output /lab/security/output.log
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          d=pathlib.Path("sandbox/output")
+          r=json.loads((d/"result.json").read_text())
+          if r["status"]!="GENERATED": raise SystemExit(r)
+          assert (d/"sample.glb").read_bytes()[:4]==b"glTF"
+          assert (d/"angle.png").read_bytes()[:8]==b"\x89PNG\r\n\x1a\n"
+          (d/"hashes.json").write_text(json.dumps({p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in d.iterdir() if p.is_file()},indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shape-lab-addon-${{ matrix.kind }}-NOT-APPROVED
+          path: |
+            sandbox/output/
+            sandbox/security/
+          retention-days: 14
+      - name: Remove isolated scanner
+        if: always()
+        run: docker rm -f scanner || true
