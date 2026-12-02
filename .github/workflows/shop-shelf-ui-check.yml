@@ -31,6 +31,7 @@ jobs:
           assert(js.includes('detail.append(card)'));
           assert(main.includes('data-buy-item=')&&main.includes('data-sell-row='));
           assert(main.includes('data-item-id='));
-          assert(js.includes('merchant: null, items: {}'));
+          const portrait = js.match(/merchant: "(\.\/assets\/[^"]+\.webp)"/)?.[1];
+          assert(portrait && fs.existsSync(portrait),'shopkeeper portrait must resolve to a repository WebP');
           console.log('Shop UI syntax and existing transaction integration checks passed.');
           NODE

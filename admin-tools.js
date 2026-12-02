@@ -150,9 +150,14 @@ function adminRenderPlayer(){
   return `<div class="admin-section"><h3>プレイヤー情報</h3>${adminRow("所持ゴールド",adminBattleSettings().infiniteResources?"∞（無限モード）":`${state.gold} G`)}${adminRow("編成",getParty().map(c=>c.name).join(" / "))}<div class="admin-actions"><button type="button" id="admin-unlock-all-jobs" ${state.screen==="battle"||characters.every(extIsJobAvailable)?"disabled":""}>未解放キャラを一括解放（${characters.filter(c=>!extIsJobAvailable(c)).length}人）</button></div><p class="admin-note">編成の解放のみ変更します。ステージ・討伐記録は変更しません。オートセーブに反映します。</p><h3>所持品</h3>${adminRow("アイテム・装備",items.join("、")||"なし")}${adminRow("素材",mats.join("、")||"なし")}</div><div class="admin-grid">${members}</div>`;
 }
 function adminRenderProgress(){
-  const names=["樹海の入り口","ゴブリンの森","霧の森","炎竜の巣","魔王の城"];
-  const stages=names.map((name,i)=>{const n=i+1,boss=["スライム","ゴブリン","オオカミ","ドラゴン","魔王"][i];return `<article class="admin-card"><h3>STAGE ${n}：${name}</h3>${adminRow("解放状態",n<=(state.maxUnlockedStage||1)?"解放済み":"未解放")}${adminRow("到達記録",stageEntered[n]?"到達済み":"未到達")}${adminRow("クリア記録",stageCleared[n]?"クリア済み":"未クリア")}${adminRow(`${boss} 討伐記録`,compendium[boss]?.defeated?"討伐済み":"未討伐")}</article>`;}).join("");
-  return `<div class="admin-section"><h3>図鑑の管理</h3><div class="admin-actions"><button type="button" id="admin-compendium-reveal" ${state.screen==="battle"||adminCompendiumReveal?"disabled":""}>図鑑を全開放</button><button type="button" id="admin-compendium-restore" ${state.screen==="battle"||!adminCompendiumReveal?"disabled":""}>通常表示に戻す</button></div><p class="admin-note">${adminCompendiumReveal?"全開放中":"通常表示"}：全敵の名前・画像・能力・行動を表示します。討伐数・実績・階層進行は変更せず、表示設定のみセーブします。</p><h3>進行状況</h3>${adminRow("現在の解放上限",`STAGE ${state.maxUnlockedStage||1}`)}${adminRow("最初のステージ開始",state.firstStageStarted?"開始済み":"未開始")}${adminRow("討伐数",totalEnemyDefeats)}<p class="admin-note">討伐記録（図鑑）とステージクリア・解放フラグを別々に表示しています。</p></div><div class="admin-grid">${stages}</div>`;
+  const stages=Object.entries(FIELD_AREAS).map(([key,area])=>{
+    const reached=area.floors.filter((_,i)=>fieldState.flags[`floor:${key}-${i}`]).length;
+    return `<article class="admin-card"><h3>第${key}階層・${esc(area.name)}</h3>
+      ${adminRow("解放状態",Number(key)<=state.maxUnlockedStage?"解放済み":"未解放")}
+      ${adminRow("到達フロア",`${reached} / ${area.floors.length}`)}
+      ${adminRow("ボス撃破",stageCleared[area.stage]?"撃破済み":"未撃破")}</article>`;
+  }).join("");
+  return `<div class="admin-section"><h3>図鑑の管理</h3><div class="admin-actions"><button type="button" id="admin-compendium-reveal" ${state.screen==="battle"||adminCompendiumReveal?"disabled":""}>図鑑を全開放</button><button type="button" id="admin-compendium-restore" ${state.screen==="battle"||!adminCompendiumReveal?"disabled":""}>通常表示に戻す</button></div><p class="admin-note">${adminCompendiumReveal?"全開放中":"通常表示"}：全敵の名前・画像・能力・行動を表示します。討伐数・実績・階層進行は変更せず、表示設定のみセーブします。</p><h3>進行状況</h3>${adminRow("現在の解放上限",`STAGE ${state.maxUnlockedStage||1}`)}${adminRow("最初のステージ開始",state.firstStageStarted?"開始済み":"未開始")}${adminRow("討伐数",totalEnemyDefeats)}${adminRow("入口での模擬戦",tutorialState.completed?"修了済み":tutorialState.started?"実施中":"未実施")}</div><div class="admin-grid">${stages}</div>`;
 }
 function adminBattleSnapshot(){
   const enemy=state.screen==="battle"?battleState.enemy:null;

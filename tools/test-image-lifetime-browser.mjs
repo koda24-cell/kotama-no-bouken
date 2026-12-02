@@ -5,12 +5,13 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const results=[];
 try{
  for(const viewport of [{width:1366,height:768},{width:844,height:390}]){
-  const page=await browser.newPage({viewport,deviceScaleFactor:1,isMobile:viewport.width<1000,hasTouch:viewport.width<1000});
+  const mobile=viewport.width<1000;
+  const tab=await browser.newPage({viewport,deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile,screen:viewport});
   const errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://127.0.0.1:8000/index.html?skipOpening',{waitUntil:'domcontentloaded'});
+  tab.on('pageerror',e=>errors.push(e.message));
+  await tab.goto((process.env.KOTAMA_SMOKE_URL||'http://127.0.0.1:8000')+'/index.html?skipOpening',{waitUntil:'domcontentloaded'});
+  const page=mobile ? await (await tab.locator('#kotama-mobile-game').elementHandle()).contentFrame() : tab.mainFrame();
   await page.waitForFunction(()=>typeof showScreen==='function'&&document.body.dataset.screen==='home');
-  await page.evaluate(()=>{tutorialState.completed=true;tutorialState.started=false;tutorialState.phase='complete';tutorialClose();});
   await page.locator('#tutorial-overlay').waitFor({state:'hidden'});
   const navigate=async name=>{await page.evaluate(n=>showScreen(n),name);await page.waitForFunction(n=>document.body.dataset.screen===n,name);};
   const inspect=async selector=>{
@@ -46,7 +47,7 @@ try{
   assert.equal(await page.locator('#load-dialog').isVisible(),true,'load dialog did not open');
   await press(page.locator('#load-dialog-close'));
   assert.equal(await page.locator('#load-dialog').isVisible(),false);
-  const home=await inspect('#home-party img');
+  const home=await inspect('#home-party [data-home-slot] img');
   const townBackground=await page.evaluate(async()=>{
     const style=getComputedStyle(document.querySelector('#home .home-poster-background'));
     const match=style.backgroundImage.match(/url\(["']?([^"')]+)["']?\)/);
@@ -59,25 +60,25 @@ try{
   assert.ok(townBackground.size.includes('cover'));
   const homePoster=await page.evaluate(()=>{
     const nav=document.querySelector('.main-nav'),stage=document.getElementById('home-party');
-    const menu=document.querySelector('.home-menu');
+    const portraits=stage.querySelector('.home-party-portraits');
     const old=window.kotamaBattleExportRows();
     const party=getParty();
     const slots=[5,0,4,2,1,3];
     try{
       window.kotamaBattleImportRows(Object.fromEntries(party.map((c,i)=>[c.id,{row:slots[i]>=3?'rear':'front',slot:slots[i]%3}])));
       renderHome();
-      const members=[...stage.querySelectorAll('[data-home-slot]')].map(e=>({id:e.dataset.partyId,slot:Number(e.dataset.homeSlot),shadow:getComputedStyle(e.querySelector('img')||e.querySelector('.character-art')).filter}));
+      const members=[...stage.querySelectorAll('[data-home-slot]')].map(e=>({id:e.dataset.partyId,slot:Number(e.dataset.homeSlot)}));
       const expected=party.map((c,i)=>({id:c.id,slot:slots[i]})).sort((a,b)=>a.slot-b.slot);
-      return {members,expected,navMoved:nav.parentElement.id==='home-nav-slot',vertical:getComputedStyle(nav).flexDirection==='column',menuRight:menu.getBoundingClientRect().right,artLeft:stage.getBoundingClientRect().left};
+      return {members,expected,navInHeader:nav.parentElement.classList.contains('topbar'),
+        horizontal:getComputedStyle(nav).flexDirection==='row', portraitsVisible:portraits.getBoundingClientRect().height>0,
+        featured:[...stage.querySelectorAll('.home-featured-member img')].map(img=>getComputedStyle(img).filter)};
     }finally{window.kotamaBattleImportRows(old);renderHome();}
   });
-  assert.equal(homePoster.navMoved,true);
-  assert.equal(homePoster.vertical,true);
-  assert.ok(homePoster.menuRight<=homePoster.artLeft+12,'menu overlaps stage');
-  assert.deepEqual(homePoster.members.map(({id,slot})=>({id,slot})),homePoster.expected);
-  assert.ok(homePoster.members.some(m=>m.shadow.includes('drop-shadow')));
-  assert.ok(homePoster.members.filter(m=>m.shadow.includes('drop-shadow')).every(m=>m.shadow.includes('brightness(0)')),'home portraits must be silhouettes');
-  await page.screenshot({path:'home-poster-'+viewport.width+'.png'});
+  assert.ok(homePoster.navInHeader&&homePoster.horizontal);
+  assert.deepEqual(homePoster.members,homePoster.expected);
+  assert.ok(homePoster.portraitsVisible);
+  assert.ok(homePoster.featured.length&&homePoster.featured.every(filter=>!filter.includes('brightness(0)')));
+  await tab.screenshot({path:'home-poster-'+viewport.width+'.png'});
 
   for(let cycle=0;cycle<3;cycle++){
     await navigate('formation');
@@ -89,16 +90,16 @@ try{
     assert.equal(await page.locator('#selected-party img,#character-roster img').count(),0);
     await inspect('#shop-buyer img');
     await navigate('home');
-    assert.equal(await page.locator('#home-nav-slot > .main-nav').count(),1);
+    assert.equal(await page.locator('.topbar > .main-nav').count(),1);
     assert.equal(await page.locator('#shop-buyer img').count(),0);
-    assert.equal(await inspect('#home-party img'),home);
+    assert.equal(await inspect('#home-party [data-home-slot] img'),home);
   }
   await page.evaluate(()=>{battleState.hiddenBossMode=false;renderStageEnvironment(2);});
   await navigate('battle');
   await page.waitForFunction(()=>getComputedStyle(document.getElementById('battle')).getPropertyValue('--battle-floor-art').includes('floor-02-water.webp'));
   await navigate('home');
   assert.equal(await page.evaluate(()=>getComputedStyle(document.getElementById('battle')).getPropertyValue('--battle-floor-art').trim()),'none');
-  assert.equal(await inspect('#home-party img'),home);
+  assert.equal(await inspect('#home-party [data-home-slot] img'),home);
   const levelTest=await page.evaluate(()=>{
     adminActiveTab='player';adminPanelMarkup();renderAdminPanel();
     const original=characterLevels.kotama||1;
@@ -199,9 +200,9 @@ try{
   assert.ok(profile.portrait&&profile.skills>0&&profile.gear>0);
   await page.locator('#field-status-detail .field-status-art img').first().waitFor({state:'visible'});
   await page.waitForFunction(()=>{const i=document.querySelector('#field-status-detail .field-status-art img');return i?.complete&&i.naturalWidth>0;});
-  await page.screenshot({path:'status-profile-'+viewport.width+'.png'});
+  await tab.screenshot({path:'status-profile-'+viewport.width+'.png'});
   await page.evaluate(()=>document.getElementById('field-inventory-dialog').close());
-  await page.screenshot({path:'image-lifetime-'+viewport.width+'.png'});
+  await tab.screenshot({path:'image-lifetime-'+viewport.width+'.png'});
   // Start an actual locked boss battle through the admin control.
   await page.evaluate(()=>{
     state.maxUnlockedStage=1;
@@ -277,7 +278,7 @@ try{
   assert.ok(enemyPortraits.every(x=>x.width>0&&x.height>0));
   results.push({viewport,cycles:3,homePortraits:home,homePoster,townBackground,menuGeometry,menuClickVerified:true,backgroundReferenceReleased:true,adminLevel:levelTest,adminTest,adminBossLaunch,enemyPortraits,fieldLayout,profile,pageErrors:errors});
   assert.deepEqual(errors,[]);
-  await page.close();
+  await tab.close();
  }
 }finally{fs.writeFileSync('browser-image-lifetime-report.json',JSON.stringify(results,null,2));await browser.close();}
 console.log(JSON.stringify(results,null,2));

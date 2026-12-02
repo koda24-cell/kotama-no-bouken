@@ -15,8 +15,7 @@
 body.town-shell {
   display: block;
   margin: 0;
-  padding: max(10px, env(safe-area-inset-top)) max(var(--adventure-gutter), env(safe-area-inset-right))
-    max(10px, env(safe-area-inset-bottom)) max(var(--adventure-gutter), env(safe-area-inset-left));
+  padding: 10px var(--adventure-gutter);
   background: radial-gradient(ellipse at 65% 0%, #294754 0%, #101f2b 48%, #080f17 100%);
   color: var(--adventure-ink);
   font: var(--adventure-text)/1.55 "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, sans-serif;
@@ -28,7 +27,7 @@ body.town-shell {
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 9px;
   width: min(100%, 1440px);
-  height: calc(100dvh - max(10px, env(safe-area-inset-top)) - max(10px, env(safe-area-inset-bottom)));
+  height: calc(100dvh - 20px);
   min-height: 0;
   max-width: none;
   margin: 0 auto;

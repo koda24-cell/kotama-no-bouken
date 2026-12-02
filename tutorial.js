@@ -36,7 +36,7 @@ function syncTutorialActive(){
   let button=$("tutorial-skip");
   if(!button&&active){
     button=document.createElement("button");
-    button.id="tutorial-skip";button.type="button";button.textContent="チュートリアルをスキップ";
+    button.id="tutorial-skip";button.type="button";button.textContent="模擬戦を中断";
     button.style.cssText="position:fixed;right:max(12px, env(safe-area-inset-right));bottom:max(12px, env(safe-area-inset-bottom));z-index:2147483647;pointer-events:auto;min-height:44px;padding:10px 14px;border:1px solid #aab5c6;border-radius:6px;background:#172131;color:#fff;font:inherit;font-size:13px;cursor:pointer;";
     document.body.appendChild(button);
     // Window capture precedes the document-level tutorial input lock.
