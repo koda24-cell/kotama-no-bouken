@@ -1,0 +1,46 @@
+name: Gemini context code candidate
+on:
+  pull_request:
+    branches: [development]
+    paths:
+      - 'tools/gemini/code_candidate.py'
+      - '.github/workflows/gemini-context-code-poc.yml'
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: gemini-context-code-poc
+  cancel-in-progress: false
+jobs:
+  candidate:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/gemini-context-code-poc-20261130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: development
+          path: development-source
+          persist-credentials: false
+      - name: Collect latest context
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr list --repo "$GITHUB_REPOSITORY" --base development --state all --limit 20 --json number,state,isDraft,headRefOid,baseRefName > "$RUNNER_TEMP/prs.json"
+          python3 development-source/tools/gemini/context_index.py --source development-source --prs "$RUNNER_TEMP/prs.json" --output "$RUNNER_TEMP/context-index.json"
+      - name: Generate bounded code candidate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 tools/gemini/code_candidate.py --source development-source --index "$RUNNER_TEMP/context-index.json" --output "$RUNNER_TEMP/gemini-candidate"
+      - name: Check ECMAScript syntax without execution
+        run: node --check "$RUNNER_TEMP/gemini-candidate/sample-frame.mjs"
+      - name: Store unapproved candidate
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gemini-animation-code-candidate
+          path: ${{ runner.temp }}/gemini-candidate
+          retention-days: 7
+          if-no-files-found: error
