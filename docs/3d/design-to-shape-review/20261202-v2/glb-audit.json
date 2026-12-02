@@ -1,0 +1,43 @@
+{
+  "schema": "kotama-glb-audit-v1",
+  "models": [
+    {
+      "path": "docs/3d/design-to-shape-review/20261202-v2/design_to_shape.glb",
+      "file_bytes": 2091920,
+      "glb_meshes": 8,
+      "total_mesh_primitives": 8,
+      "scene_nodes": 8,
+      "scene_mesh_nodes": 8,
+      "scene_primitive_instances": 8,
+      "estimated_scene_triangles": 122308,
+      "materials": 2,
+      "material_names": [
+        "Sculpture clay - no bump",
+        "Carved stone - no bump"
+      ],
+      "mesh_names": [
+        "crown",
+        "lower_l",
+        "lower_r",
+        "Raster derived carved crest",
+        "wing_l",
+        "wing_l_small",
+        "wing_r",
+        "wing_r_small"
+      ],
+      "skins": 0,
+      "animations": 0,
+      "morph_target_meshes": 0,
+      "alpha_materials": {
+        "OPAQUE": 2,
+        "MASK": 0,
+        "BLEND": 0
+      },
+      "images": 0,
+      "textures": 0,
+      "limitations": "Scene primitive instances are a structural proxy, NOT measured draw calls or FPS. GLTFLoader may merge/reorder resources; frustum culling, instancing and postprocessing affect runtime."
+    }
+  ],
+  "errors": [],
+  "source_only": true
+}

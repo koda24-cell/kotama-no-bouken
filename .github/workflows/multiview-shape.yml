@@ -1,0 +1,21 @@
+name: Smooth contour and multiview part reconstruction
+on:
+  push:
+    branches: ['feature/gpt-design-to-shape-20261202']
+    paths: ['tools/multiview-shape/**','.github/workflows/multiview-shape.yml']
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: multiview-shape
+  cancel-in-progress: false
+jobs:
+  render:
+    uses: koda24-cell/kotama-no-bouken/.github/workflows/shared-blender53-render.yml@ffe8b950197f81c478b9d2faeb7a582f5d936e7c
+    with:
+      script: tools/multiview-shape/reconstruct.py
+      output_dir: render-output/multiview-shape
+      checkout_paths: |
+        tools/multiview-shape/
+        tools/security/
+        docs/3d/design-to-shape-review/20261202-v2/design_to_shape.glb

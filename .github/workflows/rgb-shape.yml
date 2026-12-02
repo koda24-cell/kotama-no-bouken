@@ -1,0 +1,98 @@
+name: RGB reference AI segmentation and shape reconstruction
+on:
+  push:
+    branches: ['feature/gpt-design-to-shape-20261202']
+    paths: ['tools/rgb-shape/**','.github/workflows/rgb-shape.yml']
+permissions:
+  contents: read
+  packages: read
+  actions: read
+concurrency:
+  group: rgb-shape-cpu
+  cancel-in-progress: false
+jobs:
+  infer-and-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      IMAGE: ghcr.io/koda24-cell/kotama-blender53-clamav@sha256:5ce601f79b1ab09405b3ebc36b1a596be76cb8b105b1524fcbafcb186ebf7e99
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/rgb-shape/
+            tools/security/
+            docs/3d/design-to-shape-review/20261202-depth-fusion-v1/source_front.png
+            docs/3d/design-to-shape-review/20261202-depth-fusion-v1/source_angle.png
+      - name: Prepare verified input and official dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p lab/{input,model,wheels,deps,code,output,relief,security}
+          for f in source_front.png source_angle.png; do
+            cp "docs/3d/design-to-shape-review/20261202-depth-fusion-v1/$f" "lab/input/$f"
+          done
+          printf '%s  %s\n' \
+            9601b2bfaa067b6fae9c9a8e82e06626310887c104e546b0db7f25f4ea1764a4 lab/input/source_front.png \
+            8bae5077f5bf94d60ef661d95f4cd86b61358676585a8df017c98be024f0a701 lab/input/source_angle.png | sha256sum -c
+          for f in config.json preprocessor_config.json model.safetensors; do
+            curl --proto '=https' --proto-redir '=https' --fail --location --max-time 180 --max-filesize 120000000 "https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf/resolve/32d03942121d29edb49de4e2cc15831558af3f36/$f" -o "lab/model/$f"
+          done
+          echo '3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70  lab/model/model.safetensors' | sha256sum -c
+          mkdir -p lab/model/sam
+          for f in config.json preprocessor_config.json model.safetensors; do
+            curl --proto '=https' --proto-redir '=https' --fail --location --max-time 300 --max-filesize 450000000 "https://huggingface.co/facebook/sam-vit-base/resolve/bdccba0edd5be41d39e2d1ab417fc9c536508544/$f" -o "lab/model/sam/$f"
+          done
+          echo '892c410e496344e527255ccdcb2cb7244a609acb5389c7c4fdba1288f861c579  lab/model/sam/model.safetensors' | sha256sum -c
+          python3.12 -m pip download --only-binary=:all: --no-deps --index-url https://download.pytorch.org/whl/cpu 'torch==2.7.1+cpu' -d lab/wheels
+          python3.12 -m pip download --only-binary=:all: --index-url https://pypi.org/simple -d lab/wheels lab/wheels/torch-*.whl 'transformers==4.53.3' 'numpy==2.2.6' 'Pillow==11.3.0'
+          cp tools/rgb-shape/*.py lab/code/
+          sha256sum lab/wheels/* lab/model/*.json lab/model/*.safetensors lab/model/sam/* > lab/security/downloads.sha256
+      - name: Scan all downloaded inputs before unpacking
+        run: |
+          set -euo pipefail
+          docker pull "$IMAGE"
+          docker run -d --name depth-scanner --entrypoint sh -v "$PWD/lab:/lab" -v "$PWD/tools/security:/sec:ro" "$IMAGE" -c 'sleep 1800'
+          docker exec depth-scanner bash /sec/clamav_scan_gate.sh update /lab/security
+          for d in input model wheels code; do
+            docker exec depth-scanner clamscan --recursive --scan-archive=no --max-filesize=500M --max-scansize=500M "/lab/$d" > "lab/security/$d.log"
+            grep -Eq '^Infected files: 0[[:space:]]*$' "lab/security/$d.log"
+            ! grep -Eq '^Total errors: [1-9]' "lab/security/$d.log"
+          done
+          python3.12 -m pip install --no-index --only-binary=:all: --find-links lab/wheels --target lab/deps 'torch==2.7.1+cpu' 'transformers==4.53.3' 'numpy==2.2.6' 'Pillow==11.3.0'
+          test -z "$(find lab/deps -type f -size +500M -print -quit)"
+          docker exec depth-scanner clamscan --recursive --scan-archive=no --max-filesize=500M --max-scansize=500M /lab/deps > lab/security/deps.log
+          grep -Eq '^Infected files: 0[[:space:]]*$' lab/security/deps.log
+          ! grep -Eq '^Total errors: [1-9]' lab/security/deps.log
+      - name: Infer SAM part masks and relative depth offline; build two mesh variants
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 256 --memory 6g --cpus 2 \
+            --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=1g \
+            -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 \
+            -e PYTHONPATH=/deps -e DEPTH_INPUT=/input -e DEPTH_MODEL=/model -e DEPTH_OUTPUT=/output \
+            -v "$PWD/lab/deps:/deps:ro" -v "$PWD/lab/model:/model:ro" -v "$PWD/lab/input:/input:ro" \
+            -v "$PWD/lab/code:/code:ro" -v "$PWD/lab/output:/output" \
+            --entrypoint python3 "$IMAGE" /code/infer.py
+          docker exec depth-scanner bash /sec/clamav_scan_gate.sh scan /lab/output /lab/security/inference-output.log
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 256 --memory 6g --cpus 2 \
+            --user "$(id -u):$(id -g)" --tmpfs /tmp:rw,nosuid,nodev,size=1g \
+            -e HOME=/tmp -e DEPTH_OUTPUT=/output -e RELIEF_OUTPUT=/relief \
+            -v "$PWD/lab/code:/code:ro" -v "$PWD/lab/output:/output:ro" -v "$PWD/lab/relief:/relief" \
+            --entrypoint blender "$IMAGE" -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 --python /code/build.py
+          docker exec depth-scanner bash /sec/clamav_scan_gate.sh scan /lab/relief /lab/security/relief-output.log
+          test -s lab/relief/rgb_shape_report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rgb-shape-cpu-NOT-APPROVED
+          path: |
+            lab/output/
+            lab/relief/
+            lab/security/
+          retention-days: 14
+      - name: Remove scanner
+        if: always()
+        run: docker rm -f depth-scanner || true

@@ -1,0 +1,28 @@
+{
+  "model": "depth-anything/Depth-Anything-V2-Small-hf",
+  "revision": "32d03942121d29edb49de4e2cc15831558af3f36",
+  "license": "Apache-2.0",
+  "model_sha256": "3152477ce0d8d6978d76b995120de97cb5b928701fd0f817769f59e249a16b70",
+  "device": "cpu",
+  "seconds": 1.06,
+  "source_run": 46785906087,
+  "source_sha256": {
+    "crest_front.png": "0e36c817f74f0a8b2cb885e93cbd7edbb2c5e00b744645388757fcd775c2a39b",
+    "target_mask.png": "658db841f8e5594a86a47b9873a7e3c332ef1ac3f91eb903d38f70cb3b6e0317",
+    "actual_depth.png": "de86dfcaf70507a7d55be9e6785b90975cce86a358010a245d42f4f9355e68da"
+  },
+  "input_mask": "known fixture; independently estimated background mask reported separately",
+  "background_mask_iou": 0.9886846901579587,
+  "relative_depth_correlation": 0.8585885453382355,
+  "affine_aligned_normalized_mae": 0.0783703476190567,
+  "metric_depth": false,
+  "depth_range_m": 0.18,
+  "files": {
+    "target_depth.png": "5221db84eb85d78944a7fdc117374e0fe7d77d68191e5f57329baf05e5555718",
+    "source_render.png": "2e0b6fafbcc5f36db5f4f4d549a7974b226c15ef7e96d1623857eada6ce3b06c",
+    "full_relative_depth.png": "910a0603f981fcaa08839bbed79de1d9fed7eac0fd5e907f5b1ab671d5eb7c0c",
+    "relative_depth.npy": "46990325b711b8c4d27d924df2a5b437a46e29d525e56eca822080e0a08891ef",
+    "target_mask.png": "34ae6f166f2cea904930d01cbc97cb189812c94e9dff162be091c2c6485e9548",
+    "extracted_mask.png": "c4b4d118d5161ead6c1677fe58a781cb5b1515224137af807f7be3ee1f14eaf0"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "status": "NOT_APPROVED",
+  "blender": "5.3.0",
+  "files": {
+    "actual_depth.png": {
+      "bytes": 9866,
+      "sha256": "de86dfcaf70507a7d55be9e6785b90975cce86a358010a245d42f4f9355e68da"
+    },
+    "actual_mask.png": {
+      "bytes": 648,
+      "sha256": "658db841f8e5594a86a47b9873a7e3c332ef1ac3f91eb903d38f70cb3b6e0317"
+    },
+    "assembly.png": {
+      "bytes": 907421,
+      "sha256": "e5e502a9151f2a2ac472771c001242a8d39920ecf7c5eba9e5eb999038578d35"
+    },
+    "assembly_angle.png": {
+      "bytes": 902259,
+      "sha256": "dad2b4cea8023d6c4bdf6f0e9970d9cb12dd0c26c86d17cea2c5e85c5c7e4333"
+    },
+    "assembly_side.png": {
+      "bytes": 807655,
+      "sha256": "16349d8cc005d5f2b322add6cd176bd566fa8eaf0525c43cbe0a25a5b7142d8b"
+    },
+    "build_blueprint.json": {
+      "bytes": 2002693,
+      "sha256": "27e6be8fde3e12b38e11dd621039e971e798757fc77d0f2b5c6ac9e98225be8b"
+    },
+    "crest_angle.png": {
+      "bytes": 881987,
+      "sha256": "07ec71a7858d07131cfed735cd488c3ce1b3aff1baee555faaea96425d79c20a"
+    },
+    "crest_front.png": {
+      "bytes": 893166,
+      "sha256": "9756d638550a9ad3760cd63ef8d4cd351c4c0631d6a8bd2abff8fbc31e0fbab8"
+    },
+    "depth_error.png": {
+      "bytes": 7950,
+      "sha256": "d2d774d1a22aa379a1aaa64abf361c6b0af4b59a1f495fdb537003d3a042f005"
+    },
+    "design_report.json": {
+      "bytes": 11678,
+      "sha256": "251d80c584af8596955174e996dc56aa5c2170b275216333721e111033d01d21"
+    },
+    "design_to_shape.blend": {
+      "bytes": 1317406,
+      "sha256": "0092ffb7aaf1e7474d81bccfa2ecd3d2af04de8813c769cc2bae62fda6f7a558"
+    },
+    "design_to_shape.glb": {
+      "bytes": 2091920,
+      "sha256": "77e979750ba86fdcb8f4f1ce8033874e9b1e8f43f4b2d78ec4556243cfba23c1"
+    },
+    "extracted_outline.svg": {
+      "bytes": 7284,
+      "sha256": "1f58134480f413f4b84d809ef082d2f1e7ed1432a4aeff011671215f4107ebcd"
+    },
+    "target_depth.png": {
+      "bytes": 6255,
+      "sha256": "65834d546b166e0505da9a4fc24254e3a2b7156c6bb8783c8412e11d2d4ba8ec"
+    },
+    "target_mask.png": {
+      "bytes": 648,
+      "sha256": "658db841f8e5594a86a47b9873a7e3c332ef1ac3f91eb903d38f70cb3b6e0317"
+    }
+  }
+}

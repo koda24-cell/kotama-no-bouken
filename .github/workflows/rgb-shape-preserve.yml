@@ -1,0 +1,65 @@
+name: Preserve RGB AI reconstruction results
+on:
+  push:
+    branches: ['feature/gpt-design-to-shape-20261202']
+    paths: ['.github/workflows/rgb-shape-preserve.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: rgb-shape-preserve
+  cancel-in-progress: false
+jobs:
+  preserve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/gpt-design-to-shape-20261202
+          fetch-depth: 1
+          sparse-checkout: |
+            docs/3d/
+            tools/3d-performance/
+      - name: Retrieve verified fusion run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 46809697422 --repo "$GITHUB_REPOSITORY" --name rgb-shape-cpu-NOT-APPROVED --dir "$RUNNER_TEMP/fusion"
+      - name: Verify hashes and preserve results
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,os,hashlib,shutil
+          src=pathlib.Path(os.environ["RUNNER_TEMP"])/"fusion"
+          dst=pathlib.Path("docs/3d/design-to-shape-review/20261202-rgb-shape-v1")
+          assert not dst.exists()
+          dst.mkdir(parents=True)
+          ledger={}
+          for folder,report_name,count in [("output","inference_report.json",14),("relief","rgb_shape_report.json",18)]:
+              p=next(src.rglob(report_name));root=p.parent;r=json.loads(p.read_text())
+              assert r["status"]=="NOT_APPROVED" and len(r["files"])==count
+              out=dst/folder;out.mkdir()
+              for name,h in r["files"].items():
+                  f=(root/name).resolve()
+                  assert f.is_relative_to(root.resolve()) and f.is_file() and f.stat().st_size<50_000_000
+                  assert f.suffix in (".png",".glb",".blend",".json",".svg",".npy")
+                  assert hashlib.sha256(f.read_bytes()).hexdigest()==h
+                  shutil.copyfile(f,out/name);ledger[folder+"/"+name]=h
+              shutil.copyfile(p,out/p.name);ledger[folder+"/"+p.name]=hashlib.sha256(p.read_bytes()).hexdigest()
+          for log in ("inference-output.log","relief-output.log"):
+              assert any("Infected files: 0" in f.read_text() for f in src.rglob(log))
+          (dst/"MANIFEST.json").write_text(json.dumps({"status":"NOT_APPROVED","run":46809697422,"scope":"standalone public-safe original specimens","files":ledger},indent=2))
+          print("RGB_PRESERVED",len(ledger))
+          PY
+          python3 tools/3d-performance/audit_glb.py 'docs/3d/design-to-shape-review/20261202-rgb-shape-v1/relief/*.glb' --output docs/3d/design-to-shape-review/20261202-rgb-shape-v1/glb-audit.json
+      - name: Commit review files to experiment branch
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add docs/3d/design-to-shape-review/20261202-rgb-shape-v1/
+          git commit -m 'Retain exact RGB AI reconstruction specimens'
+          for attempt in 1 2 3; do
+            if git push origin HEAD:refs/heads/feature/gpt-design-to-shape-20261202; then exit 0; fi
+            [ "$attempt" -lt 3 ] || exit 1
+            git fetch --depth=30 origin feature/gpt-design-to-shape-20261202
+            git rebase FETCH_HEAD || { git rebase --abort; exit 1; }
+          done

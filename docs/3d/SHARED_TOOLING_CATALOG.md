@@ -620,3 +620,13 @@
 - [導入・検証手順](../ANTIGRAVITY_SETUP.md)。公式個人ログインで月額契約の枠を利用。Plus/無料は週次枠。契約価格・本人の残量は未確認。
 - 公式 CLI の直接スクリプト/CI は対応するが、第三者エージェントへのラップや認証情報の転用は行わない。CI の API key/ADC は別の認証・課金経路。既存 Gemini API を保持し、追加課金禁止。
 - 導入・CLI 実行・本人認証は未検証。最初は秘密なしの version 検査、ローカルは本人による公式認証。公式利用条件はリンク先を参照。外部配布物の再配布は未確認のためしない。
+
+
+## 設計意図・画像からの造形再現（2026-12-02）
+- [実行証拠・利用方法](DESIGN_TO_SHAPE_20261202.md) / PR #901。既存 kotama-build-v1 のリング断面形式へ7部品変換、既存loft実生成1点検証。PNG輪郭/既知深度を実メッシュに変換、192px IoU1.0/平均深度誤差0.4375mm、部品単独編集・他6部品不変。run 46785906087 / 46786617243。GLB構造監査成功、成果物はdocs/3d/design-to-shape-review/20261202-v2 に未承認で保存。任意イラスト再現や美術承認は未実証。
+- Depth Anything V2 Small (Apache-2.0) https://github.com/DepthAnything/Depth-Anything-V2 / 公式Safetensors固定SHA・CPU隔離実行試験 run 46787024734、現時点実推論結果未確認。相対深度であり絶対寸法/裏面は不明。TripoSR (MIT) https://github.com/VAST-AI-Research/TripoSR は全周再構成候補、未導入。
+- 外部アドオン4種との統合およびWorkによる設計JSON生成、任意参照からの輪郭推定・曲線平滑化は残件。新しい造形手法は従来のdesign-engineを補強し、既存資産/正式フォルダを変更しない。
+
+
+## RGB参考画像からの部品・深度統合（2026-12-02）
+- Segment Anything / facebook/sam-vit-base: https://huggingface.co/facebook/sam-vit-base 、Apache-2.0、固定revision bdccba0edd5be41d39e2d1ab417fc9c536508544・Safetensors SHA256 892c410e496344e527255ccdcb2cb7244a609acb5389c7c4fdba1288f861c579。既存Depth Anything V2 SmallとCPU併用、背景差分からbox候補を提案しSAMで部品maskを推論。通常RGB2方向、Bezier輪郭、相対深度付き立体化、比較A/Bを実装。担当GPT、PR #901 / run 46809697422、モデルと依存物取得成功、実推論・レンダリング未確認。既存の分離された3部品を使う制御試験であり、任意写真の意味的部品認識・遮蔽復元・実寸推定は未検証。既存素材変更なし、追加課金なし。詳細: DESIGN_TO_SHAPE_20261202.md。
