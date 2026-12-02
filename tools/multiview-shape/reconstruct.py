@@ -130,32 +130,65 @@ for view in VIEWS:
 (OUT/"smooth_front.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}">'+"".join(svgpaths)+"</svg>")
 def range_from(mask,axis):
     q=np.argwhere(mask)[:,axis];return (q.min()*PIX-SPAN/2-STEP*2,(q.max()+1)*PIX-SPAN/2+STEP*2)
+def distance(mask):
+    # Chamfer signed distance in pixel units, independent of the source mesh.
+    def dt(seed):
+        a=np.where(seed,0.,1000.).astype(np.float32)
+        for _ in range(38):
+            old=a.copy()
+            p=np.pad(a,1,constant_values=1000)
+            a=np.minimum.reduce([a,p[:-2,1:-1]+1,p[2:,1:-1]+1,p[1:-1,:-2]+1,p[1:-1,2:]+1,p[:-2,:-2]+1.414214,p[:-2,2:]+1.414214,p[2:,:-2]+1.414214,p[2:,2:]+1.414214])
+            if np.array_equal(a,old):break
+        return a
+    return (dt(~mask)-dt(mask))*PIX
+def blur(a,passes=3):
+    for _ in range(passes):
+        for axis in range(3):
+            pad=[(0,0)]*3;pad[axis]=(1,1);p=np.pad(a,pad,mode="edge")
+            left=[slice(None)]*3;mid=left.copy();right=left.copy()
+            left[axis]=slice(None,-2);mid[axis]=slice(1,-1);right[axis]=slice(2,None)
+            a=(p[tuple(left)]+2*p[tuple(mid)]+p[tuple(right)])*.25
+    return a
 def reconstruct(name):
-    # x/z from front, y from side, no source dimensions used.
     bounds=[range_from(masks[name,"front"],1),range_from(masks[name,"side"],1),range_from(masks[name,"front"],0)]
-    axes=[np.arange(a,b,STEP)+STEP/2 for a,b in bounds]
-    x,y,z=np.meshgrid(*axes,indexing="ij");occ=np.ones(x.shape,bool)
+    axes=[np.arange(a-STEP,b+STEP,STEP) for a,b in bounds]
+    x,y,z=np.meshgrid(*axes,indexing="ij")
+    field=np.full(x.shape,1.,np.float32)
     for view in ("front","side","top","diagonal"):
-        u,v,_=cal["views"][view]
-        def project(w):return np.floor((w[0]*x+w[1]*y+w[2]*z+SPAN/2)/PIX).astype(int)
-        i,j=project(u),project(v);assert i.min()>=0 and i.max()<N and j.min()>=0 and j.max()<N
-        # Use smoothed silhouette, not source geometry.
-        occ&=smooth[name,view][j,i]
-    assert 100<occ.sum()<500000
-    vs=[];fs=[];idx={};base=np.array([a[0]-STEP/2 for a in axes])
-    def vert(k):
-        if k not in idx:idx[k]=len(vs);vs.append(tuple(base+np.array(k)*STEP))
-        return idx[k]
-    # Exposed voxel faces, followed by actual geometric smoothing.
-    sides=[((-1,0,0),[(0,0,0),(0,0,1),(0,1,1),(0,1,0)]),((1,0,0),[(1,0,0),(1,1,0),(1,1,1),(1,0,1)]),((0,-1,0),[(0,0,0),(1,0,0),(1,0,1),(0,0,1)]),((0,1,0),[(0,1,0),(0,1,1),(1,1,1),(1,1,0)]),((0,0,-1),[(0,0,0),(0,1,0),(1,1,0),(1,0,0)]),((0,0,1),[(0,0,1),(1,0,1),(1,1,1),(0,1,1)])]
-    for i,j,k in np.argwhere(occ):
-        for (a,b,c),corners in sides:
-            q=(i+a,j+b,k+c)
-            if all(0<=q[t]<occ.shape[t] for t in range(3)) and occ[q]:continue
-            fs.append(tuple(vert((i+dx,j+dy,k+dz)) for dx,dy,dz in corners))
-    ob=mesh(name,vs,fs);bpy.ops.object.select_all(action="DESELECT");ob.select_set(True);bpy.context.view_layer.objects.active=ob
-    mod=ob.modifiers.new("Smooth reconstructed silhouette","SMOOTH");mod.factor=.6;mod.iterations=5;bpy.ops.object.modifier_apply(modifier=mod.name)
-    return ob,int(occ.sum())
+        u,v,_=cal["views"][view];sd=distance(smooth[name,view])
+        def project(w):return (w[0]*x+w[1]*y+w[2]*z+SPAN/2)/PIX-.5
+        a,b=project(u),project(v);i=np.floor(a).astype(int);j=np.floor(b).astype(int);assert i.min()>=0 and i.max()<N-1 and j.min()>=0 and j.max()<N-1
+        u0=a-i;v0=b-j
+        # Bilinear interpolation of signed distances; no hard voxel mask boundary.
+        q=(1-u0)*(1-v0)*sd[j,i]+u0*(1-v0)*sd[j,i+1]+(1-u0)*v0*sd[j+1,i]+u0*v0*sd[j+1,i+1]
+        field=np.minimum(field,q)
+    field=blur(field,2);field-=.000001
+    corners=np.array([(0,0,0),(1,0,0),(1,1,0),(0,1,0),(0,0,1),(1,0,1),(1,1,1),(0,1,1)])
+    slices=[field[i:field.shape[0]-1+i,j:field.shape[1]-1+j,k:field.shape[2]-1+k] for i,j,k in corners]
+    cell_min=np.minimum.reduce(slices);cell_max=np.maximum.reduce(slices);active=np.argwhere((cell_min<0)&(cell_max>0))
+    tetra=[(0,5,1,6),(0,1,2,6),(0,2,3,6),(0,3,7,6),(0,7,4,6),(0,4,5,6)]
+    vs=[];faces=[];ids={};base=np.array([a[0] for a in axes])
+    def cross(a,b,fa,fb):
+        ka,kb=tuple(a),tuple(b);key=tuple(sorted((ka,kb)))
+        if key not in ids:
+            ids[key]=len(vs);t=fa/(fa-fb);vs.append(tuple(base+(a+t*(b-a))*STEP))
+        return ids[key]
+    for q in active:
+        c=corners+q;f=[float(field[tuple(p)]) for p in c]
+        for tet in tetra:
+            pos=[i for i in tet if f[i]>0];neg=[i for i in tet if f[i]<0]
+            if not pos or not neg:continue
+            def ix(i,j):return cross(c[i],c[j],f[i],f[j])
+            if len(pos)==1:faces.append(tuple(ix(pos[0],i) for i in neg))
+            elif len(neg)==1:faces.append(tuple(ix(neg[0],i) for i in pos))
+            else:
+                a,b,c0,d=ix(pos[0],neg[0]),ix(pos[0],neg[1]),ix(pos[1],neg[1]),ix(pos[1],neg[0])
+                faces.extend([(a,b,c0),(a,c0,d)])
+    assert len(vs)>100 and len(faces)>100
+    ob=mesh(name,vs,faces);bpy.ops.object.select_all(action="DESELECT");ob.select_set(True);bpy.context.view_layer.objects.active=ob
+    # Light final relaxation only; continuous field removes the voxel stair steps.
+    mod=ob.modifiers.new("Surface relaxation","SMOOTH");mod.factor=.35;mod.iterations=2;bpy.ops.object.modifier_apply(modifier=mod.name)
+    return ob,int((field>0).sum())
 objects={};metrics={}
 for name,color,_ in PARTS:
     ob,cells=reconstruct(name);objects[name]=ob;material(ob,color);ob.data.calc_loop_triangles()
@@ -180,5 +213,5 @@ for o in objects.values():o.select_set(True)
 bpy.context.view_layer.objects.active=next(iter(objects.values()))
 bpy.ops.export_scene.gltf(filepath=str((OUT/"multiview.glb").resolve()),export_format="GLB",use_selection=True)
 b=(OUT/"multiview.glb").read_bytes();assert b[:4]==b"glTF";n=struct.unpack_from("<I",b,12)[0];g=json.loads(b[20:20+n]);assert len(g["meshes"])==3
-report={"status":"NOT_APPROVED","source_sha256":hashlib.sha256(SRC.read_bytes()).hexdigest(),"blender":bpy.app.version_string,"scope":"calibrated exploded RGB-ID orthographic fixture; no arbitrary-photo semantic segmentation or hidden concavity recovery","contours":curve_report,"parts":metrics,"edit":{"changed":"wing_r","others_preserved":2},"heldout":"heldout not used in reconstruction","files":{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in OUT.iterdir() if p.is_file()}}
+report={"status":"NOT_APPROVED","source_sha256":hashlib.sha256(SRC.read_bytes()).hexdigest(),"blender":bpy.app.version_string,"scope":"calibrated exploded RGB-ID orthographic fixture; continuous signed-distance field and marching tetrahedra; no arbitrary-photo semantic segmentation or hidden concavity recovery","contours":curve_report,"parts":metrics,"edit":{"changed":"wing_r","others_preserved":2},"heldout":"heldout not used in reconstruction","files":{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in OUT.iterdir() if p.is_file()}}
 (OUT/"multiview_report.json").write_text(json.dumps(report,indent=2));print("MULTIVIEW_VERIFIED",json.dumps({k:report[k] for k in ("parts","edit","scope")}),flush=True)
