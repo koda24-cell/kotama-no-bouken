@@ -1,0 +1,81 @@
+name: Lightweight changed-file and button QA
+on:
+  pull_request:
+    branches: [development]
+    paths:
+      - '**.js'
+      - '**.mjs'
+      - '**.cjs'
+      - '**.py'
+      - '**.json'
+      - '**.gltf'
+      - '**.html'
+      - '**.css'
+      - 'assets/**'
+      - 'tools/qa/**'
+      - '.github/workflows/lightweight-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lightweight-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install existing image decoder version
+        run: python -m pip install Pillow==13.0.0
+      - name: Verify checker with good and corrupt fixtures
+        run: python tools/qa/check_changes.py --self-test
+      - name: Check changed files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE" ]; then BASE="$(git rev-parse HEAD^)"; fi
+          python tools/qa/check_changes.py --base "$BASE"
+      - name: Decide if browser smoke is needed
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE" ]; then BASE="$(git rev-parse HEAD^)"; fi
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, subprocess
+          base=os.environ.get("BASE") or subprocess.check_output(["git","rev-parse","HEAD^"],text=True).strip()
+          names=subprocess.check_output(["git","diff","--name-only","-z",base,"HEAD"]).decode().split("\0")
+          run=any(n.startswith("tools/qa/") or n==".github/workflows/lightweight-qa.yml" or (n.endswith((".js",".mjs",".html",".css")) and not n.startswith(("tools/","docs/"))) for n in names)
+          print("browser="+str(run).lower())
+          PY
+      - name: Install existing Playwright version
+        if: steps.scope.outputs.browser == 'true'
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Real desktop click and mobile tap smoke
+        if: steps.scope.outputs.browser == 'true'
+        run: |
+          python -m http.server 8000 --bind 127.0.0.1 >/tmp/kotama-qa-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/index.html >/dev/null && break; sleep 1; done
+          node tools/qa/button-smoke.mjs
+      - name: Report (no image or private data upload)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lightweight-qa-results
+          path: qa-output/*.json
+          retention-days: 7
+          if-no-files-found: warn
