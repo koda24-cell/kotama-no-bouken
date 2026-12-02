@@ -60,10 +60,10 @@ def leaf(x,z,angle,length,breadth,height,curve=.18,lobes=3):
     dx=X-x;dz=Z-z;u=(dx*cos(angle)+dz*sin(angle))/length
     v=(-dx*sin(angle)+dz*cos(angle))/breadth
     uc=np.clip(u,0,1);v=v-curve*sin_np(uc*pi)
-    envelope=(np.sin(pi*uc)**.72)*(.86+.14*np.cos(lobes*2*pi*uc))
+    envelope=(np.maximum(0,np.sin(pi*uc))**.72)*(.86+.14*np.cos(lobes*2*pi*uc))
     q=np.abs(v)/np.maximum(envelope,.001)
     inside=(u>0)&(u<1)&(q<1)
-    dome=np.sqrt(np.maximum(0,1-q*q))*np.sin(pi*uc)**.40
+    dome=np.sqrt(np.maximum(0,1-q*q))*np.maximum(0,np.sin(pi*uc))**.40
     veins=np.exp(-(v/.085)**2)*np.sin(pi*uc)
     # etched branching diagonal veins cut into the leaf's relief
     branch=np.exp(-((np.sin((uc-.16*np.abs(v))*lobes*2*pi))/.21)**2)*np.minimum(q,1)*.17
@@ -111,6 +111,7 @@ for pts in [[(-.98,.19),(-.81,.31),(-.74,.32)],[(1.17,.25),(1.08,.42),(1.12,.48)
 H+=relief*inner
 H+=.0020*np.sin(X*118+Z*27)*np.sin(Z*91-X*43)+.0011*np.sin(X*213+Z*187)
 H+=.004*np.sin(X*21+Z*13)*np.cos(Z*19-X*8)
+assert np.isfinite(H).all(), 'nonfinite relief'
 # Assemble closed topology. Front face oriented toward -Y, back face planar.
 rows,cols=X.shape;front=np.stack([X,-.14-H,Z],axis=-1).reshape(-1,3)
 verts=front.tolist()
