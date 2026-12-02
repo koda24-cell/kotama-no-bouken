@@ -18,7 +18,7 @@ try {
       result.actions.push(selector);
     };
     const screen = async (name) => {
-      await page.waitForFunction(n => document.body.dataset.screen === n && document.getElementById(n)?.classList.contains('active'), name, {timeout:5000});
+      await page.waitForFunction(n => document.body?.dataset.screen === n && document.getElementById(n)?.classList.contains('active'), name, {timeout:5000});
     };
     const menu = async () => {
       await press('#list-button');
