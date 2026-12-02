@@ -160,6 +160,10 @@ Build a separately versioned original rear cranium first, then own temporal/ear/
 - 独立制作進捗サイト `koda24-cell/kotama-3d-progress` は一般公開可。GitHub Pagesを使用し、公開確認後は `https://koda24-cell.github.io/kotama-3d-progress/` を案内する。未設定時は未公開と明記する。
 - ゲーム本体の確認は既存の認証付きCloudflareプレビューのみ。ゲームの公開範囲・リポジトリvisibility・手動配信ルールは変更しない。進捗サイトには公開許可済み資料のみ掲載する。
 
+## 第1層V7・3F神域の表示回帰防止（2026-11-30 ユーザー指示・最優先）
+- 第1層の旧素材への表示回帰は再発済みの重点不具合。承認済みの1F/2F V7装飾・照明、3F神域 closed_ruins_v4・水面V4を通常ゲーム（試遊フラグなし）で維持する。PR #865 と tools/f1-v6/verify-normal-v7.mjs の基準を参照。
+- field.js、field/field-3d-view.js、index.html、マップ、素材、配信選別の変更時は、1〜3Fの実ブラウザ回帰テスト、ハッシュ、旧版フォールバックなし、セーブ・報酬・階段保持を確認。マージ後の実際の配信バンドルでも確認し、コードの存在だけを反映完了としない。失敗時は未反映と明記し旧表示へ無断で戻さない。
+- 第3層（7〜9F）V3は承認前の独立試遊。パスワード付きCloudflareの /preview-info.html から /preview/f3-city-v3-playtest.html に案内し、通常ゲーム・セーブから隔離する。試遊用コード、カタログ、実行時GLB・画像を同じ認証付き配信に含める。通常ゲームへの正式採用、公開、main変更は別途承認が必要。RawGitHackは使用しない。
 
 ## Gemini共同開発（2026-11-30）
 - Geminiも共同開発担当として扱う。作業前に [GEMINI_COLLABORATION.md](docs/GEMINI_COLLABORATION.md) と最新development・対象資料を確認する。

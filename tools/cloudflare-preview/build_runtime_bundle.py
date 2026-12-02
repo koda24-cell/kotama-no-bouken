@@ -19,7 +19,12 @@ Git LFS pointer, denied path).
 import argparse, json, os, re, shutil, sys, hashlib, posixpath
 from urllib.parse import urlsplit, unquote
 
-ENTRY_POINTS = ["index.html"]
+ENTRY_POINTS = ["index.html", "preview/f3-city-v3-playtest.html",
+                "field/f3-city-v3-playtest-entry.js"]
+F3_CATALOG = "assets/3d/dungeons/b3_industrial_candidates/catalog.json"
+F3_REQUIRED = {"preview/f3-city-v3-playtest.html", "field/f3-city-v3-playtest-entry.js",
+               "field/f3-city-v3-layout.js", "field/field-3d-b3-city-v3.js", F3_CATALOG}
+
 # Top-level roots the runtime may ship from. Anything else is never copied.
 # "preview" is allowed only because runtime code imports individual files from
 # it (e.g. field-3d-b1-sacred-trial.js -> preview/f1-foliage-coverage.js);
@@ -121,7 +126,7 @@ def dir_candidates(repo, script_rel, d):
 
 
 def scan(repo):
-    queue = list(ENTRY_POINTS)
+    queue = list(ENTRY_POINTS) + sorted(F3_REQUIRED)
     for d in ALWAYS_INCLUDE_DIRS:
         for root, _, names in os.walk(os.path.join(repo, d)):
             for n in names:
@@ -264,6 +269,24 @@ def main():
             errors.append("denied path selected: " + rel)
         rows.append({"path": rel, "bytes": size,
                      "sha256": hashlib.sha256(open(p, "rb").read()).hexdigest()})
+    # Explicit review entry and catalogue assets must not silently disappear.
+    shipped = {row["path"]: row["sha256"] for row in rows}
+    for rel in sorted(F3_REQUIRED):
+        if rel not in shipped:
+            errors.append("missing protected V3 entry/dependency: " + rel)
+    try:
+        with open(os.path.join(repo, F3_CATALOG), encoding="utf-8") as f:
+            catalog = json.load(f)
+        v3 = [row for row in catalog["assets"] if row["id"].startswith("v3_")]
+        if not catalog.get("v3Complete") or len(v3) != 22:
+            errors.append("V3 catalogue completeness changed; review required")
+        required = v3 + [row for row in catalog["assets"] if row["id"] == "v2_fractured_road"] + catalog["sharedImages"]
+        for row in required:
+            rel = posixpath.normpath(posixpath.join(posixpath.dirname(F3_CATALOG), row["file"]))
+            if shipped.get(rel) != row["sha256"]:
+                errors.append("missing or changed V3 runtime asset: " + rel)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        errors.append("V3 catalogue validation failed: " + str(exc))
     if len(files) > MAX_FILES:
         errors.append("more than 20,000 files")
     report = {

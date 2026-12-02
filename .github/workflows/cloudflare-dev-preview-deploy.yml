@@ -114,7 +114,8 @@ jobs:
           <body style="font-family:system-ui;max-width:40rem;margin:2rem auto;padding:0 1rem"><h1>確認サイトの中身</h1>
           <p>更新: {now}<br>development: <code>{src['development'][:12]}</code>（選択方式: {e(src['mode'])}）</p>
           <h2>含めたPR</h2><ul>{rows}</ul><h2>含められなかったPR</h2><ul>{skip}</ul>
-          <p>{bun['file_count']} ファイル / {bun['total_bytes']/1e6:.0f} MB</p><p><a href="/">ゲームへ</a></p></body>''')
+          <p>{bun['file_count']} ファイル / {bun['total_bytes']/1e6:.0f} MB</p><p><a href="/">通常ゲームへ</a></p>
+          <h2>専用試遊（正式採用前・通常セーブと分離）</h2><ul><li><a href="/preview/f3-city-v3-playtest.html">第3層 遺跡都市 V3（7〜9F）</a></li></ul></body>''')
           PY
       - name: Upload to private Pages project
         id: up
