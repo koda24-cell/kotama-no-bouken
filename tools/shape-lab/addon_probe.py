@@ -83,8 +83,11 @@ try:
     mat=bpy.data.materials.new("Lab stone");mat.diffuse_color=(.34,.30,.24,1)
     for o in objs:
         if not o.data.materials:o.data.materials.append(mat)
-    scene.render.engine="BLENDER_WORKBENCH";scene.render.resolution_x=900;scene.render.resolution_y=600;scene.render.resolution_percentage=100
-    scene.display.shading.light="STUDIO";scene.display.shading.color_type="MATERIAL";scene.display.shading.show_cavity=True
+    scene.render.engine="CYCLES";scene.cycles.samples=16;scene.cycles.use_denoising=True;scene.render.resolution_x=900;scene.render.resolution_y=600;scene.render.resolution_percentage=100
+    scene.world=bpy.data.worlds.new("Studio");scene.world.use_nodes=True;scene.world.node_tree.nodes["Background"].inputs[1].default_value=.4
+    mat.use_nodes=True;mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=(.34,.30,.24,1)
+    for off,power in [((-.7,-1,1.2),70),((.8,-.6,.8),30)]:
+        bpy.ops.object.light_add(type="AREA",location=center+Vector(off)*span);l=bpy.context.object;l.data.energy=power*span*span;l.data.size=span*.65;l.rotation_euler=(center-l.location).to_track_quat("-Z","Y").to_euler()
     scene.render.image_settings.file_format="PNG"
     bpy.ops.object.camera_add();cam=bpy.context.object;cam.data.type="ORTHO";cam.data.ortho_scale=span;scene.camera=cam
     cam.location=center+Vector((.45,-1,.4)).normalized()*span*2;cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
