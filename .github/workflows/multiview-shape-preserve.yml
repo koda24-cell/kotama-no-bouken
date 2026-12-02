@@ -1,0 +1,75 @@
+name: Preserve multiview and depth specimens
+on:
+  push:
+    branches: ['feature/gpt-design-to-shape-20261202']
+    paths: ['.github/workflows/multiview-shape-preserve.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: multiview-shape-preserve
+  cancel-in-progress: false
+jobs:
+  preserve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/gpt-design-to-shape-20261202
+          fetch-depth: 1
+          sparse-checkout: |
+            docs/3d/
+            tools/3d-performance/
+      - name: Retrieve completed original public-safe test runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 46791849208 --repo "$GITHUB_REPOSITORY" --name shared-blender53-NOT-APPROVED-46791849208 --dir "$RUNNER_TEMP/multiview"
+          gh run download 46787024734 --repo "$GITHUB_REPOSITORY" --name design-depth-cpu-NOT-APPROVED --dir "$RUNNER_TEMP/depth"
+      - name: Verify SHA256 and retain actual meshes and renders
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os,json,hashlib,shutil
+          src=Path(os.environ["RUNNER_TEMP"])
+          dst=Path("docs/3d/design-to-shape-review/20261202-multiview-v1")
+          assert not dst.exists()
+          dst.mkdir(parents=True)
+          def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+          def copy(root,files,out):
+              out.mkdir(parents=True,exist_ok=False)
+              for name,h in files.items():
+                  f=(root/name).resolve()
+                  assert f.is_relative_to(root.resolve()) and f.is_file()
+                  assert f.suffix in (".png",".glb",".blend",".svg",".json",".npy")
+                  assert f.stat().st_size<50_000_000 and digest(f)==h,name
+                  target=out/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(f,target)
+          p=next((src/"multiview").rglob("multiview_report.json"))
+          r=json.loads(p.read_text())
+          assert r["blender"]=="5.3.0" and r["status"]=="NOT_APPROVED" and len(r["parts"])==3
+          assert sum(x["triangles"] for x in r["parts"].values())==177112
+          assert r["edit"]["others_preserved"]==2
+          assert any("Infected files: 0" in f.read_text() for f in (src/"multiview").rglob("output.log"))
+          copy(p.parent,r["files"],dst/"multiview");shutil.copyfile(p,dst/"multiview"/p.name)
+          for report,name in [("inference_report.json","inference"),("relief_report.json","relief")]:
+              p=next((src/"depth").rglob(report))
+              d=json.loads(p.read_text())
+              if name=="inference":assert d["metric_depth"] is False and d["source_run"]==46785906087
+              else:assert d["status"]=="NOT_APPROVED" and d["triangles"]==54464
+              copy(p.parent,d["files"],dst/name);shutil.copyfile(p,dst/name/p.name)
+          for log in ("inference-output.log","relief-output.log"):
+              assert any("Infected files: 0" in f.read_text() for f in (src/"depth").rglob(log))
+          files={str(f.relative_to(dst)):digest(f) for f in dst.rglob("*") if f.is_file()}
+          (dst/"MANIFEST.json").write_text(json.dumps({"status":"NOT_APPROVED","scope":"standalone public-safe technical specimens only","multiview_run":46791849208,"depth_run":46787024734,"files":files},indent=2))
+          print("PRESERVE_VERIFIED",len(files))
+          PY
+          python3 tools/3d-performance/audit_glb.py 'docs/3d/design-to-shape-review/20261202-multiview-v1/**/*.glb' --output docs/3d/design-to-shape-review/20261202-multiview-v1/glb-audit.json
+      - name: Commit review files to experiment branch
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add docs/3d/design-to-shape-review/20261202-multiview-v1/
+          git commit -m 'Retain actual hash-verified depth and multiview reconstruction specimens'
+          git push origin HEAD:refs/heads/feature/gpt-design-to-shape-20261202
