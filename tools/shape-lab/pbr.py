@@ -19,7 +19,10 @@ def record(asset,folder):
     meta=json.loads(get("https://api.polyhaven.com/files/"+asset,{"api.polyhaven.com"},2_000_000))
     files={}
     for key in ("diff","nor_gl","rough"):
-        m=meta[key]["1k"]["jpg"]
+        aliases={"diff":("diff","diffuse","basecolor","base_color"),"nor_gl":("nor_gl","normal_gl","normal (gl)"),"rough":("rough","roughness")}
+        match=next((k for k in meta if k.lower() in aliases[key]),None)
+        assert match is not None, (key, sorted(meta))
+        m=meta[match]["1k"]["jpg"]
         b=get(m["url"],{"dl.polyhaven.org","dl.polyhaven.com"},12_000_000)
         assert hashlib.md5(b).hexdigest()==m["md5"] and len(b)==m["size"]
         assert b[:2]==b"\xff\xd8"
