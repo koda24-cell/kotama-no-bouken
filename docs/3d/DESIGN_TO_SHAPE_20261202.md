@@ -16,3 +16,9 @@
 - 複数方向 run [46791849208](https://github.com/koda24-cell/kotama-no-bouken/actions/runs/46791849208) 成功、Artifact 15561953039。正面/側面/上面/斜めの校正済み色分け画像から境界抽出、周期3次B-spline→Bezier SVG、連続符号付き距離場→marching tetrahedraで3部品独立再構築。元3D頂点は入力画像生成にのみ使用、再構築には画像とカメラ情報のみ。前段run 46791206300から独立改良。輪郭平滑化IoU 0.97448–0.98754、生成177112tris、未使用方向IoU 0.88047–0.94706。3部品のうち1部品編集、他2部品署名不変。ZIP CRCと35ファイルSHA一致、8レンダーを目視。前段runは56736tris（15924+19328+21484）で未使用方向IoU 0.89339–0.95311、密度増加は一致度改善を保証しない。最新は表面に筋が残る。一般画像の意味的セグメンテーション、隠れた凹部・裏側の正確な復元は未検証。ClamAV感染0。
 - Work: 実画像3方向から数値設計を受け取る限定JSONアダプター tools/work-shape/build.py と push workflow を実装済み。[依頼PR #39](https://github.com/koda24-cell/koda24-cell-illustration-ai-studio/pull/39)。現時点でWorkの新規実行・work-plan.json・Blender出力なし。以前のWork成功例を今回の成功と混同しない。未実行原因は確定していない。
 - 恒久保存: .github/workflows/multiview-shape-preserve.yml（SHA照合、既存GLB監査）。実行結果を要確認。進捗サイト掲載・development統合は未実施。
+
+## 深度・輪郭統合 A/B
+- 保存再試行 run 46796928794 success、前回49ファイルは docs/3d/design-to-shape-review/20261202-multiview-v1/MANIFEST.json に保持済み。
+- tools/multiview-depth/fuse.py: 既存の3部品を正解画像作成時にのみ利用。7校正方向の輪郭と first-hit metric depth (m) から、輪郭のみ/深度制約付きの同条件2候補を生成。1方向は未使用評価専用。背景・不連続深度は除外し、輪郭/深度の誤差、三角形数、同照明実レンダーで比較。深度データ自体は計測済み正解であり、AI多視点深度推論の成功を意味しない。
+- run [46797597833](https://github.com/koda24-cell/kotama-no-bouken/actions/runs/46797597833) 起動、実測結果待ち。ゲームモデルは変更しない。
+- Work PR #39: 依頼後もイベント実行記録更新なし、work-plan.jsonなし。起動原因未確定。Workの成功を待たずBlender試験は独立実行。
