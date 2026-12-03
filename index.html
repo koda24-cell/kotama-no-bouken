@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="コタマのぼうけん">
+  <link rel="manifest" href="./assets/pwa/manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/pwa/icon-180.png">
   <!-- ゴブリン画像は初回戦闘前に先読みし、遭遇時の表示待ちを抑える -->
 
   <title>コタマのぼうけん</title>
@@ -529,7 +534,7 @@ body[data-screen="field"] #field-inventory-open,body[data-screen="field"] #field
 <link rel="stylesheet" href="./css/17-home-poster.css?v=20261202-reference">
 <link rel="stylesheet" href="./css/23-compendium-reference.css?v=20261202-reference">
 <link rel="stylesheet" href="./css/21-training-reference.css?v=20261202-reference">
-<script src="./adventure-display.js?v=20261202-ui" defer></script>
+<script src="./adventure-display.js?v=20261203-pwa" defer></script>
 </head>
 <body data-screen="opening">
   <div id="kotama-3d-loading" hidden role="status" aria-live="polite" aria-label="3Dマップ読み込み中">
