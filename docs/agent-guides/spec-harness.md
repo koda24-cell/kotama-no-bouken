@@ -37,3 +37,12 @@ AI別接続は [共通アダプター](spec-harness-adapters.md) を参照。
 既存PRは仕様未導入でも現行QAを継続。新規重要案件から1 PR 1 specで試す。既存ブランチはopt-in、spec/ブランチは厳格モード。単体テストとCI記録を追加。CIを必須ステータスにはまだ設定しない。仕様・テストの変更や虚偽証拠を完全防止できない。権限はread-only CI以外未変更。AI固有フック（共通Git hookを除く）・実サブエージェント起動・外部repo正式展開・証拠の署名と権限強制は次段階。ローカル再開とCI記録は導入。
 ## 再利用
 Python標準ライブラリ＋Gitのみの tools/spec-harness/ を別repoへコピーし、CIのbase branch・仕様パス・領域別アダプターを合わせる。外部サービス・追加課金なし。移行先で別途テストすること。
+
+## ハーネス強化: 工程・実CI照合（2026-12-03）
+新規spec/ブランチの履歴は task_lifecycle.py で各コミット当時の仕様に照合する。最終差分だけでは見えない一時的範囲逸脱、後付け範囲拡張、仕様改訂と実装の混在も失敗にする。仕様改訂は新しい revision_reason を記録した仕様のみのコミットにする。ID/domain固定、最終差分も現行仕様に収める。線形履歴（最大200コミット）を使い、merge commitは拒否する。必要なら履歴を破壊せず新規ブランチで再検証。旧ブランチには強制しない。
+```sh
+python -B tools/spec-harness/task_lifecycle.py --base development
+python -B tools/spec-harness/ci_status.py --repo koda24-cell/kotama-no-bouken --pr 123 --checks harness-tests changed-file-qa
+``
+後者はPR番号を実際の番号に置換し、公式RESTのrun/job/stepと現在のhead/baseを比較。公開repoは認証なしでも利用可能（レート制限あり）。必要な場合は既存の読み取り権限付きGH_TOKEN/GITHUB_TOKENを環境で渡す。新規トークン作成不要、値は出力しない。検査が成功してもPR関連情報が空の場合head_verified_only（PR・baseの確認が不足）。別PR・古いSHA・別workflow・失敗・skip・再実行前のjob・通信異常は合格にしない。専門検査と人間承認は保留。0=選択CIグループの照合成功、2=未確認等、1=取得不能。全要求の合格・マージ権限を意味しない。CI上の検査スクリプト自体が信頼できるかはレビュー・必須チェック設定が別途必要。
+CIは統合後、strict履歴検査にbase側の既存スクリプトを使用する（導入PRのみ候補版）。workflowや管理設定変更を防止する強制権限ではない。最新の履歴検査結果をPRログに保存。

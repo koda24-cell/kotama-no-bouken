@@ -32,6 +32,14 @@ jobs:
           PY
           if [[ "$HEAD_REF" == spec/* ]]; then
             python -B tools/spec-harness/harness.py pr-check --base "$BASE" --strict
+            if git cat-file -e "$BASE:tools/spec-harness/task_lifecycle.py" 2>/dev/null; then
+              trusted="$(mktemp -d)"
+              git show "$BASE:tools/spec-harness/task_lifecycle.py" > "$trusted/task_lifecycle.py"
+              git show "$BASE:tools/spec-harness/harness.py" > "$trusted/harness.py"
+              python -B "$trusted/task_lifecycle.py" --base "$BASE"
+            elif [[ -f tools/spec-harness/task_lifecycle.py ]]; then
+              python -B tools/spec-harness/task_lifecycle.py --base "$BASE"
+            fi
           elif grep -qx 'relevant=true' "$GITHUB_OUTPUT"; then
             python -B tools/spec-harness/harness.py pr-check --base "$BASE"
           else
