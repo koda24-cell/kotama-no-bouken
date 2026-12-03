@@ -19,6 +19,9 @@ def now(offset):
 
 
 def birthday(birth, today):
+    for label, value in (("birth", birth), ("today", today)):
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            raise ValueError(f"{label} must be YYYY-MM-DD including the year (got {value!r})")
     birth, today = date.fromisoformat(birth), date.fromisoformat(today)
     if birth > today:
         raise ValueError("birth date is in the future")

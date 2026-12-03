@@ -22,9 +22,14 @@ class AgentToolsTests(unittest.TestCase):
         self.assertEqual(birthday("1928-11-18", "2026-11-18")["age"], 99)
 
     def test_birthday_invalid(self):
-        for birth, today in (("2000-02-29", "2026-12-03"), ("2030-01-01", "2026-12-03"), ("2000-02-30", "2026-12-03")):
+        for birth, today in (("2000-02-29", "2026-12-03"), ("2030-01-01", "2026-12-03"), ("2000-02-30", "2026-12-03"),
+                            ("11-18", "2026-12-03"), ("1928-11-18", "")):
             with self.subTest(birth=birth), self.assertRaises(ValueError):
                 birthday(birth, today)
+
+    def test_birthday_missing_year_message(self):
+        with self.assertRaisesRegex(ValueError, "including the year"):
+            birthday("11-18", "2026-12-03")
 
     def test_exact_decimal(self):
         self.assertEqual(multiply("99", "10")["total"], "990")
