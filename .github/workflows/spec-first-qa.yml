@@ -3,6 +3,12 @@ on:
   pull_request:
     branches: [development]
     types: [opened, reopened, synchronize, edited, ready_for_review]
+    paths:
+      - 'docs/SPEC_INDEX.md'
+      - 'docs/specs/**/SPEC.md'
+      - 'tools/qa/spec_first.py'
+      - 'tools/qa/test_spec_first.py'
+      - '.github/workflows/spec-first-qa.yml'
 permissions:
   contents: read
 concurrency:

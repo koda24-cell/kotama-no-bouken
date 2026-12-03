@@ -1,7 +1,8 @@
 # 正本仕様索引
-新規仕様は docs/specs/<id>/SPEC.md に置き、ここまたは分野別索引から参照する。承認状態が不明な既存文書は「要照合」とし、自動的に承認済みにしない。
+新規重要仕様は docs/specs/<task>/spec.json に置き、必要なMarkdown補足とともに、ここまたは分野別索引から参照する。承認状態が不明な既存文書は「要照合」とし、自動的に承認済みにしない。
 | 分野 | 参照先 | 状態 |
 | --- | --- | --- |
+| 共通ハーネス | [HARNESS-V1](specs/harness-v1/spec.json) | 試験運用・機械可読正本 |
 | SDD基盤 | [SDD-001](specs/sdd-001/SPEC.md) | 実装指示・PRレビュー待ち |
 | 運用 | [仕様先行ガイド](agent-guides/spec-first.md) | PRレビュー待ち |
 | 共通ゲーム設計 | [MASTER_SPEC](world-tree-recreation/MASTER_SPEC.md) | 要照合：旧5階層記述あり |

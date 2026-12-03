@@ -1,6 +1,8 @@
 ## 目的・変更内容
 
-Spec-record: docs/specs/<id>/SPEC.md
+仕様正本（spec/案件の spec.json パスと先行コミットSHA、または既存仕様）：
+
+<!-- Markdown補助検査を選ぶ旧案件のみ、単独行 Spec-record: docs/specs/<id>/SPEC.md を記載 -->
 
 ## 要求 → 実装 → 検証
 | 要求ID | 実装箇所 | テスト/確認資料 | 結果 |
@@ -11,4 +13,4 @@ Spec-record: docs/specs/<id>/SPEC.md
 - 未検証・制約：
 - 承認が必要な項目：
 
-文書のみのPRではSpec-recordを省略可。既存仕様を再利用する場合も実際のパスを記載。秘密・未公開素材は公開PRに記載しない。
+新規重要案件は共通ハーネスの spec/ 方式。Markdownは任意。既存仕様を再利用する場合も実際のパスを記載。秘密・未公開素材は公開PRに記載しない。

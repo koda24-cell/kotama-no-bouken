@@ -3,7 +3,6 @@
 GPT / Claude / Gemini / Codex、チャット・Work・Actions共通。
 
 ## 全作業の必須ルール (MUST)
-- 新規機能・仕様変更・制作は、実装前に正本仕様を確認し、必要な仕様記録を先にコミット。既存仕様の再利用可。PRに `Spec-record: docs/specs/<id>/SPEC.md` を記載する。詳細は [仕様先行開発](docs/agent-guides/spec-first.md) と [正本索引](docs/SPEC_INDEX.md)。
 - 開始前に最新の `development`、このファイル全文、対象ブランチ・PR・既存実装を確認。下表の該当資料とユーザー指定の必読資料を読む。取得が切断された場合は残りを確認してから変更する。無関係な資料の一括読み込みは不要。
 - 既存機能・素材・戦闘・セーブ・階層表示を保持。独立ブランチから `development` 宛PR。明示承認なしに `main` を変更しない。
 - 制作者自身が原本のある環境から、コード・実データ・確認画像・台帳を許可済みGitHub保存先へ直接保存。事前に権限と保存先を確認し、検査済み区切りごとにコミット。固定SHA・欠損有無を確認し、別AIやユーザーのZIP再転送に依存しない。例外は原因・復旧経路を明示。
@@ -26,6 +25,11 @@ GPT / Claude / Gemini / Codex、チャット・Work・Actions共通。
 | field.js・3Dビュー・index.html・マップ・素材・配信選別 | [表示回帰防止](docs/agent-guides/regression.md) |
 | Gemini共同開発 | [Gemini連携](docs/agent-guides/gemini.md) |
 | GitHub書込・PR障害 | [復旧記録](docs/agent-guides/github-recovery.md) |
+
+## スペック駆動ハーネス（試験導入）
+新規重要案件は `spec/<task>` ブランチで仕様のみ先にコミットし、[共通ハーネス](docs/agent-guides/spec-harness.md) の仕様・要求ID・差分範囲・検証証拠を使用。既存QA・承認規定を維持。既存PRの一括移行はしない。
+
+正式仕様索引・判断台帳・分野別の仕様運用は [仕様先行開発](docs/agent-guides/spec-first.md) と [正本索引](docs/SPEC_INDEX.md)。新規重要案件の機械可読正本は spec.json、Markdownは必要時のみ。
 
 ## 維持方法
 AGENTS.mdには全作業に必要なルールと短い参照表のみ置く。案件固有の履歴・長い手順・実行IDは分野別資料へ追加し、古い規定は失効と明記。資料を追加する際は重複と矛盾を確認する。歴史資料は必要時のみ参照する。

@@ -73,7 +73,11 @@ def index_errors(root):
 
 def main():
     errors = index_errors(Path("."))
-    errors += check(os.environ["BASE_SHA"], os.environ["HEAD_SHA"], os.environ.get("PR_BODY", ""))
+    body = os.environ.get("PR_BODY", "")
+    if any(line.startswith("Spec-record:") for line in body.splitlines()):
+        errors += check(os.environ["BASE_SHA"], os.environ["HEAD_SHA"], body)
+    else:
+        print("Markdown record not selected; JSON harness is authoritative for spec/ branches")
     for error in errors:
         print("Spec-first:", error)
     if errors and os.environ.get("PR_CREATED", ROLLOUT) < ROLLOUT:
