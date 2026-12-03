@@ -5,7 +5,7 @@
 - .env（例示ファイルも含む）、secrets、鍵ファイル、認証ファイルは読み書き禁止。秘密はAI作業環境に置かない。既存GitHub Secretsは承認済みの必要なジョブだけに渡す。ログ・PR・画像・外部サービスに転送しない。
 - 権限、MCP、workflow、ガード、開発規則を変更する場合は人間レビュー。直接mainへの反映・強制push・破壊操作は禁止。push・依存導入等は確認。既存の限定実行経路を使う。GitHub側のブランチ保護・トークン権限は別層であり未変更。
 - WebFetchは列挙済みHTTPSドメインを許可、それ以外はPreToolUseで確認。非HTTPS、ユーザー情報入りURL、非標準ポートは禁止。WebSearch、curl/wget、gh、ブラウザ、MCPは別経路。ドメインリストは全通信の強制境界ではない。未知のMCPは承認を求め、GitHubはPR #934の読取専用構成・限定トークンを確認してから指定ツールのみ使用。Playwrightは隔離ブラウザで承認。全MCP自動承認は禁止。
-- Linux/macOS/WSL2の厳格sandbox必須。failIfUnavailableで隔離なし起動を拒否、allowUnsandboxedCommands=false、Bash一括許可なし。機密パス読取制限・既知秘密環境変数除去を併用。ネイティブWindowsは起動できないためWSL2または既存隔離環境へ。Dockerソケットを開放しない。
+- sandboxは**対応環境（Linux/macOS/WSL2）では常に有効**、allowUnsandboxedCommands=false（sandbox外での再試行禁止）、Bash一括許可なし。共有設定は failIfUnavailable=false のため、非対応のネイティブWindows/WSL1でも起動し、その場合はBashが隔離なしで動く（deny/ask・機密パス拒否は有効）。Anthropicホストのクラウド環境はもともと起動可能。**自宅PCなど厳格にしたい端末は**、repoルートの `.claude/settings.local.json`（git管理外）に `{"sandbox": {"failIfUnavailable": true}}` を置く（優先順位 project local > shared project）。ローカルで秘密を扱う作業はWSL2で行う。Dockerソケットを開放しない。
 - Read/EditとBashの文字列照合だけでは任意コード経由の操作を完全に防げない。Hooks・ローカルMCPはBash sandbox外。信頼済みコードのみ、別ユーザー/コンテナ・最小権限・秘密なし環境を使用。リポジトリ設定は改変不能ではなく管理設定による固定・GitHub側保護は別受入。別AI/Work/Actionsにはこの設定は自動適用されない。
  
 ## 統合・受入
