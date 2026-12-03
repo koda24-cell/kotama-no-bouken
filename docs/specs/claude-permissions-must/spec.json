@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "CLAUDE-PERMISSIONS-MUST",
+  "domain": "harness",
+  "goal": "Claude Codeの日常作業を自走させ、機密・破壊操作・重要変更の権限境界を機械的に適用する。",
+  "rationale": "deny > ask > allow と隔離を併用。既存Hooks/MCPを保持し、権限の自己緩和を禁止する。",
+  "non_goals": "全AIへの同一設定の強制、既存ゲーム・素材・CI・mainの変更、実機未検証での正式運用宣言。",
+  "risk": "ネイティブWindowsでは厳格sandbox起動不可。承認付きGit操作や外部制作処理は既存の限定実行経路へ。PR #935のhooksを統合時保持。",
+  "rollback": "人間がレビューしたrevert PRで戻す。AIによる設定緩和・sandbox回避は禁止。",
+  "scope": [
+    ".claude/settings.json",
+    "AGENTS.md",
+    "docs/agent-guides/claude-permissions.md",
+    "docs/specs/claude-permissions-must/spec.json",
+    "tools/spec-harness/test_claude_permissions.py",
+    "tools/permissions/web_gate.py"
+  ],
+  "requirements": [
+    {
+      "id": "CLAUDE-PERMISSIONS-MUST-001",
+      "acceptance": "機密ファイル、強制push、破壊操作の代表ルールと安全なallow、重要操作ask、bypass禁止が存在し重複がない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_claude_permissions.py"
+    },
+    {
+      "id": "CLAUDE-PERMISSIONS-MUST-002",
+      "acceptance": "厳格sandbox、外部通信境界、資格情報除外、未承認WebFetchのaskフックを設定し、偽のURLに対する試験に合格。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_claude_permissions.py"
+    },
+    {
+      "id": "CLAUDE-PERMISSIONS-MUST-003",
+      "acceptance": "実Claude Codeでダミー秘密・間接読み取り拒否、通常編集・テスト、ask優先、MCP・Hooks、Windows/WSL2の起動可否を確認し、人がレビューする。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/claude-permissions.md"
+    }
+  ]
+}
