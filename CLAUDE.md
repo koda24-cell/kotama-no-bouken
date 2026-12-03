@@ -8,6 +8,8 @@ Read `AGENTS.md` first. For multi-step research, calculation or production verif
 
 When you discover a new useful tool/technique, register it **immediately in the shared catalog** through a docs-only PR to development; update that entry with real validation, logs, licensing, environment and result after testing. Do not silently treat unverified tools as installed or approved. GPT and Claude share the same catalog. Claude should use GLB/PNG/manifest to review Blender output and request Blender rendering from a capable workflow; do not claim direct Blender operation if unavailable.
 
+For MCP use, read [the MCP pilot guide](docs/agent-guides/mcp.md) when needed; inventory existing connections, prefer approved existing tools and verify the actual session. Shared project configuration is optional; never auto-approve or expose credentials.
+
 For Pinterest reference collection, first read `https://github.com/koda24-cell/pinterest-reference-library` AGENTS.md and follow that repo's handoff procedures.
 
 ## Claude: verified shared Blender 5.3 execution (2026-11-20)

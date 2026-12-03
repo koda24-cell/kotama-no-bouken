@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "kotama-github-readonly": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${KOTAMA_GITHUB_MCP_TOKEN}",
+        "X-MCP-Readonly": "true",
+        "X-MCP-Toolsets": "repos,issues,pull_requests,actions"
+      }
+    },
+    "kotama-playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "--yes",
+        "@playwright/mcp@0.0.86",
+        "--headless",
+        "--isolated"
+      ]
+    }
+  }
+}
