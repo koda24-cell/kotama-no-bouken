@@ -109,6 +109,18 @@ class ContextPlanTests(unittest.TestCase):
         self.assertIn("stale or invalid head", run.stderr)
         self.assertNotIn(secret, run.stderr + run.stdout)
         self.assertNotIn(str(path), run.stderr)
+        row.update(head=self.git("rev-parse", "HEAD").decode().strip(), spec_sha256="0" * 64)
+        path.write_text(json.dumps(row), encoding="utf-8")
+        run = subprocess.run([sys.executable, "-B", str(tool), "--spec", SPEC, "--checkpoint", str(path)],
+                             cwd=self.root, capture_output=True, text=True, check=False)
+        self.assertEqual(run.returncode, 1)
+        self.assertIn("stale or invalid specification", run.stderr)
+        path.write_text("{broken " + secret, encoding="utf-8")
+        run = subprocess.run([sys.executable, "-B", str(tool), "--spec", SPEC, "--checkpoint", str(path)],
+                             cwd=self.root, capture_output=True, text=True, check=False)
+        self.assertEqual(run.returncode, 1)
+        self.assertEqual(run.stderr.strip(), "BLOCKED: invalid, missing, or uncommitted context input")
+        self.assertNotIn(secret, run.stderr + run.stdout)
 
     def test_resume_all_stages(self):
         path = self.root / "checkpoint.json"
