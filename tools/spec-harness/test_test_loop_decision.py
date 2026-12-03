@@ -7,7 +7,7 @@ class TestLoopDecisionTests(unittest.TestCase):
     def setUp(self):
         self.args = dict(head="a"*40, base="b"*40, spec_hash="c"*64, plan_hash="d"*64,
                          case_ids=["UT-A", "UT-B"], attempt=1)
-        self.report = dict(head="a"*40, base="b"*40, spec_sha256="c"*64, plan_sha256="d"*64",
+        self.report = dict(head="a"*40, base="b"*40, spec_sha256="c"*64, plan_sha256="d"*64,
                            attempt=1, cases=[dict(id=x, status="passed", category=None, evidence="fixture") for x in self.args["case_ids"]])
 
     def route(self):
