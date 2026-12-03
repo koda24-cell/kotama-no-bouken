@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "F6-GRAVEL-SPARSE",
+  "domain": "3d",
+  "goal": "第6層・花園の砂利 gravel_sparse（草地の隙間に小石が散る1マス素材）を共有Blender 5.3 Actionsで制作し、レビュー候補として保存・掲載する",
+  "rationale": "F6_NATURE_PROPS_PLAN の次の制作系統。採用済み自然岩V15・草原床V7と同じ花園の色調で、新しいハーネス環境を実制作で試す。",
+  "non_goals": "ゲーム本体への統合、assets/への正式昇格、既存素材・ワークフロー・main・共有ゲートウェイの変更、gravel_dense/gravel_path、追加課金。",
+  "risk": "見た目はユーザー承認まで NOT_APPROVED。ClamAV検出0は安全保証ではない。Actions Artifact は14日で失効するため確認画像はGitに保存する。",
+  "rollback": "独立PRを閉じるかrevert。既存素材・ゲームに影響なし。",
+  "scope": [
+    "tools/floor6/gravel_sparse_v1.py",
+    ".github/workflows/f6-gravel-sparse-render.yml",
+    "docs/3d/f6-gravel-sparse/**",
+    "docs/3d/scene-review-index.json",
+    "docs/3d/F6_NATURE_PROPS_PLAN.md"
+  ],
+  "requirements": [
+    {
+      "id": "F6-GRAVEL-SPARSE-001",
+      "acceptance": "1×1タイル内に大小・色・角度・埋まり具合の異なる小石が非均等に散り、タイル境界をはみ出さず、下部が浮かない。GLBは小石のみで材質ごとに統合しdraw callを抑える。",
+      "check": "domain-qa",
+      "test_ref": "tools/floor6/gravel_sparse_v1.py"
+    },
+    {
+      "id": "F6-GRAVEL-SPARSE-002",
+      "acceptance": "共有Blender 5.3 + ClamAVの実runでGLBと正面・側面・斜め・真上PNG、manifestを生成し、確認画像をGitと scene-review-index に NOT_APPROVED で保存する。",
+      "check": "human-review",
+      "test_ref": "docs/3d/f6-gravel-sparse/manifest.json"
+    }
+  ]
+}
