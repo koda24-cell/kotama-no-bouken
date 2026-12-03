@@ -22,9 +22,9 @@
 既存 runner を使用し、合格/失敗のJSONをrepo外の新規パスへ出力。以下の SPEC、BASE、REPORT は実際の値に置換（BASEは最新の対象統合先の固定40桁SHA）。作業ツリーをcleanにする。既存のテスト・コミット手順と事前条件を守る。
 ```sh
 python -B tools/spec-harness/runner.py run --spec SPEC --base BASE --report REPORT
-python -B tools/spec-harness/goal_decision.py --spec SPEC --base BASE --report REPORT --attempt 1 --max-attempts 3 --review not_checked
+python -B tools/spec-harness/goal_decision.py --spec SPEC --base BASE --report REPORT --attempt 1 --max-attempts 3
 ```
-runnerの終了コードと当該実レポートを確認してから判定を実行する（runnerの非0を無視して合格扱いしない）。判定器はローカル検査の計画・固定SHA・結果・評価状態・上限を照合。review は実際の独立評価に基づき指定し、修正可能な失敗に限り --retryable を指定、停止条件では --stop を指定する。blocked/exhaustedは終了1、retry/await_reviewer/await_externalは終了2、ready_for_reviewは終了0。外部検査がある場合は別途既存CI・専門QA・人の承認へ引き継ぐ。判定器は入力の真正性を保証せず、入力による試行数の改ざんも防げない。LLM停止・コマンド実行・権限付与・自動マージはしない。合否の最終判断は実CI（最新base再照合）と各承認規定。
+runnerの終了コードと当該実レポートを確認してから判定を実行する（runnerの非0を無視して合格扱いしない）。判定器はローカル検査の計画・固定SHA・結果・評価状態・上限を照合。独立評価後は、実際の評価結果を許可済みrepo外の新規JSONに記録し、`--review-record REVIEW` を追加する。記録の必須フィールドは `head`（実40桁SHA）、`base`（実40桁SHA）、`spec_sha256`（実64桁SHA256）、`status`（passed/failed/not_checked/blocked）、`source`（実レビューの参照先）。省略時は未評価。不一致・欠損・不正な記録はblocked。記録の生成者と独立性・参照先の実在は親が別途確認し、自己評価で代用しない。修正可能な失敗に限り --retryable を指定、停止条件では --stop を指定する。blocked/exhaustedは終了1、retry/await_reviewer/await_externalは終了2、ready_for_reviewは終了0。外部検査がある場合は別途既存CI・専門QA・人の承認へ引き継ぐ。判定器は評価と実行の版を照合するが入力の真正性を保証せず、入力による試行数の改ざんも防げない。LLM停止・コマンド実行・権限付与・自動マージはしない。合否の最終判断は実CI（最新base再照合）と各承認規定。
 
 ## お願いと強制
 AGENTS/CLAUDE/skill は方針・作業選択。既存CI、固定QA、実際に有効化されたフックと権限・sandboxは強制の候補。未マージのフック #935・権限 #939・専門agent #931 を導入済みと誤認しない。各実環境で検証し、設定競合はそれらのPR側で統合。新たな設定や制限回避は本PRで追加しない。
