@@ -19,3 +19,6 @@ Gitが提供するindexを読み、未ステージの仕様で偽の合格を出
 
 ## AI共通の工程確認
 新規spec/案件の実装後は task_lifecycle.py --base development を実行し、PRのci_status.py で公式CIを照合する。GitHubコネクタだけのAIは同じPR/headと実run/job/stepを参照し、情報不足を明記。stageに従い未確認の工程だけ進める。自動承認・自動マージはしない。
+
+## 設計原則と共通実行契約
+[再現性・拡張性・安全性](harness-quality-principles.md) を必読とする。各AIは検査を独自に組み直すのではなく登録済み部品と共通runnerを使う。版・実行条件の変更は再開結果の再利用前に検査し、外部専門検査と承認を別状態のまま保つ。

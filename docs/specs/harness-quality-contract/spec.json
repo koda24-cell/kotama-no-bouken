@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "HARNESS-QUALITY",
+  "domain": "harness",
+  "goal": "再現性・拡張性・安全性を共通ハーネスの設計原則かつ実行契約にする",
+  "rationale": "実行部品の選択・コマンド・CI照合が分散すると複雑化し、同一SHAでも実行環境が変わると再開結果が信用できない。既存のリント(#914)、コンテキスト/ReAct(#915)と重複せず、登録・実行制御を共通化する。",
+  "non_goals": "任意コードのサンドボックス、AI固有権限変更、外部AI起動、既存制作エンジンの置換、美術品質の完全再現、管理設定変更、追加課金",
+  "risk": "登録簿はレビュー済みコードのみ。タスク仕様から任意コマンドを実行させない。依存の不足や指紋不一致は停止。既存のcheck IDとCLIを維持。ローカル実行はOSサンドボックスではない。",
+  "rollback": "本PRをrevertして既存runnerとCI照合に戻す。ゲーム・素材を変更しない。",
+  "scope": [
+    "tools/spec-harness/check_registry.py",
+    "tools/spec-harness/execution_policy.py",
+    "tools/spec-harness/runner.py",
+    "tools/spec-harness/ci_status.py",
+    "tools/spec-harness/test_registry.py",
+    "tools/spec-harness/test_execution_policy.py",
+    "tools/spec-harness/test_resume.py",
+    "docs/agent-guides/harness-quality-principles.md",
+    "docs/agent-guides/spec-harness-adapters.md"
+  ],
+  "requirements": [
+    {
+      "id": "HARNESS-QUALITY-001",
+      "acceptance": "実行方式・対応分野・役割・CI検査の定義を登録簿に集約し、既存check IDと選択順・CLIを維持。新部品を同じ契約で登録可能、重複や危険な未登録実行を拒否。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_registry.py"
+    },
+    {
+      "id": "HARNESS-QUALITY-002",
+      "acceptance": "同一仕様・SHA・base・実行部品の定義・Python/Git/必要なNode/Pillow環境から決定的な実行指紋を作成し、変化または欠損した指紋の再開を拒否。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_execution_policy.py;test_resume.py"
+    },
+    {
+      "id": "HARNESS-QUALITY-003",
+      "acceptance": "固定引数・shellなし・環境変数許可リスト・時間上限・失敗時停止・出力先排他を実行制御に接続し、秘密の環境変数を渡さない。未検査や失敗を承認にしない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_execution_policy.py"
+    },
+    {
+      "id": "HARNESS-QUALITY-004",
+      "acceptance": "実Git fixtureと実子プロセスで計画の再現、実行、再開、失敗停止を検証し、既存Actionsと共存する。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_execution_policy.py"
+    },
+    {
+      "id": "HARNESS-QUALITY-005",
+      "acceptance": "再現性・拡張性・安全性を永続設計原則に定義し、品質合格基準、部品追加手順、権限制限と未検証範囲を明示。",
+      "check": "domain-qa",
+      "test_ref": "docs/agent-guides/harness-quality-principles.md;実PR CI"
+    }
+  ]
+}
