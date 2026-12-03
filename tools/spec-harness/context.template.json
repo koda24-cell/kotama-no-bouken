@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "head": "REPLACE_WITH_ACTUAL_HEAD_SHA",
+  "spec_sha256": "REPLACE_WITH_ACTUAL_SPEC_SHA256",
+  "requirement_ids": [
+    "REPLACE_WITH_REQUIREMENT_ID"
+  ],
+  "objective": "短い作業目的",
+  "preserve": [
+    "保持対象"
+  ],
+  "proposals": [
+    "未承認の修正候補"
+  ],
+  "unresolved": [
+    "未解決事項"
+  ],
+  "max_attempts": 3,
+  "attempts": []
+}
