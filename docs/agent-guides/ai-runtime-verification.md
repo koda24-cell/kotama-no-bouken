@@ -17,7 +17,7 @@
 - 開始時点のdevelopmentは `95b837e24dca2b485858f712309a61c427ec2b7f`。#952は統合済み。現行head `9f31a2c1ac47bef8b0c9e5c993682b0a0922f969` の [ハーネス](https://github.com/koda24-cell/kotama-no-bouken/actions/runs/47075079486)・[差分QA](https://github.com/koda24-cell/kotama-no-bouken/actions/runs/47074277206)・[リント](https://github.com/koda24-cell/kotama-no-bouken/actions/runs/47074277298) は成功。Docker実行は別途記録する。
 - #947は未マージ。候補head `f096f67b36072569f05aef15450397dce8903eb0`、当時base `b7cf46732303a4d798b39de072084f2a3d1cd4b5` の [ハーネス](https://github.com/koda24-cell/kotama-no-bouken/actions/runs/47072915359)・[差分QA](https://github.com/koda24-cell/kotama-no-bouken/actions/runs/47072915343)・[リント](https://github.com/koda24-cell/kotama-no-bouken/actions/runs/47072915394) は成功。候補の設定と実装は固定SHAから評価する。#939/#945の証拠は旧候補の記録として扱う。
 - #935のCloudセッションではClaudeによる自動発火が観測されず、新規CLIは認証で止まった。固定parserでの直接実行記録は[#947候補の受入ガイド](https://github.com/koda24-cell/kotama-no-bouken/blob/f096f67b36072569f05aef15450397dce8903eb0/docs/agent-guides/claude-permissions.md)を参照。
-- 新しいActionsは対象ファイルを変更したdevelopment宛PRで一つのジョブを実行する。短いログと7日間の `ai-runtime-evidence` に実head/base・候補SHA・run ID・版・検査時間・結果・取得できたfixture PNGを保存する。blockedは実証の残件として扱う。失敗があれば、原因を特定して修正後のrunを照合する。
+- 新しいActionsは対象ファイルを変更したdevelopment宛PRで一つのジョブを実行する。短いログと7日間の `ai-runtime-evidence` に実head/base・候補SHA・run ID・版・検査時間・結果・取得できたfixture PNGを保存する。実行ページのジョブ概要と成果物の `summary.md` には状態別の件数と各検査の結果・理由を表示する。blockedは実証の残件として扱う。失敗があれば、原因を特定して修正後のrunを照合する。
 
 ## 実行環境別の範囲
 
