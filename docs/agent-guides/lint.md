@@ -1,5 +1,5 @@
 # 共通リント v1 — 段階導入
-状態: pilot。旧baseのPR #914で実CI成功（fixture 7/7、変更3/3、警告0、run 47018856313）。最新baseで再検証待ち。正本: [仕様](../specs/lint-pilot/spec.json)。既存の [軽量QA](../LIGHTWEIGHT_QA.md)・スペック駆動・専門QAを置換しない。
+状態: pilot。旧baseのPR #914で実CI成功（fixture 7/7、変更3/3、警告0、run 47018856313）。PR #916で再検証4 workflow成功（lint run 47021839592、spec run 47021839745、軽量QA run 47021839779、spec-first run 47021839603）。その後の並行統合 #917 に伴い最新baseで再検証する。正本: [仕様](../specs/lint-pilot/spec.json)。既存の [軽量QA](../LIGHTWEIGHT_QA.md)・スペック駆動・専門QAを置換しない。
 ## ルール
 - ESLint 9.39.1: 重複引数/キー、到達不能、finally制御、組み込み非関数呼び出し、不正正規表現、typeof比較。JSのclassic/module混在に対応するため .js はmodule解析失敗時にscriptを試す。 .mjs/.cjsは固定。共有グローバルの台帳未整備なのでno-undefは次段階。自動書き換えなし。
 - Ruff 0.14.8: F821/F822/F823/F601/F602/E722（未定義名・重複辞書キー・裸except）。既存Blender等の例外は調査して個別判断。既存設定に依存しない。
