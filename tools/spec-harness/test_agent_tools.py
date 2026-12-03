@@ -1,4 +1,7 @@
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 from agent_tools import birthday, multiply, now, packs
@@ -41,6 +44,8 @@ class AgentToolsTests(unittest.TestCase):
                                                     "unit_price": "110", "total": "1100"})
         self.assertEqual(packs("100", "10", "110")["packs"], 10)
         self.assertEqual(packs("101", "10", "110")["packs"], 11)
+        self.assertEqual(packs("100", "10", "110")["total"], "1000")
+        self.assertEqual(packs("0", "10", "110")["packs"], 0)
         self.assertEqual(packs("0", "10", "110")["total"], "0")
         self.assertEqual(packs("3", "2", "0.10")["total"], "0.20")
 
@@ -51,9 +56,22 @@ class AgentToolsTests(unittest.TestCase):
 
     def test_packs_invalid(self):
         for q, n, p in (("99", "0", "110"), ("99", "-1", "110"), ("99", "2.5", "110"), ("9.9", "10", "110"),
-                        ("x", "10", "110"), ("99", "10", "不明"), ("99", "10", "NaN")):
+                        ("x", "10", "110"), ("99", "10", "不明"), ("99", "10", "NaN"),
+                        ("-1", "10", "110"), ("99", "x", "110"), ("99", "00", "110"), ("99", "10", "-1"),
+                        ("99", "10", "1e2"), ("99", "10", "")):
             with self.subTest(q=q, n=n, p=p), self.assertRaises(ValueError):
                 packs(q, n, p)
+
+    def test_packs_cli_exit_code(self):
+        tool = Path(__file__).with_name("agent_tools.py")
+        ok = subprocess.run([sys.executable, "-B", str(tool), "packs", "--quantity", "99", "--pack-size", "10"],
+                            capture_output=True, text=True, check=False)
+        self.assertEqual(ok.returncode, 0)
+        self.assertNotIn("total", ok.stdout)
+        bad = subprocess.run([sys.executable, "-B", str(tool), "packs", "--quantity", "99", "--pack-size", "0",
+                              "--unit-price", "110"], capture_output=True, text=True, check=False)
+        self.assertEqual(bad.returncode, 2)
+        self.assertIn("pack size must be at least 1", bad.stderr)
 
 
 if __name__ == "__main__":
