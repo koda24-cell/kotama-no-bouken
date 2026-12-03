@@ -5,9 +5,9 @@
 import * as THREE from 'three';
 
 const ENV = [
-  { background: 0xa8cbe6, fog: { color: 0xb9cfbf, density: .024 }, hemi: { sky: 0xdcefff, ground: 0x8c9764, high: 2.0, low: 2.3 }, exposure: 1.55, fill: { color: 0xfff0d4, intensity: .42 }, far: 48 },
-  { background: 0x9fc2dc, fog: { color: 0xaac2b0, density: .028 }, hemi: { sky: 0xd0e6f4, ground: 0x7e8b5b, high: 1.9, low: 2.2 }, exposure: 1.52, fill: { color: 0xf6ebd2, intensity: .38 }, far: 48 },
-  { background: 0x93b6cf, fog: { color: 0x98b29f, density: .032 }, hemi: { sky: 0xc4dce6, ground: 0x707e53, high: 1.8, low: 2.1 }, exposure: 1.5, fill: { color: 0xeee5cd, intensity: .34 }, far: 40 },
+  { background: 0xa8cbe6, fog: { color: 0xb2cdb6, density: .018 }, hemi: { sky: 0xd4ebfb, ground: 0x7f8f55, high: 1.75, low: 2.05 }, exposure: 1.48, fill: { color: 0xffeccc, intensity: .3 }, far: 48 },
+  { background: 0x9fc2dc, fog: { color: 0xa3bfa8, density: .022 }, hemi: { sky: 0xcbe3f2, ground: 0x76854f, high: 1.7, low: 2.0 }, exposure: 1.46, fill: { color: 0xf6e8cc, intensity: .28 }, far: 48 },
+  { background: 0x93b6cf, fog: { color: 0x93ad98, density: .03 }, hemi: { sky: 0xc0d9e4, ground: 0x6c7b4c, high: 1.65, low: 1.95 }, exposure: 1.46, fill: { color: 0xeee2c8, intensity: .26 }, far: 40 },
 ];
 export function daylightEnvV8(floor) { return { ...ENV[Math.max(0, Math.min(2, floor))], daylight: true }; }
 
@@ -102,6 +102,7 @@ void main(){vec3 d=normalize(vDir);float y=clamp(d.y,0.0,1.0);
  float cl=n(uv)*.55+n(uv*2.3)*.3+n(uv*5.1)*.15;cl=smoothstep(.52,.82,cl)*smoothstep(.08,.4,y);
  c=mix(c,vec3(1.0,.99,.97),cl*.8);
  float s=max(dot(d,sun),0.0);c+=vec3(1.0,.93,.76)*(pow(s,80.0)*1.4+pow(s,5.0)*.12);
+ c=mix(vec3(.05,.07,.04),c,smoothstep(-.02,.08,d.y));
  gl_FragColor=vec4(c,1.0);
  #include <colorspace_fragment>
 }` });
@@ -118,7 +119,7 @@ void main(){mat4 m=modelMatrix*instanceMatrix;vec4 w=m*vec4(position,1.0);vW=w.x
     fragmentShader: `varying vec3 vN;varying vec3 vW;varying float vH;uniform float time;
 void main(){vec3 v=normalize(cameraPosition-vW);float edge=pow(abs(dot(normalize(vN),v)),1.8);
  float streak=.62+.38*sin(vW.x*3.1+vW.z*2.3+time*.35)*sin(vW.x*1.3-vW.z*3.7-time*.22);
- float a=edge*streak*(.18+.82*vH)*smoothstep(0.0,.3,vH)*(1.0-smoothstep(.93,1.0,vH))*.2;
+ float a=edge*streak*(.18+.82*vH)*smoothstep(0.0,.3,vH)*(1.0-smoothstep(.93,1.0,vH))*.17;
  gl_FragColor=vec4(vec3(1.0,.94,.76),a);}` });
 }
 
@@ -175,6 +176,11 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
       leafRows.push({ p: [x + Math.cos(a) * rad, 4.8 - drop / 2, z + Math.sin(a) * rad], ry: -a + Math.PI / 2 + (hash(tx, i, 3) - .5) * .5, s: [.95, drop, 1] });
     }
     counts.canopyCards += leafPerWell;
+    for (let i = 0; i < (phone ? 5 : 10); i++) {
+      const a = (i / (phone ? 5 : 10)) * Math.PI * 2 + k * 5, rad = wellRadius + .25 + hash(tx, tz, i + 80) * .35;
+      leafRows.push({ p: [x + Math.cos(a) * rad, 4.74 - hash(tz, tx, i + 81) * .05, z + Math.sin(a) * rad], rx: Math.PI / 2, rz: a, s: [1.2, .95, 1] });
+      counts.canopyCards++;
+    }
     for (let i = 0; i < (phone ? 2 : 4); i++) {
       const a = k * 6.28 + i * 1.7, rad = wellRadius * 1.05, len = 1.2 + hash(tx, tz, i + 20) * 1.0; // bottom stays above ~2.6 m
       vineRows.push({ p: [x + Math.cos(a) * rad, 4.8 - len / 2, z + Math.sin(a) * rad], ry: -a, s: [.16, len, 1] }); counts.vines++;
@@ -196,7 +202,7 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
   const shaftMat = own(shaftMaterial(time));
   const shaftMesh = instanced(shaftGeo, shaftMat, shaftRows, 'f1-v8:sun-shafts'); if (shaftMesh) shaftMesh.renderOrder = 5;
   const poolGeo = own(new THREE.PlaneGeometry(3.6, 3.6));
-  const poolMat = own(new THREE.MeshBasicMaterial({ map: poolTex, color: 0xfff1c8, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  const poolMat = own(new THREE.MeshBasicMaterial({ map: poolTex, color: 0xfff1c8, transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   instanced(poolGeo, poolMat, poolRows, 'f1-v8:light-pools');
   const cardGeo = own(new THREE.PlaneGeometry(1, 1));
   instanced(cardGeo, leafMat, leafRows, 'f1-v8:canopy-rim');
@@ -224,7 +230,7 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
       dome.position.copy(p); dome.scale.setScalar(Math.max(8, cam.far * .8));
       if (lights.length) {
         const nearest = wells.map(([tx, tz]) => [tx * 4, tz * 4]).sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.z) - Math.hypot(b[0] - p.x, b[1] - p.z));
-        lights.forEach((l, i) => { const w = nearest[i]; if (w) { l.position.set(w[0] + lean.x, 3.4, w[1] + lean.z); l.intensity = 9; } else l.intensity = 0; });
+        lights.forEach((l, i) => { const w = nearest[i]; if (w) { l.position.set(w[0] + lean.x, 3.4, w[1] + lean.z); l.intensity = 12; } else l.intensity = 0; });
       }
     },
     info: () => ({ version: 8, floor: area.f, openings: wells.map(w => w.slice()), wellRadius, counts, disposed }),
