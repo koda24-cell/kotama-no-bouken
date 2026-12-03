@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "HYBRID-IMAGE-GP",
+  "domain": "3d",
+  "goal": "コタマの既存3D形状を保持し、許諾済み画像の曲面投影・透過画像面・Grease Pencil線画連携を既存Blender 5.3共通ゲートで小規模実証し、ブラウザ向け成果へ変換する。",
+  "rationale": "PR #897の造形/ベイク、#631の葉カード、既存画像埋込・GLB監査を再利用。B1札・B5ステンドグラス/玉座・B6植物で再利用可能な処理を優先。標準機能のみ、合成画像で検証。",
+  "non_goals": "外部アドオン追加、Brushstroke Tools、ゲーム本体への統合、素材正式採用、全既存ブランチ変更、動的デカール、アニメーション制作、追加課金、PC操作、外部画像取得。",
+  "risk": "画像の権利/容量、色空間、透明ソート、UV方向、Z-fighting、Grease Pencil APIの5.3互換性。既存形状とゲームを不変、独立候補NOT_APPROVED。無料枠と並行ジョブ上限を維持。未検証コードをマージしない。",
+  "rollback": "独立PRを閉じるか統合後に専用コミットをrevert。元素材・ゲーム・既存ワークフローは変更しない。",
+  "scope": [
+    "tools/hybrid-image-gp/*",
+    ".github/workflows/hybrid-image-gp-smoke.yml",
+    "docs/3d/HYBRID_IMAGE_GP_HANDOFF.md",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "HYBRID-IMAGE-GP-001",
+      "acceptance": "固定Blender 5.3の標準機能で独立した装飾メッシュにUV ProjectとShrinkwrapを適用し、合成画像を曲面に沿わせる。原本メッシュ頂点/面/材質のfingerprint不変、UV有限、オフセット正、正面/側面/斜め比較PNGで浮き・欠け・干渉なし。",
+      "check": "domain-qa",
+      "test_ref": "tools/hybrid-image-gp/smoke.py : projection and preservation"
+    },
+    {
+      "id": "HYBRID-IMAGE-GP-002",
+      "acceptance": "自作透過画像をテクスチャ付きメッシュへ配置し、UV・アルファMASK・必要に応じ発光をGLBに埋込。GLB再importと実画像で画像欠損なし、既存GLB監査で容量/ポリゴン/テクスチャを記録。#631の手法を再利用し別の葉カードシステムを作らない。",
+      "check": "domain-qa",
+      "test_ref": "tools/hybrid-image-gp/smoke.py : image plane and roundtrip"
+    },
+    {
+      "id": "HYBRID-IMAGE-GP-003",
+      "acceptance": "固定5.3のGrease Pencil Line Artで試験メッシュの輪郭を生成し、別レイヤー/オブジェクトとして線画PNGを出す。二値画像のTrace ImageまたはDrawing APIのストロークから曲線・追加メッシュへの変換は別テストとして明示し、失敗時は未検証と記録。線画をGLBへ直接出力できると仮定しない。",
+      "check": "domain-qa",
+      "test_ref": "tools/hybrid-image-gp/smoke.py : grease pencil line art and curve conversion"
+    },
+    {
+      "id": "HYBRID-IMAGE-GP-004",
+      "acceptance": "既存shared-blender53-renderを呼ぶ対象パス限定の単一試験caller、ClamAV・版固定・出力ハッシュ・NOT_APPROVEDを維持。テストは生成物が全部存在し形式と数値が正しい場合のみ合格。新規外部依存・権限・有料APIなし。",
+      "check": "domain-qa",
+      "test_ref": ".github/workflows/hybrid-image-gp-smoke.yml and actual run logs"
+    },
+    {
+      "id": "HYBRID-IMAGE-GP-005",
+      "acceptance": "既存のゲーム・assets・制作環境を変更せず、3方向画像の品質評価と性能比較を実施。仕様・run/head・結果・未確認を引継ぎに記録し、正式採用は別途ユーザー承認。",
+      "check": "human-review",
+      "test_ref": "docs/3d/HYBRID_IMAGE_GP_HANDOFF.md and actual render review"
+    }
+  ]
+}
