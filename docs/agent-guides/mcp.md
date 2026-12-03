@@ -10,7 +10,7 @@
 | 候補 | 用途 | 準備・制約 |
 | --- | --- | --- |
 | kotama-github-readonly | PR・Issue・Actions・ファイル調査 | 公式リモートMCP。既存の適切な読み取り専用・対象repo限定トークンが利用できる場合のみ、Claude起動環境の KOTAMA_GITHUB_MCP_TOKEN に安全な方法で設定。読み取り用ヘッダーに加え実トークンも最小権限。未設定・空文字ならこの接続を承認せず無効化する。現行Claudeでは未設定変数は警告付きで未展開となり得る。認証失敗時はCLIへ戻り、認証を推測・代用しない。URLの /readonly とヘッダーの両方で読取専用を指定する。書き込みは従来の承認済み経路。 |
-| kotama-playwright | UIの試験操作・スクリーンショット | Microsoft公式npm 0.0.86 固定、headless・isolated、サービスワーカー停止、ローカルoriginに限定。Node 20以上/npm・ブラウザの実行環境が必要。初回npm取得が発生するため信頼できる配布元・依存を確認してから承認。既存Playwright CIがある場合はそちらを優先。 |
+| kotama-playwright | UIの試験操作・スクリーンショット | **2026-12-03以降は `python3 -B tools/permissions/launch_mcp.py`（SRT 0.0.83 隔離ランチャー）経由でのみ起動**（[権限・隔離](claude-permissions.md)）。以下の直接npx起動の記述は参考で、共有設定では使わない。Microsoft公式npm 0.0.86 固定、headless・isolated、サービスワーカー停止、ローカルoriginに限定。Node 20以上/npm・ブラウザの実行環境が必要。初回npm取得が発生するため信頼できる配布元・依存を確認してから承認。既存Playwright CIがある場合はそちらを優先。 |
 | Notion | 仕様・画像資料 | 既存Claudeコネクタ優先。未接続かつ必要時のみ公式HTTP MCPをlocal scopeで追加し、ユーザー認証を受ける。書込ツールを自動承認しない。 |
 | Google Drive | 共有仕様書 | 既存の公式コネクタ・Git正本を利用。新規外部サーバーや認証を自動作成しない。 |
 | Blender / ArtCraft | 3D/2D制作 | 既存共有Docker・Actions、検証済みMCP経路を維持。別環境のlocalhostへつながると仮定しない。実際のサーバー接続・権限・素材承認が確認されるまで直接操作可能とは扱わない。 |
