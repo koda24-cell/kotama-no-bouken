@@ -630,3 +630,10 @@
 - 公式GitHub MCP（MIT、読み取り専用）・Microsoft Playwright MCP（Apache-2.0、0.0.86固定）・Notion公式HTTP MCP（必要時のみ認証）。目的: PR/Actions調査、UI確認、資料参照。担当GPT/Claude。導入候補: `spec/claude-mcp-pilot`。手順・権限・検証は [MCPガイド](../agent-guides/mcp.md)。設定の静的確認のみ、Claude Code接続・認証・実UI操作・依存取得は未検証。既存Drive、Blender/Docker、ArtCraft、Actionsは維持。追加課金・認証情報保存なし。
 
 - 同日改善: 公式GitHubの /readonly URLとヘッダー併用、Playwright v0.0.86のローカルorigin指定・サービスワーカー停止、設定の正例/負例を既存ハーネスの単体検査に追加。公式固定版README確認済み。実接続・ブラウザ動作・npm取得は未検証。origin指定は完全なセキュリティ境界ではない。
+
+## Illustration AI StudioのActions制作環境（2026-12-03）
+
+- 立ち絵・背景・アイテムの新規生成は既存のDiffusers CPU、ラスタ画像・ベクターの編集は既存のArtCraft CPUを使用する。両経路を標準ランナーで起動できる。利用モデルと入力画像の許可・ライセンスは個別に照合する。[Studio](https://github.com/koda24-cell/koda24-cell-illustration-ai-studio) · [ゲーム側の制作入口](../agent-guides/tooling.md#illustration-ai-studioでのイラスト制作)
+- Diffusersの実生成は既存runで確認済み。832×1216・20ステップのtxt2imgは読込込みで約41分/枚。共通Dockerでの立ち絵生成・表情差分・透過も別runで成功した。これらの所要時間は当該runの実測値。[txt2img](https://github.com/koda24-cell/koda24-cell-illustration-ai-studio/actions/runs/45852576694) · [共通Docker実制作](https://github.com/koda24-cell/koda24-cell-illustration-ai-studio/actions/runs/45917955420)
+- ArtCraft CPUはPhotoCraftの編集とレビュー用成果物の保存を確認済み。PhotoCraftとVectorCraftのMCP編集・書き出しの実績はStudioの検証記録を参照。[PhotoCraft run](https://github.com/koda24-cell/koda24-cell-illustration-ai-studio/actions/runs/46831836785) · [検証記録](https://github.com/koda24-cell/koda24-cell-illustration-ai-studio/blob/main/docs/VERIFICATION.md)
+- 今回は既存 `produce` を固定Studioコミット `260395a58f06637fe142604930abc93a95cb0306` で1回起動。予算ガードとジョブ検査を通過し、モデルを使わない96×96のPNGを生成。成果物と `studio-runs` の保存を確認した。サイト掲載は無効。今回のモデル推論・編集の再実行は未実施。[検査用YAML](https://github.com/koda24-cell/koda24-cell-illustration-ai-studio/blob/260395a58f06637fe142604930abc93a95cb0306/jobs/examples/kotama-studio-entry-smoke.yaml) · [自己診断run](https://github.com/koda24-cell/koda24-cell-illustration-ai-studio/actions/runs/47111342565) · [保存結果](https://github.com/koda24-cell/koda24-cell-illustration-ai-studio/tree/studio-runs/runs/kotama-studio-entry-smoke-20261203-20261203-130238-78c511)

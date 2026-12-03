@@ -29,3 +29,5 @@
 | レビュー描画の自動化 | [REVIEW-RENDER-AUTOMATION](specs/review-render-automation/spec.json) | 試験導入。未承認候補のみ |
 | ツール | [共有カタログ](3d/SHARED_TOOLING_CATALOG.md) | 実行検証状態は各項目 |
 | 未解決事項 | [決定・未解決台帳](DECISIONS.md) | 随時更新 |
+
+イラスト制作のActions連携は [ILLUSTRATION-STUDIO-ACTIONS-ENTRY](specs/illustration-studio-actions-entry/spec.json) を参照。
