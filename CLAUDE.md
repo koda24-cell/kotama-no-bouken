@@ -5,6 +5,7 @@ Use the short skill index in AGENTS.md. Do not load every skill or all domain pr
 - Producers directly save their own verified artifacts and register them on the review site as required by AGENTS and the preserved publication procedure. Never treat a review or saved artifact as formal adoption.
 - For reference collection, read the Pinterest repository AGENTS.md first as required.
 - No additional paid service, unauthorized exposure, or unverified completion claim.
+Prefer the current authorized Claude runtime for feasible checks and browser capture; use [local-first execution](docs/agent-guides/local-first-execution.md) when selecting a runtime. Do not repeatedly wait for Actions; keep mandatory CI and approval unchanged.
 For approved high-volume QA, delegate to the relevant specialist from the AGENTS.md catalog in a fresh context; pass only the test specification and receive the compact report (see AGENTS). No autonomous activation or raw-log forwarding.
 For multi-step research, calculation or production verification, use [the evidence loop](docs/agent-guides/agent-loop.md). The `/evidence-loop` project skill and existing evidence-researcher, production-planner and quality-reviewer remain available; verify actual session availability and apply the same user authorization and scoped delegation rules.
 For MCP use, read [the MCP pilot guide](docs/agent-guides/mcp.md) when needed; inventory existing connections, prefer approved existing tools and verify the actual session. Shared project configuration is optional; never auto-approve or expose credentials.

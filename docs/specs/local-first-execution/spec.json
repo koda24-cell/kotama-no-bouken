@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "LOCAL-FIRST-EXECUTION",
+  "domain": "harness",
+  "goal": "AI実行環境で可能な検査・撮影を先行し、Actionsの不要な待機と反復を削減する。",
+  "rationale": "F1 V8 run 47138104422で描画待ちを反復。既存CLI・QAを再利用し、実ブラウザ能力を確認してから実行場所を選択する。",
+  "non_goals": "既存CI・承認・権限・ゲーム・素材・作業中PRの変更、追加課金、PC操作、自動インストール、自動再開保証。",
+  "risk": "ブラウザ起動能力は実環境でのみ確認可能。スモーク合格はゲームQA・性能・正式CI合格を意味しない。",
+  "rollback": "本PRを閉じるかrevert。既存実行経路に影響しない。",
+  "scope": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "docs/SPEC_INDEX.md",
+    "docs/agent-guides/local-first-execution.md",
+    "tools/qa/browser-runtime-probe.mjs",
+    "tools/spec-harness/test_local_first_execution.py"
+  ],
+  "requirements": [
+    {
+      "id": "LOCAL-FIRST-EXECUTION-001",
+      "acceptance": "既存Playwrightの有無・実Chromium起動・2D画面撮影・WebGL2描画読み戻しを分けて報告。ネットワーク・自動導入なし、失敗は未確認/blocked、短いJSON。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_local_first_execution.py"
+    },
+    {
+      "id": "LOCAL-FIRST-EXECUTION-002",
+      "acceptance": "AI入口から必要時だけ参照できるローカル優先手順、外部実行条件・単発状態確認・固定SHAの引継ぎ・既存CI維持・実地比較を記載。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/local-first-execution.md"
+    }
+  ]
+}
