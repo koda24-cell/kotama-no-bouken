@@ -25,7 +25,7 @@ jobs:
     steps:
       - name: Assert Blender 5.3.0
         run: blender --version | head -n 1 | grep -Fx 'Blender 5.3.0'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: true
       - name: Update ClamAV signatures
@@ -67,7 +67,7 @@ jobs:
             git commit -m "assets: generated original tileable basalt PBR maps"
             git push
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: floor4-basalt-pbr-maps

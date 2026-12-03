@@ -9,15 +9,15 @@ jobs:
   metrics:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: pip install Pillow==11.3.0 numpy==2.2.6 trimesh==4.7.4
       - run: python tools/design-engine/reference_advanced.py advanced-output assets/3d/dungeons/b1_ancient_forest/props/blue_wisp_torch.glb assets/3d/dungeons/b1_ancient_forest/modules/mod_floor_stone_4m.glb
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: advanced-metrics
           path: advanced-output/
@@ -33,7 +33,7 @@ jobs:
           - id: floor
             glb: assets/3d/dungeons/b1_ancient_forest/modules/mod_floor_stone_4m.glb
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Scan and render
@@ -50,7 +50,7 @@ jobs:
             bash tools/security/clamav_scan_gate.sh scan render-output qa/security/render.log
           '
           sudo chown -R "$(id -u):$(id -g)" render-output qa/security
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: material-${{ matrix.id }}-NOT-APPROVED
           path: |

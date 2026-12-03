@@ -21,7 +21,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Refresh ClamAV signatures
         run: bash tools/security/clamav_scan_gate.sh update qa/security
       - name: Scan Blender source before execution
@@ -35,7 +35,7 @@ jobs:
           for f in top.png side.png angle.png README.txt; do test -s "render-output/b2-water-tiles/$f"; done
       - name: Scan generated GLB and PNG candidates
         run: bash tools/security/clamav_scan_gate.sh scan render-output/b2-water-tiles qa/security/output.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: b2-modular-water-tiles-v01
           path: |

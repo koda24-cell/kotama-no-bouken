@@ -17,7 +17,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash tools/security/clamav_scan_gate.sh update qa/f3-recovery-security
       - run: bash tools/security/clamav_scan_gate.sh scan tools/f3-industrial/recover_existing.py qa/f3-recovery-security/source.log
       - run: python3 tools/f3-industrial/recover_existing.py
@@ -35,7 +35,7 @@ jobs:
           git add assets/3d/dungeons/b3_recovered_candidates
           git commit -m 'art(f3): preserve scanned original building wall glass rubble and rebar candidates'
           git push origin HEAD:feature/f3-industrial-ruins-20261124
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: f3-existing-source-recovery-${{ github.run_id }}

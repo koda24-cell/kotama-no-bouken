@@ -21,7 +21,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Confirm Blender and scan source
@@ -39,7 +39,7 @@ jobs:
           python3 tools/3d_checkpoint/checkpoint.py pack --directory render-output/b2-watergate --asset-id b2-watergate --iteration 1 --source-script tools/b2-render/build-watergate.py --source-commit "$COMMIT"
           python3 tools/3d_checkpoint/checkpoint.py verify --directory render-output/b2-watergate --asset-id b2-watergate --source-script tools/b2-render/build-watergate.py --source-commit "$COMMIT"
           bash tools/security/clamav_scan_gate.sh scan render-output/b2-watergate qa/security/original-out.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: view-base-NOT-APPROVED-${{ github.run_id }}
           path: render-output/b2-watergate/
@@ -56,10 +56,10 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: view-base-NOT-APPROVED-${{ github.run_id }}
           path: original
@@ -89,7 +89,7 @@ jobs:
           python3 tools/3d_checkpoint/checkpoint.py verify --directory render-output/durable-views --asset-id b2-views-front --source-script tools/3d_checkpoint/render_one_view.py --source-commit "$COMMIT"
           bash tools/security/clamav_scan_gate.sh scan render-output/durable-views qa/security/front.log
       - name: Durably upload front PNG before next camera
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: view-front-NOT-APPROVED-${{ github.run_id }}
           path: render-output/durable-views/
@@ -106,10 +106,10 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: view-front-NOT-APPROVED-${{ github.run_id }}
           path: front-saved
@@ -153,10 +153,10 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: view-front-NOT-APPROVED-${{ github.run_id }}
           path: front-saved
@@ -197,7 +197,7 @@ jobs:
           python3 tools/3d_checkpoint/checkpoint.py pack --directory render-output/recovered-views --asset-id b2-views-recovered --iteration 3 --parent-checkpoint "view-front-${{ github.run_id }}" --source-script tools/3d_checkpoint/render_one_view.py --source-commit "$COMMIT"
           python3 tools/3d_checkpoint/checkpoint.py verify --directory render-output/recovered-views --asset-id b2-views-recovered --source-script tools/3d_checkpoint/render_one_view.py --source-commit "$COMMIT"
           bash tools/security/clamav_scan_gate.sh scan render-output/recovered-views qa/security/recovered-all-views.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: view-all-RECOVERED-NOT-APPROVED-${{ github.run_id }}
           path: render-output/recovered-views/

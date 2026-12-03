@@ -16,7 +16,7 @@ jobs:
       matrix:
         mode: [hole, contact, smooth]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: |
@@ -30,7 +30,7 @@ jobs:
           '
           sudo chown -R "$(id -u):$(id -g)" quality-output qa/security
           cat quality-output/quality.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: quality-${{ matrix.mode }}-NOT-APPROVED
           path: |

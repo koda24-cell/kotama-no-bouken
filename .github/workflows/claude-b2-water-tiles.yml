@@ -23,7 +23,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Pull Blender Docker
         run: docker pull lscr.io/linuxserver/blender:latest
       - name: GPT generator (unmodified) - 16 GLBs and top/angle/side renders
@@ -42,7 +42,7 @@ jobs:
           for i in $(seq -w 0 15); do test -s "render-output/b2-water-tiles-lite/water_tile_$i.glb"; done
           test -s render-output/b2-water-tiles-lite/manifest.json
           docker run --rm --entrypoint /usr/bin/blender lscr.io/linuxserver/blender:latest --version | head -1 > render-output/blender-version.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: claude-b2-water-tiles-v07
           path: render-output/

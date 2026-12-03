@@ -20,7 +20,7 @@ jobs:
     env:
       SOURCE: assets/3d/dungeons/b1_ancient_forest/modules/mod_pillar_corner.glb
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: bash tools/security/clamav_scan_gate.sh update qa/security
@@ -33,7 +33,7 @@ jobs:
           assert list(json.loads((p/"round-0/session.json").read_text())["done"])==["baseline"]
           assert any("intentional recovery fixture" in f.read_text(errors="replace") for f in p.glob("baseline-*.log"))
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: real-partial-NOT-APPROVED
           path: /tmp/advanced-resume
@@ -50,11 +50,11 @@ jobs:
     env:
       SOURCE: assets/3d/dungeons/b1_ancient_forest/modules/mod_pillar_corner.glb
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: bash tools/security/clamav_scan_gate.sh update qa/security
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: real-partial-NOT-APPROVED
           path: /tmp/advanced-resume
@@ -70,7 +70,7 @@ jobs:
           assert a["done"]["baseline"]==b["done"]["baseline"]
           assert len(b["done"])==5
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: real-resumed-NOT-APPROVED

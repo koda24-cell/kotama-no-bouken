@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: |
@@ -43,7 +43,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Record job start
@@ -66,7 +66,7 @@ jobs:
           python3 tools/3d_checkpoint/checkpoint.py verify --directory render-output/b2-watergate --asset-id b2-watergate --source-script tools/b2-render/build-watergate.py --source-commit "$COMMIT"
           bash tools/security/clamav_scan_gate.sh scan render-output/b2-watergate qa/security/initial-output.log
       - name: Upload verified stage-one checkpoint before deciding
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: budget-stage1-NOT-APPROVED-${{ github.run_id }}
           path: render-output/b2-watergate/
@@ -107,7 +107,7 @@ jobs:
           bash tools/security/clamav_scan_gate.sh scan render-output/b2-watergate-inline qa/security/inline-output.log
       - name: Upload inline stage 2
         if: ${{ steps.route.outputs.action == 'continue' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: budget-stage2-inline-NOT-APPROVED-${{ github.run_id }}
           path: render-output/b2-watergate-inline/
@@ -124,10 +124,10 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: budget-stage1-NOT-APPROVED-${{ github.run_id }}
           path: recovered
@@ -152,7 +152,7 @@ jobs:
           python3 tools/3d_checkpoint/checkpoint.py pack --directory render-output/b2-watergate-handoff --asset-id b2-watergate-handoff --iteration 2 --parent-checkpoint "budget-stage1-${{ github.run_id }}" --source-script tools/3d_checkpoint/resume_watergate.py --source-commit "$COMMIT"
           python3 tools/3d_checkpoint/checkpoint.py verify --directory render-output/b2-watergate-handoff --asset-id b2-watergate-handoff --source-script tools/3d_checkpoint/resume_watergate.py --source-commit "$COMMIT"
           bash tools/security/clamav_scan_gate.sh scan render-output/b2-watergate-handoff qa/security/handoff-output.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: budget-stage2-handoff-NOT-APPROVED-${{ github.run_id }}
           path: render-output/b2-watergate-handoff/

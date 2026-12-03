@@ -28,7 +28,7 @@ jobs:
           cd definitions
           sha256sum *.cvd *.cvd.sign > SHA256SUMS
           printf '%s\n' "$image" > official-image.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: f3-official-clamav-seed-${{ github.run_id }}
           path: definitions/
@@ -38,7 +38,7 @@ jobs:
     outputs:
       assets: ${{ steps.list.outputs.assets }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: /tools/f3-city-v3/queue.json
           sparse-checkout-cone-mode: false

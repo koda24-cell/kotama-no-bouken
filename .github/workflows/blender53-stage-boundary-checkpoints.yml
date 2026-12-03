@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Test budget boundary and failure cases
@@ -44,7 +44,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Record stage-one start
@@ -98,7 +98,7 @@ jobs:
               out.write(f"remaining_seconds={data['remaining_seconds']}\n")
           PY
       - name: DURABLE stage-one upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: stage-one-b2-watergate-NOT-APPROVED-${{ github.run_id }}
           path: render-output/b2-watergate/
@@ -137,10 +137,10 @@ jobs:
         run: |
           echo 'RECOVERY_DRILL_EXPECTED_FAILURE: stage-one artifact is already uploaded'
           exit 1
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: stage-one-b2-watergate-NOT-APPROVED-${{ github.run_id }}
           path: recovered
@@ -166,7 +166,7 @@ jobs:
           python3 tools/3d_checkpoint/checkpoint.py verify --directory render-output/b2-watergate-resumed --asset-id b2-watergate-resumed --source-script tools/3d_checkpoint/resume_watergate.py --source-commit "$COMMIT"
           bash tools/security/clamav_scan_gate.sh scan render-output/b2-watergate-resumed qa/security/stage2-output.log
       - name: DURABLE stage-two upload
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: stage-two-b2-watergate-NOT-APPROVED-${{ github.run_id }}
           path: render-output/b2-watergate-resumed/
@@ -192,7 +192,7 @@ jobs:
             echo '::error title=Recovery event not configured::KOTAMA_RECOVERY_EVENT_APP_ID or KOTAMA_RECOVERY_EVENT_APP_PRIVATE_KEY is missing; cross-repository event notification cannot run. Scheduled recovery monitor is independent.'
             echo 'EVENT_NOTIFY_SKIPPED=missing_app_credentials'
           fi
-      - uses: actions/create-github-app-token@v2
+      - uses: actions/create-github-app-token@v3
         if: ${{ steps.credentials.outputs.configured == 'true' }}
         id: app
         with:

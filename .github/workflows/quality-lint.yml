@@ -19,15 +19,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Install fixed lint versions
@@ -47,7 +47,7 @@ jobs:
           python -B tools/lint/lint_changed.py --deps "$RUNNER_TEMP/lint-deps" --actionlint "$RUNNER_TEMP/lint-bin/actionlint" --base "$BASE" --report "$RUNNER_TEMP/quality-lint.json"
       - name: Upload diagnostic codes (no file contents)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: quality-lint-results
           path: ${{ runner.temp }}/quality-lint.json

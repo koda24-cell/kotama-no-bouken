@@ -65,7 +65,7 @@ jobs:
       contents: read
       packages: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Refresh ClamAV definitions (required every job)
         run: bash tools/security/clamav_scan_gate.sh update qa/security
       - name: Scan source before running scripts

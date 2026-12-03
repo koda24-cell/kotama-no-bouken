@@ -18,7 +18,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Create isolated scene and reference
@@ -39,7 +39,7 @@ jobs:
         if: always()
         run: |
           if test -d smoke-output; then bash tools/security/clamav_scan_gate.sh scan smoke-output qa/security/output.log; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: integrated-smoke-NOT-APPROVED-${{ github.run_id }}

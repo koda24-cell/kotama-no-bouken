@@ -37,7 +37,7 @@ jobs:
         password: ${{ secrets.GITHUB_TOKEN }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Assert shared Blender 5.3.0
         run: blender --version | head -n 1 | grep -Fx 'Blender 5.3.0'
       - name: Refresh ClamAV signatures
@@ -52,7 +52,7 @@ jobs:
       - name: Scan Blender and QA scripts
         run: bash tools/security/clamav_scan_gate.sh scan tools/3d-performance qa/security/scripts.log
       - name: Get the verified unapproved original Blend checkpoint
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           run-id: ${{ inputs.source_run_id || '44053620503' }}
           github-token: ${{ github.token }}
@@ -84,7 +84,7 @@ jobs:
           python3 tools/3d-performance/pack_multiview_atlas.py render-output/3d-performance/impostor
       - name: Scan generated candidates
         run: bash tools/security/clamav_scan_gate.sh scan render-output/3d-performance/impostor qa/security/output.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: f6-tree-8view-impostor-UNAPPROVED-review

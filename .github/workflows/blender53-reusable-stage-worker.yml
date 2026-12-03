@@ -33,7 +33,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Validate requested stage before any Blender execution
@@ -67,7 +67,7 @@ jobs:
         run: echo "index=$((STAGE-1))" >> "$GITHUB_OUTPUT"
       - name: Download preceding checkpoint when resuming
         if: ${{ inputs.stage > 1 }}
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: reusable-stage-${{ steps.previous.outputs.index }}-NOT-APPROVED-${{ github.run_id }}
           path: recovered
@@ -128,7 +128,7 @@ jobs:
           python3 tools/3d_checkpoint/checkpoint.py verify --directory "$DIR" --asset-id "$ASSET" --source-script "$SCRIPT" --source-commit "$COMMIT"
           bash tools/security/clamav_scan_gate.sh scan "$DIR" qa/security/output.log
       - name: Upload verified checkpoint before making continuation decision
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reusable-stage-${{ inputs.stage }}-NOT-APPROVED-${{ github.run_id }}
           path: ${{ inputs.stage == 1 && 'render-output/b2-watergate/' || format('render-output/b2-watergate-stage-{0}/', inputs.stage) }}

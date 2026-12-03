@@ -22,7 +22,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Scan and render real asset
@@ -57,7 +57,7 @@ jobs:
           (root/"review.json").write_text(json.dumps({"comparison":result,"meaning":"baseline similarity only; human aesthetic review required","approval":"NOT_APPROVED"},indent=2))
           PY
           echo "REAL_ASSET_REVIEW_COMPLETE"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: review-${{ strategy.job-index }}-NOT-APPROVED

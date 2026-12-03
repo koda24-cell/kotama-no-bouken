@@ -19,7 +19,7 @@ jobs:
     steps:
       - id: clock
         run: echo "epoch=$(date +%s)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: python3 -m unittest discover -s tools/3d_checkpoint -p 'test_production*.py' -v

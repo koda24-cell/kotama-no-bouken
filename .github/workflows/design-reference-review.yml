@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: pip install Pillow==11.3.0 numpy==2.2.6 trimesh==4.7.4 rtree==1.4.1 scipy==1.15.3
@@ -37,7 +37,7 @@ jobs:
             cp -r "$d" "review-output/$(basename "$d")/render"
           done
           python tools/design-engine/reference_suite.py sheet review-output
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: design-reference-integrated-NOT-APPROVED
           path: |

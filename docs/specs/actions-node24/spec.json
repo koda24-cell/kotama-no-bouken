@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "ACTIONS-NODE24",
+  "domain": "harness",
+  "goal": "GitHub Actionsの『Node.js 20 is deprecated』警告を解消するため、全ワークフローで使うNode 20系アクションをNode 24既定の現行メジャー版へ更新する。動作・権限・トリガーは変えない。",
+  "rationale": "PR #936のCIで、checkout@v4・setup-node@v4・setup-python@v5・upload-artifact@v4等がNode 20対象でNode 24に強制実行されているとの警告を確認。各アクション公式リリースでNode 24既定かつ最新のメジャー版を確認: checkout v7(SHA固定箇所はv7.0.1=3d3c42e5aac5ba805825da76410c181273ba90b1)、upload-artifact v7、download-artifact v8、setup-node v7、setup-python v7、cache v5、docker/setup-buildx-action v4、docker/login-action v4、docker/build-push-action v7、create-github-app-token v3。破壊的変更（checkout v7のpull_request_target/workflow_runでのfork PR checkout禁止、download-artifact v8のdigest不一致で失敗、setup-node v5以降のpackageManager自動キャッシュ、setup-python v7のpip-install入力削除・EOL Python削除、buildx v4の非推奨入力削除、build-push v7の非推奨環境変数削除、app-token v3のプロキシ処理変更）を本repoの使用箇所と照合し、該当なしを確認（該当トリガーなし、packageManagerなし、Python 3.11/3.12のみ、基本入力のみ、PROXY・削除環境変数の使用なし）。",
+  "non_goals": "ワークフローの処理内容・トリガー・permissions・secrets・ジョブ構成の変更、ゲームコード・素材・main・ブランチ保護の変更、自己ホストrunnerの導入、追加課金。",
+  "risk": "中。PR CIで実行されないワークフロー（push/手動/定期起動）は、次回起動時まで実動作が未確認。ESM化・既定値変更による想定外の差異があれば、該当ワークフローだけ前の版に戻す。GitHubホストrunnerは最小runner要件2.327.1を満たす前提。",
+  "rollback": "このPRをrevert、または問題のワークフローの版指定のみ戻す。",
+  "scope": [
+    "docs/specs/actions-node24/spec.json",
+    ".github/workflows/*",
+    "docs/3d/SHARED_BLENDER_CLAMAV_CONTAINER_HANDOFF.md",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "ACTIONS-NODE24-001",
+      "acceptance": "全ワークフローで対象アクションの参照が新しいメジャー版へ置き換わり、旧版（checkout@v4、upload-artifact@v4、download-artifact@v4、setup-node@v4、setup-python@v5、cache@v4、setup-buildx@v3、login@v3、build-push@v6、create-github-app-token@v2、checkout@11bd719…）の残存が0件。SHA固定箇所はSHA固定のまま版コメントを付ける。版指定以外の行の差分が0行。",
+      "check": "domain-qa",
+      "test_ref": "git diff の機械照合（変更行が uses: 行だけであること）"
+    },
+    {
+      "id": "ACTIONS-NODE24-002",
+      "acceptance": "PR CIの各ワークフロー（Specification harness、Lightweight QA、Quality lint、Spec-first QA）が成功し、Node.js 20 deprecation 警告が出ない。Quality lint の actionlint が変更ワークフローで failed 0。",
+      "check": "domain-qa",
+      "test_ref": "PR CI run ログ"
+    },
+    {
+      "id": "ACTIONS-NODE24-003",
+      "acceptance": "PR CIで実行されないワークフローの一覧と未確認である旨をPRに記録し、caller例の文書（SHARED_BLENDER_CLAMAV_CONTAINER_HANDOFF.md）の版表記を更新する。SPEC_INDEXから本仕様へ辿れる。",
+      "check": "human-review",
+      "test_ref": "PR本文; docs/3d/SHARED_BLENDER_CLAMAV_CONTAINER_HANDOFF.md; docs/SPEC_INDEX.md"
+    }
+  ]
+}

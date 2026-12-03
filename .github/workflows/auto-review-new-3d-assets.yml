@@ -27,7 +27,7 @@ jobs:
       matrix: ${{ steps.pick.outputs.matrix }}
       count: ${{ steps.pick.outputs.count }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Unit-test candidate selection
@@ -64,7 +64,7 @@ jobs:
           import json
           print("count="+str(len(json.load(open('/tmp/rigid-review-matrix.json'))["include"])))
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: auto-all-floor-optimization-inventory
