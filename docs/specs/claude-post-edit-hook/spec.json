@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "CLAUDE-POST-EDIT",
+  "domain": "harness",
+  "goal": "Claude CodeのEdit/Write成功直後にハーネスが固定コマンドを起動し、編集対象だけを安全に掃除・構文確認する。",
+  "rationale": "指示の読込と機械的実行を分離。既存リント・CIは変更せず維持。明示的な @debug マーカー付きの副作用のないconsole.log文のみ自動除去し、正式ログや式の評価を保持する。",
+  "non_goals": "全ファイルの掃除、Bash/外部ツールの監視、権限強制、全console.log削除、AI呼出し、main変更、追加課金。",
+  "risk": "構文解析器がない場合は書き換えず明示通知。外部・リンク・大容量・非対象を保護。実Claude起動と信頼設定は別途検証。",
+  "rollback": "PRのrevertまたは設定の該当hookを除去。既存リント・CIは存続。",
+  "scope": [
+    ".claude/settings.json",
+    "tools/hooks/*",
+    "tools/spec-harness/test_post_edit_hook.py",
+    "docs/agent-guides/claude-hooks.md"
+  ],
+  "requirements": [
+    {
+      "id": "CLAUDE-POST-EDIT-001",
+      "acceptance": "PostToolUse Edit/Writeで固定command・同期実行。stdin JSONのfile_pathのみ対象。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_post_edit_hook.py"
+    },
+    {
+      "id": "CLAUDE-POST-EDIT-002",
+      "acceptance": "ASTで確認した明示debugかつ安全な単独文のみ除去。文字列、正式ログ、副作用、構文不正、外部ファイルは保持。",
+      "check": "harness-tests",
+      "test_ref": "tools/hooks/test-post-edit.cjs"
+    },
+    {
+      "id": "CLAUDE-POST-EDIT-003",
+      "acceptance": "実Claude Codeでフック発火、編集結果と短い通知を確認。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/claude-hooks.md"
+    }
+  ]
+}
