@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 sys.dont_write_bytecode = True
 from harness import git, validate
@@ -31,13 +32,13 @@ def plan(spec):
     selected = set(DEFAULTS[spec['domain']]) | {r['check'] for r in spec['requirements']}
     return [{'check': c, 'requirements': [r['id'] for r in spec['requirements'] if r['check'] == c], 'mode': 'external' if c in EXTERNAL else 'local', 'status': 'not_checked'} for c in ORDER if c in selected]
 
-def commands(check, base):
+def commands(check, base, qa_report=None):
     if check == 'harness-tests':
         return [[sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tools/spec-harness', '-v']]
     if check == 'changed-file-qa':
         if not base or not re.fullmatch(r'[0-9a-f]{40}', base):
             raise ValueError('changed-file-qa requires a full base commit SHA')
-        return [[sys.executable, '-B', 'tools/qa/check_changes.py', '--self-test'], [sys.executable, '-B', 'tools/qa/check_changes.py', '--base', base]]
+        return [[sys.executable, '-B', 'tools/qa/check_changes.py', '--self-test'], [sys.executable, '-B', 'tools/qa/check_changes.py', '--base', base] + (['--report', str(qa_report)] if qa_report is not None else [])]
     raise ValueError('external or unknown check')
 
 def save(path, report):
@@ -45,20 +46,48 @@ def save(path, report):
     tmp.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     os.replace(tmp, path)
 
+def resume(report, previous):
+    for key in ('spec', 'head', 'base', 'spec_sha256', 'format'):
+        if report.get(key) != previous.get(key):
+            raise ValueError('checkpoint mismatch: ' + key)
+    old = previous.get('checks')
+    if not isinstance(old, list) or len(old) != len(report['checks']):
+        raise ValueError('checkpoint plan mismatch')
+    for item, prior in zip(report['checks'], old):
+        if any(item[k] != prior.get(k) for k in ('check', 'requirements', 'mode')):
+            raise ValueError('checkpoint plan mismatch')
+        if item['mode'] == 'local' and prior.get('status') == 'passed':
+            item['status'] = 'passed'
+            item['resumed_local_only'] = True
+    return report
+
+def qa_status(path):
+    data = json.loads(path.read_text(encoding='utf-8'))
+    rows = data['files']
+    if any(row.get('status') == 'failed' for row in rows):
+        return 'failed'
+    if not rows or any(row.get('status') != 'passed' or str(row.get('integrity', '')).startswith('not_checked') for row in rows):
+        return 'not_checked'
+    return 'passed'
+
 def run(report, base, path):
     save(path, report)
     for item in report['checks']:
         check = item['check']
+        if item.get('resumed_local_only'):
+            continue
         if check in EXTERNAL:
             item['reason'] = EXTERNAL[check]
         else:
             item['status'] = 'running'
             save(path, report)
             try:
-                for command in commands(check, base):
-                    subprocess.run(command, check=True, timeout=180)
-                item['status'] = 'passed'
-            except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+                with tempfile.TemporaryDirectory(prefix='spec-qa-') as tmp:
+                    qa_report = Path(tmp) / 'changes.json'
+                    for command in commands(check, base, qa_report):
+                        subprocess.run(command, check=True, timeout=180)
+                    item['status'] = qa_status(qa_report) if check == 'changed-file-qa' else 'passed'
+            except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
                 item['status'] = 'blocked'
                 item['reason'] = type(exc).__name__
             except subprocess.CalledProcessError as exc:
@@ -74,10 +103,11 @@ def main():
     parser.add_argument('--spec', required=True, type=Path)
     parser.add_argument('--base')
     parser.add_argument('--report', type=Path)
+    parser.add_argument('--resume', action='store_true', help='reuse matching local checkpoint; not trusted completion evidence')
     args = parser.parse_args()
     raw = args.spec.read_bytes()
     spec = validate(json.loads(raw))
-    report = {'spec': spec['id'], 'head': git('rev-parse', 'HEAD'), 'spec_sha256': hashlib.sha256(raw).hexdigest(), 'checks': plan(spec)}
+    report = {'format': 1, 'base': args.base, 'spec': spec['id'], 'head': git('rev-parse', 'HEAD'), 'spec_sha256': hashlib.sha256(raw).hexdigest(), 'checks': plan(spec)}
     if args.command == 'plan':
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
@@ -93,6 +123,8 @@ def main():
     git('ls-files', '--error-unmatch', '--', args.spec.resolve().relative_to(root).as_posix())
     if args.report.resolve().is_relative_to(root):
         parser.error('report must be outside repository')
+    if args.resume:
+        report = resume(report, json.loads(args.report.read_text(encoding='utf-8')))
     code = run(report, args.base, args.report)
     print('Check group report only; not requirement-level evidence or approval:', args.report)
     return code

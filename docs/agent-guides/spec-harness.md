@@ -28,8 +28,12 @@
 リポジトリルートで実行。Python 3.10+ とGitを使用。
 - python tools/spec-harness/runner.py plan --spec docs/specs/<task>/spec.json
 - python tools/spec-harness/runner.py run --spec docs/specs/<task>/spec.json --base <full-base-sha> --report <repo外のreport.json>
-領域既定の検査と要求に指定された検査を合成し、重複なく順序化する。harness-testsとchanged-file-qaは固定コマンドのみ実行、1コマンド180秒上限。既存QAの必要環境（Pillow/Node等）は事前準備。Playwright・専門QA・人による承認は既存CI/担当へ委譲し未確認として残す。実行前にcleanな作業ツリーと追跡済み仕様を要求。チェックグループの進捗を原子的にJSONへ記録。終了コード0=選択グループ通過、1=失敗/ブロック、2=外部未確認あり。グループ通過は個別要求の合格を意味しない。再開は現段階では手動、報告JSONからの自動承認は不可。
+領域既定の検査と要求に指定された検査を合成し、重複なく順序化する。harness-testsとchanged-file-qaは固定コマンドのみ実行、1コマンド180秒上限。既存QAの必要環境（Pillow/Node等）は事前準備。Playwright・専門QA・人による承認は既存CI/担当へ委譲し未確認として残す。実行前にcleanな作業ツリーと追跡済み仕様を要求。チェックグループの進捗を原子的にJSONへ記録。終了コード0=選択グループ通過、1=失敗/ブロック、2=外部未確認あり。グループ通過は個別要求の合格を意味しない。再開は同じコマンドに --resume を追加。同一head・base・仕様SHA・検査計画のローカル合格のみ再利用し、失敗・中断・未検査は再実行。改変可能なローカル状態は便宜上の記録であり、最終CIや承認の代替不可。軽量QAの未検査項目はnot_checkedにする。
+## 仕様先行の厳格モード・CI証拠
+新規重要案件は spec/<task> ブランチを作り、最初のコミットを新しい docs/specs/<task>/spec.json だけにする。次のコミットから実装。PR CIは全development宛PRで走るが、既存案件は仕様なしでもLEGACYとして通過し、ハーネス単体テストは関連差分だけ実行する。spec/ では仕様なし・初回実装混在・仕様削除・範囲外を失敗にする。既存パイロットPRは旧方式のまま。仕様改訂は理由を記録し必要な承認を取る。ローカルでは scope --strict --base <sha> で同じ検査。
+CIは実head、base、仕様SHA、run ID、実ステップoutcomeをJSON artifactに保存（7日間）。CIの公式run/ジョブを照合し、必要な永続記録はPRコメントや許可済み保存先へ。artifact自体は署名・改変耐性なし。人による承認・専門QA・各要求の合格とは区別。CI必須化は管理設定が必要で、ここでは変更しない。
+AI別接続は [共通アダプター](spec-harness-adapters.md) を参照。
 ## 移行方針・未検証事項
-既存PRは仕様未導入でも現行QAを継続。新規重要案件から1 PR 1 specで試す。初版CIは opt-in 仕様の構造・差分範囲とハーネス単体テストを検査。仕様がないPRを拒否しない。CIを必須ステータスにはまだ設定しない。仕様・テストの変更や虚偽証拠を完全防止できない。権限はread-only CI以外未変更。AI固有フック、実サブエージェント起動、状態永続化、外部repo展開、信頼できる証拠の自動収集は次段階。
+既存PRは仕様未導入でも現行QAを継続。新規重要案件から1 PR 1 specで試す。既存ブランチはopt-in、spec/ブランチは厳格モード。単体テストとCI記録を追加。CIを必須ステータスにはまだ設定しない。仕様・テストの変更や虚偽証拠を完全防止できない。権限はread-only CI以外未変更。AI固有フック・実サブエージェント起動・外部repo正式展開・証拠の署名と権限強制は次段階。ローカル再開とCI記録は導入。
 ## 再利用
 Python標準ライブラリ＋Gitのみの tools/spec-harness/ を別repoへコピーし、CIのbase branch・仕様パス・領域別アダプターを合わせる。外部サービス・追加課金なし。移行先で別途テストすること。
