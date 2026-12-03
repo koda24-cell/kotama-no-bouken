@@ -1,0 +1,30 @@
+name: Specification harness (pilot)
+on:
+  pull_request:
+    branches: [development]
+    paths:
+      - 'docs/specs/**'
+      - 'tools/spec-harness/**'
+      - 'docs/agent-guides/spec-harness.md'
+      - '.github/workflows/spec-harness.yml'
+permissions:
+  contents: read
+concurrency:
+  group: spec-harness-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  spec-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Unit tests
+        run: python -m unittest discover -s tools/spec-harness -v
+      - name: Validate specification and scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python tools/spec-harness/harness.py pr-check --base "$BASE"
