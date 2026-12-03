@@ -27,7 +27,7 @@ GPT / Claude / Gemini / Codex、チャット・Work・Actions共通。
 | GitHub書込・PR障害 | [復旧記録](docs/agent-guides/github-recovery.md) |
 
 ## スペック駆動ハーネス（試験導入）
-新規重要案件では [共通ハーネス](docs/agent-guides/spec-harness.md) の仕様・要求ID・差分範囲・検証証拠を使用。既存QA・承認規定を維持。既存PRの一括移行はしない。
+新規重要案件は `spec/<task>` ブランチで仕様のみ先にコミットし、[共通ハーネス](docs/agent-guides/spec-harness.md) の仕様・要求ID・差分範囲・検証証拠を使用。既存QA・承認規定を維持。既存PRの一括移行はしない。
 
 ## 維持方法
 AGENTS.mdには全作業に必要なルールと短い参照表のみ置く。案件固有の履歴・長い手順・実行IDは分野別資料へ追加し、古い規定は失効と明記。資料を追加する際は重複と矛盾を確認する。歴史資料は必要時のみ参照する。

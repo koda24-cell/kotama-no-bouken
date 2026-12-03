@@ -9,3 +9,10 @@
 | GitHub Actions | spec-gate | run ID・実ステップ・SHA | read-only、外部AI起動なし、公開/正式採用なし |
 ## 再利用テンプレート
 tools/spec-harness/ の *.py と spec.template.json、guide、workflowを移植し、開発統合先を合わせる。新規spec/ブランチで新規仕様だけを先にcommitする。外部repoに tools/qa/check_changes.py がない場合、changed-file-qa は実行できずblockedになる。既存検査のアダプターを作るまで合格としない。各repoのAGENTS・機能カタログ・承認規定は残す。ポータブルGit履歴テストは隔離したfixture repoで実行する。実制作リポジトリ展開は個別PRで検証する。
+
+## 共通Gitコミット前検査（任意導入）
+既存のpre-commit hookを上書きせず、管理者がその既存hookから次を呼ぶ。
+```sh
+python -B tools/spec-harness/pre_commit.py --base development || exit $?
+```
+Gitが提供するindexを読み、未ステージの仕様で偽の合格を出さない。新規spec/ブランチは初回specのみ、以後は累積差分を検査。旧ブランチでは何もしない。hookはローカルの補助で無効化可能。CIの検査は別であり、設定済み・全AIで動作済みとは主張しない。導入時は既存hookと競合しないことを確認する。

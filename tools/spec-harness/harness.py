@@ -45,7 +45,7 @@ def validate(spec):
     for key in ('goal', 'rationale', 'non_goals', 'risk', 'rollback'):
         need(nonempty(spec.get(key)), 'missing ' + key)
     scope = spec.get('scope')
-    need(isinstance(scope, list) and scope and all(nonempty(p) and not p.startswith('/') and '..' not in p.split('/') and p not in ('*', '**') and '\\' not in p for p in scope), 'invalid scope')
+    need(isinstance(scope, list) and scope and all(nonempty(p) and not p.startswith('/') and '..' not in p.split('/') and re.fullmatch(r'[A-Za-z0-9_.-]+', p.split('/')[0]) and p.split('/')[0] not in ('.', '..') and '\\' not in p for p in scope), 'invalid scope')
     reqs = spec.get('requirements')
     need(isinstance(reqs, list) and reqs, 'requirements required')
     seen = set()

@@ -21,8 +21,9 @@ class GateTests(unittest.TestCase):
     def test_scope(self):
         self.assertEqual(scoped(SPEC, ['harness/a.py', 'script.js', 'spec.json'], 'spec.json'), ['script.js'])
     def test_wildcard(self):
-        with self.assertRaises(ValueError):
-            validate(dict(SPEC, scope=['**']))
+        for pattern in ('**', '***', '?*', '[ab]*', './*'):
+            with self.assertRaises(ValueError):
+                validate(dict(SPEC, scope=[pattern]))
     def test_evidence(self):
         evidence = dict(head='abc', spec_sha256='def', results=[dict(id='TEST-1-001', status='passed', source='run URL')])
         verify(SPEC, evidence, 'abc', 'def')
