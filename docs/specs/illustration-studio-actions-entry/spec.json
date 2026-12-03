@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "id": "ILLUSTRATION-STUDIO-ACTIONS-ENTRY",
+  "domain": "harness",
+  "goal": "ゲームの制作資料から既存Illustration AI Studioのプロンプト生成・ArtCraft編集・成果物確認を辿れるようにする。",
+  "rationale": "イラストの実行環境は別の制作リポジトリにある。ゲーム側の入口で既存ワークフローと実証記録を参照し、GPT・Claude・Codexで再利用する。",
+  "non_goals": "新規ワークフロー、モデル追加、課金、権限変更、素材の正式採用、ゲーム実装変更、main変更。",
+  "risk": "公開Studioは非公開入力に使用できない。サイト非掲載の指定とリポジトリの公開範囲は独立する。",
+  "rollback": "PRを閉じるか、入口とカタログの変更をrevertする。",
+  "scope": [
+    "AGENTS.md",
+    "docs/agent-guides/tooling.md",
+    "docs/3d/SHARED_TOOLING_CATALOG.md",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {"id":"ILLUSTRATION-STUDIO-ACTIONS-ENTRY-001","acceptance":"AGENTSから生成・編集・確認の既存経路、モデル承認と公開境界を辿れる。","check":"human-review","test_ref":"docs/agent-guides/tooling.md"},
+    {"id":"ILLUSTRATION-STUDIO-ACTIONS-ENTRY-002","acceptance":"固定したStudioの旧実制作証拠と今回の短いモデルなし自己診断の結果を記録する。","check":"human-review","test_ref":"docs/3d/SHARED_TOOLING_CATALOG.md"}
+  ]
+}

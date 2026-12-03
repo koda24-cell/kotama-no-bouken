@@ -30,6 +30,7 @@ GPT / Claude / Gemini / Codex、チャット・Work・Actions共通。
 | アサシン頭部造形 | 上記＋[専用研究ガイド](docs/agent-guides/assassin.md) |
 | シナリオ・世界観・イベント・タイトル | [シナリオ](docs/agent-guides/story.md) |
 | 新ツール・2D・3D・アニメ・音楽・VFX | [ツール共有](docs/agent-guides/tooling.md)。2Dアニメは制作前に対象repoの機能カタログを確認し、必要な機能だけ使用 |
+| イラストのプロンプト生成・ArtCraft編集 | [Illustration AI StudioのActions入口](docs/agent-guides/tooling.md#illustration-ai-studioでのイラスト制作) |
 | 3D・イラスト・UI等の成果保存／進捗サイト登録 | [保存・公開レビュー](docs/agent-guides/publication.md) |
 | 非公開試遊・配信・公開範囲 | [配信・公開範囲](docs/agent-guides/preview.md) |
 | field.js・3Dビュー・index.html・マップ・素材・配信選別 | [表示回帰防止](docs/agent-guides/regression.md) |
