@@ -17,7 +17,7 @@ import bpy
 from mathutils import Euler, Vector, noise
 
 ASSET = "gravel_sparse"
-VERSION = "V1"
+VERSION = "V2"
 SCRIPT = "tools/floor6/gravel_sparse_v1.py"
 HALF = 0.5
 EDGE_CLEARANCE = 0.012
@@ -37,7 +37,7 @@ world = bpy.data.worlds.new("review_world")
 scene.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.35, 0.39, 0.43, 1)
-world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.8
+world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.6
 
 
 def material(name, color, rough):
@@ -56,7 +56,7 @@ PALETTE = [
     (material("gravel_granite", (0.37, 0.39, 0.36), 0.88), 0.34),
     (material("gravel_slate", (0.28, 0.30, 0.30), 0.84), 0.20),
     (material("gravel_warm", (0.43, 0.39, 0.32), 0.90), 0.20),
-    (material("gravel_pale", (0.55, 0.54, 0.49), 0.92), 0.16),
+    (material("gravel_pale", (0.46, 0.45, 0.41), 0.92), 0.16),
     (material("gravel_dark", (0.20, 0.21, 0.20), 0.80), 0.10),
 ]
 
@@ -155,16 +155,16 @@ for cx, cy in centers:
         if try_place(rng.uniform(0.034, 0.055), cx, cy, rng.random() < 0.6):
             break
     placed, attempts = 0, 0
-    goal = rng.randint(4, 7)
+    goal = rng.randint(6, 10)
     while placed < goal and attempts < 400:
         attempts += 1
-        r = rng.uniform(0.009, 0.024)
-        if try_place(r, rng.gauss(cx, 0.075), rng.gauss(cy, 0.075), rng.random() < 0.5):
+        r = rng.uniform(0.011, 0.024)
+        if try_place(r, rng.gauss(cx, 0.05), rng.gauss(cy, 0.05), rng.random() < 0.5):
             placed += 1
 singles, attempts = 0, 0
-while singles < 15 and attempts < 1000:
+while singles < 10 and attempts < 1000:
     attempts += 1
-    r = rng.uniform(0.012, 0.032) if rng.random() < 0.3 else rng.uniform(0.008, 0.018)
+    r = rng.uniform(0.014, 0.032) if rng.random() < 0.3 else rng.uniform(0.011, 0.018)
     if try_place(r, rng.uniform(-HALF, HALF), rng.uniform(-HALF, HALF), rng.random() < 0.5):
         singles += 1
 
@@ -210,13 +210,31 @@ ground_mesh.from_pydata([(-HALF, -HALF, 0), (HALF, -HALF, 0), (HALF, HALF, 0), (
 ground = bpy.data.objects.new("review_ground_not_exported", ground_mesh)
 bpy.context.collection.objects.link(ground)
 ground.data.materials.append(material("review_meadow_tone", (0.42, 0.50, 0.28), 0.95))
+# Review-only grass blades (not exported) so the PNGs show how much of the gravel
+# stays visible through a meadow; blades avoid the pebble footprints.
+grass_mesh = bpy.data.meshes.new("review_grass")
+gverts, gfaces = [], []
+for _ in range(1400):
+    gx, gy = rng.uniform(-HALF + 0.01, HALF - 0.01), rng.uniform(-HALF + 0.01, HALF - 0.01)
+    if any(math.hypot(s["x"] - gx, s["y"] - gy) < s["r"] * 1.1 for s in stones):
+        continue
+    h, w, a = rng.uniform(0.025, 0.065), rng.uniform(0.003, 0.006), rng.uniform(0, math.tau)
+    lean = rng.uniform(-0.01, 0.01)
+    dx, dy = math.cos(a) * w, math.sin(a) * w
+    i = len(gverts)
+    gverts += [(gx - dx, gy - dy, 0), (gx + dx, gy + dy, 0), (gx + lean, gy + lean * 0.5, h)]
+    gfaces.append((i, i + 1, i + 2))
+grass_mesh.from_pydata(gverts, [], gfaces)
+grass = bpy.data.objects.new("review_grass_not_exported", grass_mesh)
+bpy.context.collection.objects.link(grass)
+grass.data.materials.append(material("review_grass_tone", (0.30, 0.40, 0.18), 0.9))
 sun = bpy.data.objects.new("review_sun", bpy.data.lights.new("review_sun", "SUN"))
-sun.data.energy = 3.2
+sun.data.energy = 1.7
 sun.data.angle = math.radians(4)
 sun.rotation_euler = Euler((math.radians(48), 0, math.radians(35)))
 bpy.context.collection.objects.link(sun)
 fill = bpy.data.objects.new("review_fill", bpy.data.lights.new("review_fill", "AREA"))
-fill.data.energy = 260
+fill.data.energy = 150
 fill.data.size = 4
 fill.location = (-2, 2, 3)
 bpy.context.collection.objects.link(fill)
@@ -242,8 +260,10 @@ render("angle", (2.0, -2.4, 2.1), (0, 0, 0), 1.35)
 render("top", (0, -0.001, 3), (0, 0, 0), 1.08)
 render("closeup", (focus[0] + 0.6, focus[1] - 0.75, 0.55), focus, 0.32)
 ground.hide_render = True
+grass.hide_render = True
 render("angle_stones_only", (2.0, -2.4, 2.1), (0, 0, 0), 1.35)
 ground.hide_render = False
+grass.hide_render = False
 bpy.ops.wm.save_as_mainfile(filepath=str((OUT / f"{ASSET}.blend").resolve()), compress=True)
 
 files = {}
@@ -258,7 +278,7 @@ manifest = dict(
     draw_calls=len(exported), materials={o.name: len(o.data.polygons) for o in exported},
     bounds=bounds, sink_fraction=[round(min(s["sink"] for s in stones), 3), round(max(s["sink"] for s in stones), 3)],
     radius_range=[round(min(s["r"] for s in stones), 4), round(max(s["r"] for s in stones), 4)],
-    checks=checks, review_context="meadow-tone ground plane in PNGs only; not exported", files=files,
+    checks=checks, review_context="meadow-tone ground and grass blades in PNGs only; not exported", files=files,
 )
 (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 print("F6_GRAVEL_QA", json.dumps(dict(stones=len(stones), tris=tris, checks=checks)))

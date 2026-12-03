@@ -44,7 +44,9 @@ jobs:
           src=/tmp/gravel/render-output/floor6/gravel_sparse
           grep -q '"status": "NOT_APPROVED"' "$src/manifest.json"
           grep -q 'Infected files: 0' /tmp/gravel/qa/security/output.log
-          dst=docs/3d/f6-gravel-sparse/v1
+          version=$(python3 -c "import json,re,sys;v=json.load(open(sys.argv[1]))['version'].lower();assert re.fullmatch('v[0-9]+',v);print(v)" "$src/manifest.json")
+          dst="docs/3d/f6-gravel-sparse/$version"
+          test ! -e "$dst"
           mkdir -p "$dst"
           for f in "$src"/*.png "$src"/*.glb "$src"/*.blend "$src"/manifest.json; do
             test "$(stat -c %s "$f")" -lt 20000000
@@ -57,7 +59,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/3d/f6-gravel-sparse/v1
+          git add docs/3d/f6-gravel-sparse
           git diff --cached --quiet && exit 0
-          git commit -m "F6 gravel_sparse V1 review renders (NOT_APPROVED, run ${{ github.run_id }})"
+          git commit -m "F6 gravel_sparse review renders (NOT_APPROVED, run ${{ github.run_id }})"
           git push origin HEAD:spec/f6-gravel-sparse
