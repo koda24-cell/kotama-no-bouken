@@ -16,7 +16,9 @@
     "tools/spec-harness/context_record.py",
     "tools/spec-harness/context_plan.py",
     "tools/spec-harness/test_context_record.py",
-    "tools/spec-harness/test_context_plan.py"
+    "tools/spec-harness/test_context_plan.py",
+    "tools/spec-harness/runner.py",
+    "tools/spec-harness/test_execution_policy.py"
   ],
   "requirements": [
     {
@@ -42,6 +44,13 @@
       "acceptance": "context-feedback.md の再開手順に、状態確認だけの再開では context_plan の resume 出力・チェックポイント・未解決事項の一次情報(実run等)を先に確認し、必読資料本文は次の作業工程に進む時に読む、と明記する。必読の省略は認めない。",
       "check": "human-review",
       "test_ref": "docs/agent-guides/context-feedback.md"
+    },
+    {
+      "id": "AGENT-LOOP-FIELD-FIXES-005",
+      "acceptance": "runner.py run の事前条件違反（未コミットの作業ツリー、--report欠落・repo内レポート、repo外のspec等）と引数の使用法エラーは BLOCKED を表示して exit 1。exit 2 はローカル検査グループが通過し外部未確認が残る場合だけに限る。既存の 0/1/2 判定と再開の挙動は不変。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_execution_policy.py::test_preconditions_exit_1"
     }
-  ]
+  ],
+  "revision_reason": "実地確認で runner.py が未コミット状態などの事前条件違反を argparse 経由の exit 2 で返し、仕様上の exit 2（ローカル合格・外部未確認）と区別できないことを発見。commit前検査の判定を誤らせるため、事前条件・使用法エラーを exit 1 にする要求005を追加し、scopeを拡張する。"
 }
