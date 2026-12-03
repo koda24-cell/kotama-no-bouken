@@ -12,7 +12,9 @@
     "docs/agent-guides/feature-cycle.md",
     ".claude/skills/kotama-feature-cycle/SKILL.md",
     "tools/spec-harness/vplan.py",
-    "tools/spec-harness/test_vplan.py"
+    "tools/spec-harness/test_vplan.py",
+    "AGENTS.md",
+    "docs/SPEC_INDEX.md"
   ],
   "requirements": [
     {
@@ -33,5 +35,6 @@
       "check": "human-review",
       "test_ref": "docs/agent-guides/feature-cycle.md"
     }
-  ]
+  ],
+  "revision_reason": "最新development統合（Claude、2026-12-03）: 本機能の手順書と手動スキル kotama-feature-cycle が AGENTS.md・SPEC_INDEX から辿れず、マージ済みの autonomy-loop も AGENTS.md のスキル索引に未掲載。AGENTS.md のスキル索引に2行、SPEC_INDEX に1行だけ追加する（肥大化させない）。"
 }
