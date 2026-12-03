@@ -1,0 +1,20 @@
+{
+  "name": "Kotama optional offline Python QA lab",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "remoteUser": "lab",
+  "containerUser": "lab",
+  "updateRemoteUserUID": false,
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,readonly",
+  "runArgs": [
+    "--network=none",
+    "--cap-drop=ALL",
+    "--security-opt=no-new-privileges"
+  ],
+  "overrideCommand": true,
+  "forwardPorts": [],
+  "mounts": []
+}
