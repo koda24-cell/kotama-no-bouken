@@ -2,7 +2,7 @@
   "mcpServers": {
     "kotama-github-readonly": {
       "type": "http",
-      "url": "https://api.githubcopilot.com/mcp/",
+      "url": "https://api.githubcopilot.com/mcp/readonly",
       "headers": {
         "Authorization": "Bearer ${KOTAMA_GITHUB_MCP_TOKEN}",
         "X-MCP-Readonly": "true",
