@@ -15,6 +15,9 @@
 以下の既存規定も引き続き適用する。特に「制作者による成果物の直接保存・開発確認サイトへの反映」を省略してはならない。
 ## 全3D制作の進捗サイト共有（2026-11-24）
 全AI・全チャット・全作業ブランチの3Dモデル、壁・天井・小部品、設計図を [独立進捗リポジトリ](https://github.com/koda24-cell/kotama-3d-progress) に集約する。作業前に同Repoの AGENTS.md を確認。未マージ・未承認も公開許可と安全検査を満たす場合は状態を明示して掲載する。各正常レンダリング・設計出力・途中チェックポイントごとに安定ID、版、run ID、元commit、日時、公開許可を添えて登録し、失敗時は前回正常画像を保持する。自動登録未対応の場合は制作者が手動登録し、権限・安全確認不足の場合に限り未登録の引継ぎを行い、実行未確認を完了と報告しない。正式素材承認は別。ゲーム本体に旧ギャラリー・公開台帳を再設置しない。
+## Automated review saving and index registration (2026-12-03)
+For NOT_APPROVED Blender review renders defined by `render-jobs/<name>.json`, saving to `docs/3d/<review_dir>/<version>/` and the `scene-review-index.json` entry are automatic; see [review-render.md](review-render.md). Posting to kotama-3d-progress is still done by the producer.
+
 ## Game/Three.js visual review publication (GPT / Claude / Codex, all floors)
 - When a 3D change is produced directly in Three.js or the game (including individual objects, walls, floor, ceiling, layout, VFX and shaders), capture actual browser screenshots and commit them under `docs/3d/<review-directory>/`. Do not substitute source textures, reference photos, mockups or synthetic screenshots.
 - After verifying public-review permission, source/licence, safe image files and actual rendering, append a review entry to `docs/3d/scene-review-index.json` in the same development PR (or a small follow-up). The catalog is a manifest; follow the later direct-publication rule and verify the actual site. Do not add screenshots that have not been checked. If unavailable, record missing images in the handoff and continue production.
