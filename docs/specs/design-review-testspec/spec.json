@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "DESIGN-REVIEW-TESTSPEC",
+  "domain": "harness",
+  "goal": "初期設計の承認、根拠付き4観点レビュー、独立テスト仕様作成を既存ハーネスへ接続する。",
+  "rationale": "提供資料130–147頁を分析。#943のV字計画と#941の自律ループを再利用し、重複する実行基盤を作らない。",
+  "non_goals": "ゲーム、素材、既存CI、権限、フック、MCP、既存エージェント、mainの変更。全面強制・追加課金・自動承認。",
+  "risk": "運用上の承認・独立レビューの実在は人間と親が確認する。ネイティブClaude未検証。80%は校正された確率ではない。",
+  "rollback": "本PRを閉じるかrevert。既存フローを維持。",
+  "scope": [
+    "docs/agent-guides/design-review-testspec.md",
+    ".claude/skills/kotama-design-review/SKILL.md",
+    ".claude/agents/testspec-writer.md",
+    "tools/spec-harness/review_gate.py",
+    "tools/spec-harness/test_review_gate.py"
+  ],
+  "requirements": [
+    {
+      "id": "DESIGN-REVIEW-TESTSPEC-001",
+      "acceptance": "新規重要案件のアイデア、要件、基本、詳細設計の承認境界、既存機能追加のタスク承認、正本の追跡を定義する。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/design-review-testspec.md"
+    },
+    {
+      "id": "DESIGN-REVIEW-TESTSPEC-002",
+      "acceptance": "4観点の固定版レビューを構造検査し、重大/高の残存、未確認、古いSHAを合格にしない。最大3試行を判定する。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_review_gate.py"
+    },
+    {
+      "id": "DESIGN-REVIEW-TESTSPEC-003",
+      "acceptance": "読み取り専用テスト仕様役を単体・結合・総合で再利用し、期待結果・実行手段・手動理由・承認・既存テスト保持を定義する。",
+      "check": "human-review",
+      "test_ref": ".claude/agents/testspec-writer.md; docs/agent-guides/design-review-testspec.md"
+    }
+  ]
+}
