@@ -11,6 +11,7 @@ Claude Codeの定義は .claude/agents/<name>.md。GPT / Gemini / Codex / Work �
 | research-agent | 承認済みの公開情報を調査し、根拠付き要約を返す。 | sonnet | Read, Grep, Glob, WebSearch, WebFetch |
 | context-manager | 承認済み作業の重複情報を整理し、再開用要約を提案する。 | haiku | Read, Grep, Glob |
 | spec-validator | 承認済み仕様と変更範囲・検証証拠の整合性を確認する。 | sonnet | Bash, Read, Grep |
+| testspec-writer | 承認済み仕様から単体/結合/総合のテストケースを提案（コード作成・実行は担当外、実行は test-runner）。[手順](design-review-testspec.md) | sonnet | Read, Grep, Glob |
 
 ## 選択・連携
 - 人間が明示した作業範囲から必要な役割を選ぶ。全員起動しない。起動判断は人間。事前承認済みの範囲のみ親から委譲可能。提案や資料取得だけを実行承認にしない。
