@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "PROJECT-PRINCIPLES",
+  "domain": "docs",
+  "goal": "全AI共通の簡潔なプロジェクト大原則をAGENTS.mdに導入し、技術・安全・数値・互換性・素材・検証の判断基準を統一する。",
+  "rationale": "既存の仕様駆動、品質検査、承認を再利用し、個別AIの指示書や検査を重複させない。",
+  "non_goals": "ゲームコード、既存数値仕様、素材、依存関係、CI、権限設定の変更。新規フック・強制検査・追加課金。",
+  "risk": "文書の規範だけでは強制できない。既存の数値処理を勝手に変更しない。並行PRによるAGENTS.mdの競合は統合前に確認する。",
+  "rollback": "本PRをrevertし既存の運用規約を保持する。",
+  "scope": [
+    "AGENTS.md"
+  ],
+  "requirements": [
+    {
+      "id": "PROJECT-PRINCIPLES-001",
+      "acceptance": "AGENTS.mdに短い全AI共通原則を置き、既存の必須ルールと参照先、承認条件を維持する。CLAUDE.mdの既存入口を利用する。",
+      "check": "human-review",
+      "test_ref": "AGENTS.md; CLAUDE.md"
+    },
+    {
+      "id": "PROJECT-PRINCIPLES-002",
+      "acceptance": "現行技術を維持し、秘密情報保護・ゲーム数値の型と丸め・互換性・再利用・既存QAの活用を明記する。ゲーム実装や検査基盤を変更せず、未強制の規定を強制済みと扱わない。",
+      "check": "human-review",
+      "test_ref": "AGENTS.md"
+    }
+  ]
+}
