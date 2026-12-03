@@ -14,7 +14,12 @@
     "docs/agent-guides/progressive-skills.md",
     "docs/SPEC_INDEX.md",
     ".claude/skills/kotama-skill-plan/SKILL.md",
-    ".claude/skills/kotama-skill-run/SKILL.md"
+    ".claude/skills/kotama-skill-run/SKILL.md",
+    ".claude/agents/test-runner.md",
+    ".claude/agents/log-investigator.md",
+    "docs/agent-guides/subagent-qa.md",
+    "tools/spec-harness/qa_report_summary.py",
+    "tools/spec-harness/test_qa_report_summary.py"
   ],
   "requirements": [
     {
@@ -34,6 +39,19 @@
       "acceptance": "起動承認・実行証拠・検証・正式採用を別状態として扱い、Claude以外も共通手順を使える。未検証の強制制御を導入済みとしない。",
       "check": "human-review",
       "test_ref": "docs/agent-guides/progressive-skills.md"
+    },
+    {
+      "id": "PROGRESSIVE-SKILLS-004",
+      "acceptance": "Claudeの独立サブエージェントをフロントマター＋本文で定義し、Haikuテスト実行と読取専用原因調査を分離。ユーザー承認済みの範囲のみ、ログ全文を親に返さず、件数・失敗要約・証拠参照・未検査を返す。",
+      "check": "human-review",
+      "test_ref": ".claude/agents/test-runner.md; .claude/agents/log-investigator.md; docs/agent-guides/subagent-qa.md"
+    },
+    {
+      "id": "PROGRESSIVE-SKILLS-005",
+      "acceptance": "既存runnerのレポートから同一head/base/spec SHAを照合して短いグループ集計を生成し、失敗・未確認・不正入力を合格にしない。巨大ログや任意の理由文字列を転送しない。単体テストで検証する。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_qa_report_summary.py"
     }
-  ]
+  ],
+  "revision_reason": "2026-12-03 ユーザー追加指示: テスト仕様と短い結果返却で大量ログを独立サブエージェントに隔離し、段階的スキル管理と統合する。"
 }
