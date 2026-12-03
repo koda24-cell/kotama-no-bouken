@@ -7,14 +7,17 @@
   "non_goals": "ゲーム・正式素材・Blender・Windows・mainの変更、#947の取り込み、権限緩和、認証の追加、従量課金、定期実行。",
   "risk": "MCPクライアントの成功、SRT隔離、Claude本体の挙動は別々の証拠を必要とする。ランナーのOS制約で起動不能なら理由を保存する。",
   "rollback": "独立PRを閉じるか導入コミットをrevertする。",
+  "revision_reason": "生成fixtureで、ローカルconsole.logの削除により計算結果が変わることを確認したため、フックの修正と回帰検査を追加する。",
   "scope": [
+    "tools/hooks/post-edit.cjs",
+    "tools/hooks/test-post-edit.cjs",
     ".github/workflows/ai-runtime-verification.yml",
     "tools/ai-runtime/verify.py",
     "docs/agent-guides/ai-runtime-verification.md",
     "docs/SPEC_INDEX.md"
   ],
   "requirements": [
-    {"id":"AI-RUNTIME-VERIFICATION-001","acceptance":"Node 22とTypeScript 5.8.3で既存フック検査と実stdinを実行する。","check":"human-review","test_ref":"tools/ai-runtime/verify.py"},
+    {"id":"AI-RUNTIME-VERIFICATION-001","acceptance":"Node 22とTypeScript 5.8.3で既存フック検査と実stdinを実行する。ローカル束縛のconsoleによる副作用を保持し、変換前後の計算結果が一致することを確認する。","check":"human-review","test_ref":"tools/ai-runtime/verify.py"},
     {"id":"AI-RUNTIME-VERIFICATION-002","acceptance":"Playwright MCP 0.0.86で初期化・ツール一覧・無害なHTML操作・PNG・終了・未許可originの拒否を確認する。固定#947のSRT経由接続の結果を個別に記録する。","check":"human-review","test_ref":"tools/ai-runtime/verify.py"},
     {"id":"AI-RUNTIME-VERIFICATION-003","acceptance":"固定#947の設定契約とSRT 0.0.83の実行、統合済みDockerラボを確認する。未実行のClaude固有検査と認証待ちを明記する。","check":"human-review","test_ref":"tools/ai-runtime/verify.py"},
     {"id":"AI-RUNTIME-VERIFICATION-004","acceptance":"base・head・候補SHA・run ID・固定版・各実行結果を保存し、既存検査の再利用と作業規模別の入口を案内する。","check":"human-review","test_ref":"docs/agent-guides/ai-runtime-verification.md"}
