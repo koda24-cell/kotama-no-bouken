@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "PROGRESSIVE-SKILLS",
+  "domain": "harness",
+  "goal": "Claudeを中心に共通スキルの段階的読み込みと人間による起動・副作用承認を分離する",
+  "rationale": "常時ロードを短い索引と安全規則に限定し、既存専門手順を保存して必要時に読む。Claude Codeの手動スキルを薄い接続として使う。",
+  "non_goals": "既存ジョブ・ゲーム・権限・CIトリガー・課金・他repoの一括変更、AI固有ランタイムでの強制制御",
+  "risk": "重要資料の読み落とし、手動スキル以外の経路での起動、実行と完了の混同。既存の安全・承認・QA規定を維持し、不明時は停止する。",
+  "rollback": "本PRをrevertし旧CLAUDE.mdの入口を復元。既存資料・ワークフローを変更しない。",
+  "scope": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "docs/agent-guides/claude-domain-procedures.md",
+    "docs/agent-guides/progressive-skills.md",
+    "docs/SPEC_INDEX.md",
+    ".claude/skills/kotama-skill-plan/SKILL.md",
+    ".claude/skills/kotama-skill-run/SKILL.md"
+  ],
+  "requirements": [
+    {
+      "id": "PROGRESSIVE-SKILLS-001",
+      "acceptance": "AGENTSに短い用途索引を置き、CLAUDEの専門手順を内容を失わず必要時参照へ移す。既存必読規則を維持する。",
+      "check": "human-review",
+      "test_ref": "AGENTS.md; CLAUDE.md; docs/agent-guides/claude-domain-procedures.md"
+    },
+    {
+      "id": "PROGRESSIVE-SKILLS-002",
+      "acceptance": "Claude Codeの手動起動スキル2件を追加。両方disable-model-invocation: true。計画段階では副作用を生じさせず、実行は人間が承認した対象・操作・範囲に限る。",
+      "check": "human-review",
+      "test_ref": ".claude/skills/kotama-skill-plan/SKILL.md; .claude/skills/kotama-skill-run/SKILL.md"
+    },
+    {
+      "id": "PROGRESSIVE-SKILLS-003",
+      "acceptance": "起動承認・実行証拠・検証・正式採用を別状態として扱い、Claude以外も共通手順を使える。未検証の強制制御を導入済みとしない。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/progressive-skills.md"
+    }
+  ]
+}
