@@ -3,6 +3,7 @@
 | 分野 | 参照先 | 状態 |
 | --- | --- | --- |
 | 共通ハーネス | [HARNESS-V1](specs/harness-v1/spec.json) | 試験運用・機械可読正本 |
+| 読込計画 | [CONTEXT-PLAN](specs/context-plan/spec.json) | 試験導入・機械可読正本 |
 | コンテキスト・フィードバック | [CONTEXT-FEEDBACK](specs/context-feedback/spec.json) | 試験導入・機械可読正本 |
 | エージェントループ | [AGENT-LOOP-V1](specs/claude-agent-loop-v1/spec.json) | 試験導入候補・Claude実地未検証 |
 | SDD基盤 | [SDD-001](specs/sdd-001/SPEC.md) | 実装指示・PRレビュー待ち |
