@@ -48,3 +48,5 @@ python -B tools/spec-harness/ci_status.py --repo koda24-cell/kotama-no-bouken --
 CIは統合後、strict履歴検査にbase側の既存スクリプトを使用する（導入PRのみ候補版）。workflowや管理設定変更を防止する強制権限ではない。最新の履歴検査結果をPRログに保存。
 
 軽量QAはPRの実checkout済みmerge commitの第2親がイベントheadと一致することを確認し、第1親を比較元として構文・差分・ブラウザ検査範囲を統一する。並行マージでイベントbaseと実baseが異なる場合はログに記録。手動実行は従来通り第1親。検査の省略・無効化はしない。PR #907の別変更が統合される場合はこの比較元処理を保持する。
+
+CI照合はPRのbase SHAだけでなく統合先ブランチの現在のrefも取得し、並行マージにより異なれば base_changed_recheck（再検証必要）として扱う。取得前後でrefが変わった場合も停止する。古いイベントbaseと新しい統合先の検査を混同しない。

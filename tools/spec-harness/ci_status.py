@@ -122,10 +122,22 @@ def load_task(api, pr):
     selected = plan(spec)
     return {'id': spec['id'], 'path': path, 'sha256': hashlib.sha256(raw).hexdigest(), 'plan': selected}
 
+def current_base(api, pr):
+    ref = pr['base']['ref']
+    if not isinstance(ref, str) or not re.fullmatch(r'[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*', ref) or '..' in ref:
+        raise ValueError('unsupported base ref')
+    data = api.get('git/ref/heads/' + urllib.parse.quote(ref, safe='/'))
+    sha = data.get('object', {}).get('sha')
+    if data.get('ref') != 'refs/heads/' + ref or not isinstance(sha, str) or not re.fullmatch(r'[0-9a-f]{40}', sha):
+        raise ValueError('invalid current base ref response')
+    return sha
+
 def collect(api, number, groups=None):
     pr = api.get('pulls/' + str(number))
     if pr.get('number') != number or pr.get('state') != 'open' or not same_repo(pr['base'].get('repo'), api.repo) or not same_repo(pr['head'].get('repo'), api.repo):
         raise ValueError('expected an open same-repository PR')
+    if current_base(api, pr) != pr['base']['sha']:
+        return {'repository': api.repo, 'pr': number, 'head': pr['head']['sha'], 'base': pr['base']['sha'], 'stage': 'base_changed_recheck', 'approval': 'not_checked', 'merge_authorized': False}
     sha = pr['head']['sha']
     if not re.fullmatch(r'[0-9a-f]{40}', sha):
         raise ValueError('invalid head SHA')
@@ -161,7 +173,7 @@ def collect(api, number, groups=None):
                 cache[path] = (None, [])
         results.append(check_group(*cache[path], pr, api.repo, group))
     latest = api.get('pulls/' + str(number))
-    if latest.get('state') != 'open' or latest['head']['sha'] != sha or latest['base']['sha'] != pr['base']['sha']:
+    if latest.get('state') != 'open' or latest['head']['sha'] != sha or latest['base']['sha'] != pr['base']['sha'] or current_base(api, latest) != pr['base']['sha']:
         raise ValueError('PR moved during verification; rerun')
     if task:
         for result, item in zip(results, task['plan']):
@@ -179,7 +191,7 @@ def main():
             raise ValueError('invalid PR number')
         report = collect(GitHub(args.repo), args.pr, list(dict.fromkeys(args.checks)) if args.checks else None)
         print(json.dumps(report, indent=2, ensure_ascii=False))
-        return 0 if report['stage'] == 'review_requirements_and_approval' and report['coverage'] == 'spec_plan' else 2
+        return 0 if report['stage'] == 'review_requirements_and_approval' and report.get('coverage') == 'spec_plan' else 2
     except (ValueError, OSError, KeyError, TypeError, urllib.error.URLError) as exc:
         print(json.dumps({'stage': 'blocked', 'error_type': type(exc).__name__, 'merge_authorized': False}))
         return 1

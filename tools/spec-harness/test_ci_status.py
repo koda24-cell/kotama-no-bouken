@@ -9,7 +9,7 @@ from test_harness import SPEC
 REPO = 'example/game'
 SHA = 'a' * 40
 BASE = 'b' * 40
-PR = {'number': 5, 'state': 'open', 'changed_files': 1, 'head': {'sha': SHA, 'ref': 'spec/test', 'repo': {'full_name': REPO}}, 'base': {'sha': BASE, 'repo': {'full_name': REPO}}}
+PR = {'number': 5, 'state': 'open', 'changed_files': 1, 'head': {'sha': SHA, 'ref': 'spec/test', 'repo': {'full_name': REPO}}, 'base': {'sha': BASE, 'ref': 'development', 'repo': {'full_name': REPO}}}
 RUN = {'id': 42, 'event': 'pull_request', 'path': WORKFLOWS['harness-tests'][0], 'head_sha': SHA, 'head_branch': 'spec/test', 'repository': {'full_name': REPO}, 'head_repository': {'full_name': REPO}, 'pull_requests': [{'number': 5, 'head': {'sha': SHA}, 'base': {'sha': BASE}}], 'status': 'completed', 'conclusion': 'success', 'run_attempt': 2, 'run_number': 7}
 JOB = {'name': 'spec-gate', 'head_sha': SHA, 'run_id': 42, 'run_attempt': 2, 'conclusion': 'success', 'steps': [{'name': s, 'conclusion': 'success'} for s in WORKFLOWS['harness-tests'][2]]}
 
@@ -21,6 +21,9 @@ class FakeAPI:
         self.job = copy.deepcopy(JOB)
         self.calls = 0
         self.move = False
+        self.base_sha = BASE
+        self.move_base = False
+        self.base_calls = 0
         self.spec = dict(SPEC, domain='ui')
         self.spec_path = 'docs/specs/test/spec.json'
     def get(self, path, query=None):
@@ -29,6 +32,10 @@ class FakeAPI:
             if self.move and self.calls == 2:
                 self.pr['head']['sha'] = 'c' * 40
             return copy.deepcopy(self.pr)
+        if path == 'git/ref/heads/development':
+            self.base_calls += 1
+            sha = 'd' * 40 if self.move_base and self.base_calls > 1 else self.base_sha
+            return {'ref': 'refs/heads/development', 'object': {'sha': sha}}
         if path == 'pulls/5/files':
             return [{'filename': self.spec_path, 'status': 'added'}]
         if path == 'contents/' + self.spec_path and query == {'ref': SHA}:
@@ -92,3 +99,15 @@ class CIStatusTests(unittest.TestCase):
             collect(api, 5)
     def test_wrong_job_sha(self):
         self.assertEqual(self.check(job=dict(JOB, head_sha='c' * 40)), 'not_checked')
+
+    def test_base_ref_already_moved(self):
+        api = FakeAPI()
+        api.base_sha = 'd' * 40
+        report = collect(api, 5, ['harness-tests'])
+        self.assertEqual(report['stage'], 'base_changed_recheck')
+        self.assertFalse(report['merge_authorized'])
+    def test_base_ref_moves_during_collection(self):
+        api = FakeAPI()
+        api.move_base = True
+        with self.assertRaises(ValueError):
+            collect(api, 5, ['harness-tests'])
