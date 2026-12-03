@@ -621,3 +621,6 @@
 - [導入・検証手順](../ANTIGRAVITY_SETUP.md)。公式個人ログインで月額契約の枠を利用。Plus/無料は週次枠。契約価格・本人の残量は未確認。
 - 公式 CLI の直接スクリプト/CI は対応するが、第三者エージェントへのラップや認証情報の転用は行わない。CI の API key/ADC は別の認証・課金経路。既存 Gemini API を保持し、追加課金禁止。
 - 導入・CLI 実行・本人認証は未検証。最初は秘密なしの version 検査、ローカルは本人による公式認証。公式利用条件はリンク先を参照。外部配布物の再配布は未確認のためしない。
+
+## 共通コード品質リント（2026-12-03）
+- ESLint 9.39.1（https://eslint.org/）、Ruff 0.14.8（https://docs.astral.sh/ruff/）、actionlint 1.7.7（https://github.com/rhysd/actionlint）。固定版、MIT、既存軽量QAを補完。旧実装は run 47025014651 で正常異常fixture 7/7、変更3/3、指摘0。今回の短い報告への改善は再検証待ち。[運用ガイド](../agent-guides/lint.md)。外部コードの再配布・有料サービスなし。
