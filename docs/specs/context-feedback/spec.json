@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "CONTEXT-FEEDBACK",
+  "domain": "harness",
+  "goal": "自然言語フィードバック、必要時のコンテキスト取得、上限付きReActを既存仕様先行ハーネスに安全に追加する",
+  "rationale": "コンテキスト肥大化、同一失敗の反復、AI提案と正式仕様の混同を抑える。既存の正本・CI・承認を再利用する。",
+  "non_goals": "既存ゲーム・制作ジョブ変更、AI固有自動フック、モデル再学習、権限変更、外部AI起動、追加課金、既存PRの強制移行",
+  "risk": "要約による重要情報の欠落、外部結果の命令混入、証拠の自己申告、無限再試行。記録は補助であり真正性や承認を証明しない。",
+  "rollback": "本PRをrevert。従来の仕様ハーネスは変更しない。",
+  "scope": [
+    "AGENTS.md",
+    "docs/agent-guides/context-feedback.md",
+    "docs/SPEC_INDEX.md",
+    "tools/spec-harness/context_record.py",
+    "tools/spec-harness/context.template.json",
+    "tools/spec-harness/test_context_record.py"
+  ],
+  "requirements": [
+    {
+      "id": "CONTEXT-FEEDBACK-001",
+      "acceptance": "自然言語指示を保持対象・修正候補・要求IDに対応づけ、提案と承認を分離し、既存仕様の変更手順と秘密保護を維持する。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/context-feedback.md"
+    },
+    {
+      "id": "CONTEXT-FEEDBACK-002",
+      "acceptance": "固定SHA・要求ID・短い作業要約・観察証拠参照・未解決事項を持つ任意のチェックポイントを検査し、古いSHA、未登録要求、過大入力、上限超過、安全停止後の試行、根拠なし観察を拒否する。外部命令は実行しない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_context_record.py"
+    },
+    {
+      "id": "CONTEXT-FEEDBACK-003",
+      "acceptance": "新規重要案件から任意試行し、既存spec-gateの実CIで単体テストを確認する。既存CIや制作フローの無効化を行わない。",
+      "check": "domain-qa",
+      "test_ref": ".github/workflows/spec-harness.yml"
+    }
+  ]
+}
