@@ -280,6 +280,60 @@
         }
       ],
       "design": "docs/3d/F6_NATURE_PROPS_PLAN.md"
+    },
+    {
+      "id": "f6-gravel-sparse",
+      "version": "V1",
+      "floor": 6,
+      "title": "第6層 花園 砂利 gravel_sparse V1",
+      "author": "Claude",
+      "updated_at": "2026-12-03T12:55:07+00:00",
+      "source_sha": "fa1ddcc0c0d0142c7ffcc3738abcedd6e3306e11",
+      "pr": 956,
+      "public_review": true,
+      "approval": "NOT_APPROVED",
+      "kind": "asset",
+      "images": [
+        {
+          "path": "docs/3d/f6-gravel-sparse/v1/angle.png",
+          "label": "斜め"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v1/angle_stones_only.png",
+          "label": "angle stones only"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v1/closeup.png",
+          "label": "近景"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v1/front.png",
+          "label": "正面"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v1/side.png",
+          "label": "側面"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v1/top.png",
+          "label": "真上"
+        }
+      ],
+      "assets": [
+        {
+          "label": "GLB gravel_sparse",
+          "path": "docs/3d/f6-gravel-sparse/v1/gravel_sparse.glb"
+        },
+        {
+          "label": "manifest",
+          "path": "docs/3d/f6-gravel-sparse/v1/manifest.json"
+        },
+        {
+          "label": "制作コード",
+          "path": "tools/floor6/gravel_sparse_v1.py"
+        }
+      ],
+      "design": "docs/3d/F6_NATURE_PROPS_PLAN.md"
     }
   ]
 }
