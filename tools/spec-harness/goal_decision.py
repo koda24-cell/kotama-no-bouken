@@ -15,13 +15,13 @@ REVIEWS = {"passed", "failed", "not_checked", "blocked"}
 
 
 def decide(spec, report, head, base, digest, attempt, limit,
-           review="not_checked", retryable=False, stop=False):
+           review=None, retryable=False, stop=False):
     validate(spec)
     if (type(attempt) is not int or type(limit) is not int
-            or not 1 <= attempt <= limit <= 3 or review not in REVIEWS
+            or not 1 <= attempt <= limit <= 3
             or not isinstance(report, dict)):
         return "blocked"
-    if stop or review == "blocked":
+    if stop:
         return "blocked"
     if (not re.fullmatch(r"[0-9a-f]{40}", head)
             or not re.fullmatch(r"[0-9a-f]{40}", base)
@@ -29,6 +29,22 @@ def decide(spec, report, head, base, digest, attempt, limit,
             or any(report.get(k) != v for k, v in (
                 ("format", 2), ("head", head), ("base", base),
                 ("spec", spec["id"]), ("spec_sha256", digest)))):
+        return "blocked"
+    if review is None:
+        review_status = "not_checked"
+    elif (not isinstance(review, dict)
+          or set(review) != {"head", "base", "spec_sha256", "status", "source"}
+          or any(review.get(k) != v for k, v in (
+              ("head", head), ("base", base), ("spec_sha256", digest)))
+          or not isinstance(review.get("status"), str)
+          or review["status"] not in REVIEWS
+          or not isinstance(review.get("source"), str)
+          or not 0 < len(review["source"].strip()) <= 800
+          or len(review["source"]) > 800):
+        return "blocked"
+    else:
+        review_status = review["status"]
+    if review_status == "blocked":
         return "blocked"
     rows = report.get("checks")
     expected = select(spec)
@@ -46,13 +62,13 @@ def decide(spec, report, head, base, digest, attempt, limit,
     local = [r["status"] for r in rows if r["mode"] == "local"]
     if "blocked" in local or "running" in local:
         return "blocked"
-    if "failed" in local or review == "failed":
+    if "failed" in local or review_status == "failed":
         if not retryable:
             return "blocked"
         return "retry" if attempt < limit else "exhausted"
     if any(s != "passed" for s in local):
         return "blocked"
-    if review != "passed":
+    if review_status != "passed":
         return "await_reviewer"
     if any(r["mode"] == "external" for r in rows):
         return "await_external"
@@ -66,7 +82,7 @@ def main():
     p.add_argument("--base", required=True)
     p.add_argument("--attempt", required=True, type=int)
     p.add_argument("--max-attempts", required=True, type=int)
-    p.add_argument("--review", choices=sorted(REVIEWS), default="not_checked")
+    p.add_argument("--review-record", type=Path, help="revision-bound independent review JSON outside repo")
     p.add_argument("--retryable", action="store_true")
     p.add_argument("--stop", action="store_true")
     a = p.parse_args()
@@ -87,9 +103,20 @@ def main():
             data = f.read(131073)
         if len(data) > 131072:
             raise ValueError("report too large")
+        review = None
+        if a.review_record is not None:
+            if a.review_record.resolve().is_relative_to(root):
+                raise ValueError("review must be outside repository")
+            with a.review_record.open("rb") as f:
+                review_raw = f.read(8193)
+            if len(review_raw) > 8192:
+                raise ValueError("review record too large")
+            review = json.loads(review_raw)
+            if not isinstance(review, dict):
+                raise ValueError("invalid review record")
         result = decide(json.loads(raw), json.loads(data), head, a.base,
                         hashlib.sha256(raw).hexdigest(), a.attempt, a.max_attempts,
-                        a.review, a.retryable, a.stop)
+                        review, a.retryable, a.stop)
     except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.CalledProcessError):
         result = "blocked"
     print(json.dumps({"decision": result, "approval": False}, ensure_ascii=False))
