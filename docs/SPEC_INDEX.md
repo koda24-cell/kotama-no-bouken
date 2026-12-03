@@ -2,6 +2,7 @@
 新規重要仕様は docs/specs/<task>/spec.json に置き、必要なMarkdown補足とともに、ここまたは分野別索引から参照する。承認状態が不明な既存文書は「要照合」とし、自動的に承認済みにしない。
 | 分野 | 参照先 | 状態 |
 | --- | --- | --- |
+| 段階的スキル読み込み | [PROGRESSIVE-SKILLS](specs/progressive-skills/spec.json) | 試験導入・機械可読正本 |
 | コード品質 | [LINT-PILOT](specs/lint-pilot/spec.json) | 試験運用・実装検証 |
 | コード品質（ESLint更新） | [LINT-ESLINT10](specs/lint-eslint10/spec.json) | 10.15.0へ更新・CI検証 |
 | CI基盤（Actions Node 24） | [ACTIONS-NODE24](specs/actions-node24/spec.json) | 版更新・未実行WFは要確認 |
