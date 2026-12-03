@@ -14,9 +14,13 @@ MAX_ATTEMPTS = 3
 RESULTS = {"retry", "blocked", "exhausted", "ready_for_review"}
 
 
+class CheckpointError(ValueError):
+    """Raised only with fixed, code-defined reasons that never include record content."""
+
+
 def require(ok, message):
     if not ok:
-        raise ValueError(message)
+        raise CheckpointError(message)
 
 
 def short(value, field, limit=800):
@@ -104,6 +108,9 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except CheckpointError as exc:
+        print("BLOCKED: " + str(exc), file=sys.stderr)
+        sys.exit(1)
     except (ValueError, OSError, subprocess.CalledProcessError, TypeError, RecursionError):
         # Do not echo potentially sensitive untrusted checkpoint content.
         print("BLOCKED: invalid checkpoint, stale state, or unavailable input", file=sys.stderr)

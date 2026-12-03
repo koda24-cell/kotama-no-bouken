@@ -2,6 +2,7 @@ import json
 import hashlib
 import subprocess
 import tempfile
+import sys
 import unittest
 from pathlib import Path
 
@@ -92,6 +93,23 @@ class ContextPlanTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             plan(self.root, SPEC, checkpoint=path)
 
+    def test_cli_reason_without_record_content(self):
+        path = self.root / "checkpoint.json"
+        secret = "do-not-echo-SECRET-objective"
+        row = dict(version=1, head="0" * 40,
+                   spec_sha256=hashlib.sha256((self.root / SPEC).read_bytes()).hexdigest(),
+                   requirement_ids=["PILOT-001-001"], objective=secret, preserve=["layout"],
+                   proposals=[], unresolved=[], max_attempts=3, attempts=[])
+        path.write_text(json.dumps(row), encoding="utf-8")
+        tool = Path(__file__).with_name("context_plan.py")
+        run = subprocess.run([sys.executable, "-B", str(tool), "--spec", SPEC, "--checkpoint", str(path)],
+                             cwd=self.root, capture_output=True, text=True, check=False)
+        self.assertEqual(run.returncode, 1)
+        self.assertIn("BLOCKED", run.stderr)
+        self.assertIn("stale or invalid head", run.stderr)
+        self.assertNotIn(secret, run.stderr + run.stdout)
+        self.assertNotIn(str(path), run.stderr)
+
     def test_resume_all_stages(self):
         path = self.root / "checkpoint.json"
         row = dict(version=1, head=self.git("rev-parse", "HEAD").decode().strip(),
@@ -118,6 +136,12 @@ class ContextPlanTests(unittest.TestCase):
         self.git("commit", "-qm", "remove required")
         with self.assertRaises(ValueError):
             plan(self.root, SPEC)
+
+    def test_code_ui_include_lint(self):
+        for domain in ("code", "ui"):
+            self.assertIn("docs/agent-guides/lint.md", DOMAINS[domain])
+        self.assertNotIn("docs/agent-guides/lint.md", COMMON)
+        self.assertNotIn("docs/agent-guides/lint.md", DOMAINS["harness"])
 
 
 class RepositoryContextSmoke(unittest.TestCase):
