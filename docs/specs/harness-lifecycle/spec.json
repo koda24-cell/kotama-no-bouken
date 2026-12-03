@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "HARNESS-LIFECYCLE",
+  "domain": "harness",
+  "goal": "仕様先行の履歴、工程の状態、実GitHub CI証拠を機械的に照合する",
+  "rationale": "最終差分だけの検査では一時的な範囲逸脱や実装と仕様変更の混在を見落とす。自己申告の合格を実CIの状態と区別する。既存仕様索引PR #912とは分離。",
+  "non_goals": "全旧PRへの適用、全AI固有hook設定、管理者権限変更、正式採用やマージの自動承認、外部AI起動、追加課金",
+  "risk": "新規spec/のみ厳格な履歴検査を行う。仕様改訂は理由を記載した単独コミットとする。CIの真正性はGitHub上のrun/job情報までであり、管理者保護と人のレビューは別。",
+  "rollback": "本PRをrevert。既存ゲームと個別制作ワークフローは変更しない。",
+  "scope": [
+    "tools/spec-harness/task_lifecycle.py",
+    "tools/spec-harness/test_task_lifecycle.py",
+    "tools/spec-harness/ci_status.py",
+    "tools/spec-harness/test_ci_status.py",
+    ".github/workflows/spec-harness.yml",
+    "docs/agent-guides/spec-harness.md",
+    "docs/agent-guides/spec-harness-adapters.md"
+  ],
+  "requirements": [
+    {
+      "id": "HARNESS-LIFECYCLE-001",
+      "acceptance": "spec-only初回コミットとその後の各コミットを検査し、当時の仕様範囲外、仕様の削除、改訂と実装の混在、理由のない改訂、別系統のmerge commitを拒否する",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_task_lifecycle.py"
+    },
+    {
+      "id": "HARNESS-LIFECYCLE-002",
+      "acceptance": "履歴・仕様SHA・PR headと検査結果から次工程を決め、未確認・失敗・承認待ちを区別する。合格を自動承認しない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_ci_status.py"
+    },
+    {
+      "id": "HARNESS-LIFECYCLE-003",
+      "acceptance": "公式GitHub RESTのPR・run・jobから同一repo、PR番号、head SHA、base SHA、workflowパス、必須stepを照合し、古い/失敗/未実施/別PRの結果を成功として扱わない。ネットワーク異常はblocked。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_ci_status.py"
+    },
+    {
+      "id": "HARNESS-LIFECYCLE-004",
+      "acceptance": "新規spec/ブランチで実Actionsによる履歴検査・単体検査を行い、既存軽量QAを維持する。",
+      "check": "domain-qa",
+      "test_ref": ".github/workflows/spec-harness.yml"
+    }
+  ]
+}
