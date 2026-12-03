@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "AUTONOMY-LOOP",
+  "domain": "harness",
+  "goal": "既存の仕様・生成・独立評価・差し戻し・停止・観測を一つの上限付き運用へ接続する。4種の起動方式を用途に応じて使い分ける。",
+  "rationale": "提供資料の第3章まとめと4-3〜4-6。既存runner、checkpoint、quality-reviewer、CIを再利用し、進行中の権限/フック/専門agent PRと競合を避ける。",
+  "non_goals": "新規有料API、無人AI起動、常駐ポーリング、権限拡張、自動マージ、素材採用、ゲームコード変更、独立agentの重複作成を行わない。",
+  "risk": "判定器は入力記録に基づく補助であり、実証の真正性・実権限・LLM停止を保証しない。既存の厳しい上限と承認を優先。",
+  "rollback": "本PRの新規ファイルだけをrevert。既存QA/フック/権限/制作は維持。",
+  "scope": [
+    ".claude/skills/autonomy-loop/SKILL.md",
+    "docs/agent-guides/autonomy-loop.md",
+    "tools/spec-harness/goal_decision.py",
+    "tools/spec-harness/test_goal_decision.py"
+  ],
+  "requirements": [
+    {
+      "id": "AUTONOMY-LOOP-001",
+      "acceptance": "ターン/ゴール/時間/イベントの選択と終了条件を一つの手動スキルに定義。独立評価・短い証拠・人間承認を既存機能へ接続し、無人起動を未検証とする。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/autonomy-loop.md の受入手順と実Claude Code試験"
+    },
+    {
+      "id": "AUTONOMY-LOOP-002",
+      "acceptance": "上限・停止・待機・差し戻し・レビュー候補の判定が固定入力で再現でき、未知状態・古い証拠・未確認のローカル検査を合格にしない。 独立評価はhead/base/spec SHA・証拠参照を持つ記録を要求し、不一致・欠損を拒否する。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_goal_decision.py"
+    }
+  ],
+  "revision_reason": "CI初回100件成功後のレビューで、独立評価の状態だけでは古いhead/base/specの評価を再利用できると判明。評価記録も固定SHAと証拠参照へ紐づけ、古い・欠損・不正評価を拒否する。既存範囲・合格条件は維持し強化。"
+}
