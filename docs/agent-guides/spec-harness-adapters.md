@@ -19,3 +19,6 @@ Gitが提供するindexを読み、未ステージの仕様で偽の合格を出
 
 ## AI共通の工程確認
 新規spec/案件の実装後は task_lifecycle.py --base development を実行し、PRのci_status.py で公式CIを照合する。GitHubコネクタだけのAIは同じPR/headと実run/job/stepを参照し、情報不足を明記。stageに従い未確認の工程だけ進める。自動承認・自動マージはしない。
+
+## 作業開始時の読込計画（任意）
+CLI利用可能なClaude/Codex等は、仕様先行コミット後に [context_plan.pyの手順](context-feedback.md) を利用して、固定SHAの必読資料と分野別資料を選ぶ。CLIがないAIは同じガイドと対象specから手動選択し、固定SHAを記録。チェックポイントはcontext_record.pyで検査する。AI固有フックや外部送信は設定していない。

@@ -1,0 +1,84 @@
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+from context_plan import COMMON, DOMAINS, plan
+
+SPEC = "docs/specs/pilot/spec.json"
+
+
+class ContextPlanTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.git("init", "-q")
+        self.git("config", "user.email", "test@example.invalid")
+        self.git("config", "user.name", "test")
+        for p in (*COMMON, *DOMAINS["harness"]):
+            self.write(p, "required " * 50)
+        spec = dict(version=1, id="PILOT-001", domain="harness", goal="goal",
+                    rationale="why", non_goals="none", risk="risk", rollback="revert",
+                    scope=["docs/example.md"],
+                    requirements=[dict(id="PILOT-001-001", acceptance="check",
+                                       check="human-review", test_ref="docs/example.md")])
+        self.write(SPEC, json.dumps(spec))
+        self.write("docs/small.md", "optional")
+        self.write("docs/large.md", "x" * 12000)
+        self.git("add", ".")
+        self.git("commit", "-qm", "fixture")
+
+    def git(self, *args):
+        return subprocess.check_output(["git", "-C", str(self.root), *args])
+
+    def write(self, p, value):
+        target = self.root / p
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(value, encoding="utf-8")
+
+    def test_selection_dedup_and_defer(self):
+        result = plan(self.root, SPEC, ["docs/small.md", "docs/small.md",
+                      "docs/large.md", COMMON[0]], 8000)
+        self.assertEqual(result["status"], "ready")
+        self.assertEqual(result["head"], self.git("rev-parse", "HEAD").decode().strip())
+        self.assertIn(DOMAINS["harness"][0], [r["path"] for r in result["required"]])
+        self.assertEqual([r["path"] for r in result["optional_selected"]], ["docs/small.md"])
+        self.assertEqual([r["path"] for r in result["optional_deferred"]], ["docs/large.md"])
+        self.assertTrue(all(set(r) == {"path", "blob_sha", "bytes"} for r in result["required"]))
+
+    def test_required_budget_not_truncated(self):
+        result = plan(self.root, SPEC, budget=1024)
+        self.assertEqual(result["status"], "blocked")
+        self.assertEqual(len(result["required"]), len(COMMON) + 2)
+        self.assertGreater(result["required_bytes"], 1024)
+
+    def test_invalid_and_missing_paths(self):
+        for p in ("../secret.md", "docs/../secret.md", "docs/missing.md", "docs/*.md"):
+            with self.subTest(p=p), self.assertRaises(ValueError):
+                plan(self.root, SPEC, [p])
+        with self.assertRaises(ValueError):
+            plan(self.root, "AGENTS.md")
+        with self.assertRaises(ValueError):
+            plan(self.root, SPEC, budget=True)
+
+    def test_uncommitted_spec_rejected(self):
+        self.write(SPEC, "{}")
+        with self.assertRaises(ValueError):
+            plan(self.root, SPEC)
+
+    def test_dirty_optional_uses_commit(self):
+        self.write("docs/small.md", "changed locally")
+        result = plan(self.root, SPEC, ["docs/small.md"])
+        self.assertEqual(result["optional_selected"][0]["bytes"], len("optional"))
+
+    def test_missing_required_rejected(self):
+        self.git("rm", COMMON[0])
+        self.git("commit", "-qm", "remove required")
+        with self.assertRaises(ValueError):
+            plan(self.root, SPEC)
+
+
+if __name__ == "__main__":
+    unittest.main()
