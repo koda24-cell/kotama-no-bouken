@@ -41,5 +41,8 @@ GPT / Claude / Gemini / Codex、チャット・Work・Actions共通。
 | kotama-skill-run | 人間が起動・範囲を承認した既存手順の実行・検証 | 副作用は個別承認範囲内 |
 本文は起動時のみ `.claude/skills/<name>/SKILL.md` を読む。詳細は [段階的スキル運用](docs/agent-guides/progressive-skills.md)。AIは起動を提案できるが人間の明示指示なしに起動しない。必読資料の確認は省略せず、既存承認・QAを維持する。
 
+## サブエージェント（試験導入）
+大量のテスト/失敗ログは独立した test-runner（承認済み検査）または log-investigator（読取調査）へ。必要な仕様だけ渡し、件数・失敗要約・証拠参照のみ返す。起動判断・副作用承認は人間。詳細は [QA分業](docs/agent-guides/subagent-qa.md)。
+
 ## 維持方法
 AGENTS.mdには全作業に必要なルールと短い参照表のみ置く。案件固有の履歴・長い手順・実行IDは分野別資料へ追加し、古い規定は失効と明記。資料を追加する際は重複と矛盾を確認する。歴史資料は必要時のみ参照する。
