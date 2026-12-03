@@ -13,6 +13,7 @@ AGENTS = {
     "research-agent": ("Read, Grep, Glob, WebSearch, WebFetch", "sonnet", 12),
     "context-manager": ("Read, Grep, Glob", "haiku", 8),
     "spec-validator": ("Bash, Read, Grep", "sonnet", 12),
+    "testspec-writer": ("Read, Grep, Glob", "sonnet", 12),
 }
 SKILLS = ("kotama-skill-plan", "kotama-skill-run")
 

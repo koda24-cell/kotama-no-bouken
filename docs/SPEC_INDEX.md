@@ -15,6 +15,7 @@
 | 自律ループ再開 | [AUTONOMY-LOOP-RESUME](specs/autonomy-loop-resume/spec.json) | 試行上限をチェックポイントに固定 |
 | 編集後フック | [CLAUDE-POST-EDIT](specs/claude-post-edit-hook/spec.json) | 試験導入・Claude本体からの自動発火は要確認 |
 | 機能単位V字モデル | [FEATURE-CYCLE](specs/feature-cycle/spec.json) | 試験導入・vplan構造検査、手動スキルの実起動は要確認 |
+| 設計レビュー・テスト仕様 | [DESIGN-REVIEW-TESTSPEC](specs/design-review-testspec/spec.json) | 試験導入・review_gate判定を確認、testspec-writerの実起動は要確認 |
 | SDD基盤 | [SDD-001](specs/sdd-001/SPEC.md) | 実装指示・PRレビュー待ち |
 | 運用 | [仕様先行ガイド](agent-guides/spec-first.md) | PRレビュー待ち |
 | 共通ゲーム設計 | [MASTER_SPEC](world-tree-recreation/MASTER_SPEC.md) | 要照合：旧5階層記述あり |
