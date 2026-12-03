@@ -60,7 +60,7 @@ jobs:
           npm install --prefix "$install_dir" --save-exact --no-audit --no-fund \
             @anthropic-ai/sandbox-runtime@0.0.83 @playwright/mcp@0.0.86
           "$install_dir/node_modules/.bin/playwright-mcp" install-browser chromium
-          sudo apt-get install -y bubblewrap socat
+          sudo apt-get install -y bubblewrap socat ripgrep
           ln -s "$PLAYWRIGHT_BROWSERS_PATH" "$install_dir/browsers"
       - name: Run fixture checks and record outcomes
         run: python3 -B tools/ai-runtime/verify.py --candidate candidate-947 --report "$RUNNER_TEMP/kotama-runtime-results"

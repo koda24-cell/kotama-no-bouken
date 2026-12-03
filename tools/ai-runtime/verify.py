@@ -84,8 +84,9 @@ def candidate_contract(candidate):
 
 
 def srt_test(candidate):
-    if not shutil.which("bwrap") or not shutil.which("socat"):
-        raise Blocked("bubblewrap or socat unavailable")
+    for binary in ("bwrap", "socat", "rg"):
+        if not shutil.which(binary, path=os.defpath):
+            raise Blocked(f"{binary} unavailable on the launcher PATH")
     require(os.geteuid() != 0, "SRT verification requires non-root")
     result = command([sys.executable, "-B", "tools/permissions/probe_srt.py"], cwd=candidate)
     if result.returncode == 2 or (result.returncode and re.search(
