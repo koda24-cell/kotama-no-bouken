@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "AUTONOMY-LOOP-RESUME",
+  "domain": "harness",
+  "goal": "自律ループの試行上限をセッション再開で数え直せないよう、goal_decision.py を既存チェックポイントの累積試行と照合可能にし、AGENTS.md・仕様索引から自律ループとフックの資料へ辿れるようにする。",
+  "rationale": "#941 最終受入（2026-12-03）で、goal_decision.py は --attempt を呼出側の申告どおりに受け取り、新しいセッションで --attempt 1 を渡せば上限を数え直せることを確認（資料も『入力による試行数の改ざんを防げない』と明記）。既存の context_record.py のチェックポイント（max_attempts・attempts を固定head/spec SHAで検査済み）を再利用し、試行番号が記録と一致しない場合は blocked にする。また AGENTS.md に autonomy-loop.md と claude-hooks.md への参照がなく、SPEC_INDEX に AUTONOMY-LOOP と CLAUDE-POST-EDIT が未登録。新しい実行経路・無人起動・権限変更は追加しない。",
+  "non_goals": "LLM の停止・コマンド実行・権限付与、/goal・/loop・/schedule の有効化、チェックポイントの自動生成、既存の判定状態や終了コードの変更。",
+  "risk": "低。--checkpoint は任意で、指定しない場合の挙動は不変。指定時に不一致・欠損・不正があれば blocked（安全側）。",
+  "rollback": "このPRをrevert。",
+  "scope": [
+    "docs/specs/autonomy-loop-resume/spec.json",
+    "tools/spec-harness/goal_decision.py",
+    "tools/spec-harness/test_goal_decision.py",
+    "docs/agent-guides/autonomy-loop.md",
+    ".claude/skills/autonomy-loop/SKILL.md",
+    "AGENTS.md",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "AUTONOMY-LOOP-RESUME-001",
+      "acceptance": "goal_decision.py --checkpoint CP を指定すると、context_record の検査（現在のhead・spec SHA256一致）を通ったうえで、--max-attempts が記録の max_attempts と一致し、--attempt が記録済み試行数+1 と一致し、記録済み試行がすべて retry の場合だけ判定を続ける。それ以外（再開時の数え直し、上限の変更、終了済み、記録の不正・古さ）は blocked。CP はrepo外。指定しない場合の判定は従来どおり。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_goal_decision.py::test_checkpoint_budget"
+    },
+    {
+      "id": "AUTONOMY-LOOP-RESUME-002",
+      "acceptance": "AGENTS.md から autonomy-loop.md と claude-hooks.md へ、SPEC_INDEX から AUTONOMY-LOOP・CLAUDE-POST-EDIT・本仕様へ辿れる。autonomy-loop.md とスキルに --checkpoint の使い方を記載し、/autonomy-loop は人が入力して起動する手動スキルであることを明記する。",
+      "check": "human-review",
+      "test_ref": "AGENTS.md; docs/SPEC_INDEX.md; docs/agent-guides/autonomy-loop.md; .claude/skills/autonomy-loop/SKILL.md"
+    }
+  ]
+}
