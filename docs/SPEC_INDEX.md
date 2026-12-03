@@ -3,6 +3,7 @@
 | 分野 | 参照先 | 状態 |
 | --- | --- | --- |
 | コード品質 | [LINT-PILOT](specs/lint-pilot/spec.json) | 試験運用・実装検証 |
+| コード品質（ESLint更新） | [LINT-ESLINT10](specs/lint-eslint10/spec.json) | 10.15.0へ更新・CI検証 |
 | 共通ハーネス | [HARNESS-V1](specs/harness-v1/spec.json) | 試験運用・機械可読正本 |
 | 読込計画 | [CONTEXT-PLAN](specs/context-plan/spec.json) | 試験導入・機械可読正本 |
 | コンテキスト・フィードバック | [CONTEXT-FEEDBACK](specs/context-feedback/spec.json) | 試験導入・機械可読正本 |

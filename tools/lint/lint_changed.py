@@ -110,6 +110,8 @@ def self_test(deps, actionlint):
         ("eslint", "good.mjs", "const a = {x: 1};\n", False),
         ("eslint", "bad.mjs", "const a = {x: 1, x: 2};\n", True),
         ("eslint", "classic.js", "with ({x: 1}) { x; }\n", False),
+        ("eslint", "unreachable.js", "function f() { return 1; f(); }\n", True),
+        ("eslint", "typeof.js", "if (typeof x === 'strnig') {}\n", True),
         ("ruff", "good.py", "value = 1\n", False),
         ("ruff", "bad.py", "print(undefined_value)\n", True),
         ("actionlint", ".github/workflows/good.yml", good_yml, False),
