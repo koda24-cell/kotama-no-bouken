@@ -1,0 +1,55 @@
+name: Quality lint (pilot)
+on:
+  pull_request:
+    branches: [development]
+    paths:
+      - '**.js'
+      - '**.mjs'
+      - '**.cjs'
+      - '**.py'
+      - '.github/workflows/**'
+      - 'tools/lint/**'
+permissions:
+  contents: read
+concurrency:
+  group: quality-lint-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install fixed lint versions
+        run: |
+          npm install --prefix "$RUNNER_TEMP/lint-deps" --ignore-scripts --no-save --package-lock=false --no-audit --no-fund eslint@9.39.1
+          python -m pip install --disable-pip-version-check ruff==0.14.8
+          GOBIN="$RUNNER_TEMP/lint-bin" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+          "$RUNNER_TEMP/lint-bin/actionlint" -version
+          ruff --version
+      - name: Verify actual lint engines with fixtures
+        run: |
+          python -B tools/lint/lint_changed.py --deps "$RUNNER_TEMP/lint-deps" --actionlint "$RUNNER_TEMP/lint-bin/actionlint" --self-test
+      - name: Lint changed files only
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python -B tools/lint/lint_changed.py --deps "$RUNNER_TEMP/lint-deps" --actionlint "$RUNNER_TEMP/lint-bin/actionlint" --base "$BASE" --report "$RUNNER_TEMP/quality-lint.json"
+      - name: Upload diagnostic codes (no file contents)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-lint-results
+          path: ${{ runner.temp }}/quality-lint.json
+          retention-days: 7
+          if-no-files-found: warn
