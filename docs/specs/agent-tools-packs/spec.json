@@ -24,7 +24,7 @@
       "id": "AGENT-TOOLS-PACKS-002",
       "acceptance": "--unit-price を省略した場合はパック数のみ返し total を出さない（価格不明時に金額を断定しない）。入数0・負数・小数・非数値の数量/入数、不正な単価は ValueError（CLIはexit 2）。",
       "check": "harness-tests",
-      "test_ref": "tools/spec-harness/test_agent_tools.py::test_packs_invalid"
+      "test_ref": "tools/spec-harness/test_agent_tools.py::test_packs_without_price; test_packs_invalid; test_packs_cli_exit_code"
     },
     {
       "id": "AGENT-TOOLS-PACKS-003",
@@ -32,5 +32,6 @@
       "check": "harness-tests",
       "test_ref": "tools/spec-harness/test_agent_tools.py"
     }
-  ]
+  ],
+  "revision_reason": "quality-reviewer指摘: 002のtest_refが単価省略テスト・CLI終了コード検査を指していなかったため、実在するテストへ対応付け直す。合格条件は変更しない。"
 }
