@@ -20,6 +20,9 @@ GPT / Claude / Gemini / Codex、チャット・Work・Actions共通。
 - 実行・画像・動作の確認をコードの存在で代用しない。必要な検査は既存のPython / Actions / ブラウザテストを優先し、未実施・失敗・制約を明示。書込エラー時は実際のGitHub状態を確認してから再試行。
 - ゲーム確認は認証付きCloudflareプレビュー、公開制作進捗は独立サイト。RawGitHack禁止。プレビュー配信は明示依頼時のみ。
 
+## 自律実行の権限（試験導入・MUST）
+Claude Codeでは[共通権限](docs/agent-guides/claude-permissions.md)に従い、deny > ask > allow、厳格sandbox、既存フックを併用する。機密の読取・転送、権限の自己緩和、隔離回避は禁止。実環境の設定有効性を確認できない場合は機密・重要操作を行わず、未確認の境界は強制済みと扱わない。秘密なし環境で受入する。
+
 ## 作業別の参照先
 該当する行だけ読む。複数分野にまたがる場合は必要な行を組み合わせる。詳細資料内の歴史的な指示より、この入口と最新の明示ユーザー指示を優先。
 
@@ -53,6 +56,7 @@ GPT / Claude / Gemini / Codex、チャット・Work・Actions共通。
 ## スキル索引（手動起動・試験導入）
 | スキル | いつ使う／何をする | リスク |
 |---|---|---|
+| autonomy-loop | 上限付き生成・独立評価・差し戻し（[共通ループ](docs/agent-guides/autonomy-loop.md)） | 承認・停止条件を保持 |
 | kotama-skill-plan | 候補選定・必要資料と実行計画の提示 | 読取のみ |
 | kotama-skill-run | 人間が起動・範囲を承認した既存手順の実行・検証 | 副作用は個別承認範囲内 |
 | autonomy-loop | 完了条件まで生成→独立評価→差し戻し（[手順](docs/agent-guides/autonomy-loop.md)） | 試行上限・承認待ちで停止 |
