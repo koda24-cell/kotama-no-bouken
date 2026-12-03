@@ -16,3 +16,6 @@ tools/spec-harness/ の *.py と spec.template.json、guide、workflowを移植�
 python -B tools/spec-harness/pre_commit.py --base development || exit $?
 ```
 Gitが提供するindexを読み、未ステージの仕様で偽の合格を出さない。新規spec/ブランチは初回specのみ、以後は累積差分を検査。旧ブランチでは何もしない。hookはローカルの補助で無効化可能。CIの検査は別であり、設定済み・全AIで動作済みとは主張しない。導入時は既存hookと競合しないことを確認する。
+
+## AI共通の工程確認
+新規spec/案件の実装後は task_lifecycle.py --base development を実行し、PRのci_status.py で公式CIを照合する。GitHubコネクタだけのAIは同じPR/headと実run/job/stepを参照し、情報不足を明記。stageに従い未確認の工程だけ進める。自動承認・自動マージはしない。

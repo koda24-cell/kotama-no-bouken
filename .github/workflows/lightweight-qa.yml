@@ -39,18 +39,22 @@ jobs:
         run: python -m pip install Pillow==13.0.0
       - name: Verify checker with good and corrupt fixtures
         run: python tools/qa/check_changes.py --self-test
+      - name: Resolve actual QA comparison base
+        id: base
+        env:
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+          EVENT_BASE: ${{ github.event.pull_request.base.sha }}
+        run: python -B tools/spec-harness/qa_base.py >> "$GITHUB_OUTPUT"
       - name: Check changed files
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: ${{ steps.base.outputs.base }}
         run: |
-          if [ -z "$BASE" ]; then BASE="$(git rev-parse HEAD^)"; fi
           python tools/qa/check_changes.py --base "$BASE"
       - name: Decide if browser smoke is needed
         id: scope
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: ${{ steps.base.outputs.base }}
         run: |
-          if [ -z "$BASE" ]; then BASE="$(git rev-parse HEAD^)"; fi
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import os, subprocess
           base=os.environ.get("BASE") or subprocess.check_output(["git","rev-parse","HEAD^"],text=True).strip()
