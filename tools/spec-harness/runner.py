@@ -88,8 +88,15 @@ def run(report, base, path):
     statuses = {item['status'] for item in report['checks']}
     return 1 if statuses & {'failed', 'blocked'} else 2 if 'not_checked' in statuses else 0
 
+class BlockingParser(argparse.ArgumentParser):
+    """Usage and precondition errors exit 1 so exit 2 always means external checks remain."""
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        print('BLOCKED: ' + message, file=sys.stderr)
+        sys.exit(1)
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = BlockingParser(description=__doc__)
     parser.add_argument('command', choices=['plan', 'run'])
     parser.add_argument('--spec', required=True, type=Path)
     parser.add_argument('--base')

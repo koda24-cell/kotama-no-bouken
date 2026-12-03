@@ -87,6 +87,23 @@ class RealRunnerTests(unittest.TestCase):
         self.fixture.write_text(self.fixture.read_text() + '\n# changed\n')
         self.commit()
         self.assertEqual(self.run_cli('--resume').returncode,1)
+    def test_preconditions_exit_1(self):
+        (self.root / 'dirty.txt').write_text('x')
+        dirty = self.run_cli()
+        self.assertEqual(dirty.returncode, 1, dirty.stderr)
+        self.assertIn('BLOCKED', dirty.stderr)
+        self.assertFalse(self.report.exists())
+        (self.root / 'dirty.txt').unlink()
+        inside = subprocess.run([sys.executable,'-B','tools/spec-harness/runner.py','run','--spec','spec.json','--report','inside.json'],
+                                cwd=self.root, text=True, capture_output=True, timeout=30)
+        self.assertEqual(inside.returncode, 1, inside.stderr)
+        missing = subprocess.run([sys.executable,'-B','tools/spec-harness/runner.py','run','--spec','spec.json'],
+                                 cwd=self.root, text=True, capture_output=True, timeout=30)
+        self.assertEqual(missing.returncode, 1, missing.stderr)
+        usage = subprocess.run([sys.executable,'-B','tools/spec-harness/runner.py','run'],
+                               cwd=self.root, text=True, capture_output=True, timeout=30)
+        self.assertEqual(usage.returncode, 1, usage.stderr)
+        self.assertEqual(self.run_cli().returncode, 0)
     def test_real_failure_stops(self):
         self.spec.write_text(json.dumps(dict(SPEC, domain='3d')))
         self.fixture.write_text('import unittest\nclass Fixture(unittest.TestCase):\n    def test_bad(self): self.assertTrue(False)\n')
