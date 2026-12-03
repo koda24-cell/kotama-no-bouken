@@ -21,13 +21,12 @@ EXPECTED = {
                 "X-MCP-Toolsets": "repos,issues,pull_requests,actions",
             },
         },
+        # Local stdio MCP must start only through the reviewed SRT launcher
+        # (pins and policy live in tools/permissions; see test_claude_permissions.py).
         "kotama-playwright": {
             "type": "stdio",
-            "command": "npx",
-            "args": [
-                "--yes", "@playwright/mcp@0.0.86", "--headless", "--isolated",
-                "--block-service-workers", "--allowed-origins", ORIGINS,
-            ],
+            "command": "python3",
+            "args": ["-B", "tools/permissions/launch_mcp.py"],
         },
     },
 }
@@ -71,17 +70,19 @@ class MCPConfigTests(unittest.TestCase):
         config["mcpServers"]["unreviewed"] = {}
         self.assertFalse(approved(config))
 
-    def test_reject_unpinned_or_unsafe_browser(self):
-        for old, new in (
-            ("@playwright/mcp@0.0.86", "@playwright/mcp@latest"),
-            ("--isolated", "--extension"),
-            ("--block-service-workers", "--no-sandbox"),
-            (ORIGINS, "https://example.invalid"),
+    def test_reject_unisolated_browser(self):
+        direct = {"type": "stdio", "command": "npx", "args": [
+            "--yes", "@playwright/mcp@0.0.86", "--headless", "--isolated",
+            "--block-service-workers", "--allowed-origins", ORIGINS]}
+        for variant in (
+            direct,
+            {"type": "stdio", "command": "python3", "args": ["-B", "tools/permissions/launch_mcp.py", "--no-sandbox"]},
+            {"type": "stdio", "command": "python3", "args": ["tools/permissions/launch_mcp.py"]},
+            {"type": "stdio", "command": "bash", "args": ["-c", "python3 -B tools/permissions/launch_mcp.py"]},
         ):
-            with self.subTest(option=old):
+            with self.subTest(variant=variant["command"] + " " + " ".join(variant["args"])):
                 config = copy.deepcopy(EXPECTED)
-                args = config["mcpServers"]["kotama-playwright"]["args"]
-                args[args.index(old)] = new
+                config["mcpServers"]["kotama-playwright"] = variant
                 self.assertFalse(approved(config))
 
     def test_duplicate_json_keys(self):
