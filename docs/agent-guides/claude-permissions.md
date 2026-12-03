@@ -31,3 +31,6 @@ python3 -B tools/spec-harness/test_claude_permissions.py
 - probe_srt.py は本物の秘密を使わず、通常ファイル読取、ダミー.env/secrets拒否、環境変数除去、書込拒否、ホストloopback拒否を親・子・孫で確認する。終了0のみ合格、2は依存/実行不能、他は失敗。プロキシ経由の外部通信拒否とMCP実際の接続は別途確認。probeは実Claudeセッションの保証ではない。実機受入時にClaudeのRead/BashとMCP両方を確認し、合否を記録する。
 - 管理者が制御する設定（managed settings）や専用実行ユーザーにより境界を固定することが望ましい。repo設定だけで管理者権限の固定はできない。必要に応じ、Claude起動時の `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` を専用環境で検証し、HTTP MCPの認証と衝突しないことを確認。Hooksも含む全プロセス隔離は専用VM/コンテナで実施する。
 参考: https://github.com/anthropics/sandbox-runtime/tree/v0.0.83 、https://code.claude.com/docs/en/sandboxing
+
+## 2026-12-03 統合前の照合
+PR #934 最新版の GitHub HTTP 読取専用エンドポイント `/mcp/readonly` を採用。Playwrightのローカル閲覧許可は #934 の直接起動設定を移植せず、SRTの全通信拒否を優先する。隔離されたブラウザから既存ローカルプレビューに接続できるとは限らないため、既存ActionsのブラウザQAを使用し、必要な通信例外は別途仕様・承認・検証を要する。
