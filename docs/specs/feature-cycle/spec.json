@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "FEATURE-CYCLE",
+  "domain": "harness",
+  "goal": "既存仕様駆動基盤に機能単位のV字型検証計画・進捗記録・手動統括スキルを追加する",
+  "rationale": "提供資料116–121,124–129頁の工程対応、永続タスク、独立レビュー、テスト仕様先行を再利用可能にする。既存runner、spec gate、関連PRの専門役割を再利用し設定競合を避ける。",
+  "non_goals": "ゲーム、素材、main、既存CI、権限、フック、MCP、既存エージェントの変更。全案件への強制、追加課金、自動承認。",
+  "risk": "新規重要機能への任意パイロット。計画検査と実テスト合格は別。実Claude起動と統合CIは別受入。",
+  "rollback": "独立PRを閉じるか導入コミットをrevert。既存フローは不変。",
+  "scope": [
+    "docs/specs/feature-cycle/vplan.json",
+    "docs/agent-guides/feature-cycle.md",
+    ".claude/skills/kotama-feature-cycle/SKILL.md",
+    "tools/spec-harness/vplan.py",
+    "tools/spec-harness/test_vplan.py",
+    "AGENTS.md",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "FEATURE-CYCLE-001",
+      "acceptance": "全要求を設計段階とテストケースへ追跡し、未対応・重複・無効なレベル・空の期待結果を拒否する。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_vplan.py"
+    },
+    {
+      "id": "FEATURE-CYCLE-002",
+      "acceptance": "計画に基づくタスクリストを出力し、未実施を完了と表示しない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_vplan.py"
+    },
+    {
+      "id": "FEATURE-CYCLE-003",
+      "acceptance": "既存仕様・承認・検査を守る手動統括スキルがあり、設計とテストの対応、独立レビュー、差し戻し、永続記録を定義する。実Claudeは別受入。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/feature-cycle.md"
+    }
+  ],
+  "revision_reason": "最新development統合（Claude、2026-12-03）: 本機能の手順書と手動スキル kotama-feature-cycle が AGENTS.md・SPEC_INDEX から辿れず、マージ済みの autonomy-loop も AGENTS.md のスキル索引に未掲載。AGENTS.md のスキル索引に2行、SPEC_INDEX に1行だけ追加する（肥大化させない）。"
+}

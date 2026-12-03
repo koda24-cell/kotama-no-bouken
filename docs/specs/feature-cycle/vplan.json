@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "UT-VPLAN-001",
+      "level": "unit",
+      "requirements": [
+        "FEATURE-CYCLE-001"
+      ],
+      "expected": "完全な対応は通過し、不足・重複・不正値は拒否",
+      "ref": "tools/spec-harness/test_vplan.py::test_invalid_plans"
+    },
+    {
+      "id": "UT-VPLAN-002",
+      "level": "unit",
+      "requirements": [
+        "FEATURE-CYCLE-002"
+      ],
+      "expected": "生成タスクはすべて未完了で要求IDと実テスト参照を表示",
+      "ref": "tools/spec-harness/test_vplan.py::test_tasklist"
+    },
+    {
+      "id": "ST-VPLAN-003",
+      "level": "system",
+      "requirements": [
+        "FEATURE-CYCLE-003"
+      ],
+      "expected": "Claudeで手動起動し承認待ち停止、独立レビュー、失敗再検査、未確認報告を確認",
+      "ref": "docs/agent-guides/feature-cycle.md#実地受入"
+    }
+  ],
+  "not_applicable": [
+    {
+      "level": "integration",
+      "reason": "新しい外部接続やランタイム統合なし。既存runnerとの連動とClaude実地動作は総合受入で確認する。"
+    }
+  ]
+}
