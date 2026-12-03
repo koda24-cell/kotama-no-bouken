@@ -143,6 +143,62 @@ class ContextPlanTests(unittest.TestCase):
                 self.assertEqual(plan(self.root, SPEC, budget=1024,
                                       checkpoint=path)["resume"]["stage"], "stop")
 
+    def test_status_only_cli_keeps_validation_and_bounds(self):
+        path = self.root / "checkpoint.json"
+        secret = "do-not-echo-SECRET-objective"
+        row = dict(version=1, head=self.git("rev-parse", "HEAD").decode().strip(),
+                   spec_sha256=hashlib.sha256((self.root / SPEC).read_bytes()).hexdigest(),
+                   requirement_ids=["PILOT-001-001"], objective=secret,
+                   preserve=["layout"], proposals=[], unresolved=["check"],
+                   max_attempts=2, attempts=[])
+        path.write_text(json.dumps(row), encoding="utf-8")
+        tool = Path(__file__).with_name("context_plan.py")
+        cmd = [sys.executable, "-B", str(tool), "--spec", SPEC]
+
+        def invoke(*args):
+            return subprocess.run([*cmd, *args], cwd=self.root, capture_output=True,
+                                  text=True, check=False)
+
+        full = invoke("--checkpoint", str(path))
+        compact = invoke("--checkpoint", str(path), "--status-only")
+        self.assertEqual(full.returncode, 0)
+        self.assertEqual(compact.returncode, full.returncode)
+        detailed, short = json.loads(full.stdout), json.loads(compact.stdout)
+        self.assertEqual(short["mode"], "status_only")
+        self.assertFalse(short["execution_authorized"])
+        for key in ("head", "spec_id", "status", "resume", "required_bytes", "budget_bytes"):
+            self.assertEqual(short[key], detailed[key])
+        self.assertEqual(short["required_count"], len(detailed["required"]))
+        for key in ("required", "optional_selected", "optional_deferred"):
+            self.assertNotIn(key, short)
+        self.assertNotIn(secret, compact.stdout + compact.stderr)
+        self.assertLess(len(compact.stdout.encode()), len(full.stdout.encode()))
+
+        blocked = invoke("--checkpoint", str(path), "--status-only", "--budget-bytes", "1024")
+        self.assertEqual(blocked.returncode, 2)
+        self.assertEqual(json.loads(blocked.stdout)["resume"]["stage"], "stop")
+        for args in (("--status-only",),
+                     ("--status-only", "--checkpoint", str(path), "--extra", "docs/small.md")):
+            invalid = invoke(*args)
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertEqual(invalid.stdout, "")
+
+        for field, bad in (("head", "0" * 40), ("spec_sha256", "0" * 64)):
+            invalid_row = dict(row, **{field: bad})
+            path.write_text(json.dumps(invalid_row), encoding="utf-8")
+            stale = invoke("--status-only", "--checkpoint", str(path))
+            self.assertEqual(stale.returncode, 1)
+            self.assertNotIn(secret, stale.stdout + stale.stderr)
+            self.assertEqual(stale.stdout, "")
+        path.write_text(json.dumps(row), encoding="utf-8")
+        self.git("rm", COMMON[0])
+        self.git("commit", "-qm", "remove required")
+        row["head"] = self.git("rev-parse", "HEAD").decode().strip()
+        path.write_text(json.dumps(row), encoding="utf-8")
+        missing = invoke("--status-only", "--checkpoint", str(path))
+        self.assertEqual(missing.returncode, 1)
+        self.assertEqual(missing.stdout, "")
+
     def test_missing_required_rejected(self):
         self.git("rm", COMMON[0])
         self.git("commit", "-qm", "remove required")
