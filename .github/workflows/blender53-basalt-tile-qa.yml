@@ -20,7 +20,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {persist-credentials: false}
       - name: Validate Blender version and scan source GLB and scripts
         run: |
@@ -45,7 +45,7 @@ jobs:
           python3 tools/3d_checkpoint/checkpoint.py pack --directory render-output/qa-basalt-tiles --asset-id b4-basalt-tile-qa --iteration 1 --source-script tools/3d_checkpoint/prepare_basalt_qa.py --source-commit "$COMMIT"
           python3 tools/3d_checkpoint/checkpoint.py verify --directory render-output/qa-basalt-tiles --asset-id b4-basalt-tile-qa --source-script tools/3d_checkpoint/prepare_basalt_qa.py --source-commit "$COMMIT"
           bash tools/security/clamav_scan_gate.sh scan render-output/qa-basalt-tiles qa/security/baseline.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: basalt-reference-NOT-APPROVED-${{ github.run_id }}
           path: render-output/qa-basalt-tiles/
@@ -62,9 +62,9 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {persist-credentials: false}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: basalt-reference-NOT-APPROVED-${{ github.run_id }}
           path: baseline
@@ -92,7 +92,7 @@ jobs:
           python3 tools/3d_checkpoint/checkpoint.py pack --directory render-output/basalt-left --asset-id b4-basalt-left --iteration 2 --parent-checkpoint "basalt-reference-${{ github.run_id }}" --source-script tools/3d_checkpoint/render_half_frame.py --source-commit "$COMMIT"
           python3 tools/3d_checkpoint/checkpoint.py verify --directory render-output/basalt-left --asset-id b4-basalt-left --source-script tools/3d_checkpoint/render_half_frame.py --source-commit "$COMMIT"
           bash tools/security/clamav_scan_gate.sh scan render-output/basalt-left qa/security/left.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: basalt-left-NOT-APPROVED-${{ github.run_id }}
           path: render-output/basalt-left/
@@ -109,13 +109,13 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: {persist-credentials: false}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: basalt-left-NOT-APPROVED-${{ github.run_id }}
           path: saved-left
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: basalt-reference-NOT-APPROVED-${{ github.run_id }}
           path: reference
@@ -155,7 +155,7 @@ jobs:
           python3 tools/3d_checkpoint/checkpoint.py pack --directory render-output/basalt-combined --asset-id b4-basalt-stitched-qa --iteration 3 --parent-checkpoint "basalt-left-${{ github.run_id }}" --source-script tools/3d_checkpoint/render_half_frame.py --source-commit "$COMMIT"
           python3 tools/3d_checkpoint/checkpoint.py verify --directory render-output/basalt-combined --asset-id b4-basalt-stitched-qa --source-script tools/3d_checkpoint/render_half_frame.py --source-commit "$COMMIT"
           bash tools/security/clamav_scan_gate.sh scan render-output/basalt-combined qa/security/out.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: basalt-tiled-PASS-NOT-APPROVED-${{ github.run_id }}
           path: render-output/basalt-combined/

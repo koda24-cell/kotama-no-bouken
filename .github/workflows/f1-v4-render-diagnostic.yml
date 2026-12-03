@@ -10,7 +10,7 @@ jobs:
   previous-log-only:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: feature/f1-layer-progression-v4-20261123
           filter: blob:none

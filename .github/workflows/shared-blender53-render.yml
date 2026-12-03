@@ -49,7 +49,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
           sparse-checkout: ${{ inputs.checkout_paths }}
@@ -73,7 +73,7 @@ jobs:
           PY
       - name: Assert Blender 5.3.0
         run: blender --version | head -n 1 | grep -Fx 'Blender 5.3.0'
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: inputs.definitions_artifact != ''
         with:
           name: ${{ inputs.definitions_artifact }}
@@ -126,7 +126,7 @@ jobs:
         env:
           OUTPUT_DIR: ${{ inputs.output_dir }}
         run: bash tools/security/clamav_scan_gate.sh scan "$OUTPUT_DIR" qa/security/output.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: shared-blender53-NOT-APPROVED-${{ github.run_id }}${{ inputs.artifact_suffix }}

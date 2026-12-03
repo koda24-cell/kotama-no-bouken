@@ -23,7 +23,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Assert shared Blender 5.3.0
@@ -32,7 +32,7 @@ jobs:
         run: bash tools/security/clamav_scan_gate.sh update qa/security
       - name: Scan Python and Blender source before executing
         run: bash tools/security/clamav_scan_gate.sh scan tools/floor2/waterfall qa/security/source.log
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - name: Download binary-only Python wheels without installation
@@ -77,7 +77,7 @@ jobs:
           (cd render-output && sha256sum *.glb *.png > SHA256SUMS.txt)
       - name: Scan all generated candidate files
         run: bash tools/security/clamav_scan_gate.sh scan render-output qa/security/output.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: floor2-frozen-waterfall-preview

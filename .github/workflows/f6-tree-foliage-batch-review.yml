@@ -38,7 +38,7 @@ jobs:
         password: ${{ secrets.GITHUB_TOKEN }}
     timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Refresh ClamAV signatures
         run: bash tools/security/clamav_scan_gate.sh update qa/security
       - name: Verify Blender 5 compatibility with V14 checkpoint
@@ -51,7 +51,7 @@ jobs:
       - name: Scan Blender and QA scripts
         run: bash tools/security/clamav_scan_gate.sh scan tools/3d-performance qa/security/scripts.log
       - name: Download source review checkpoint from existing successful run
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           run-id: ${{ inputs.source_run_id || '44053620503' }}
           github-token: ${{ github.token }}
@@ -106,7 +106,7 @@ jobs:
           PY
       - name: Scan generated candidates
         run: bash tools/security/clamav_scan_gate.sh scan render-output/3d-performance/foliage-batch qa/security/output.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: f6-tree-v14-batched-UNAPPROVED-review

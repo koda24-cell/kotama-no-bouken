@@ -45,7 +45,7 @@ jobs:
       before: ${{ steps.up.outputs.before }}
       after: ${{ steps.up.outputs.after }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: true
           lfs: false
@@ -94,7 +94,7 @@ jobs:
           PY
       - name: Ship private overlay files (removed from the public bundle report)
         run: python3 tools/cloudflare-preview/private_overlay.py finish . "$RUNNER_TEMP/site" "$RUNNER_TEMP/overlay-state.json" "$RUNNER_TEMP/bundle-report.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: bundle-report
           path: ${{ runner.temp }}/bundle-report.json
@@ -170,7 +170,7 @@ jobs:
     needs: gate-after
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: tools/cloudflare-preview

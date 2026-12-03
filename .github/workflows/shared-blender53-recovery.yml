@@ -43,7 +43,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Validate input paths and asset ID
@@ -69,7 +69,7 @@ jobs:
               assert re.fullmatch(r'render-output/[a-zA-Z0-9_./-]+',s) and '..' not in s.split('/')
           assert re.fullmatch(r'[a-zA-Z0-9_.-]+\.blend',a['BLEND_FILE'])
           PY
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           run-id: ${{ inputs.source_run_id }}
           name: ${{ inputs.source_artifact }}
@@ -119,7 +119,7 @@ jobs:
         env:
           OUTPUT_DIR: ${{ inputs.output_directory }}
         run: bash tools/security/clamav_scan_gate.sh scan "$OUTPUT_DIR" qa/security/output.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: generic-recovery-NOT-APPROVED-${{ github.run_id }}

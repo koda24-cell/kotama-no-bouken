@@ -12,7 +12,7 @@ jobs:
     outputs:
       assets: ${{ steps.list.outputs.assets }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: list
         run: echo "assets=$(cat tools/f1-v6/queue.json)" >> "$GITHUB_OUTPUT"
   individual:

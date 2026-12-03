@@ -24,7 +24,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - run: |
@@ -39,7 +39,7 @@ jobs:
         env:
           SOURCE: ${{ matrix.asset }}
         run: python3 tools/3d_checkpoint/advanced_real_session.py --source "$SOURCE" --output advanced-output --minutes 5
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: advanced-real-NOT-APPROVED-${{ strategy.job-index }}

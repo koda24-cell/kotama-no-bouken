@@ -24,7 +24,7 @@ jobs:
     steps:
       - name: Assert Blender 5.3.0
         run: blender --version | head -n 1 | grep -Fx 'Blender 5.3.0'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Refresh ClamAV definitions
         run: bash tools/security/clamav_scan_gate.sh update qa/security
       - name: Scan Blender script before execution
@@ -44,7 +44,7 @@ jobs:
           sha256sum *.glb *.png > SHA256SUMS.txt
       - name: Scan generated GLBs and PNGs
         run: bash tools/security/clamav_scan_gate.sh scan render-output/b2-bridge-variants qa/security/output.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: b2-bridge-variants-renders

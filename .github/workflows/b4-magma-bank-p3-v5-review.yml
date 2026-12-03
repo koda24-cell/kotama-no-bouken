@@ -24,7 +24,7 @@ jobs:
         password: ${{ secrets.GITHUB_TOKEN }}
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Update ClamAV definitions before reading project assets
@@ -75,7 +75,7 @@ jobs:
           PY
       - name: Scan generated GLB, Blend, PNG and manifests
         run: bash tools/security/clamav_scan_gate.sh scan render-output qa/security/output.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: b4-magma-p3-v5-secondary-cascade

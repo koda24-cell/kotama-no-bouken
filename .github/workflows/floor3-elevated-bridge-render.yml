@@ -22,7 +22,7 @@ jobs:
         password: ${{ secrets.GITHUB_TOKEN }}
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Refresh ClamAV definitions
         run: bash tools/security/clamav_scan_gate.sh update qa/security
       - name: Scan source scripts before running them
@@ -64,7 +64,7 @@ jobs:
           done
       - name: Scan all generated candidates
         run: bash tools/security/clamav_scan_gate.sh scan out qa/security/output.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: floor3-elevated-bridge-tiles-v1-v2-v3
           path: |

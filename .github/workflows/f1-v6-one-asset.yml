@@ -21,10 +21,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: feature/f1-sightline-flora-v6-20261124
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: shared-blender53-NOT-APPROVED-${{ github.run_id }}-${{ inputs.asset }}
           path: downloaded-verified-output

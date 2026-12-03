@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Accept clean image and reject injected seam
@@ -34,7 +34,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Confirm Blender 5.3 and scan sources
@@ -52,7 +52,7 @@ jobs:
           python3 tools/3d_checkpoint/checkpoint.py pack --directory render-output/b2-watergate --asset-id b2-watergate --iteration 1 --source-script tools/b2-render/build-watergate.py --source-commit "$COMMIT"
           python3 tools/3d_checkpoint/checkpoint.py verify --directory render-output/b2-watergate --asset-id b2-watergate --source-script tools/b2-render/build-watergate.py --source-commit "$COMMIT"
           bash tools/security/clamav_scan_gate.sh scan render-output/b2-watergate qa/security/base-output.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: half-frame-base-NOT-APPROVED-${{ github.run_id }}
           path: render-output/b2-watergate/
@@ -68,10 +68,10 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: half-frame-base-NOT-APPROVED-${{ github.run_id }}
           path: base
@@ -102,7 +102,7 @@ jobs:
           python3 tools/3d_checkpoint/checkpoint.py verify --directory render-output/left-half --asset-id b2-front-left-half --source-script tools/3d_checkpoint/render_half_frame.py --source-commit "$COMMIT"
           bash tools/security/clamav_scan_gate.sh scan render-output/left-half qa/security/left-output.log
       - name: Upload left half BEFORE the right-hand render
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: half-frame-left-NOT-APPROVED-${{ github.run_id }}
           path: render-output/left-half/
@@ -118,10 +118,10 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: half-frame-left-NOT-APPROVED-${{ github.run_id }}
           path: left-saved
@@ -163,10 +163,10 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: half-frame-left-NOT-APPROVED-${{ github.run_id }}
           path: left-saved
@@ -197,7 +197,7 @@ jobs:
       - name: Stitch front from two verified half-images
         run: python3 tools/3d_checkpoint/stitch_half_frame.py --left render-output/recovered-frame/left.png --right render-output/recovered-frame/right.png --output render-output/recovered-frame/front.png
       - name: Download original single-pass render for seam comparison
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: half-frame-base-NOT-APPROVED-${{ github.run_id }}
           path: original-reference
@@ -220,7 +220,7 @@ jobs:
           python3 tools/3d_checkpoint/checkpoint.py pack --directory render-output/recovered-frame --asset-id b2-half-frame-recovered --iteration 3 --parent-checkpoint "half-frame-left-${{ github.run_id }}" --source-script tools/3d_checkpoint/render_half_frame.py --source-commit "$COMMIT"
           python3 tools/3d_checkpoint/checkpoint.py verify --directory render-output/recovered-frame --asset-id b2-half-frame-recovered --source-script tools/3d_checkpoint/render_half_frame.py --source-commit "$COMMIT"
           bash tools/security/clamav_scan_gate.sh scan render-output/recovered-frame qa/security/recovered-output.log
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: half-frame-RECOVERED-NOT-APPROVED-${{ github.run_id }}
           path: render-output/recovered-frame/
