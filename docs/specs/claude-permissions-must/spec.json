@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "id": "CLAUDE-PERMISSIONS-MUST",
+  "domain": "harness",
+  "goal": "Claude Codeの日常作業を自走させ、機密・破壊操作・重要変更の権限境界を機械的に適用する。",
+  "rationale": "deny > ask > allow と隔離を併用。既存Hooks/MCPを保持し、権限の自己緩和を禁止する。 #935と#942の統合済みdevelopmentを土台に、既存フックとMCPの保護・検査を維持する。#939の後継候補。",
+  "non_goals": "全AIへの同一設定の強制、既存ゲーム・素材・CI・mainの変更、実機未検証での正式運用宣言。",
+  "risk": "ネイティブWindowsでは厳格sandbox起動不可。承認付きGit操作や外部制作処理は既存の限定実行経路へ。PR #935のhooksを統合時保持。",
+  "rollback": "人間がレビューしたrevert PRで戻す。AIによる設定緩和・sandbox回避は禁止。",
+  "scope": [
+    ".claude/settings.json",
+    "AGENTS.md",
+    "docs/agent-guides/claude-permissions.md",
+    "docs/specs/claude-permissions-must/spec.json",
+    "tools/spec-harness/test_claude_permissions.py",
+    "tools/permissions/web_gate.py",
+    ".mcp.json",
+    "tools/permissions/srt_mcp.json",
+    "tools/permissions/launch_mcp.py",
+    "tools/permissions/probe_srt.py",
+    "tools/spec-harness/test_mcp_config.py",
+    "docs/agent-guides/mcp.md"
+  ],
+  "requirements": [
+    {
+      "id": "CLAUDE-PERMISSIONS-MUST-001",
+      "acceptance": "機密ファイル、強制push、破壊操作の代表ルールと安全なallow、重要操作ask、bypass禁止が存在し重複がない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_claude_permissions.py"
+    },
+    {
+      "id": "CLAUDE-PERMISSIONS-MUST-002",
+      "acceptance": "厳格sandbox、外部通信境界、資格情報除外、未承認WebFetchのaskフックを設定し、偽のURLに対する試験に合格。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_claude_permissions.py"
+    },
+    {
+      "id": "CLAUDE-PERMISSIONS-MUST-003",
+      "acceptance": "実Claude Codeでダミー秘密・間接読み取り拒否、通常編集・テスト、ask優先、MCP・Hooks、Windows/WSL2の起動可否を確認し、人がレビューする。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/claude-permissions.md"
+    },
+    {
+      "id": "CLAUDE-PERMISSIONS-MUST-004",
+      "acceptance": "固定版SRT経由のみでローカルMCPを起動し、秘密を渡さず、ネットワーク既定拒否、設定不備や依存不足で停止する。既存HTTP読取MCPは維持する。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_claude_permissions.py"
+    },
+    {
+      "id": "CLAUDE-PERMISSIONS-MUST-005",
+      "acceptance": "実SRTで親・子・孫によるダミー秘密の読取、書込、環境変数、未許可ネットワークの拒否を検証し、通常の読取とMCP起動を確認する。",
+      "check": "human-review",
+      "test_ref": "tools/permissions/probe_srt.py"
+    },
+    {
+      "id": "CLAUDE-PERMISSIONS-MUST-006",
+      "acceptance": "既存PostToolUseとPreToolUseが併存し、フック実装・テストと権限/MCP設定を承認対象・Bash書込制限に含める。HTTP読取専用構成を一字も変えず、Playwrightは固定版SRT経由かつ既存のブラウザ制限を維持し、直接起動・危険オプション・変更されたhookを回帰テストで拒否する。実機未検証を明記。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_claude_permissions.py; tools/spec-harness/test_mcp_config.py; tools/spec-harness/test_post_edit_hook.py"
+    }
+  ],
+  "revision_reason": "2026-12-03: #935/#942マージ後の実機報告と競合を踏まえた新規統合ブランチ。既存の検査を削除せず、隔離ランチャーへの変更に合わせる。"
+}
