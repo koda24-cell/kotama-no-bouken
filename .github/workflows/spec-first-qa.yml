@@ -1,0 +1,38 @@
+name: Spec-first QA
+on:
+  pull_request:
+    branches: [development]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+    paths:
+      - 'docs/SPEC_INDEX.md'
+      - 'docs/specs/**/SPEC.md'
+      - 'tools/qa/spec_first.py'
+      - 'tools/qa/test_spec_first.py'
+      - '.github/workflows/spec-first-qa.yml'
+permissions:
+  contents: read
+concurrency:
+  group: spec-first-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  spec-first:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test spec check
+        run: python -m unittest discover -s tools/qa -p test_spec_first.py
+      - name: Validate specification record
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_CREATED: ${{ github.event.pull_request.created_at }}
+        run: python tools/qa/spec_first.py

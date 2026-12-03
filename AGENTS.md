@@ -29,5 +29,7 @@ GPT / Claude / Gemini / Codex、チャット・Work・Actions共通。
 ## スペック駆動ハーネス（試験導入）
 新規重要案件は `spec/<task>` ブランチで仕様のみ先にコミットし、[共通ハーネス](docs/agent-guides/spec-harness.md) の仕様・要求ID・差分範囲・検証証拠を使用。既存QA・承認規定を維持。既存PRの一括移行はしない。
 
+正式仕様索引・判断台帳・分野別の仕様運用は [仕様先行開発](docs/agent-guides/spec-first.md) と [正本索引](docs/SPEC_INDEX.md)。新規重要案件の機械可読正本は spec.json、Markdownは必要時のみ。
+
 ## 維持方法
 AGENTS.mdには全作業に必要なルールと短い参照表のみ置く。案件固有の履歴・長い手順・実行IDは分野別資料へ追加し、古い規定は失効と明記。資料を追加する際は重複と矛盾を確認する。歴史資料は必要時のみ参照する。
