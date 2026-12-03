@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "TEST-LOOP-ISOLATION",
+  "domain": "harness",
+  "goal": "承認済みテスト仕様のコード化・独立実行・T/I/E差し戻しと隔離テストの試験導入",
+  "rationale": "提供資料のテスト工程・生成実行分離・原因分類・開発環境隔離を既存V字計画、runner、権限・MCP・フックに接続する。 最新developmentのtestspec-writer定義・索引・検査契約を保持し、#951の候補を再統合する。",
+  "non_goals": "ゲーム・素材・main・CI設定・既存MCP/権限/フック変更、追加課金、Windows環境の置換、無人起動、外部許可リストの自動適用。",
+  "risk": "分類は証拠に基づく人間/独立役の判断。判定器は実行・原因診断・権限強制をしない。隔離環境はオフラインの任意検査用、実環境受入まで試験導入。",
+  "rollback": "独立PRを閉じるか導入コミットをrevert。既存経路維持。",
+  "scope": [
+    "docs/agent-guides/test-loop-isolation.md",
+    ".claude/agents/test-to-code.md",
+    ".claude/agents/test-runner.md",
+    ".claude/skills/test-loop/SKILL.md",
+    "tools/spec-harness/test_loop_decision.py",
+    "tools/spec-harness/test_test_loop_decision.py",
+    "tools/spec-harness/test_subagent_definitions.py",
+    "docs/agent-guides/subagent-catalog.md",
+    "docs/agent-guides/feature-cycle.md",
+    ".devcontainer/test-lab/devcontainer.json",
+    ".devcontainer/test-lab/Dockerfile",
+    "AGENTS.md",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "TEST-LOOP-ISOLATION-001",
+      "acceptance": "固定仕様と実行証拠に対してTのみ最大3回差し戻し、I/E/不明/欠落/不一致は停止。全件合格のみレビュー候補。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_test_loop_decision.py"
+    },
+    {
+      "id": "TEST-LOOP-ISOLATION-002",
+      "acceptance": "生成役と実行役が分離され、期待値変更・製品コード変更・推測セレクタ禁止、既存権限・承認・V字計画と接続。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/test-loop-isolation.md"
+    },
+    {
+      "id": "TEST-LOOP-ISOLATION-003",
+      "acceptance": "任意のオフライン検査用Dev Containerが既存Windows/PowerShell/制作Dockerを置換せず、非root・通信なし・権限最小化。実Docker・Claude・通信境界の受入は別途。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/test-loop-isolation.md"
+    }
+  ]
+}
