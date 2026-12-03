@@ -55,6 +55,8 @@ GPT / Claude / Gemini / Codex、チャット・Work・Actions共通。
 |---|---|---|
 | kotama-skill-plan | 候補選定・必要資料と実行計画の提示 | 読取のみ |
 | kotama-skill-run | 人間が起動・範囲を承認した既存手順の実行・検証 | 副作用は個別承認範囲内 |
+| autonomy-loop | 完了条件まで生成→独立評価→差し戻し（[手順](docs/agent-guides/autonomy-loop.md)） | 試行上限・承認待ちで停止 |
+| kotama-feature-cycle | 重要機能を仕様→V字テスト計画→独立レビューまで統括（[手順](docs/agent-guides/feature-cycle.md)） | 既存承認・CIを置換しない |
 本文は起動時のみ `.claude/skills/<name>/SKILL.md` を読む。詳細は [段階的スキル運用](docs/agent-guides/progressive-skills.md)。AIは起動を提案できるが人間の明示指示なしに起動しない。必読資料の確認は省略せず、既存承認・QAを維持する。
 
 ## サブエージェント（試験導入）
