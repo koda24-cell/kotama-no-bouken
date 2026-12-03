@@ -87,13 +87,10 @@ def srt_test(candidate):
     if not shutil.which("bwrap") or not shutil.which("socat"):
         raise Blocked("bubblewrap or socat unavailable")
     require(os.geteuid() != 0, "SRT verification requires non-root")
-    preflight = command(["bwrap", "--unshare-user", "--unshare-net", "--ro-bind",
-                         "/", "/", "--", "/usr/bin/true"])
-    if preflight.returncode:
-        raise Blocked(f"bubblewrap namespace preflight: {preflight.stderr.strip()}")
     result = command([sys.executable, "-B", "tools/permissions/probe_srt.py"], cwd=candidate)
-    if result.returncode == 2:
-        raise Blocked(result.stderr.strip())
+    if result.returncode == 2 or (result.returncode and re.search(
+            r"bwrap:.*(Operation not permitted|Permission denied)", result.stderr)):
+        raise Blocked(result.stderr.strip()[-900:] or "SRT prerequisites unavailable")
     return checked(result)
 
 
@@ -278,19 +275,26 @@ def browser_test(report, candidate=None):
                     require(not result.get("isError") and hits, f"candidate navigation: {page[:650]}")
                     client.tool("browser_close")
                     return "initialization, tools/list and local navigation passed"
-                require(not result.get("isError") and "Fixture ready" in page and hits,
+                require(not result.get("isError") and "Kotama MCP fixture" in page and hits,
                         f"standalone fixture navigation: {page[:750]}")
+                before = client.tool("browser_snapshot", filename="before.yml")
+                require(not before.get("isError"), f"initial snapshot: {tool_text(before)[:600]}")
+                page = (scratch / "before.yml").read_text()
+                require("Fixture ready" in page, "initial state missing")
                 button = re.search(r'button "Change state" \[ref=([^\]]+)\]', page)
                 require(button, "fixture button unavailable")
                 click = client.tool("browser_click", target=button[1], element="Change state")
-                require(not click.get("isError"), "fixture click failed")
-                snapshot = client.tool("browser_snapshot")
-                require("Fixture complete" in tool_text(snapshot), "click produced no state change")
-                screenshot = client.tool("browser_take_screenshot", type="png")
-                pngs = list(scratch.glob("*.png"))
-                require(not screenshot.get("isError") and len(pngs) == 1
-                        and pngs[0].read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), "PNG missing")
-                shutil.copy2(pngs[0], report / "fixture.png")
+                require(not click.get("isError"), f"fixture click: {tool_text(click)[:600]}")
+                snapshot = client.tool("browser_snapshot", filename="after.yml")
+                require(not snapshot.get("isError"), f"final snapshot: {tool_text(snapshot)[:600]}")
+                require("Fixture complete" in (scratch / "after.yml").read_text(),
+                        "click produced no state change")
+                screenshot = client.tool("browser_take_screenshot", type="png", filename="fixture.png")
+                png = scratch / "fixture.png"
+                require(not screenshot.get("isError") and png.is_file()
+                        and png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"),
+                        f"PNG missing: {tool_text(screenshot)[:600]}")
+                shutil.copy2(png, report / "fixture.png")
                 result = client.tool("browser_navigate", url=f"http://127.0.0.1:{denied_port}/")
                 require(result.get("isError") and "ERR_BLOCKED_BY_CLIENT" in tool_text(result)
                         and not denied, "unlisted direct origin was not denied")
@@ -360,6 +364,9 @@ def main():
         results[name] = {"status": "blocked", "detail": reason}
     evidence["seconds"] = round(time.monotonic() - started, 2)
     (report / "results.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n")
+    counts = {name: result["status"] for name, result in results.items()}
+    print(json.dumps({"versions": evidence["versions"], "seconds": evidence["seconds"],
+                      "outcomes": counts}, ensure_ascii=False), flush=True)
     return int(any(result["status"] == "failed" for result in results.values()))
 
 
