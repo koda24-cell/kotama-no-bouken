@@ -35,11 +35,28 @@ def resume(report, previous):
 def qa_status(path):
     data = json.loads(path.read_text(encoding='utf-8'))
     rows = data['files']
+    if not isinstance(rows, list) or any(not isinstance(row, dict) or row.get('status') not in ('passed', 'failed', 'not_checked') for row in rows):
+        raise ValueError('invalid file status report')
     if any(row.get('status') == 'failed' for row in rows):
         return 'failed'
     if not rows or any(row.get('status') != 'passed' or str(row.get('integrity', '')).startswith('not_checked') for row in rows):
         return 'not_checked'
     return 'passed'
+
+def execute_adapter(check, base, report_path, *, registry=None):
+    registry = REGISTRY if registry is None else registry
+    adapter = registry[check]
+    if adapter.mode != 'local':
+        raise ValueError('external adapter cannot run')
+    if adapter.result == 'file-status-json' and report_path is None:
+        raise ValueError('execution requires an explicit temporary output')
+    for command in commands(check, base, report_path, registry=registry):
+        bounded(command, adapter.timeout)
+    if adapter.result == 'exit-code':
+        return 'passed'
+    if adapter.result == 'file-status-json':
+        return qa_status(report_path)
+    raise ValueError('unsupported result contract')
 
 def run(report, base, path):
     save(path, report)
@@ -55,9 +72,7 @@ def run(report, base, path):
             try:
                 with tempfile.TemporaryDirectory(prefix='spec-qa-') as tmp:
                     qa_report = Path(tmp) / 'changes.json'
-                    for command in commands(check, base, qa_report):
-                        bounded(command, REGISTRY[check].timeout)
-                    item['status'] = qa_status(qa_report) if check == 'changed-file-qa' else 'passed'
+                    item['status'] = execute_adapter(check, base, qa_report)
             except (ValueError, OSError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
                 item['status'] = 'blocked'
                 item['reason'] = type(exc).__name__
@@ -103,8 +118,8 @@ def main():
         if args.base:
             report['base'] = git('rev-parse', '--verify', args.base + '^{commit}')
         checks = [item['check'] for item in report['checks']]
-        if 'changed-file-qa' in checks and not report['base']:
-            raise ValueError('changed-file-qa requires --base')
+        if any('{base}' in cmd for c in checks for cmd in REGISTRY[c].commands) and not report['base']:
+            raise ValueError('selected adapter requires --base')
         report['adapters'] = describe(checks)
         report['environment'] = environment_snapshot(checks)
         report['execution_fingerprint'] = identity(report, report['adapters'], report['environment'])

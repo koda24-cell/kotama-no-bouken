@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "HARNESS-ADAPTER",
+  "domain": "harness",
+  "goal": "検査部品の実行・環境依存・結果判定を共通契約にして、追加時の分岐増加を防ぐ",
+  "rationale": "PR #917の登録簿ではchanged-file-qa固有のコマンド引数、依存環境、結果判定がrunner等に残る。#916/#918/#920/#921の別機能を変更せず、既存チェックID・品質基準を維持しながら共通化する。",
+  "non_goals": "新規外部サービス、AI起動、任意コードの登録、既存制作ワークフロー変更、全領域の品質保証、GitHub管理設定変更",
+  "risk": "既存APIの互換性を維持。結果欠損・未検査・無効な登録はfail closed。新しいcheck IDをspecに公開する際の別途互換性確認は維持。",
+  "rollback": "本PRのrevert。既存ゲーム・素材・制作エンジンは変更しない。",
+  "scope": [
+    "tools/spec-harness/check_registry.py",
+    "tools/spec-harness/execution_policy.py",
+    "tools/spec-harness/runner.py",
+    "tools/spec-harness/test_registry.py",
+    "tools/spec-harness/test_execution_policy.py",
+    "tools/spec-harness/test_adapter_contract.py",
+    "docs/agent-guides/harness-quality-principles.md"
+  ],
+  "requirements": [
+    {
+      "id": "HARNESS-ADAPTER-001",
+      "acceptance": "部品定義が依存ツール・結果形式・固定出力引数を持ち、既存チェック固有の分岐をrunnerと環境取得から除く。既存呼出形式維持。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_adapter_contract.py"
+    },
+    {
+      "id": "HARNESS-ADAPTER-002",
+      "acceptance": "未登録依存、外部部品の実行、危険な置換変数、結果形式と引数の不一致、出力先なしを拒否または診断用コマンドだけを返す。未検査・不正結果を合格扱いしない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_adapter_contract.py"
+    },
+    {
+      "id": "HARNESS-ADAPTER-003",
+      "acceptance": "同一のJSON検査結果契約を利用するテスト専用追加部品が既存の実行ループ・環境取得の改変なしで動作し、実プロセス結果に従って成功・未検査・失敗を判定する。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_adapter_contract.py"
+    },
+    {
+      "id": "HARNESS-ADAPTER-004",
+      "acceptance": "既存CLI・全ハーネステストと軽量QAが成功し、追加手順と制約が設計原則へ記録される。",
+      "check": "domain-qa",
+      "test_ref": "実PR CI; docs/agent-guides/harness-quality-principles.md"
+    }
+  ]
+}

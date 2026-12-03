@@ -44,14 +44,20 @@ def bounded(argv, timeout=180, *, capture=False):
             raise subprocess.CalledProcessError(process.returncode, argv)
         return out.strip() if capture else None
 
-def environment_snapshot(checks):
+from check_registry import required_tools
+
+TOOL_PROBES = {
+    'node': lambda: ['node', '--version'],
+    'pillow': lambda: [sys.executable, '-B', '-s', '-c', 'from PIL import __version__; print(__version__)'],
+}
+
+def environment_snapshot(checks, *, registry=None):
     snapshot = {'python': platform.python_version(), 'implementation': platform.python_implementation(),
                 'platform': platform.system(), 'machine': platform.machine(),
                 'git': bounded(['git', '--version'], 10, capture=True),
                 'env_sha256': digest(child_env()), 'interpreter_sha256': digest(str(Path(sys.executable).resolve()))}
-    if 'changed-file-qa' in checks:
-        snapshot['node'] = bounded(['node', '--version'], 10, capture=True)
-        snapshot['pillow'] = bounded([sys.executable, '-B', '-s', '-c', 'from PIL import __version__; print(__version__)'], 10, capture=True)
+    for tool in required_tools(checks, registry):
+        snapshot[tool] = bounded(TOOL_PROBES[tool](), 10, capture=True)
     return snapshot
 
 def identity(report, adapters, environment):
