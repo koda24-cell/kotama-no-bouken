@@ -1,0 +1,17 @@
+name: F6 gravel sparse render (Blender 5.3)
+on:
+  push:
+    branches: ['spec/f6-gravel-sparse']
+    paths: ['tools/floor6/gravel_sparse_v1.py', '.github/workflows/f6-gravel-sparse-render.yml']
+permissions:
+  contents: read
+  packages: read
+jobs:
+  render:
+    uses: koda24-cell/kotama-no-bouken/.github/workflows/shared-blender53-render.yml@development
+    with:
+      script: tools/floor6/gravel_sparse_v1.py
+      output_dir: render-output/floor6/gravel_sparse
+    permissions:
+      contents: read
+      packages: read
