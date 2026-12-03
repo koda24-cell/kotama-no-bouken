@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "AGENT-LOOP-V1",
+  "domain": "harness",
+  "goal": "Claude Code標準エージェントループを全AI共通の証拠・再判断手順と接続し、外部調査・日時・計算・制作検証を選択的に実行できるようにする。",
+  "rationale": "既存のspec-harness・専門QA・Claude Code標準機能を再利用し、独自LLMランタイムや有料APIを追加しない。",
+  "non_goals": "ゲームコード・素材・既存CIの変更、外部AIの無人起動、権限変更、追加課金、Claude実環境の検証を模擬テストで代用すること。",
+  "risk": "サブエージェント起動は利用枠を消費する。外部情報は不信データとして扱う。自動承認・公開・無制限再試行禁止。",
+  "rollback": "このPRをrevert。既存ハーネスと制作工程は維持。",
+  "scope": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "docs/SPEC_INDEX.md",
+    "docs/agent-guides/agent-loop.md",
+    "docs/3d/SHARED_TOOLING_CATALOG.md",
+    ".claude/agents/evidence-researcher.md",
+    ".claude/agents/quality-reviewer.md",
+    ".claude/agents/production-planner.md",
+    ".claude/skills/evidence-loop/SKILL.md",
+    "tools/spec-harness/agent_tools.py",
+    "tools/spec-harness/test_agent_tools.py"
+  ],
+  "requirements": [
+    {
+      "id": "AGENT-LOOP-V1-001",
+      "acceptance": "共通ガイドから目的に応じた実ツール選択・観測・再判断・停止・証拠保存と既存QAへの接続を追跡できる。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/agent-loop.md; AGENTS.md; CLAUDE.md"
+    },
+    {
+      "id": "AGENT-LOOP-V1-002",
+      "acceptance": "Claude Code公式形式の3つの読み取り中心の専門agentとオンデマンドskillを配置。実Claude環境の起動・ツールアクセスは別途検証する。",
+      "check": "human-review",
+      "test_ref": ".claude/agents/; .claude/skills/evidence-loop/SKILL.md"
+    },
+    {
+      "id": "AGENT-LOOP-V1-003",
+      "acceptance": "標準ライブラリのみでタイムゾーン付き現在日時、十進数計算、次の誕生日計算が可能。無効入力・閏日曖昧性・未確定価格は拒否または明示し、単体試験で検証。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_agent_tools.py"
+    },
+    {
+      "id": "AGENT-LOOP-V1-004",
+      "acceptance": "外部検索・実Claudeサブエージェントの呼び出し・結果受領・再判断の実地確認を行うまで未検証と明記する。",
+      "check": "domain-qa",
+      "test_ref": "docs/agent-guides/agent-loop.md の実地受入手順"
+    }
+  ]
+}
