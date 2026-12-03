@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "id": "AGENT-LOOP-FIELD-FIXES",
+  "domain": "harness",
+  "goal": "総合実地検証(#926コメント 7367791430)で見つかった運用上の障害を最小限の修正で解消する: サブエージェント提案の無検算採用、レビュー担当が差分を照合できない問題、テスト未確認のcommit/push、再開確認の過剰な読込、チェックポイント拒否理由が不明な問題、code/ui分野でリント資料が必読に入らない問題。",
+  "rationale": "実地検証で、reviewerの誤った期待値を親が検算せず採用→失敗コミットをpush、reviewerがgitを使えず範囲未照合、再開確認だけで51kトークン、BLOCKED理由が一律で原因切り分け不可が実測された。既存のagent/skill/ハーネスを修正し、新しいエージェント・Hooks・ワークフローは追加しない。",
+  "non_goals": "Claude Code Hooksや設定の自動追加、エージェントへのBash/書込権限付与、リント固定版の更新、CI・権限・ゲームコード・素材の変更、チェックポイント本文の出力。",
+  "risk": "低。拒否理由の表示はコード内の固定文言のみに限定し、記録内容・パス・秘密を出さない。必読資料の追加でcode/ui分野の読込量が約2KB増える。",
+  "rollback": "このPRをrevert。既存の判定・終了コードは不変。",
+  "scope": [
+    "docs/specs/agent-loop-field-fixes/spec.json",
+    "docs/agent-guides/agent-loop.md",
+    "docs/agent-guides/context-feedback.md",
+    ".claude/agents/quality-reviewer.md",
+    ".claude/skills/evidence-loop/SKILL.md",
+    "tools/spec-harness/context_record.py",
+    "tools/spec-harness/context_plan.py",
+    "tools/spec-harness/test_context_record.py",
+    "tools/spec-harness/test_context_plan.py"
+  ],
+  "requirements": [
+    {
+      "id": "AGENT-LOOP-FIELD-FIXES-001",
+      "acceptance": "context_record.py / context_plan.py が記録検査で拒否する際、終了コード1のまま、コード内の固定文言による理由区分(例: stale or invalid head)をstderrに出す。記録の内容・パス・例外の生文字列は出力しない。固定文言以外の失敗は従来どおり一律BLOCKED。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_context_record.py::test_cli_reason; tools/spec-harness/test_context_plan.py"
+    },
+    {
+      "id": "AGENT-LOOP-FIELD-FIXES-002",
+      "acceptance": "context_plan.py の code/ui 分野の必読に docs/agent-guides/lint.md を追加し、単体テストで確認する。COMMONとharness分野は変更しない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_context_plan.py::test_code_ui_include_lint"
+    },
+    {
+      "id": "AGENT-LOOP-FIELD-FIXES-003",
+      "acceptance": "agent-loop.md と evidence-loop skill に次を明記: (a)サブエージェントの数値・期待値・修正候補は親が実ツールで検算してから採用 (b)commit/pushは関連テストとrunnerの合格を確認してから行う (c)reviewerには親がgit diffと実ログを許可済みのrepo外ファイルで渡す。quality-reviewer定義に、差分ファイルが無い場合は範囲をnot_checkedとする旨を追記。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/agent-loop.md; .claude/skills/evidence-loop/SKILL.md; .claude/agents/quality-reviewer.md"
+    },
+    {
+      "id": "AGENT-LOOP-FIELD-FIXES-004",
+      "acceptance": "context-feedback.md の再開手順に、状態確認だけの再開では context_plan の resume 出力・チェックポイント・未解決事項の一次情報(実run等)を先に確認し、必読資料本文は次の作業工程に進む時に読む、と明記する。必読の省略は認めない。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/context-feedback.md"
+    }
+  ]
+}
