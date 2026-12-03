@@ -19,7 +19,7 @@
 | ユーザー | 最終判断 | 承認はAIが代行しない |
 | 領域 | 既存機能・検査参照 |
 | --- | --- |
-| code / ui | docs/LIGHTWEIGHT_QA.md、既存Playwright、専門回帰QA |
+| code / ui | docs/LIGHTWEIGHT_QA.md、[共通リント](lint.md)、既存Playwright、専門回帰QA |
 | 3d | docs/agent-guides/3d.md、Blender共有入口、素材承認規定 |
 | illustration / animation / audio | docs/agent-guides/tooling.md、各制作repoの最新機能カタログ、各専門検査 |
 | docs / harness | 仕様構造、差分範囲、関連単体テスト |
