@@ -19,7 +19,8 @@
     "tools/permissions/launch_mcp.py",
     "tools/permissions/probe_srt.py",
     "tools/spec-harness/test_mcp_config.py",
-    "docs/agent-guides/mcp.md"
+    "docs/agent-guides/mcp.md",
+    ".gitignore"
   ],
   "requirements": [
     {
@@ -30,7 +31,7 @@
     },
     {
       "id": "CLAUDE-PERMISSIONS-MUST-002",
-      "acceptance": "厳格sandbox、外部通信境界、資格情報除外、未承認WebFetchのaskフックを設定し、偽のURLに対する試験に合格。",
+      "acceptance": "sandbox（対応環境では有効・非対応環境では権限ルールのみで起動、端末ごとの必須化は settings.local.json）、外部通信境界、資格情報除外、未承認WebFetchのaskフックを設定し、偽のURLに対する試験に合格。",
       "check": "harness-tests",
       "test_ref": "tools/spec-harness/test_claude_permissions.py"
     },
@@ -59,5 +60,5 @@
       "test_ref": "tools/spec-harness/test_claude_permissions.py; tools/spec-harness/test_mcp_config.py; tools/spec-harness/test_post_edit_hook.py"
     }
   ],
-  "revision_reason": "2026-12-03: #935/#942マージ後の実機報告と競合を踏まえた新規統合ブランチ。既存の検査を削除せず、隔離ランチャーへの変更に合わせる。"
+  "revision_reason": "ユーザー判断（2026-12-03、#939で確定済み）を本統合ブランチへ移植: Sandboxは対応環境（macOS/Linux/WSL2）では常に有効、共有設定の failIfUnavailable は false（非対応のネイティブWindowsでも起動し、deny/askは有効、allowUnsandboxedCommands=false維持）。厳格にしたい端末は各自の .claude/settings.local.json で true に戻す（公式の優先順位 project local > shared project）。.gitignore に settings.local.json を追加し、scope に .gitignore を加える。"
 }
