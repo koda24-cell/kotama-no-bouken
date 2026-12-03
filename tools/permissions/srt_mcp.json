@@ -1,0 +1,148 @@
+{
+  "network": {
+    "allowedDomains": [],
+    "deniedDomains": [],
+    "allowAllUnixSockets": false,
+    "allowUnixSockets": [],
+    "allowLocalBinding": false
+  },
+  "filesystem": {
+    "denyRead": [
+      "./.env",
+      "./.env.*",
+      "./**/.env",
+      "./**/.env.*",
+      "./secrets",
+      "./**/secrets",
+      "./**/*.pem",
+      "./**/*.key",
+      "./**/*.p12",
+      "./**/*.pfx",
+      "~/.ssh",
+      "~/.aws",
+      "~/.config/gh",
+      "~/.git-credentials",
+      "~/.netrc",
+      "~/.npmrc",
+      "~/.claude/.credentials.json",
+      "~/.gnupg",
+      "~/.config/gcloud",
+      "~/.azure",
+      "~/.kube",
+      "~/.docker"
+    ],
+    "allowRead": [],
+    "allowWrite": [],
+    "denyWrite": [
+      "./.claude",
+      "./.mcp.json",
+      "./tools/permissions",
+      "./.git"
+    ]
+  },
+  "credentials": {
+    "envVars": [
+      {
+        "name": "GITHUB_TOKEN",
+        "mode": "deny"
+      },
+      {
+        "name": "GH_TOKEN",
+        "mode": "deny"
+      },
+      {
+        "name": "KOTAMA_GITHUB_MCP_TOKEN",
+        "mode": "deny"
+      },
+      {
+        "name": "GEMINI_API_KEY",
+        "mode": "deny"
+      },
+      {
+        "name": "OPENAI_API_KEY",
+        "mode": "deny"
+      },
+      {
+        "name": "ANTHROPIC_API_KEY",
+        "mode": "deny"
+      },
+      {
+        "name": "NPM_TOKEN",
+        "mode": "deny"
+      },
+      {
+        "name": "AWS_ACCESS_KEY_ID",
+        "mode": "deny"
+      },
+      {
+        "name": "AWS_SECRET_ACCESS_KEY",
+        "mode": "deny"
+      },
+      {
+        "name": "AWS_SESSION_TOKEN",
+        "mode": "deny"
+      },
+      {
+        "name": "NOTION_TOKEN",
+        "mode": "deny"
+      },
+      {
+        "name": "NOTION_API_KEY",
+        "mode": "deny"
+      }
+    ],
+    "files": [
+      {
+        "path": "~/.ssh",
+        "mode": "deny"
+      },
+      {
+        "path": "~/.aws",
+        "mode": "deny"
+      },
+      {
+        "path": "~/.config/gh",
+        "mode": "deny"
+      },
+      {
+        "path": "~/.git-credentials",
+        "mode": "deny"
+      },
+      {
+        "path": "~/.netrc",
+        "mode": "deny"
+      },
+      {
+        "path": "~/.npmrc",
+        "mode": "deny"
+      },
+      {
+        "path": "~/.claude/.credentials.json",
+        "mode": "deny"
+      },
+      {
+        "path": "~/.gnupg",
+        "mode": "deny"
+      },
+      {
+        "path": "~/.config/gcloud",
+        "mode": "deny"
+      },
+      {
+        "path": "~/.azure",
+        "mode": "deny"
+      },
+      {
+        "path": "~/.kube",
+        "mode": "deny"
+      },
+      {
+        "path": "~/.docker",
+        "mode": "deny"
+      }
+    ]
+  },
+  "enableWeakerNestedSandbox": false,
+  "allowNestedUserNamespaces": false,
+  "enableWeakerNetworkIsolation": false
+}
