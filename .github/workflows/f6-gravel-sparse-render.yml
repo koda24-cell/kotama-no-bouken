@@ -6,6 +6,9 @@ on:
 permissions:
   contents: read
   packages: read
+concurrency:
+  group: f6-gravel-sparse-render
+  cancel-in-progress: false
 jobs:
   render:
     uses: koda24-cell/kotama-no-bouken/.github/workflows/shared-blender53-render.yml@development
@@ -15,3 +18,46 @@ jobs:
     permissions:
       contents: read
       packages: read
+  # Save the NOT_APPROVED review outputs to this branch (review only; never assets/).
+  save-review:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: spec/f6-gravel-sparse
+          persist-credentials: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: shared-blender53-NOT-APPROVED-${{ github.run_id }}
+          path: /tmp/gravel
+      - name: Copy review outputs
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          src=/tmp/gravel/render-output/floor6/gravel_sparse
+          grep -q '"status": "NOT_APPROVED"' "$src/manifest.json"
+          grep -q 'Infected files: 0' /tmp/gravel/qa/security/output.log
+          dst=docs/3d/f6-gravel-sparse/v1
+          mkdir -p "$dst"
+          for f in "$src"/*.png "$src"/*.glb "$src"/*.blend "$src"/manifest.json; do
+            test "$(stat -c %s "$f")" -lt 20000000
+            cp "$f" "$dst/"
+          done
+          (cd "$dst" && sha256sum ./*.png ./*.glb ./*.blend manifest.json > SHA256SUMS.txt)
+          printf '{"source_sha":"%s","render_run_id":%s,"status":"NOT_APPROVED"}\n' "$SOURCE_SHA" "$RUN_ID" > "$dst/run.json"
+      - name: Commit review outputs
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/3d/f6-gravel-sparse/v1
+          git diff --cached --quiet && exit 0
+          git commit -m "F6 gravel_sparse V1 review renders (NOT_APPROVED, run ${{ github.run_id }})"
+          git push origin HEAD:spec/f6-gravel-sparse
