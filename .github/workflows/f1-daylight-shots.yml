@@ -2,7 +2,9 @@ name: F1 daylight V8 shots
 on:
   push:
     branches: ['spec/f1-daylight-v8']
-    paths: ['field/f1-daylight-v8.js', 'field/field-3d-view.js', 'field/f1-layer-progression-v4.js', 'field/f1-ceiling-seal-v5.js', 'tools/f1-v8/**', '.github/workflows/f1-daylight-shots.yml']
+    # Local-first (docs/agent-guides/local-first-execution.md): iterate with tools/f1-v8/local_shots.py;
+    # this Actions capture runs only when its own script/workflow changes.
+    paths: ['tools/f1-v8/verify-daylight.mjs', '.github/workflows/f1-daylight-shots.yml']
 permissions:
   contents: read
 concurrency:

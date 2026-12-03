@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { firstLayerTransition } from './f1-transition-v7.js';
 
 const ENV = [
-  { background: 0xa8cbe6, fog: { color: 0xadc6d2, density: .014 }, hemi: { sky: 0xcfe6ff, ground: 0x6f8752, high: 1.7, low: 2.0 }, exposure: 1.45, fill: { color: 0xe6eef4, intensity: .24 }, far: 48 },
+  { background: 0xa8cbe6, fog: { color: 0xadc6d2, density: .014 }, hemi: { sky: 0xcfe6ff, ground: 0x76905a, high: 1.85, low: 2.15 }, exposure: 1.48, fill: { color: 0xe6eef4, intensity: .24 }, far: 48 },
   { background: 0x9fc2dc, fog: { color: 0xa0bccb, density: .018 }, hemi: { sky: 0xc8e0f7, ground: 0x687d4c, high: 1.65, low: 1.95 }, exposure: 1.44, fill: { color: 0xe2eaf0, intensity: .23 }, far: 48 },
   { background: 0x93b6cf, fog: { color: 0x93b0bd, density: .026 }, hemi: { sky: 0xbcd6ea, ground: 0x627348, high: 1.6, low: 1.9 }, exposure: 1.44, fill: { color: 0xdfe6ea, intensity: .22 }, far: 40 },
 ];
@@ -19,7 +19,7 @@ const hash = (x, z, s = 0) => { let h = (Math.imul(x, 374761393) + Math.imul(z, 
 /* Spaced roof wells over walkable tiles: 1F generous, 2F fewer, 3F keeps its own three. */
 export function chooseSkyOpeningsV8(area, walkTiles, objects = []) {
   if (area.f >= 2) return [];
-  const rate = area.f === 0 ? .17 : .1;
+  const rate = area.f === 0 ? .22 : .12;
   const stairs = new Set(objects.filter(o => o.kind === 'stairs').map(o => o.tx + ',' + o.ty));
   const picked = [], near = (x, z) => picked.some(([px, pz]) => Math.max(Math.abs(px - x), Math.abs(pz - z)) <= 1);
   const ranked = walkTiles.map(([x, z]) => ({ x, z, h: hash(x, z, area.f + 3) })).sort((a, b) => a.h - b.h);
@@ -125,14 +125,45 @@ function barkTexture() {
 }
 function forestBackdropTexture() {
   return canvasTexture(512, 512, (ctx, w, h) => {
-    const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#9cc6e8'); sky.addColorStop(.55, '#bcd6d8'); sky.addColorStop(1, '#6f8f5a');
+    // Misty sea of straight trunks: farther layers lighter, bluer and softer (clear, slightly blue air).
+    const sky = ctx.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#9ec3e2'); sky.addColorStop(.45, '#c3d6dc'); sky.addColorStop(.75, '#a9bcb0'); sky.addColorStop(1, '#6d8460');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
     let s = 41; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (const [shade, count, width] of [['#8fa9a6', 14, 10], ['#5f7c58', 10, 18], ['#3d5236', 7, 28]]) {
-      for (let i = 0; i < count; i++) { const x = r() * w; ctx.fillStyle = shade; ctx.fillRect(x, h * .1, width * (.6 + r() * .6), h); }
-      for (let i = 0; i < count * 6; i++) { ctx.fillStyle = shade; ctx.globalAlpha = .85; ctx.beginPath(); ctx.ellipse(r() * w, h * (.05 + r() * .45), 30 + r() * 40, 20 + r() * 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+    const layers = [['#b3c4c6', '#b8cbc4', 4, 26, 5, .55], ['#93a8a4', '#9fb49f', 2.5, 16, 8, .7], ['#6f857a', '#7f9878', 1.2, 10, 13, .85], ['#4d6152', '#5f7a55', .6, 6, 20, 1]];
+    for (const [trunk, crown, blur, count, width, alpha] of layers) {
+      ctx.filter = `blur(${blur}px)`; ctx.globalAlpha = alpha;
+      for (let i = 0; i < count * 3; i++) { ctx.fillStyle = crown; ctx.beginPath(); ctx.ellipse(r() * w, h * (.02 + r() * .22), 40 + r() * 60, 18 + r() * 22, 0, 0, Math.PI * 2); ctx.fill(); }
+      for (let i = 0; i < count; i++) {
+        const x = r() * w, wd = width * (.7 + r() * .6), top = h * (.05 + r() * .1);
+        ctx.fillStyle = trunk; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x + wd * .8, top); ctx.lineTo(x + wd, h); ctx.lineTo(x - wd * .2, h); ctx.closePath(); ctx.fill();
+      }
     }
-    for (let i = 0; i < 160; i++) { ctx.fillStyle = ['#4f7f34', '#6a9a42', '#7fb050'][Math.floor(r() * 3)]; ctx.beginPath(); ctx.ellipse(r() * w, h * (.72 + r() * .28), 10 + r() * 18, 6 + r() * 10, r() * 3, 0, Math.PI * 2); ctx.fill(); }
+    ctx.filter = 'none'; ctx.globalAlpha = 1;
+    const fog = ctx.createLinearGradient(0, h * .55, 0, h); fog.addColorStop(0, 'rgba(190,208,212,0)'); fog.addColorStop(1, 'rgba(150,175,160,.55)');
+    ctx.fillStyle = fog; ctx.fillRect(0, 0, w, h);
+  });
+}
+function worldUV(g, scale) {
+  const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));
+    if (ay >= ax && ay >= az) uv.setXY(i, p.getX(i) * scale, p.getZ(i) * scale);
+    else if (ax >= az) uv.setXY(i, p.getZ(i) * scale, p.getY(i) * scale);
+    else uv.setXY(i, p.getX(i) * scale, p.getY(i) * scale);
+  }
+  uv.needsUpdate = true;
+}
+function mossTexture() {
+  return canvasTexture(256, 256, (ctx, w, h) => {
+    let s = 57; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    ctx.filter = 'blur(1.5px)';
+    for (let i = 0; i < 900; i++) {
+      const a = r() * 6.28, d = Math.pow(r(), .55) * w * .46, x = w / 2 + Math.cos(a) * d * (.8 + r() * .4), y = h / 2 + Math.sin(a) * d * (.6 + r() * .5), rad = 1.5 + r() * 5;
+      const edge = d / (w * .46);
+      ctx.fillStyle = ['#4f6a26', '#62802e', '#76953a', '#8aa843', '#5b7330'][Math.floor(r() * 5)]; ctx.globalAlpha = (1 - edge * edge) * (.45 + r() * .5);
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.filter = 'none'; ctx.globalAlpha = 1;
   });
 }
 function poolTexture() {
@@ -154,11 +185,14 @@ function skyDome(time) {
     fragmentShader: `varying vec3 vDir;uniform float time;uniform vec3 sun;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.0,a=.52;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
 void main(){vec3 d=normalize(vDir);float y=clamp(d.y,0.0,1.0);
- vec3 c=mix(vec3(.55,.72,.86),vec3(.10,.30,.74),pow(y,.6));
- vec2 uv=d.xz/(d.y+.3)*1.4+vec2(time*.006,time*.003);
- float cl=n(uv)*.55+n(uv*2.3)*.3+n(uv*5.1)*.15;cl=smoothstep(.52,.82,cl)*smoothstep(.08,.4,y);
- c=mix(c,vec3(1.0,.99,.97),cl*.8);
+ vec3 c=mix(vec3(.50,.70,.88),vec3(.05,.22,.68),pow(y,.55));
+ vec2 uv=d.xz/(d.y+.28)*1.1+vec2(time*.005,time*.0025);
+ float base=fbm(uv),cl=smoothstep(.48,.74,base)*smoothstep(.06,.35,y);
+ vec2 toSun=normalize(sun.xz+vec2(1e-4));float lit=clamp((base-fbm(uv+toSun*.09))*5.0+.62,0.0,1.0);
+ vec3 cloud=mix(vec3(.60,.67,.80),vec3(1.0,.995,.98),lit);
+ c=mix(c,cloud,cl*.95);
  float s=max(dot(d,sun),0.0);c+=vec3(1.0,.93,.76)*(pow(s,80.0)*1.4+pow(s,5.0)*.12);
  c=mix(vec3(.05,.07,.04),c,smoothstep(-.02,.08,d.y));
  gl_FragColor=vec4(c,1.0);
@@ -194,7 +228,7 @@ void main(){vec3 p=position;float t=time*.25+seed*6.283;
 
 /* openings: [[tx,tz]] roof wells (1F/2F); for 3F the existing sacred-layout wells are read. */
 export async function buildFirstLayerDaylightV8({ world, area, openings, walkTiles, windows = [], camera, phone = false }) {
-  let wells = openings, wellRadius = 1.5, shafts = true;
+  let wells = openings, wellRadius = 1.7, shafts = true;
   if (area.f >= 2) {
     const r = await fetch(new URL('../assets/3d/dungeons/b1_sacred_forest_candidates/scene/game-layout-v6.json', import.meta.url));
     if (!r.ok) throw Error('F3 layout unavailable for daylight');
@@ -208,6 +242,38 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
   const objects0 = new Set((area.objects || []).filter(o => o.kind === 'stairs').map(o => o.tx + ',' + o.ty));
   const cardGeo0 = own(new THREE.PlaneGeometry(1, 1));
   const root_add = m => root.add(m);
+  // Approved, hash-pinned first-stratum forest props (shared cache with the 3F sacred trial).
+  const { retainFirstLayerSource } = await import('./field-3d-b1-sacred-trial.js');
+  const PROP_DIR = 'assets/3d/dungeons/b1_sacred_forest_candidates/props/';
+  const PROPS = {
+    cedar: ['sacred_cedar_tree.glb', '60b90a273602e7cc9c60328b101e8702e029e5c5ef085e6cebd372ff648456cb'],
+    fern: ['forest_fern_cluster.glb', 'fe9c9e423762cbba9ab6b84c905432cccd437933dda2660a1fbd60a16ce012e0'],
+    shrub: ['forest_shrub_cluster.glb', 'b2ccddeaf66aca37a1222e06ff002337f6976347d0ba1172cb69720956c4c99d'],
+    vines: ['hanging_forest_vines.glb', 'e6b38012c30043534c9030935094e216eefda9f2bc9f5b16643f4f45442e8b5a'],
+    flowers: ['white_wildflower_patch.glb', 'f6cf2813e97ec4997003667ba6f4b51395a57a7b225f2439677c7b6d8900e6bc'],
+    boulder: ['mossy_granite_boulder.glb', '3932fa382a5a005393ba7e48d33ca31118215a28cfb93666b0dca6c38c84989a'],
+    log: ['fallen_cedar_log.glb', '0d9387dcf818d96ff576195bf1b940a4402923aef2b49496aea354413e42c191'],
+  };
+  const held = [], props = new Map(), propBox = new Map(), propGroups = new Map(), propBatches = [], UP = new THREE.Vector3(0, 1, 0);
+  try {
+    for (const [k, [file, sha]] of Object.entries(PROPS)) {
+      if (phone && k === 'fern') continue;
+      const r = await retainFirstLayerSource(PROP_DIR + file, sha); held.push(r); props.set(k, r.source);
+      r.source.updateMatrixWorld(true); propBox.set(k, new THREE.Box3().setFromObject(r.source));
+    }
+  } catch (error) { held.forEach(h => h.release()); throw error; }
+  counts.props = {};
+  /* top: place the prop so its highest point sits at this height (hanging vines). */
+  function prop(name, x, z, ry, s, top = null) {
+    const src = props.get(name); if (!src) return false;
+    const box = propBox.get(name), y = top === null ? -box.min.y * s : top - box.max.y * s;
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(UP, ry), new THREE.Vector3(s, s, s));
+    const inv = src.matrixWorld.clone().invert(), chunk = Math.floor(x / 16) + ':' + Math.floor(z / 16);
+    src.traverse(o => { if (!o.isMesh) return; const key = name + ':' + o.uuid + ':' + chunk; if (!propGroups.has(key)) propGroups.set(key, { o, list: [] }); propGroups.get(key).list.push(m.clone().multiply(inv).multiply(o.matrixWorld)); });
+    counts.props[name] = (counts.props[name] || 0) + 1; return true;
+  }
+  let cedarBark = null;
+  props.get('cedar')?.traverse(o => { if (o.isMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m.name === 'cedar_weathered_bark') cedarBark = m; });
   function instanced(geometry, material, rows, name) {
     if (!rows.length) return null;
     const mesh = new THREE.InstancedMesh(geometry, material, rows.length);
@@ -225,7 +291,7 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
   barkTex.wrapS = barkTex.wrapT = THREE.RepeatWrapping;
   const flowerMatB = cardMaterial(flowerTexB); flowerMatB.emissive = new THREE.Color(0x1c1a26);
   const barkMat = own(new THREE.MeshStandardMaterial({ map: barkTex, roughness: .95, metalness: 0 }));
-  const backMat = own(new THREE.MeshBasicMaterial({ map: backTex, fog: false }));
+  const backMat = own(new THREE.MeshBasicMaterial({ map: backTex, fog: false, toneMapped: false, color: 0xa9b8b4 }));
   const groundMat = own(new THREE.MeshStandardMaterial({ color: 0x55703a, roughness: 1 }));
   let stoneMat = null;
   for (const wall of world.children) {
@@ -234,7 +300,7 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
   }
   stoneMat ||= own(new THREE.MeshStandardMaterial({ color: 0x7d8576, roughness: .95 }));
 
-  const shaftRows = [], poolRows = [], leafRows = [], vineRows = [], flowerRows = [], motePos = [], moteSeed = [];
+  const shaftRows = [], poolRows = [], leafRows = [], vineRows = [], flowerRows = [], motePos = [], moteSeed = [], mossRows = [];
   const lean = new THREE.Vector3(SUN.x, 0, SUN.z).multiplyScalar(.55);
   const leafPerWell = phone ? 6 : 11, motesPerWell = phone ? 14 : 36;
   for (const [tx, tz] of wells) {
@@ -254,14 +320,18 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
       leafRows.push({ p: [x + Math.cos(a) * rad, 4.74 - hash(tz, tx, i + 81) * .05, z + Math.sin(a) * rad], rx: Math.PI / 2, rz: a, s: [1.2, .95, 1] });
       counts.canopyCards++;
     }
-    for (let i = 0; i < (phone ? 2 : 4); i++) {
-      const a = k * 6.28 + i * 1.7, rad = wellRadius * 1.05, len = 1.2 + hash(tx, tz, i + 20) * 1.0; // bottom stays above ~2.6 m
-      vineRows.push({ p: [x + Math.cos(a) * rad, 4.8 - len / 2, z + Math.sin(a) * rad], ry: -a, s: [.16, len, 1] }); counts.vines++;
+    for (let i = 0; i < (phone ? 1 : 3); i++) {
+      const a = k * 6.28 + i * 2.1, rad = wellRadius * 1.05, s = .62 + hash(tx, tz, i + 20) * .25; // vine bottom stays above ~2.6 m
+      if (!prop('vines', x + Math.cos(a) * rad, z + Math.sin(a) * rad, -a + Math.PI / 2, s, 4.85)) vineRows.push({ p: [x + Math.cos(a) * rad, 4.2, z + Math.sin(a) * rad], ry: -a, s: [.16, 1.2, 1] });
+      counts.vines++;
     }
     // Sunlit flowers along walls of the lit tile; the central 1.8 m lane stays clear.
     const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => !walk.has((tx + dx) + ',' + (tz + dz)));
     const spots = sides.length ? sides.flatMap(([dx, dz]) => [-.9, 0, .9].map(t => [dx * 1.55 + dz * t, dz * 1.55 - dx * t])) : [[1.5, 1.5], [-1.5, 1.5], [1.5, -1.5], [-1.5, -1.5]];
-    spots.slice(0, phone ? 3 : 8).forEach(([ox, oz], i) => {
+    spots.slice(0, phone ? 2 : 4).forEach(([ox, oz], i) => { prop('flowers', x + ox * .97, z + oz * .97, hash(tx, tz, i + 90) * 6.28, .85 + hash(tz, tx, i + 91) * .35); });
+    if (sides.length && !phone) { const [dx, dz] = sides[0]; prop('fern', x + dx * 1.35 + dz * .7, z + dz * 1.35 - dx * .7, k * 6.28, .75); }
+    for (let i = 0; i < (phone ? 2 : 4); i++) { const [ox, oz] = spots[(i * 3 + 1) % spots.length]; mossRows.push({ p: [x + ox * .82, .02, z + oz * .82], rx: -Math.PI / 2, rz: hash(tx, tz, i + 95) * 6.28, s: [1.6, 1.6, 1] }); }
+    spots.slice(4, phone ? 4 : 8).forEach(([ox, oz], i) => {
       const s = .75 + hash(tx, tz, i + 40) * .4;
       for (const ry of [0, Math.PI / 2]) flowerRows.push({ p: [x + ox, .22 * s, z + oz], ry: ry + hash(tz, tx, i) * 3, s: [.55 * s, .45 * s, 1] });
       counts.flowers++;
@@ -273,8 +343,7 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
   }
   // ---- Forest: trees with roots, ivy, bushes and flowers through ordinary corridors ----
   const isWalk = (x, z) => walk.has(x + ',' + z), wellSet = new Set(wells.map(w => w.join(',')));
-  const treeGeos = [], bushRows = [], flowerRowsB = [];
-  const ivyRows = [];
+  const treeGeos = [], flowerRowsB = [];
   function trunk(cx, cz, radius, height, seed) {
     const g = new THREE.CylinderGeometry(radius * .72, radius, height, 12, 8, true);
     const pos = g.attributes.position, v = new THREE.Vector3();
@@ -288,7 +357,8 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
     treeGeos.push(new THREE.TubeGeometry(curve, 16, radius, 6, false)); counts.roots++;
   }
   const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
-  const treeRate = area.f === 0 ? .2 : area.f === 1 ? .12 : .07;
+  const RATES = [{ ivy: .45, fern: .05, shrub: .12, flower: .17, card: .12, moss: .12 }, { ivy: .3, fern: .035, shrub: .09, flower: .12, card: .1, moss: .1 }, { ivy: .1, fern: .02, shrub: .05, flower: .07, card: .08, moss: .06 }];
+  const treeRate = area.f === 0 ? .28 : area.f === 1 ? .16 : .07;
   for (const [x, z] of walkTiles) {
     const seed = hash(x, z, 101), stair = objects0.has(x + ',' + z);
     const sides = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dz]) => !isWalk(x + dx, z + dz));
@@ -302,20 +372,23 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
       addRoot([[cx + dx * .25, .4, cz], [x * 4 + dx * 1.88, 1.2, cz - dz * .3], [x * 4 + dx * 1.9, 2.4, cz - dz * .9], [x * 4 + dx * 1.9, 3.3, cz - dz * .6]], .07);
     }
     if (stair) continue;
-    // Ivy hanging on walls, bushes and flowers at the wall base (offsets >= 1.45 m from the lane centre).
+    // Hanging vines on walls; shrubs, ferns, wildflower patches and moss at the wall base.
+    // Everything below 2.4 m stays >= 1.0 m from the lane centre line (central 1.8 m lane clear).
+    const rate = RATES[Math.min(2, area.f)], mul = phone ? .4 : 1;
     for (const [dx, dz] of sides) {
-      const h = hash(x * 5 + dx, z * 5 + dz, 103);
-      if (h < (area.f === 0 ? .42 : area.f === 1 ? .3 : .16)) {
-        const len = 1.4 + hash(x, z * 7 + dx, 104) * 2.2, w = 1.4 + hash(z, x * 7 + dz, 105) * 1.6, t = (hash(x + dz, z + dx, 106) - .5) * 1.2;
-        ivyRows.push({ p: [x * 4 + dx * 1.84 + dz * t, 4 - len / 2, z * 4 + dz * 1.84 - dx * t], ry: Math.atan2(dx, dz), s: [w, len, 1] }); counts.ivy++;
-      }
-      const nb = area.f === 0 ? 3 : area.f === 1 ? 2 : 1;
-      for (let i = 0; i < nb; i++) {
-        const t = (i - (nb - 1) / 2) * 1.1 + (hash(x, z, 107 + i) - .5) * .4, k = hash(z, x, 110 + i);
-        if (k < .55) { const sc = .6 + k * .7; for (const ry of [0, Math.PI / 2]) bushRows.push({ p: [x * 4 + dx * 1.62 + dz * t, 0, z * 4 + dz * 1.62 - dx * t], ry: ry + k * 4, s: [.9 * sc, .7 * sc, 1] }); counts.bushes++; }
-        else if (k < (area.f === 0 ? .9 : .8)) { const sc = .7 + k * .4; const rows = k < .72 ? flowerRows : flowerRowsB; for (const ry of [0, Math.PI / 2]) rows.push({ p: [x * 4 + dx * 1.5 + dz * t, .2 * sc, z * 4 + dz * 1.5 - dx * t], ry: ry + k * 5, s: [.5 * sc, .42 * sc, 1] }); counts.wallFlowers++; }
+      const h = hash(x * 5 + dx, z * 5 + dz, 103), t0 = (hash(x + dz, z + dx, 106) - .5) * 1.6;
+      if (h < rate.ivy * mul) { prop('vines', x * 4 + dx * 1.84 + dz * t0, z * 4 + dz * 1.84 - dx * t0, Math.atan2(dx, dz), .95 + hash(x, z * 7 + dx, 104) * .45, 4.05); counts.ivy++; }
+      for (let i = 0; i < 2; i++) {
+        const t = (i - .5) * 1.7 + (hash(x, z, 107 + i) - .5) * .4, k = hash(z * 3 + dx, x * 3 + dz, 110 + i), px = (o) => x * 4 + dx * o + dz * t, pz = (o) => z * 4 + dz * o - dx * t, ry = hash(x, z, 120 + i) * 6.28;
+        let c = 0;
+        if (k < (c += rate.fern * mul) && !phone) { prop('fern', px(1.42), pz(1.42), ry, .7 + k * 2); counts.bushes++; }
+        else if (k < (c += rate.shrub * mul)) { prop('shrub', px(1.45), pz(1.45), ry, .48 + k * .6); counts.bushes++; }
+        else if (k < (c += rate.flower * mul)) { prop('flowers', px(1.5), pz(1.5), ry, .8 + k * .5); counts.wallFlowers++; }
+        else if (k < (c += rate.card * mul)) { for (const r of [0, Math.PI / 2]) flowerRowsB.push({ p: [px(1.55), .02, pz(1.55)], ry: r + ry, s: [.5, .42, 1] }); counts.wallFlowers++; }
+        else if (k < (c += rate.moss)) { mossRows.push({ p: [px(1.35), .02, pz(1.35)], rx: -Math.PI / 2, rz: ry, s: [1.3, 1.3, 1] }); }
       }
     }
+    if (corner && !stair && area.f < 2 && seed >= treeRate && seed < treeRate + .05) { const [dx, dz] = corner; prop('boulder', x * 4 + dx * 1.45, z * 4 + dz * 1.45, seed * 40, .36); }
   }
   // Arcade windows onto sky-lit forest niches (the niche is an unused solid wall cell).
   const frameGeos = [], backRows = [], groundRows = [];
@@ -323,27 +396,42 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
     const [tx, tz] = wdw.tile, [dx, dz] = wdw.dir, fx = tx * 4 + dx * 2, fz = tz * 4 + dz * 2, ry = Math.atan2(dx, dz), side = [dz, -dx];
     const box = (w, h, d, ox, oy, oz) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateY(ry); g.translate(fx + side[0] * ox + dx * oz, oy, fz + side[1] * ox + dz * oz); frameGeos.push(g); };
     box(4.1, .85, .55, 0, .425, 0);                       // low parapet
-    box(.55, 4.0, .65, -1.78, 2.0, 0); box(.55, 4.0, .65, 1.78, 2.0, 0); // piers
-    box(4.1, .75, .65, 0, 3.62, 0);                       // lintel
+    // Two round-arched bays separated by a central pier (stone arcade onto the forest).
+    const shape = new THREE.Shape(); shape.moveTo(-2.05, 0); shape.lineTo(2.05, 0); shape.lineTo(2.05, 3.15); shape.lineTo(-2.05, 3.15); shape.closePath();
+    for (const c of [-.98, .98]) { const hw = .74, spring = 1.9, hole = new THREE.Path(); hole.moveTo(c - hw, .03); hole.lineTo(c + hw, .03); hole.lineTo(c + hw, spring); hole.absarc(c, spring, hw, 0, Math.PI, false); hole.lineTo(c - hw, .03); shape.holes.push(hole); }
+    const panel = new THREE.ExtrudeGeometry(shape, { depth: .6, bevelEnabled: false, curveSegments: 12 }); panel.translate(0, 0, -.3); panel.rotateY(ry); panel.translate(fx, .85, fz); frameGeos.push(panel);
     box(4.1, 1.1, .7, 0, 4.55, .05);                      // upper wall up to the roof
-    const col = new THREE.CylinderGeometry(.17, .21, 2.4, 12); col.translate(fx, .85 + 1.2, fz); frameGeos.push(col);
+    box(.7, .18, .78, 0, 2.77, 0); box(4.2, .16, .72, 0, .93, 0); // impost block and sill
     const cx = (tx + dx) * 4, cz = (tz + dz) * 4;
     groundRows.push({ p: [cx, .01, cz], rx: -Math.PI / 2 });
     for (const [bx, bz] of [[dx, dz], [dz, -dx], [-dz, dx]]) backRows.push({ p: [cx + bx * 1.98, 3.0, cz + bz * 1.98], ry: Math.atan2(-bx, -bz), s: [4.1, 6.4, 1] });
-    trunk(cx + dx * .8 + side[0] * 1.0, cz + dz * .8 + side[1] * 1.0, .55, 6.4, tx + tz); counts.trees++;
-    trunk(cx + dx * 1.2 - side[0] * 1.3, cz + dz * 1.2 - side[1] * 1.3, .38, 6.4, tx - tz); counts.trees++;
-    for (let i = 0; i < 14; i++) { const ox = (hash(tx, tz, 120 + i) - .5) * 3.4, oz = (hash(tz, tx, 140 + i) - .3) * 3.2, k = hash(i, tx + tz, 160); const px = cx + side[0] * ox + dx * oz, pz = cz + side[1] * ox + dz * oz;
-      if (k < .5) { for (const r of [0, Math.PI / 2]) bushRows.push({ p: [px, 0, pz], ry: r + k * 6, s: [1.3, 1.0 + k, 1] }); counts.bushes++; }
-      else { for (const r of [0, Math.PI / 2]) (k < .75 ? flowerRows : flowerRowsB).push({ p: [px, .25, pz], ry: r + k * 6, s: [.6, .5, 1] }); counts.wallFlowers++; } }
+    if (!prop('cedar', cx + dx * .7 + side[0] * .6, cz + dz * .7 + side[1] * .6, hash(tx, tz, 190) * 6.28, .62)) trunk(cx + dx * .8, cz + dz * .8, .55, 6.4, tx + tz);
+    counts.trees++;
+    prop('log', cx + dx * .2 - side[0] * .2, cz + dz * .2 - side[1] * .2, ry + Math.PI / 2 + .3, .62);
+    prop('boulder', cx + dx * 1.2 - side[0] * 1.25, cz + dz * 1.2 - side[1] * 1.25, hash(tz, tx, 191) * 6, .42);
+    prop('cedar', cx + dx * 1.45 - side[0] * 1.2, cz + dz * 1.45 - side[1] * 1.2, hash(tz, tx, 194) * 6.28, .5);
+    for (let i = 0; i < 5; i++) { const t = (i - 2) * .85; prop(i % 2 ? 'fern' : 'shrub', cx + dx * 1.7 + side[0] * t, cz + dz * 1.7 + side[1] * t, i * 1.9 + tx, i % 2 ? 1.0 : .85); }
+    for (let i = 0; i < 2; i++) { const sd = i ? 1 : -1; prop('shrub', cx + side[0] * 1.7 * sd + dx * .4, cz + side[1] * 1.7 * sd + dz * .4, i * 2.4 + tz, .8); }
+    for (let i = 0; i < 9; i++) { const ox = (hash(tx, tz, 120 + i) - .5) * 3.2, oz = (hash(tz, tx, 140 + i) - .45) * 3.0, k = hash(i, tx + tz, 160); const px = cx + side[0] * ox + dx * oz, pz = cz + side[1] * ox + dz * oz;
+      if (k < .35) prop('shrub', px, pz, k * 20, .6 + k); else if (k < .55 && !phone) prop('fern', px, pz, k * 20, .9); else prop('flowers', px, pz, k * 20, 1.0 + k * .4); counts.bushes++; }
+    for (let i = 0; i < 4; i++) mossRows.push({ p: [cx + (hash(tx, i, 192) - .5) * 2.6, .015, cz + (hash(i, tz, 193) - .5) * 2.6], rx: -Math.PI / 2, rz: i * 1.7, s: [2.2, 2.2, 1] });
     for (let i = 0; i < (phone ? 6 : 12); i++) { const a = i / 12 * Math.PI * 2; leafRows.push({ p: [cx + Math.cos(a) * 1.4, 4.6 + hash(i, tx, 170) * .6, cz + Math.sin(a) * 1.4], ry: -a, s: [1.6, 1.4, 1] }); counts.canopyCards++; }
     for (let i = 0; i < motesPerWell; i++) { motePos.push(cx + (hash(tx, i, 180) - .5) * 3, 2.2, cz + (hash(i, tz, 181) - .5) * 3); moteSeed.push(hash(i, tx, 182)); }
   }
-  if (treeGeos.length) { const merged = mergeGeometries(treeGeos.map(g => g.index ? g.toNonIndexed() : g)); treeGeos.forEach(g => g.dispose()); own(merged); const m = new THREE.Mesh(merged, barkMat); m.name = 'f1-v8:trees-and-roots'; root_add(m); }
-  if (frameGeos.length) { const merged = mergeGeometries(frameGeos.map(g => g.index ? g.toNonIndexed() : g)); frameGeos.forEach(g => g.dispose()); own(merged); const m = new THREE.Mesh(merged, stoneMat); m.name = 'f1-v8:forest-arcades'; root_add(m); }
+  if (treeGeos.length) { const merged = mergeGeometries(treeGeos.map(g => g.index ? g.toNonIndexed() : g)); treeGeos.forEach(g => g.dispose()); own(merged); const m = new THREE.Mesh(merged, cedarBark || barkMat); m.name = 'f1-v8:trees-and-roots'; root_add(m); }
+  if (frameGeos.length) {
+    const merged = mergeGeometries(frameGeos.map(g => { g.deleteAttribute('uv'); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g.index ? g.toNonIndexed() : g; }));
+    frameGeos.forEach(g => g.dispose()); merged.computeVertexNormals(); worldUV(merged, .3); own(merged);
+    const m = new THREE.Mesh(merged, stoneMat); m.name = 'f1-v8:forest-arcades'; root_add(m);
+  }
+  for (const [key, { o, list }] of propGroups) {
+    const b = new THREE.InstancedMesh(o.geometry, o.material, list.length); list.forEach((mm, i) => b.setMatrixAt(i, mm));
+    b.computeBoundingBox(); b.computeBoundingSphere(); b.name = 'f1-v8:prop:' + key.split(':')[0]; root.add(b); propBatches.push(b);
+  }
+  const mossMat = own(new THREE.MeshStandardMaterial({ map: own(mossTexture()), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 }));
+  instanced(cardGeo0, mossMat, mossRows, 'f1-v8:moss-carpets');
   const backGeo = own(new THREE.PlaneGeometry(1, 1)); instanced(backGeo, backMat, backRows, 'f1-v8:forest-backdrop');
   const groundGeo = own(new THREE.PlaneGeometry(4, 4)); instanced(groundGeo, groundMat, groundRows, 'f1-v8:niche-ground');
-  const bushGeo = own(new THREE.PlaneGeometry(1, 1).translate(0, .5, 0)); instanced(bushGeo, leafMat, bushRows, 'f1-v8:bushes');
-  instanced(cardGeo0, leafMat, ivyRows, 'f1-v8:wall-ivy');
   const flowerGeoB = own(new THREE.PlaneGeometry(1, 1).translate(0, .5, 0)); instanced(flowerGeoB, flowerMatB, flowerRowsB, 'f1-v8:wild-flowers-b');
   const shaftGeo = own(new THREE.CylinderGeometry(wellRadius * .95, wellRadius * 1.35, 4.8, 24, 1, true));
   const shaftMat = own(shaftMaterial(time));
@@ -364,7 +452,7 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
   }
   // A fixed, small number of warm lights follows the nearest wells (no shader recompiles).
   const lights = [];
-  if (shafts) for (let i = 0; i < (phone ? 1 : 3); i++) { const l = new THREE.PointLight(0xffe9c4, 0, 8, 1.4); l.position.set(0, -50, 0); root.add(l); lights.push(l); }
+  if (shafts) for (let i = 0; i < (phone ? 1 : 3); i++) { const l = new THREE.SpotLight(0xfff0d0, 0, 10, .62, .85, 1.3); l.position.set(0, -50, 0); root.add(l, l.target); lights.push(l); }
   counts.pointLights = lights.length;
   world.add(root);
   let disposed = false;
@@ -377,10 +465,11 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
       dome.position.copy(p); dome.scale.setScalar(Math.max(8, cam.far * .8));
       if (lights.length) {
         const nearest = wells.map(([tx, tz]) => [tx * 4, tz * 4]).sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.z) - Math.hypot(b[0] - p.x, b[1] - p.z));
-        lights.forEach((l, i) => { const w = nearest[i]; if (w) { l.position.set(w[0] + lean.x, 3.4, w[1] + lean.z); l.intensity = 12; } else l.intensity = 0; });
+        lights.forEach((l, i) => { const w = nearest[i]; if (w) { l.position.set(w[0] - lean.x * 1.5, 4.7, w[1] - lean.z * 1.5); l.target.position.set(w[0] + lean.x, 0, w[1] + lean.z); l.intensity = 70; } else l.intensity = 0; });
       }
+      for (const b of propBatches) { const s = b.boundingSphere; b.visible = Math.hypot(s.center.x - p.x, s.center.z - p.z) < 34 + s.radius; }
     },
     info: () => ({ version: 8, floor: area.f, openings: wells.map(w => w.slice()), windows: windows.map(w => ({ tile: w.tile.slice(), dir: w.dir.slice() })), wellRadius, counts, disposed }),
-    dispose() { if (disposed) return; disposed = true; root.removeFromParent(); root.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); lights.forEach(l => l.dispose()); owned.forEach(x => x.dispose()); root.clear(); },
+    dispose() { if (disposed) return; disposed = true; root.removeFromParent(); root.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); lights.forEach(l => l.dispose()); owned.forEach(x => x.dispose()); held.forEach(h => h.release()); root.clear(); },
   };
 }
