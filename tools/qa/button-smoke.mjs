@@ -7,17 +7,18 @@ const browser = await chromium.launch({headless:true});
 try {
   for (const viewport of [{width:1366,height:768},{width:844,height:390}]) {
     const mobile = viewport.width < 1000;
-    const page = await browser.newPage({viewport, deviceScaleFactor:1, isMobile:mobile, hasTouch:mobile});
+    const tab = await browser.newPage({viewport, screen:viewport, deviceScaleFactor:1, isMobile:mobile, hasTouch:mobile});
+    let page = tab.mainFrame();
     const result = {viewport, actions:[], errors:[], status:'failed'};
     results.push(result);
-    page.on('pageerror', e => result.errors.push(e.message));
+    tab.on('pageerror', e => result.errors.push(e.message));
     const press = async (selector) => {
       const loc = page.locator(selector);
       if (mobile) await loc.tap({timeout:5000}); else await loc.click({timeout:5000});
       result.actions.push(selector);
     };
     const screen = async (name) => {
-      await page.waitForFunction(n => document.body.dataset.screen === n && document.getElementById(n)?.classList.contains('active'), name, {timeout:5000});
+      await page.waitForFunction(n => document.body?.dataset.screen === n && document.getElementById(n)?.classList.contains('active'), name, {timeout:5000});
     };
     const menu = async () => {
       await press('#list-button');
@@ -25,11 +26,10 @@ try {
       assert.equal(await page.locator('#list-button').getAttribute('aria-expanded'),'true');
     };
     try {
-      await page.goto('http://127.0.0.1:8000/index.html?skipOpening', {waitUntil:'domcontentloaded',timeout:30000});
+      const base = process.env.KOTAMA_SMOKE_URL || 'http://127.0.0.1:8000';
+      await tab.goto(base+'/index.html?skipOpening', {waitUntil:'domcontentloaded',timeout:30000});
+      if (mobile) page = await (await tab.locator('#kotama-mobile-game').elementHandle()).contentFrame();
       await screen('home');
-      // Same isolated tutorial fixture as existing browser-image-lifetime test.
-      // Navigation itself MUST be real clicks/taps, not showScreen/evaluate.
-      await page.evaluate(() => {tutorialState.completed=true;tutorialState.started=false;tutorialState.phase='complete';tutorialClose();});
       await page.locator('#tutorial-overlay').waitFor({state:'hidden',timeout:5000});
       for (const name of ['formation','shop','training','settings']) {
         await press('.main-nav button[data-screen="'+name+'"]');
@@ -59,7 +59,7 @@ try {
     } catch(e) {
       result.failure=String(e.message).slice(0,1200);
     } finally {
-      await page.close();
+      await tab.close();
     }
   }
 } finally {

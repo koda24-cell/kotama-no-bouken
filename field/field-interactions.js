@@ -8,6 +8,7 @@
    ------------------------------------------------------------ */
 async function fieldInteract(o) {
   if (fieldState.lock) return;
+  if (o.kind === "tutorial") { await openTutorialFieldEvent(); return; }
   if (o.kind === "npc" || o.kind === "sign") {
     await fieldPlayScene(o.scene);
     if (o.sideEvents && typeof fieldRunNpcSideEvents === "function") await fieldRunNpcSideEvents(o);   // [SIDE]（Claude B）

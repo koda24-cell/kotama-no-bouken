@@ -16,111 +16,278 @@ window.kotamaPartyHudContent = function(c) {
 };
 (() => {
   "use strict";
+
   const legacyRender = renderFormation;
-  let focusId = null, mode = "detail", filter = "all";
-  const activeTutorial = () => tutorialState.started && !tutorialState.completed;
-  const section = () => document.getElementById("formation");
-  const byId = id => document.getElementById(id);
-  function button(text, handler, className = "") {
-    const b = document.createElement("button");
-    b.type = "button"; b.textContent = text; b.className = className;
-    b.addEventListener("click", handler); return b;
+  const root = document.getElementById("formation");
+  if (!root) return;
+
+  const selected = document.getElementById("selected-party");
+  const roster = document.getElementById("character-roster");
+  const actions = root.querySelector(".page-actions");
+  const labels = { front: "前衛", rear: "後衛" };
+  const filters = [
+    ["all", "すべて"],
+    ["front", "前衛"],
+    ["rear", "後衛"],
+    ["available", "加入可能"]
+  ];
+  let focusId = null;
+  let changingPosition = false;
+  let appointSlot = null;
+  let gearId = null;
+  let filter = "all";
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
   }
-  function show(next) { mode = next; filter = "all"; renderFormation(); }
-  function toolbar(root, party) {
-    const bar = document.createElement("div");
+
+  function button(text, className, handler) {
+    const node = element("button", className, text);
+    node.type = "button";
+    node.onclick = handler;
+    return node;
+  }
+
+  function refresh(focus) {
+    const scrollLeft = roster.scrollLeft;
+    renderFormation();
+    roster.scrollLeft = scrollLeft;
+    if (focus) root.querySelector(focus)?.focus({ preventScroll: true });
+  }
+
+  function formationPositions(party) {
+    return window.kotamaBattleExportRows?.() ??
+      Object.fromEntries(party.map((member, index) => [
+        member.id,
+        { row: index < 3 ? "front" : "rear", slot: index % 3 }
+      ]));
+  }
+
+  function formationHeader(party) {
+    const bar = element("header", "fg-heading");
     bar.id = "formation-gallery-toolbar";
-    const title = document.createElement("div");
-    title.className = "fg-heading";
-    title.innerHTML = '<small>ADVENTURER / PARTY</small><h2>' + (mode === "detail" ? "パーティ編成" : "仲間を選択") + '</h2>';
-    const count = document.createElement("span");
-    count.className = "fg-count";
-    count.textContent = party.length + " / " + PARTY_LIMIT + " 人";
-    bar.append(title, count, button(mode === "detail" ? "仲間一覧 ▦" : "‹ 編成に戻る", () => show(mode === "detail" ? "roster" : "detail"), "fg-switch"));
-    if (mode === "roster") {
-      const controls = document.createElement("div"); controls.className = "fg-filters";
-      [["all","すべて"],["available","加入可能"],["selected","編成中"],["locked","未解放"]].forEach(([key,label]) => {
-        const b = button(label, () => { filter = key; renderFormation(); });
-        b.setAttribute("aria-pressed", String(filter === key)); controls.append(b);
-      });
-      bar.append(controls);
-    }
-    root.prepend(bar);
+    bar.append(
+      element("h2", "", "パーティ編成"),
+      element("p", "fg-count", `${party.length} / ${PARTY_LIMIT} 人`)
+    );
+    return bar;
   }
-  renderFormation = function formationGalleryRender() {
-    const root = section();
-    if (!root) return legacyRender();
-    root.querySelector("#formation-gallery-toolbar")?.remove();
-    root.querySelector("#formation-gallery-rail")?.remove();
-    root.classList.remove("formation-gallery");
-    delete root.dataset.galleryMode;
-    legacyRender();
-    const selected = byId("selected-party"), roster = byId("character-roster");
-    if (!selected || !roster) return;
-    if (activeTutorial()) { mode = "detail"; filter = "all"; return; }
-    const party = getParty();
-    if (!party.some(c => c.id === focusId)) focusId = party[0]?.id || null;
-    root.classList.add("formation-gallery");
-    root.dataset.galleryMode = mode;
-    toolbar(root, party);
-    if (mode === "detail") {
-      const rail = document.createElement("nav");
-      rail.id = "formation-gallery-rail"; rail.setAttribute("aria-label", "編成中の仲間");
-      rail.classList.add("kotama-party-hud");
-      window.kotamaPartyHudLayout(party).forEach(({c,row,slot,column,gridRow})=>{
-        const b=button("",()=>{focusId=c.id;renderFormation();},"fg-member kph-member");
-        b.innerHTML=window.kotamaPartyHudContent(c);
-        b.style.gridColumn=column+" / span 2";b.style.gridRow=String(gridRow);
-        b.dataset.row=row;b.dataset.slot=String(slot);
-        b.classList.toggle("kph-dead",c.hp<=0);
-        b.setAttribute("aria-pressed",String(c.id===focusId));
-        rail.append(b);
-      });
-      selected.after(rail);
-      const emptySlot=Array.from({length:PARTY_LIMIT},(_,i)=>i).find(i=>!state.party[i]);
-      if(emptySlot!==undefined){
-        const add=button("＋ 空き枠に仲間を追加",()=>{formationTargetSlot=emptySlot;show("roster");},"fg-switch");
-        root.querySelector("#formation-gallery-toolbar")?.append(add);
-      }
-      Array.from(selected.children).forEach((card, index) => {
-        const c = getCharacter(state.party[index]);
-        card.hidden = focusId ? c?.id !== focusId : index !== 0;
-        if (!c) {
-          const add = card.querySelector("[data-select-slot]");
-          if (add) add.onclick = () => { formationTargetSlot = index; show("roster"); };
-          return;
-        }
-        const art = card.querySelector(".character-art");
-        if (!art) return;
-        const panel = document.createElement("div"); panel.className = "fg-detail";
-        const caption = document.createElement("small"); caption.className = "fg-kicker"; caption.textContent = "CHARACTER PROFILE";
-        panel.append(caption);
-        Array.from(card.children).filter(el => el !== art).forEach(el => panel.append(el));
-        const remove = panel.querySelector("[data-remove-character]");
-        if (remove) remove.onclick = () => { mode = "roster"; filter = "all"; removeCharacter(c.id); };
-        card.append(panel);
-      });
-    } else {
-      Array.from(roster.children).forEach((card, index) => {
-        const c = characters[index]; if (!c) return;
-        const chosen = state.party.includes(c.id), unlocked = extIsJobAvailable(c);
-        card.hidden = !(filter === "all" || (filter === "selected" && chosen) || (filter === "available" && unlocked && !chosen) || (filter === "locked" && !unlocked));
-        const badge = document.createElement("span"); badge.className = "fg-card-status";
-        badge.textContent = chosen ? "編成中" : unlocked ? "加入可能" : "未解放";
-        card.append(badge);
-        const action = card.querySelector("[data-toggle-character]");
-        if (!action) return;
-        if (chosen) {
-          action.textContent = "詳細を表示";
-          action.disabled = false;
-          action.onclick = () => { focusId = c.id; show("detail"); };
-        } else {
-          action.onclick = () => { focusId = c.id; mode = "detail"; filter = "all"; toggleCharacter(c.id); };
-        }
-      });
-      if (!Array.from(roster.children).some(card => !card.hidden)) {
-        const empty = document.createElement("p"); empty.className = "fg-empty"; empty.textContent = "該当する仲間はいません。"; roster.append(empty);
-      }
+
+  function renderProfile(party) {
+    const focused = party.find(member => member.id === focusId);
+    const card = [...selected.children].find((_, index) => state.party[index] === focusId);
+    [...selected.children].forEach(node => { node.hidden = true; });
+    if (!card || !focused) {
+      selected.append(element("p", "fg-empty", "仲間候補からパーティに加えてください。"));
+      return;
     }
+
+    card.hidden = false;
+    const art = card.querySelector(".character-art");
+    const title = card.querySelector("h3");
+    const stats = card.querySelector(".character-stats");
+    const remove = card.querySelector("[data-remove-character]");
+    const panel = element("div", "fg-detail");
+    const info = element("div", "fg-identity");
+    const vitalStats = effectiveStats(focused);
+    info.append(title, element("span", "fg-role", EXT_REAR_IDS.includes(focused.id) ? "後衛職" : "前衛職"));
+    const vitals = element("div", "fg-vitals");
+    [["HP", focused.hp, vitalStats.maxHp], ["SP", focused.sp, vitalStats.maxSp]].forEach(([label, value, max]) => {
+      const gauge = element("div", "fg-vital");
+      const meter = element("meter", `fg-meter fg-meter-${label.toLowerCase()}`);
+      meter.max = Math.max(1, max);
+      meter.value = Math.max(0, Math.min(max, value));
+      meter.setAttribute("aria-label", label);
+      gauge.append(element("strong", "", label), element("span", "", `${Math.max(0, value)} / ${max}`), meter);
+      vitals.append(gauge);
+    });
+
+    const equipmentPanel = element("details", "fg-equipment");
+    equipmentPanel.open = gearId === focused.id;
+    equipmentPanel.addEventListener("toggle", () => {
+      if (equipmentPanel.isConnected) gearId = equipmentPanel.open ? focused.id : null;
+    });
+    const equipmentRows = element("div", "fg-equipment-rows");
+    equipmentRows.append(...card.querySelectorAll(".equip-row"));
+    equipmentPanel.append(element("summary", "", "装備を変更"), equipmentRows);
+
+    const profileActions = element("div", "fg-profile-actions");
+    if (typeof window.kotamaBattleImportRows === "function") {
+      const change = button(changingPosition ? "移動を取り消す" : "配置を移動", "fg-move", () => {
+        changingPosition = !changingPosition;
+        appointSlot = null;
+        refresh(".fg-move");
+      });
+      change.setAttribute("aria-pressed", String(changingPosition));
+      profileActions.append(change);
+    }
+    remove.onclick = () => {
+      changingPosition = false;
+      appointSlot = null;
+      gearId = null;
+      removeCharacter(focused.id);
+    };
+    profileActions.append(remove);
+    const extra = [...card.children].filter(node => ![art, title, stats, remove].includes(node));
+    panel.append(info, vitals, stats, ...extra, equipmentPanel, profileActions);
+    card.append(panel);
+  }
+
+  function renderBoard(party, positions) {
+    const board = element("section", "fg-board");
+    board.setAttribute("aria-label", "前衛と後衛の配置");
+    board.id = "formation-gallery-rail";
+    ["front", "rear"].forEach(row => {
+      const band = element("div", "fg-row");
+      const heading = element("h3", "fg-row-label", labels[row]);
+      const buttons = element("div", "fg-slots");
+      for (let slot = 0; slot < 3; slot++) {
+        const member = party.find(player => positions[player.id]?.row === row && positions[player.id]?.slot === slot);
+        const destination = `.fg-slot[data-row="${row}"][data-slot="${slot}"]`;
+        const cell = button("", "fg-slot", () => {
+          if (changingPosition) {
+            const source = positions[focusId];
+            if (!source) return;
+            if (member && member.id !== focusId) positions[member.id] = { ...source };
+            positions[focusId] = { row, slot };
+            window.kotamaBattleImportRows(positions);
+            changingPosition = false;
+            refresh(destination);
+            return;
+          }
+          if (member) {
+            focusId = member.id;
+            appointSlot = null;
+          } else {
+            appointSlot = { row, slot };
+            filter = "available";
+          }
+          refresh(destination);
+        });
+        const interest = !!(member?.id === focusId || (!member && appointSlot?.row === row && appointSlot.slot === slot));
+        cell.classList.toggle("fg-slot-empty", !member);
+        cell.classList.toggle("fg-slot-destination", changingPosition && member?.id !== focusId);
+        cell.setAttribute("aria-pressed", String(interest));
+        cell.setAttribute("aria-label", `${labels[row]} ${slot + 1} ${member?.name ?? "空き枠"}`);
+        cell.dataset.row = row;
+        cell.dataset.slot = String(slot);
+        cell.disabled = !member && !changingPosition && party.length >= PARTY_LIMIT;
+        if (member) {
+          const portrait = element("span", "fg-slot-portrait");
+          portrait.innerHTML = getCharacterImage(member);
+          cell.append(portrait, element("strong", "", member.name), element("small", "", "Lv." + levelOf(member)));
+        } else {
+          cell.append(element("span", "fg-slot-plus", "+"), element("small", "", "空き枠"));
+        }
+        buttons.append(cell);
+      }
+      band.append(heading, buttons);
+      board.append(band);
+    });
+    const instruction = changingPosition ? "移動先の枠を選択してください。" :
+      appointSlot ? `${labels[appointSlot.row]} ${appointSlot.slot + 1} に加える仲間を選択してください。` : "";
+    if (instruction) {
+      const status = element("p", "fg-board-message", instruction);
+      status.setAttribute("role", "status");
+      board.append(status);
+    }
+    return board;
+  }
+
+  function renderRoster(positions) {
+    const section = element("section", "fg-roster");
+    const heading = element("header", "fg-roster-heading");
+    const controls = element("div", "fg-filters");
+    controls.setAttribute("role", "group");
+    controls.setAttribute("aria-label", "仲間候補の絞り込み");
+    for (const [value, label] of filters) {
+      const control = button(label, "", () => {
+        filter = value;
+        roster.scrollLeft = 0;
+        refresh(`.fg-filters [data-filter="${value}"]`);
+      });
+      control.dataset.filter = value;
+      control.setAttribute("aria-pressed", String(filter === value));
+      controls.append(control);
+    }
+    heading.append(element("h3", "", "仲間一覧"), controls);
+
+    [...roster.children].forEach((card, index) => {
+      const candidate = characters[index];
+      if (!candidate) return;
+      const chosen = state.party.includes(candidate.id);
+      const unlocked = extIsJobAvailable(candidate);
+      const faction = EXT_REAR_IDS.includes(candidate.id) ? "rear" : "front";
+      card.hidden = filter !== "all" && (filter === "available" ? chosen || !unlocked : filter !== faction);
+      const label = card.querySelector("[data-toggle-character]");
+      const eligibility = chosen ? "編成中" : unlocked ? "加える" : "未解放";
+      label.textContent = eligibility;
+      label.setAttribute("aria-label", `${candidate.name} ${chosen ? "詳細" : eligibility}`);
+      if (chosen) {
+        label.disabled = false;
+        label.onclick = () => {
+          focusId = candidate.id;
+          changingPosition = false;
+          appointSlot = null;
+          refresh(`[data-toggle-character="${candidate.id}"]`);
+        };
+      } else if (unlocked) {
+        label.onclick = () => {
+          const slot = appointSlot;
+          focusId = candidate.id;
+          filter = "all";
+          changingPosition = false;
+          appointSlot = null;
+          toggleCharacter(candidate.id);
+          if (slot && state.party.includes(candidate.id) && window.kotamaBattleImportRows) {
+            const rowPositions = { ...positions, [candidate.id]: slot };
+            window.kotamaBattleImportRows(rowPositions);
+            refresh(`[data-toggle-character="${candidate.id}"]`);
+          }
+        };
+      }
+    });
+    if (![...roster.children].some(card => !card.hidden)) {
+      roster.append(element("p", "fg-empty", "該当する仲間はいません。"));
+    }
+    section.append(heading, roster);
+    return section;
+  }
+
+  renderFormation = function formationGalleryRender() {
+    const oldWorkspace = root.querySelector(".fg-workspace");
+    const scrollTop = oldWorkspace?.scrollTop ?? 0;
+    if (oldWorkspace) {
+      oldWorkspace.before(selected, roster);
+      oldWorkspace.remove();
+    }
+    root.querySelector("#formation-gallery-toolbar")?.remove();
+    root.classList.remove("formation-gallery");
+    legacyRender();
+
+    if (tutorialState.started && !tutorialState.completed) return;
+
+    const party = getParty();
+    if (!party.some(member => member.id === focusId)) {
+      focusId = party[0]?.id || null;
+      changingPosition = false;
+    }
+    const positions = formationPositions(party);
+    if (Object.values(positions).some(position =>
+      position.row === appointSlot?.row && position.slot === appointSlot?.slot
+    )) appointSlot = null;
+
+    root.classList.add("formation-gallery");
+    root.prepend(formationHeader(party));
+    renderProfile(party);
+    const workspace = element("div", "fg-workspace");
+    const side = element("div", "fg-side");
+    side.append(renderBoard(party, positions), renderRoster(positions));
+    workspace.append(selected, side);
+    actions.before(workspace);
+    workspace.scrollTop = scrollTop;
   };
 })();

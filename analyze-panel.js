@@ -13,21 +13,6 @@ function analyzeStatusChip(label, turns, bad) {
   return `<span class="analyze-status ${bad ? "is-bad" : "is-good"}">${esc(label)}${Number.isFinite(turns) ? ` <b>${turns}T</b>` : ""}</span>`;
 }
 
-// 敵の状態変化（拡張の状態異常＋従来の個別フラグ）
-function analyzeEnemyStatuses(e) {
-  const chips = [];
-  const bag = typeof extStatusBag === "function" ? extStatusBag(e, false) : null;
-  if (bag) for (const [type, s] of Object.entries(bag)) {
-    if (!(s.turns > 0)) continue;
-    const def = EXT_STATUS_DEFS[type] || { label: type, icon: "", harm: true };
-    chips.push(analyzeStatusChip(`${def.icon}${def.label}`, s.turns, def.harm));
-  }
-  if (Number(e._defenseDownTurns) > 0) chips.push(analyzeStatusChip("▼防御力低下", Number(e._defenseDownTurns), true));
-  if (e.name === "オオカミ" && battleState.wolfEvasionTurns > 0) chips.push(analyzeStatusChip("警鐘・回避上昇", battleState.wolfEvasionTurns, false));
-  if (battleState.enemyStunned) chips.push(analyzeStatusChip("行動不能", undefined, true));
-  return chips;
-}
-
 // 味方の状態異常（拡張の状態異常＋火傷・防御低下・行動不能などの従来表示）
 function analyzePartyStatuses(c) {
   const chips = [];
@@ -58,19 +43,15 @@ function analyzeEnemyHtml() {
   const data = enemyData.find(x => x.name === e.name) || e;
   const val = v => !known ? "？？？" : (v !== undefined && v !== null && Number.isFinite(Number(v)) ? Math.floor(Number(v)).toLocaleString("ja-JP") : "-");
   const list = v => known ? (Array.isArray(v) && v.length ? v.map(esc).join("・") : "なし") : "？？？";
-  const spDefense = data.spDefense !== undefined ? data.spDefense : (Number.isFinite(data.defense) ? Math.floor(data.defense / 2) : undefined);
+  const spDefense = e.spDefense ?? (Number.isFinite(e.defense) ? Math.floor(e.defense / 2) : undefined);
   const resist = [...(data.resistances || []), ...(data.physicalResistances || [])];
   const hpNow = typeof enemyHpTotal === "function" ? enemyHpTotal(e) : e.hp;
   const speed = typeof extEnemySpeed === "function" ? extEnemySpeed(e) : e.speed;
-  const statuses = analyzeEnemyStatuses(e);
+  const statuses = enemyStatusEntries(e).map(({ label, icon, turns, harm }) => analyzeStatusChip(`${icon || ""}${label}`, turns, harm));
   const members = Array.isArray(e.members) ? `<span class="analyze-wide">残り <b>${e.members.filter(m => m.alive !== false && m.hp > 0).length} / ${e.members.length}体</b></span>` : "";
   const memberDetails = Array.isArray(e.members) ? `<section class="analyze-enemy-members"><strong>個体別情報</strong>${e.members.map(m => {
-    const bag = typeof extStatusBag === "function" ? extStatusBag(m, false) : null;
-    const chips = bag ? Object.entries(bag).filter(([, st]) => st.turns > 0).map(([type, st]) => {
-      const def = EXT_STATUS_DEFS[type] || { label:type, icon:"", harm:true };
-      return analyzeStatusChip(`${def.icon}${def.label}`, st.turns, def.harm);
-    }) : [];
-    if (Number(m._defenseDownTurns) > 0) chips.push(analyzeStatusChip("▼防御力低下", Number(m._defenseDownTurns), true));
+    const chips = enemyStatusEntries(m).map(({ label, icon, turns, harm }) => analyzeStatusChip(`${icon || ""}${label}`, turns, harm));
+    if (m.hp <= 0) chips.push(analyzeStatusChip("撃破", undefined, true));
     return `<div class="analyze-enemy-member"><span><b>${esc(m.displayName || m.name || m.id)}</b> ／ ${m.row === "rear" ? "後衛" : "前衛"}</span><small>HP ${known ? `${Math.max(0, Math.floor(m.hp))} / ${Math.floor(m.maxHp || 0)}` : "？？？"}</small><div class="analyze-statuses">${chips.length ? chips.join("") : `<span class="analyze-none">状態変化なし</span>`}</div></div>`;
   }).join("")}</section>` : "";
   const brk = e._breakMax ? `<span class="analyze-wide">ブレイク <b>${Math.max(0, Math.floor(e._breakCurrent || 0))} / ${e._breakMax}</b></span>` : "";

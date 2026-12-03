@@ -7,15 +7,15 @@
 let adminActiveTab="player";
 window.kotamaAdminBattleSettings ||= { infiniteResources:false, oneHitKill:false, statOverrides:{}, enemyActions:{}, enemyTargetId:"" };
 function adminBattleSettings(){return window.kotamaAdminBattleSettings;}
-function adminEnemyUnits(){const e=battleState.enemy;return e?(Array.isArray(e.members)?e.members:[e]):[];}
+function adminEnemyUnits(){const e=state.screen==="battle"?battleState.enemy:null;return e?(Array.isArray(e.members)?e.members:[e]):[];}
 function adminEnemyKey(e){return e?.id||e?.fieldEnemyId||e?.name||"enemy";}
 
 function adminEnemyStatFields(){
- const enemy=battleState.enemy,units=adminEnemyUnits();
- if(!enemy)return '<p class="admin-note">敵ステータスの編集は戦闘中に利用できます。</p>';
+ const units=adminEnemyUnits();
+ if(!units.length)return '<p class="admin-note">敵ステータスの編集は戦闘中に利用できます。</p>';
  const selected=units.find(e=>adminEnemyKey(e)===(adminBattleSettings().enemyStatSelected||adminEnemyKey(units[0])))||units[0];
  const options=units.map(e=>'<option value="'+esc(adminEnemyKey(e))+'" '+(e===selected?'selected':'')+'>'+esc(e.name||"敵")+'（HP '+Math.max(0,e.hp)+'/'+Math.max(1,e.maxHp||1)+'）</option>').join('');
- const keys=[["hp","現在HP"],["maxHp","最大HP"],["attack","攻撃"],["spAttack","SP攻撃"],["defense","防御"],["spDefense","SP防御"],["speed","速度"],["speed","素早さ"],["gold","ゴールド報酬"],["exp","経験値"]];
+ const keys=[["hp","現在HP"],["maxHp","最大HP"],["attack","攻撃"],["spAttack","SP攻撃"],["defense","防御"],["spDefense","SP防御"],["speed","素早さ"],["gold","ゴールド報酬"],["exp","経験値"]];
  return '<div class="admin-section"><h3>敵ステータス書き換え</h3><label class="admin-select-row">編集する敵<select id="admin-enemy-stat-unit">'+options+'</select></label><div class="admin-stat-inputs">'+keys.map(([key,label])=>'<label>'+label+'<input type="number" min="0" max="999999" step="1" data-admin-enemy-stat="'+key+'" value="'+Math.max(0,Math.floor(Number(selected?.[key])||0))+'"></label>').join('')+'</div><button type="button" id="admin-enemy-stat-apply" '+((state.screen!=="battle"||!battleState.busy)?'':'disabled')+'>敵ステータスを適用</button><p class="admin-note">混成敵の場合は選択した個体だけを変更し、編成全体のHPを再集計します。</p></div>';
 }
 function adminItemEditor(){
@@ -37,7 +37,7 @@ function adminUnionGaugeEditor(party){
  return '<div class="admin-section"><h3>ユニオンゲージ操作</h3>'+party.map(c=>{const u=unionSkills[c.id],g=battleState.unionGauges[c.id]||0,max=u?.requiredHits||0;return '<div class="admin-union-row"><span>'+esc(c.name)+'：'+g+' / '+(max||'—')+'</span><button type="button" data-admin-union-add="'+esc(c.id)+'" '+(state.screen==="battle"&&!battleState.busy&&u&&g<max?'':'disabled')+'>＋1</button><button type="button" data-admin-union-max="'+esc(c.id)+'" '+(state.screen==="battle"&&!battleState.busy&&u&&g<max?'':'disabled')+'>最大まで</button></div>';}).join('')+'<p class="admin-note">ゲージは各キャラクターのユニオンスキル必要量を上限に増加します。</p></div>';
 }
 function adminRenderBattleControls(){
- const cfg=adminBattleSettings(),enemy=battleState.enemy,units=adminEnemyUnits(),active=units.find(e=>e.hp>0)||units[0],actorKey=adminEnemyKey(active),party=getParty();
+ const cfg=adminBattleSettings(),units=adminEnemyUnits(),active=units.find(e=>e.hp>0)||units[0],actorKey=adminEnemyKey(active),party=getParty();
  const flags='<div class="admin-cheat-grid"><label class="admin-encounter-toggle"><input type="checkbox" data-admin-mode="infiniteResources" '+(cfg.infiniteResources?'checked':'')+'> ゴールド・素材を無限所持（購入・製作・強化で消費しない）</label><label class="admin-encounter-toggle"><input type="checkbox" data-admin-mode="oneHitKill" '+(cfg.oneHitKill?'checked':'')+'> 敵を一撃で倒せるモード</label></div>';
  const statKeys=[["hp","現在HP"],["sp","現在SP"],["maxHp","最大HP"],["maxSp","最大SP"],["attack","攻撃"],["spAttack","SP攻撃"],["defense","防御"],["spDefense","SP防御"]];
  const stats=party.map(c=>{const o=cfg.statOverrides[c.id]||{},st=effectiveStats(c);const values={hp:c.hp,sp:c.sp,maxHp:o.maxHp??st.maxHp,maxSp:o.maxSp??st.maxSp,attack:o.attack??st.attack,spAttack:o.spAttack??st.spAttack,defense:o.defense??st.defense,spDefense:o.spDefense??st.spDefense,speed:o.speed??st.speed};return '<article class="admin-card admin-stat-editor"><h3>'+esc(c.name)+' <small>戦闘中ステータス</small></h3><div class="admin-stat-inputs">'+statKeys.map(([key,label])=>'<label>'+label+'<input type="number" min="0" max="999999" step="1" data-admin-stat="'+key+'" data-admin-character="'+esc(c.id)+'" value="'+Math.max(0,Math.floor(Number(values[key])||0))+'" '+(state.screen==="battle"&&!battleState.busy?"":"disabled")+'></label>').join('')+'</div><button type="button" data-admin-stat-reset="'+esc(c.id)+'" '+(state.screen==="battle"&&!battleState.busy?"":"disabled")+'>この仲間の補正を解除</button></article>';}).join('');
@@ -45,7 +45,7 @@ function adminRenderBattleControls(){
  const selected=units.find(e=>adminEnemyKey(e)===(cfg.enemySelectedActor||actorKey))||active;
  const moveOptions=(selected?.ai||[]).map(a=>'<option value="'+esc(a.name)+'" '+(cfg.enemyActions[adminEnemyKey(selected)]===a.name?'selected':'')+'>'+esc(a.name)+(a.all?'（全体）':'')+'</option>').join('');
  const targetOptions=party.map(c=>'<option value="'+esc(c.id)+'" '+(cfg.enemyTargetId===c.id?'selected':'')+'>'+esc(c.name)+(c.hp<=0?'（戦闘不能）':'')+'</option>').join('');
- const battleControls=enemy?'<div class="admin-section"><h3>敵の行動を指定</h3><label class="admin-select-row">行動する敵<select id="admin-enemy-actor">'+enemyOptions+'</select></label><label class="admin-select-row">攻撃技<select id="admin-enemy-action"><option value="">通常AIに任せる</option>'+moveOptions+'</select></label><label class="admin-select-row">単体攻撃の対象<select id="admin-enemy-target"><option value="">通常の対象選択に任せる</option>'+targetOptions+'</select></label><p class="admin-note">指定した敵の次回以降の行動に適用します。全体攻撃では対象指定は無視されます。</p></div>':'<p class="admin-note">敵の攻撃技・対象の指定は戦闘中に利用できます。</p>';
+ const battleControls=units.length?'<div class="admin-section"><h3>敵の行動を指定</h3><label class="admin-select-row">行動する敵<select id="admin-enemy-actor">'+enemyOptions+'</select></label><label class="admin-select-row">攻撃技<select id="admin-enemy-action"><option value="">通常AIに任せる</option>'+moveOptions+'</select></label><label class="admin-select-row">単体攻撃の対象<select id="admin-enemy-target"><option value="">通常の対象選択に任せる</option>'+targetOptions+'</select></label><p class="admin-note">指定した敵の次回以降の行動に適用します。全体攻撃では対象指定は無視されます。</p></div>':'<p class="admin-note">敵の攻撃技・対象の指定は戦闘中に利用できます。</p>';
  const skips=Object.entries(FIELD_AREAS||{}).map(([n,a])=>'<div class="admin-skip-floor-group"><strong>'+esc(a.name||('第'+n+'階層'))+'</strong> '+a.floors.map((_,f)=>'<button type="button" data-admin-skip-stage="'+n+'" data-admin-skip-floor="'+f+'">'+esc(fieldFloorLabel(Number(n),f))+' へ</button>').join(' ')+'</div>').join('');
  return '<div class="admin-section"><h3>開発用モード（複数同時にON可能）</h3>'+flags+'<div class="admin-actions"><button type="button" id="admin-battle-full-heal" '+(state.screen==='battle'&&!battleState.busy?'':'disabled')+'>味方全員を全回復（戦闘中）</button></div><p class="admin-note">全回復はHP・SPと戦闘中の不利な状態異常を回復します。</p></div><div class="admin-section"><h3>マップスキップ移動</h3><p class="admin-note">未踏破・未解放でも任意のフロアへ移動できます。通常の進行条件は変更しません。</p><div class="admin-actions admin-skip-actions">'+skips+'</div><div class="admin-actions"><button type="button" id="admin-reveal-current-map">現在のフロアを100%解放</button></div><p class="admin-note">地図の踏破表示だけを解放します。宝箱・ボス・イベントは変更しません。</p></div>'+adminField3dPreview()+'<div class="admin-section"><h3>味方ステータス書き換え</h3><p class="admin-note">戦闘中の数値を直接変更できます。能力値は戦闘中のみ補正として適用します。</p><div class="admin-grid">'+stats+'</div></div>'+adminEnemyStatFields()+adminItemEditor()+adminBattleEquipmentEditor(party)+adminBattlePartyEditor(party)+adminUnionGaugeEditor(party)+battleControls;
 }
@@ -150,14 +150,45 @@ function adminRenderPlayer(){
   return `<div class="admin-section"><h3>プレイヤー情報</h3>${adminRow("所持ゴールド",adminBattleSettings().infiniteResources?"∞（無限モード）":`${state.gold} G`)}${adminRow("編成",getParty().map(c=>c.name).join(" / "))}<div class="admin-actions"><button type="button" id="admin-unlock-all-jobs" ${state.screen==="battle"||characters.every(extIsJobAvailable)?"disabled":""}>未解放キャラを一括解放（${characters.filter(c=>!extIsJobAvailable(c)).length}人）</button></div><p class="admin-note">編成の解放のみ変更します。ステージ・討伐記録は変更しません。オートセーブに反映します。</p><h3>所持品</h3>${adminRow("アイテム・装備",items.join("、")||"なし")}${adminRow("素材",mats.join("、")||"なし")}</div><div class="admin-grid">${members}</div>`;
 }
 function adminRenderProgress(){
-  const names=["樹海の入り口","ゴブリンの森","霧の森","炎竜の巣","魔王の城"];
-  const stages=names.map((name,i)=>{const n=i+1,boss=["スライム","ゴブリン","オオカミ","ドラゴン","魔王"][i];return `<article class="admin-card"><h3>STAGE ${n}：${name}</h3>${adminRow("解放状態",n<=(state.maxUnlockedStage||1)?"解放済み":"未解放")}${adminRow("到達記録",stageEntered[n]?"到達済み":"未到達")}${adminRow("クリア記録",stageCleared[n]?"クリア済み":"未クリア")}${adminRow(`${boss} 討伐記録`,compendium[boss]?.defeated?"討伐済み":"未討伐")}</article>`;}).join("");
-  return `<div class="admin-section"><h3>図鑑の管理</h3><div class="admin-actions"><button type="button" id="admin-compendium-reveal" ${state.screen==="battle"||adminCompendiumReveal?"disabled":""}>図鑑を全開放</button><button type="button" id="admin-compendium-restore" ${state.screen==="battle"||!adminCompendiumReveal?"disabled":""}>通常表示に戻す</button></div><p class="admin-note">${adminCompendiumReveal?"全開放中":"通常表示"}：全敵の名前・画像・能力・行動を表示します。討伐数・実績・階層進行は変更せず、表示設定のみセーブします。</p><h3>進行状況</h3>${adminRow("現在の解放上限",`STAGE ${state.maxUnlockedStage||1}`)}${adminRow("最初のステージ開始",state.firstStageStarted?"開始済み":"未開始")}${adminRow("討伐数",totalEnemyDefeats)}<p class="admin-note">討伐記録（図鑑）とステージクリア・解放フラグを別々に表示しています。</p></div><div class="admin-grid">${stages}</div>`;
+  const stages=Object.entries(FIELD_AREAS).map(([key,area])=>{
+    const reached=area.floors.filter((_,i)=>fieldState.flags[`floor:${key}-${i}`]).length;
+    return `<article class="admin-card"><h3>第${key}階層・${esc(area.name)}</h3>
+      ${adminRow("解放状態",Number(key)<=state.maxUnlockedStage?"解放済み":"未解放")}
+      ${adminRow("到達フロア",`${reached} / ${area.floors.length}`)}
+      ${adminRow("ボス撃破",stageCleared[area.stage]?"撃破済み":"未撃破")}</article>`;
+  }).join("");
+  return `<div class="admin-section"><h3>図鑑の管理</h3><div class="admin-actions"><button type="button" id="admin-compendium-reveal" ${state.screen==="battle"||adminCompendiumReveal?"disabled":""}>図鑑を全開放</button><button type="button" id="admin-compendium-restore" ${state.screen==="battle"||!adminCompendiumReveal?"disabled":""}>通常表示に戻す</button></div><p class="admin-note">${adminCompendiumReveal?"全開放中":"通常表示"}：全敵の名前・画像・能力・行動を表示します。討伐数・実績・階層進行は変更せず、表示設定のみセーブします。</p><h3>進行状況</h3>${adminRow("現在の解放上限",`STAGE ${state.maxUnlockedStage||1}`)}${adminRow("最初のステージ開始",state.firstStageStarted?"開始済み":"未開始")}${adminRow("討伐数",totalEnemyDefeats)}${adminRow("入口での模擬戦",tutorialState.completed?"修了済み":tutorialState.started?"実施中":"未実施")}</div><div class="admin-grid">${stages}</div>`;
+}
+function adminBattleSnapshot(){
+  const enemy=state.screen==="battle"?battleState.enemy:null;
+  if(!enemy)return "<h3>現在の戦闘</h3><p>戦闘中ではありません。</p>";
+  const units=adminEnemyUnits();
+  const rows=[...units,...(battleState.wolfClones||[]).filter(clone=>clone.hp>0)].map(unit=>{
+    const statuses=enemyStatusEntries(unit).map(({label,turns})=>turns?`${label} ${turns}T`:label);
+    const name=unit.displayName||unit.name||unit.id||"敵";
+    return `<article class="admin-card"><h4>${esc(name)}${unit.isFake?"（幻影）":""}</h4>
+      ${adminRow("HP",`${Math.max(0,unit.hp)} / ${unit.maxHp}`)}
+      ${adminRow("攻撃 / 防御",`${unit.attack??"—"} / ${unit.defense??"—"}`)}
+      ${adminRow("状態",unit.hp<=0?"撃破":statuses.join("・")||"変化なし")}</article>`;
+  }).join("");
+  const phase=enemyHpTotal(enemy)<=0?"終了":battleState.busy?"処理中":"入力待ち";
+  const name=battleState.tutorialMode?"模擬戦":battleState.encounterMode?fieldFloorLabel():battleState.hiddenBossMode?"HIDDEN BOSS":`STAGE ${battleState.stage} / ${battleState.maxStage}`;
+  const groupStatuses=enemyStatusEntries(enemy).map(({label,turns})=>turns?`${label} ${turns}T`:label);
+  return `<h3>現在の戦闘</h3>${adminRow("ステージ",name)}
+    ${adminRow("ターン",battleState.turnCount+1)}${adminRow("戦闘処理",phase)}
+    ${adminRow("敵の合計HP",`${enemyHpTotal(enemy)} / ${enemy.maxHp}`)}
+    ${adminRow("敵の残り数",`${units.filter(unit=>unit.hp>0).length} / ${units.length}`)}
+    ${enemy.members&&groupStatuses.length?adminRow("敵全体の状態",groupStatuses.join("・")):""}
+    <div class="admin-grid">${rows}</div>`;
+}
+function renderAdminBattleLive(){
+  const panel=$("kotama-admin-panel"),host=$("admin-battle-live");
+  if(!host||panel?.hidden)return;
+  host.innerHTML=adminBattleSnapshot();
 }
 function adminRenderBattle(){
-  const enemy=battleState.enemy;const party=characters.map(c=>`<article class="admin-card"><h3>${esc(c.name)}</h3>${adminRow("HP / SP",`${c.hp} / ${c.sp}`)}${adminRow("状態",[c._stunTurns>0?`スタン ${c._stunTurns}`:"",c._actionDisabledTurns>0?`行動不能 ${c._actionDisabledTurns}`:"",burnedTurns[c.id]>0?`やけど ${burnedTurns[c.id]}`:"",c._defenseDownTurns>0?`防御低下 ${c._defenseDownTurns}`:""].filter(Boolean).join("・")||"なし")}</article>`).join("");
-  const enemyText=enemy?`${enemy.name} ／ HP ${enemy.hp}${enemy.maxHp?` / ${enemy.maxHp}`:""}`:"戦闘中ではありません";
-  return `<div class="admin-section"><h3>現在の戦闘</h3>${adminRow("画面",state.screen)}${adminRow("ステージ",battleState.hiddenBossMode?"HIDDEN BOSS":`STAGE ${battleState.stage} / ${battleState.maxStage}`)}${adminRow("ターン",battleState.turnCount)}${adminRow("敵",enemyText)}${adminRow("敵の攻撃 / 防御",enemy?`${enemy.attack??"—"} / ${enemy.defense??"—"}`:"—")}${adminRow("敵の出現数",enemy?.members?.length|| (enemy?1:0))}${adminRow("戦闘処理",battleState.busy?"処理中":"入力待ち")}</div><div class="admin-grid">${party}</div>${adminRenderBattleControls()}`;
+  const party=getParty().map(c=>`<article class="admin-card"><h3>${esc(c.name)}</h3>${adminRow("HP / SP",`${c.hp} / ${c.sp}`)}${adminRow("状態",[c._stunTurns>0?`スタン ${c._stunTurns}`:"",c._actionDisabledTurns>0?`行動不能 ${c._actionDisabledTurns}`:"",burnedTurns[c.id]>0?`やけど ${burnedTurns[c.id]}`:"",c._defenseDownTurns>0?`防御低下 ${c._defenseDownTurns}`:""].filter(Boolean).join("・")||"なし")}</article>`).join("");
+  return `<div class="admin-section" id="admin-battle-live">${adminBattleSnapshot()}</div><div class="admin-grid">${party}</div>${adminRenderBattleControls()}`;
 }
 function adminRenderSave(){
   let data=null,error="";try{data=JSON.parse(localStorage.getItem("fantasyRpgSave")||"null");}catch(e){error="オートセーブのJSONを解析できません。";}

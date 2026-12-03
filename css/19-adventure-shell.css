@@ -1,0 +1,505 @@
+/* Town screens share one frame. Field and battle retain their dedicated layouts. */
+:root {
+  --adventure-ink: #eaf2f2;
+  --adventure-muted: #abc2ca;
+  --adventure-gold: #f1d598;
+  --adventure-line: #53788499;
+  --adventure-panel: #112631;
+  --adventure-small: .8125rem;
+  --adventure-text: .9375rem;
+  --adventure-title: clamp(1.4rem, 2.5vw, 2rem);
+  --adventure-gutter: clamp(10px, 2.3vw, 32px);
+  --adventure-radius: 10px;
+}
+
+body.town-shell {
+  display: block;
+  margin: 0;
+  padding: 10px var(--adventure-gutter);
+  background: radial-gradient(ellipse at 65% 0%, #294754 0%, #101f2b 48%, #080f17 100%);
+  color: var(--adventure-ink);
+  font: var(--adventure-text)/1.55 "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.town-shell .game {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 9px;
+  width: min(100%, 1440px);
+  height: calc(100dvh - 20px);
+  min-height: 0;
+  max-width: none;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.town-shell .game > main {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+.town-shell .game > .topbar {
+  position: relative;
+  z-index: 95;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "brand nav gold menu";
+  align-items: center;
+  gap: clamp(8px, 1.4vw, 20px);
+  margin: 0;
+  padding: 8px clamp(9px, 1.4vw, 20px);
+  min-height: 58px;
+  background: linear-gradient(135deg, #1e3846, #101f2e);
+  border: 1px solid var(--adventure-line);
+  border-radius: var(--adventure-radius);
+  box-shadow: 0 6px 22px #040b1280;
+}
+
+.town-shell .topbar .logo {
+  grid-area: brand;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--adventure-gold);
+  white-space: nowrap;
+  font: 700 clamp(13px, 1.35vw, 18px)/1.2 "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  letter-spacing: .025em;
+}
+
+.town-shell .topbar .logo::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border: 1px solid #e8c77a;
+  box-shadow: 0 0 9px #e8c77a55;
+  transform: rotate(45deg);
+}
+
+.town-shell .topbar .main-nav {
+  grid-area: nav;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.town-shell .topbar .main-nav button,
+.town-shell #list-button {
+  min-height: 40px;
+  min-width: 0;
+  padding: 5px 8px;
+  background: #122633;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--adventure-muted);
+  box-shadow: none;
+  font-size: var(--adventure-small);
+  font-weight: 700;
+  text-shadow: none;
+}
+
+.town-shell .topbar .main-nav button[aria-current="page"],
+.town-shell .topbar .main-nav button:hover,
+.town-shell #list-button:hover {
+  background: linear-gradient(#4c4631, #262f33);
+  border-color: #b39558;
+  color: #fff0c9;
+}
+
+.town-shell #list-button {
+  grid-area: menu;
+  position: static !important;
+  width: 42px;
+  height: 40px;
+  border-color: var(--adventure-line);
+  font-size: 21px;
+}
+
+.town-shell .topbar .gold-display {
+  grid-area: gold;
+  display: flex;
+  width: auto;
+  justify-self: end;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin: 0;
+  padding: 3px 9px;
+  border: 1px solid #a58a565e;
+  border-radius: 6px;
+  background: #0c202b;
+  color: var(--adventure-gold);
+  font-size: .75rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.town-shell .topbar .gold-display strong { font-size: var(--adventure-text); }
+
+.town-shell .game > .footer-controls {
+  min-height: 20px;
+  padding: 0 4px;
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: var(--adventure-small);
+  color: var(--adventure-muted);
+}
+
+.town-shell main > :is(#home, #formation, #shop, #training, #settings, #compendium, #achievements).active {
+  position: relative;
+  inset: auto;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  padding: var(--adventure-gutter);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #587780 #0d1f2a;
+  border: 1px solid var(--adventure-line);
+  border-radius: var(--adventure-radius);
+  background:
+    linear-gradient(128deg, #aedce908, transparent 32%),
+    radial-gradient(ellipse at 72% 0%, #24424e, #132b38 48%, #0d1e29 100%);
+  color: var(--adventure-ink);
+  box-shadow: inset 0 1px #cbf3fc19, 0 12px 32px #050a123e;
+}
+
+.town-shell .game > main > .screen.active:focus-visible,
+.town-shell :is(button, select, input, a):focus-visible,
+.adventure-fullscreen:focus-visible {
+  outline: 2px solid var(--adventure-gold);
+  outline-offset: 2px;
+}
+
+.town-shell .page-heading {
+  display: block;
+  padding: 0 0 13px;
+  margin: 0 0 18px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--adventure-line);
+  border-radius: 0;
+  box-shadow: none;
+  text-align: left;
+}
+
+.town-shell .page-heading h2,
+.town-shell #formation-gallery-toolbar h2,
+.town-shell #shop-shelf-heading h2 {
+  color: var(--adventure-ink);
+  font: 700 var(--adventure-title)/1.25 "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  letter-spacing: .06em;
+  margin: 0;
+}
+
+.town-shell .page-heading p {
+  color: var(--adventure-muted);
+  font-size: var(--adventure-text);
+  margin: 4px 0 0;
+}
+
+.town-shell .section-title { border-color: var(--adventure-line); }
+.town-shell .section-title h2 { color: var(--adventure-gold); font-size: 1.0625rem; }
+.town-shell .section-title span { color: var(--adventure-muted); font-size: var(--adventure-small); }
+
+.town-shell :is(.primary-button, .secondary-button, .page-actions button) {
+  min-height: 42px;
+  border: 1px solid var(--adventure-line);
+  border-radius: 6px;
+  background: linear-gradient(#254353, #142b39);
+  box-shadow: none;
+  color: var(--adventure-ink);
+  font-size: var(--adventure-text);
+  text-shadow: none;
+}
+
+.town-shell button.primary-button {
+  background: linear-gradient(#f2daa7, #c3a165);
+  border-color: #f8dfab;
+  color: #19242b;
+}
+
+.town-shell .primary-button::before,
+.town-shell .primary-button::after { content: none; }
+
+.town-shell :is(.primary-button, .secondary-button):hover { filter: brightness(1.13); }
+
+.adventure-fullscreen {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 110;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 1px solid #8fa8b9;
+  border-radius: 6px;
+  background: #102632ee;
+  color: #f1ead5;
+  box-shadow: 0 3px 12px #0005;
+}
+
+.adventure-fullscreen[hidden] { display: none; }
+.adventure-fullscreen svg { width: 100%; height: 100%; stroke: currentColor; fill: none; stroke-width: 1.6; }
+.adventure-fullscreen[aria-pressed="true"] { border-color: var(--adventure-gold); color: var(--adventure-gold); }
+.adventure-fullscreen:hover { background: #29495a; }
+.town-shell .topbar .adventure-fullscreen { position: static; grid-area: display; width: 42px; height: 40px; box-shadow: none; }
+.town-shell .topbar:has(.adventure-fullscreen:not([hidden])) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: "brand nav gold display menu";
+}
+body[data-screen="battle"] .adventure-fullscreen { top: auto; bottom: calc(52px + env(safe-area-inset-bottom)); }
+body[data-screen="field"] .adventure-fullscreen { top: calc(var(--field-control-top, 8px) + max(12px, env(safe-area-inset-top))); right: calc(clamp(145px, 15vw, 220px) + 24px); }
+.town-shell #settings .settings-panel {
+  width: min(100%, 940px);
+  margin-inline: 0;
+  border: 1px solid var(--adventure-line);
+  border-radius: 8px;
+  background: #102631;
+  box-shadow: none;
+}
+.town-shell #settings :is(.setting-row, .soundtrack-row) { font-size: var(--adventure-text); }
+.town-shell #settings input { accent-color: #e4c47f; }
+.town-shell #settings .soundtrack-heading { color: var(--adventure-gold); font-size: 1.125rem; }
+
+.town-shell :is(.achievement-card, .compendium-card, .progression-panel) {
+  border-color: var(--adventure-line);
+  background-color: var(--adventure-panel);
+}
+.town-shell #training .training-showcase { background: #122b38; border-color: var(--adventure-line); }
+
+@media (max-width: 760px) {
+  .town-shell .game { gap: 6px; }
+  .town-shell .game > .topbar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "brand gold menu" "nav nav nav";
+    gap: 5px;
+    padding: 5px 7px 7px;
+  }
+  .town-shell .topbar:has(.adventure-fullscreen:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "brand gold display menu" "nav nav nav nav";
+  }
+  .town-shell .topbar .main-nav button { padding: 4px 0; font-size: clamp(10px, 2.9vw, 13px); }
+  .town-shell #list-button, .town-shell .topbar .adventure-fullscreen { width: 36px; height: 38px; min-height: 38px; }
+  .town-shell .topbar .gold-display { padding: 3px 6px; }
+}
+
+@media (orientation: portrait) and (max-width: 620px) {
+  #opening-save-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  body.town-shell { --adventure-gutter: 8px; }
+  .town-shell .game > .topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "brand nav gold menu";
+    min-height: 46px;
+    gap: 5px;
+    padding: 3px 6px;
+  }
+  .town-shell .topbar:has(.adventure-fullscreen:not([hidden])) {
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "brand nav gold display menu";
+  }
+  .town-shell .topbar .logo { font-size: 12px; gap: 5px; }
+  .town-shell .topbar .main-nav button { font-size: .75rem; padding-inline: 2px; }
+  .town-shell .game > .footer-controls { min-height: 16px; }
+}
+
+@media (max-width: 700px) {
+  body[data-screen="field"] .adventure-fullscreen { right: calc(120px + max(12px, env(safe-area-inset-right))); }
+}
+
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 600px) {
+  body[data-screen="field"] .adventure-fullscreen { right: calc(clamp(106px, 19dvh, 150px) + max(12px, env(safe-area-inset-right))); }
+}
+
+
+.adventure-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .town-shell .game > main > .screen.active { animation: none; }
+}
+
+.town-shell {
+  --win: #183340;
+  --win-deep: #102531;
+  --line: var(--adventure-line);
+  --fg: var(--adventure-ink);
+  --dim: var(--adventure-muted);
+  --gold: var(--adventure-gold);
+}
+
+.town-shell .page-actions {
+  align-items: center;
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid var(--adventure-line);
+}
+
+.town-shell .game-dialog-panel {
+  background: linear-gradient(145deg, #233e4a, #10232f);
+  border: 1px solid var(--adventure-line);
+  color: var(--adventure-ink);
+}
+
+.town-shell .topbar .list-menu {
+  max-height: calc(100dvh - 100px);
+  overflow: auto;
+  border: 1px solid var(--adventure-line);
+  background: #112633;
+}
+
+.town-shell #settings .settings-panel {
+  display: grid;
+  grid-template-columns: minmax(230px, .8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: clamp(18px, 3vw, 42px);
+  width: 100%;
+  max-width: none;
+  padding: clamp(12px, 2vw, 25px);
+}
+.town-shell .settings-mixer, .town-shell .settings-library { min-width: 0; }
+.town-shell .settings-mixer h3, .town-shell .settings-library h3 {
+  margin: 0 0 9px;
+  color: var(--adventure-gold);
+  font-size: 1.125rem;
+}
+.town-shell #settings .volume-row { min-width: 0; }
+.town-shell #settings .volume-row input { width: 100%; min-width: 0; min-height: 36px; }
+.town-shell #settings .soundtrack-row {
+  background: #173342;
+  border-color: var(--adventure-line);
+  min-height: 48px;
+}
+.town-shell #settings .soundtrack-row:has(input:checked) { border-color: var(--adventure-gold); }
+
+.town-shell #training .progression-panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--adventure-ink);
+}
+.town-shell #training .training-character-select h2 { display: none; }
+.town-shell #training .training-character-tabs button { min-height: 38px; background: #142d3b; border-color: var(--adventure-line); }
+.town-shell #training .training-character-tabs button.active { border-color: var(--adventure-gold); color: var(--adventure-gold); }
+.town-shell #training .training-character-showcase {
+  background: linear-gradient(155deg, #234957, #112b38);
+  border-color: var(--adventure-line);
+}
+.town-shell #training .training-character-art {
+  background: radial-gradient(ellipse at 50% 70%, #63838b70, transparent 72%), #0e2433;
+}
+.town-shell #training .training-character-stats span {
+  background: #0d2631;
+  border-color: var(--adventure-line);
+  font-size: var(--adventure-small);
+}
+.town-shell #training .training-character-showcase > p { font-size: var(--adventure-small); }
+
+.town-shell .compendium-categories { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.town-shell .compendium-categories button {
+  min-height: 40px;
+  padding: 5px 12px;
+  border: 1px solid var(--adventure-line);
+  border-radius: 6px;
+  background: #142d3b;
+  color: var(--adventure-ink);
+  font-size: var(--adventure-small);
+}
+.town-shell .compendium-categories button span { color: var(--adventure-muted); }
+.town-shell .compendium-categories button[aria-pressed="true"] {
+  border-color: var(--adventure-gold);
+  color: var(--adventure-gold);
+}
+.town-shell .compendium-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(240px, 1fr);
+  align-items: start;
+  gap: clamp(8px, 1.3vw, 18px);
+}
+.town-shell #compendium-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 106px), 1fr));
+  margin: 0;
+  gap: 7px;
+  max-height: min(58dvh, 640px);
+  min-height: 140px;
+  padding: 4px 8px 6px 4px;
+  overflow: auto;
+  scrollbar-color: #587780 #0d1f2a;
+}
+.town-shell .compendium-card {
+  display: grid;
+  grid-template-rows: 63px auto auto;
+  align-content: start;
+  gap: 3px;
+  min-height: 116px;
+  padding: 6px;
+  text-align: center;
+  font-size: var(--adventure-small);
+  overflow-wrap: anywhere;
+  background: #122b39;
+}
+.town-shell .compendium-card[aria-pressed="true"] {
+  border-color: var(--adventure-gold);
+  box-shadow: inset 0 0 0 1px #e7c68580;
+}
+.town-shell .compendium-art {
+  height: 100%;
+  min-height: 0;
+  background: radial-gradient(ellipse, #366373, #122733 73%);
+}
+.town-shell .compendium-art img { width: 100%; height: 100%; object-fit: contain; }
+.town-shell .compendium-card:not(.unlocked) .compendium-art { filter: none; color: #728d98; }
+.town-shell .compendium-details {
+  min-width: 0;
+  padding: clamp(10px, 1.4vw, 20px);
+  border: 1px solid var(--adventure-line);
+  border-radius: 8px;
+  background: linear-gradient(145deg, #1b3845, #0e2531);
+  color: var(--adventure-muted);
+}
+.town-shell .compendium-details .compendium-art { height: clamp(86px, 16dvh, 165px); color: #98b1b9; }
+.town-shell .compendium-details h3 { margin: 5px 0; color: var(--adventure-ink); font-size: 1.2rem; }
+.town-shell .compendium-details p { margin: 6px 0; font-size: var(--adventure-small); }
+.town-shell .compendium-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 80px), 1fr));
+  gap: 5px;
+  margin-block: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.town-shell .compendium-stats div { padding: 5px 8px; border: 1px solid var(--adventure-line); border-radius: 4px; }
+.town-shell .compendium-stats dt { font-size: var(--adventure-small); }
+.town-shell .compendium-stats dd { margin: 0; color: var(--adventure-gold); }
+
+@media (max-width: 620px) and (orientation: portrait) {
+  .town-shell #settings .settings-panel, .town-shell .compendium-workspace { grid-template-columns: minmax(0, 1fr); }
+  .town-shell #compendium-list { max-height: max(160px, 32dvh); }
+}

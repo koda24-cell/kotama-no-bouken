@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a1621">
+  <title>コタマのぼうけん</title>
+  <style>
+    html, body { margin: 0; overflow: hidden; background: #0a1621; }
+    .landscape-stage {
+      position: fixed;
+      inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      container-type: size;
+      overflow: hidden;
+    }
+    #kotama-mobile-game {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    @media (orientation: portrait) {
+      #kotama-mobile-game {
+        position: absolute;
+        top: 0;
+        left: 100%;
+        width: 100cqh;
+        height: 100cqw;
+        transform: rotate(90deg);
+        transform-origin: top left;
+      }
+    }
+    noscript { display: grid; place-items: center; height: 100dvh; color: #f1ead5; }
+  </style>
+</head>
+<body>
+  <div class="landscape-stage"></div>
+  <noscript>ゲームをプレイするには JavaScript を有効にしてください。</noscript>
+  <script>
+    const game = document.createElement("iframe");
+    game.id = "kotama-mobile-game";
+    game.title = "コタマのぼうけん";
+    game.allowFullscreen = true;
+    const entry = new URL("./index.html", location.href);
+    entry.search = location.search;
+    entry.hash = location.hash;
+    game.src = entry.href;
+    document.querySelector(".landscape-stage").append(game);
+  </script>
+</body>
+</html>

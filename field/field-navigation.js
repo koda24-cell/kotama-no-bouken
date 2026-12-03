@@ -58,7 +58,6 @@ async function fieldEnterArea(n, opts = {}) {
     if ($("bgm-toggle")?.checked) startBgm();
     fieldState.lock = false;
     if (!opts.adminSkip && f === 0) await fieldPlayScene(FIELD_AREAS[n].enterScene);
-    if (!opts.adminSkip && n === 1 && f === 0 && !fieldState.flags["labyrinth-tutorial"]) await fieldPlayScene("labyrinth-tutorial");
   } finally { fieldState.lock = false; }
   persistAutoSave();
 }

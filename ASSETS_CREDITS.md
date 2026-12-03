@@ -39,6 +39,8 @@
 
 | ファイル名・対象 | 種類 | 制作者 | 配布元・入手先 | ライセンス・利用条件 | クレジット表記 |
 | --- | --- | --- | --- | --- | --- |
+| `assets/characters/shopkeeper.png`・`assets/characters/shopkeeper.webp` | 武具店の店主（開発版の仮割当） | Codex | OpenAI ImageGen（テキストから生成） | 第三者素材の入力・転用なし。一般公開・正式採用は未承認 | Codex / OpenAI ImageGen |
+| `assets/ui/shop-*-art-source.png`・`assets/ui/shop-*.webp` | ショップの商品・武器イラスト（開発版の仮割当） | Codex | OpenAI ImageGen（テキストから生成） | 第三者素材の入力・転用なし。一般公開・正式採用は未承認 | Codex / OpenAI ImageGen |
 | `assets/characters/*` | キャラクター画像 | 要確認 | 要確認 | 要確認 | 要確認 |
 | `assets/monsters/*` | モンスター画像 | 要確認 | 要確認 | 要確認 | 要確認 |
 | `assets/se/*` | 効果音 | 要確認 | 要確認 | 要確認 | 要確認 |

@@ -27,10 +27,11 @@ jobs:
           assert(html.includes('./shop-shelf.js?v='));
           assert(html.includes('./css/18-shop-shelf.css?v='));
           assert(js.includes('baseRender();'));
-          assert(js.includes('if(tutorialState.started&&!tutorialState.completed)return;'));
+          assert(/if\s*\(tutorialState\.started\s*&&\s*!tutorialState\.completed\)\s*return;/.test(js));
           assert(js.includes('detail.append(card)'));
           assert(main.includes('data-buy-item=')&&main.includes('data-sell-row='));
           assert(main.includes('data-item-id='));
-          assert(js.includes('merchant: null, items: {}'));
+          const portrait = js.match(/merchant: "(\.\/assets\/[^"]+\.webp)"/)?.[1];
+          assert(portrait && fs.existsSync(portrait),'shopkeeper portrait must resolve to a repository WebP');
           console.log('Shop UI syntax and existing transaction integration checks passed.');
           NODE
