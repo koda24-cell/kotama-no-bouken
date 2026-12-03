@@ -19,7 +19,8 @@
     "tools/permissions/launch_mcp.py",
     "tools/permissions/probe_srt.py",
     "tools/spec-harness/test_mcp_config.py",
-    "docs/agent-guides/mcp.md"
+    "docs/agent-guides/mcp.md",
+    ".gitignore"
   ],
   "requirements": [
     {
@@ -30,7 +31,7 @@
     },
     {
       "id": "CLAUDE-PERMISSIONS-MUST-002",
-      "acceptance": "厳格sandbox、外部通信境界、資格情報除外、未承認WebFetchのaskフックを設定し、偽のURLに対する試験に合格。",
+      "acceptance": "sandbox（対応環境では有効・非対応環境では権限ルールのみで起動、端末ごとの必須化は settings.local.json）、外部通信境界、資格情報除外、未承認WebFetchのaskフックを設定し、偽のURLに対する試験に合格。",
       "check": "harness-tests",
       "test_ref": "tools/spec-harness/test_claude_permissions.py"
     },
@@ -53,5 +54,5 @@
       "test_ref": "tools/permissions/probe_srt.py"
     }
   ],
-  "revision_reason": "最新development統合（Claude、2026-12-03）: #942でマージ済みのMCP回帰テストと手順書がPlaywrightの直接npx起動を固定しており、本仕様の隔離ランチャーと矛盾する。tests/test_mcp_config.py と docs/agent-guides/mcp.md を範囲に加え、Playwrightを隔離ランチャー経由に統一する。#935の編集後フック（PostToolUse）は settings.json に保持する。"
+  "revision_reason": "ユーザー判断（2026-12-03）: Sandboxは「使える環境では必ず使う」に変更。共有設定の sandbox.failIfUnavailable を false にし、sandbox非対応のネイティブWindowsでも起動可能にする（その場合も deny/ask の権限ルールは有効、allowUnsandboxedCommands=false は維持）。自宅など厳格にしたい端末は各自の .claude/settings.local.json で true に戻す（公式の優先順位: project local > shared project）。Anthropicホスト環境は failIfUnavailable に関係なく起動可能（公式sandboxing資料）。.gitignore に settings.local.json を追加。"
 }
