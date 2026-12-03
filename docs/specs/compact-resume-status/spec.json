@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "COMPACT-RESUME-STATUS",
+  "domain": "harness",
+  "goal": "状態確認だけの再開で既存チェックポイントの検証を保ち、親エージェントが短い結果を直接受け取る経路を追加する。",
+  "rationale": "Claude実地報告 #926 で再開確認だけに約51.3kトークンを消費。#933の運用改善を再利用し、既存context_planの出力を状態確認に限定する。",
+  "non_goals": "必読資料の省略、トークン削減率の保証、自動実行・権限変更・新規エージェント、CI・ゲーム・素材・main変更。",
+  "risk": "簡略結果を実行承認や全体合格と誤認するリスク。通常の計画と同じ検査を保ち、状態確認専用・実行前に通常の読込工程が必要と明示。",
+  "rollback": "本PRをrevert。従来CLIは無変更の呼出しで利用できる。",
+  "scope": [
+    "tools/spec-harness/context_plan.py",
+    "tools/spec-harness/test_context_plan.py",
+    "docs/agent-guides/context-feedback.md"
+  ],
+  "requirements": [
+    {
+      "id": "COMPACT-RESUME-STATUS-001",
+      "acceptance": "--status-only は --checkpoint 必須、--extra と併用不可。通常計画と同一のHEAD・仕様・記録・必読資料・予算検査を行い、resume、固定SHA、件数と予算状態のみを出力。記録本文・資料一覧を出力せず、実行許可を意味しない。既存CLIと終了コードを保持する。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_context_plan.py"
+    },
+    {
+      "id": "COMPACT-RESUME-STATUS-002",
+      "acceptance": "単純な状況確認は親が直接短い結果と一次情報を照合する運用を記載。状態確認と作業再開を分離し、必読・承認・既存検査を維持する。バイト削減と実トークン削減を区別する。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/context-feedback.md"
+    }
+  ]
+}

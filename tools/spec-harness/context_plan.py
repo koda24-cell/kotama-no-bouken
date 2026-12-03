@@ -107,16 +107,35 @@ def plan(root, spec_path, extra=(), budget=96 * 1024, checkpoint=None):
     return result
 
 
+def status_only(result):
+    """Project a fully validated plan into a read-only status summary."""
+    return {
+        "version": result["version"], "mode": "status_only",
+        "head": result["head"], "spec_id": result["spec_id"],
+        "domain": result["domain"], "status": result["status"],
+        "required_count": len(result["required"]),
+        "required_bytes": result["required_bytes"],
+        "budget_bytes": result["budget_bytes"],
+        "resume": result["resume"],
+        "execution_authorized": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spec", required=True)
     parser.add_argument("--extra", action="append", default=[])
     parser.add_argument("--checkpoint", type=Path)
+    parser.add_argument("--status-only", action="store_true",
+                        help="Read-only checkpoint status, not a work or approval decision")
     parser.add_argument("--budget-bytes", type=int, default=96 * 1024)
     args = parser.parse_args()
+    if args.status_only and (args.checkpoint is None or args.extra):
+        parser.error("--status-only requires --checkpoint and does not accept --extra")
     root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip())
     result = plan(root, args.spec, args.extra, args.budget_bytes, args.checkpoint)
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    output = status_only(result) if args.status_only else result
+    print(json.dumps(output, ensure_ascii=False, indent=None if args.status_only else 2))
     return 2 if result["status"] == "blocked" else 0
 
 
