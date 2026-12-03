@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "LINT-RUNTIME-ALIGNMENT",
+  "domain": "harness",
+  "goal": "Claude/PowerShellと既存Actionsのリント実行経路を照合し、不足依存・版違い・未検査を区別する。",
+  "rationale": "既存の固定版リントと編集後フックを再利用し、ユーザーの手作業や環境差による誤認を減らす。PowerShell誘導の具体的な原因は未確認。",
+  "non_goals": "リント規則、依存版、既存CI、権限、フック、ゲームの変更。自動インストール、PC操作、追加課金。",
+  "risk": "事前診断は版と起動可否の確認のみ。実fixture・実CI・Claude実機は別。既存動作する代替経路を削除しない。",
+  "rollback": "本PRを閉じるかrevert。",
+  "scope": [
+    "tools/lint/runtime_probe.py",
+    "tools/spec-harness/test_lint_runtime_probe.py",
+    "docs/agent-guides/lint.md"
+  ],
+  "requirements": [
+    {
+      "id": "LINT-RUNTIME-ALIGNMENT-001",
+      "acceptance": "既存固定版のNode/Python/ESLint/Ruff/actionlintとGit、フックのNode/TypeScriptを読取診断し、正式リントとフックの可否を分けて報告。依存を自動導入しない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_lint_runtime_probe.py"
+    },
+    {
+      "id": "LINT-RUNTIME-ALIGNMENT-002",
+      "acceptance": "Claudeの既存代替経路を確認し、正常/異常/再検査、手動PowerShell不要のActions経路、権限停止と短い証拠を受入手順に記録。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/lint.md"
+    }
+  ]
+}
