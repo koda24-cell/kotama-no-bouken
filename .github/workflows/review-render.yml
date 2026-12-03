@@ -1,0 +1,89 @@
+name: Review render (Blender 5.3, NOT_APPROVED)
+# Push a script plus render-jobs/<name>.json; this renders through the shared
+# gateway, saves outputs to <review_dir>/<version>/ on the same branch and
+# registers them in docs/3d/scene-review-index.json. Never approves or promotes.
+on:
+  push:
+    branches-ignore: [main, development]
+    paths: ['render-jobs/**', 'tools/**/*.py', '.github/workflows/review-render.yml']
+permissions:
+  contents: read
+concurrency:
+  group: review-render-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [[ ! -d render-jobs ]]; then echo 'jobs=[]' >> "$GITHUB_OUTPUT"; exit 0; fi
+          python3 -B tools/review/review_render.py plan --before "$BEFORE" --after "$AFTER" >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    if: needs.plan.outputs.jobs != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    uses: koda24-cell/kotama-no-bouken/.github/workflows/shared-blender53-render.yml@development
+    with:
+      script: ${{ matrix.job.script }}
+      output_dir: ${{ matrix.job.output_dir }}
+      artifact_suffix: -${{ matrix.job.name }}
+    permissions:
+      contents: read
+      packages: read
+  save:
+    needs: [plan, render]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.jobs != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          pattern: shared-blender53-NOT-APPROVED-${{ github.run_id }}-*
+          path: /tmp/renders
+      - name: Save, register and push
+        env:
+          JOBS: ${{ needs.plan.outputs.jobs }}
+          RUN_ID: ${{ github.run_id }}
+          BRANCH: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tool=tools/review/review_render.py
+          python3 -B "$tool" save --jobs "$JOBS" --artifacts /tmp/renders --run-id "$RUN_ID" --out /tmp/results.json
+          jq -r '.[] | select(.status == "saved") | .dir' /tmp/results.json | xargs -r git add --
+          git diff --cached --quiet || git commit -q -m "Review renders (NOT_APPROVED, run $RUN_ID)"
+          pr=$(gh api "repos/$REPO/pulls?head=${REPO%%/*}:$BRANCH&state=open" --jq '.[0].number // empty' || true)
+          author=$(git log -1 --format=%an "$GITHUB_SHA")
+          python3 -B "$tool" register-results --results /tmp/results.json ${pr:+--pr "$pr"} --author "$author"
+          git add docs/3d/scene-review-index.json
+          git diff --cached --quiet || git commit -q -m "Register review entries (NOT_APPROVED, run $RUN_ID)"
+          git push -q origin HEAD:"$BRANCH" || { git pull -q --rebase origin "$BRANCH" && git push -q origin HEAD:"$BRANCH"; }
+          python3 -B "$tool" summary --results /tmp/results.json >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "REVIEW-RENDER-AUTOMATION",
+  "domain": "harness",
+  "goal": "未承認レビュー候補の描画・保存・台帳登録を自動化し、制作者がActionsを意識せず制作コードと1つのジョブ定義だけで済むようにする。3D資料は目的別に読む範囲を分ける。",
+  "rationale": "F6 gravel_sparse の実制作で、必読資料の多さ・Artifact取得不可・未承認素材への仕様手順・台帳の手作業が主な負荷と判明した（PR #954）。ユーザー指示: 資料の目的別化、Actionsを考えなくて済むこと、未承認素材は仕様チェック不要、台帳登録の自動化。",
+  "non_goals": "共有Blenderゲートウェイ・ClamAV・性能監査の変更、正式採用・ゲーム統合・main の手順緩和、kotama-3d-progress の自動掲載、既存の個別callerの一括移行、追加課金。",
+  "risk": "保存ジョブはブランチへ書き込むため development/main は対象外とし、保存先・拡張子・容量・NOT_APPROVED・ClamAV感染0を機械確認する。GITHUB_TOKENのpushはCIを再起動しないため、ボットのコミット後のCIは次の制作者pushで確認する。",
+  "rollback": "PRをrevert。render-jobs 方式を使わない既存callerはそのまま動く。",
+  "scope": [
+    "tools/review/**",
+    "tools/spec-harness/test_review_render.py",
+    ".github/workflows/review-render.yml",
+    "render-jobs/**",
+    "docs/agent-guides/review-render.md",
+    "docs/agent-guides/3d.md",
+    "docs/agent-guides/claude-domain-procedures.md",
+    "docs/agent-guides/publication.md",
+    "AGENTS.md",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "REVIEW-RENDER-AUTOMATION-001",
+      "acceptance": "render-jobs/<name>.json の追加・変更、または参照スクリプトの変更を含むpushだけで、対象ジョブが共有Blender 5.3ゲートウェイで描画される。不正なパス・名前・未知のジョブは拒否。main/developmentでは動かない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_review_render.py"
+    },
+    {
+      "id": "REVIEW-RENDER-AUTOMATION-002",
+      "acceptance": "描画結果は ClamAV感染0・NOT_APPROVED・許可拡張子・容量上限を確認して review_dir/<版> に保存され、既存の版は上書きしない。保存先の最終コミットを source_sha として scene-review-index.json に冪等に登録し、手動でも同じスクリプトで登録できる。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_review_render.py"
+    },
+    {
+      "id": "REVIEW-RENDER-AUTOMATION-003",
+      "acceptance": "未承認レビュー候補は review/<name> ブランチで仕様不要と AGENTS に明記し、正式採用・統合・共通基盤変更は従来の仕様先行を維持する。3D資料は目的別の読む表で必要分だけ読めるようにする。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_review_render.py"
+    }
+  ]
+}

@@ -25,7 +25,8 @@ GPT / Claude / Gemini / Codex、チャット・Work・Actions共通。
 
 | 作業 | 必読資料 |
 |---|---|
-| 3D造形・レンダリング・最適化・3D統合 | [3D制作ガイド](docs/agent-guides/3d.md)、[Blender引継ぎ](docs/3d/BLENDER_DOCKER_HANDOFF.md)、[素材承認](docs/3d/ASSET_PROMOTION_POLICY.md) |
+| 3D造形・レンダリング・最適化・3D統合 | [3D制作ガイド](docs/agent-guides/3d.md) 冒頭の「目的別に読む資料」表で該当行だけ |
+| 未承認レビュー候補の描画・保存・台帳登録 | [レビュー描画の自動化](docs/agent-guides/review-render.md) |
 | アサシン頭部造形 | 上記＋[専用研究ガイド](docs/agent-guides/assassin.md) |
 | シナリオ・世界観・イベント・タイトル | [シナリオ](docs/agent-guides/story.md) |
 | 新ツール・2D・3D・アニメ・音楽・VFX | [ツール共有](docs/agent-guides/tooling.md)。2Dアニメは制作前に対象repoの機能カタログを確認し、必要な機能だけ使用 |
@@ -38,6 +39,7 @@ GPT / Claude / Gemini / Codex、チャット・Work・Actions共通。
 
 ## スペック駆動ハーネス（試験導入）
 新規重要案件は `spec/<task>` ブランチで仕様のみ先にコミットし、[共通ハーネス](docs/agent-guides/spec-harness.md) の仕様・要求ID・差分範囲・検証証拠を使用。既存QA・承認規定を維持。既存PRの一括移行はしない。
+未承認のレビュー候補（素材・描画の試作）は対象外: `review/<name>` ブランチで spec.json・scope・lifecycle は不要。制作コードと `render-jobs/<name>.json` を push すれば描画・保存・台帳登録は自動（[docs/agent-guides/review-render.md](docs/agent-guides/review-render.md)）。正式採用・ゲーム統合・共通基盤の変更は spec 先行を維持。
 
 正式仕様索引・判断台帳・分野別の仕様運用は [仕様先行開発](docs/agent-guides/spec-first.md) と [正本索引](docs/SPEC_INDEX.md)。新規重要案件の機械可読正本は spec.json、Markdownは必要時のみ。
 
