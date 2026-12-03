@@ -13,11 +13,7 @@ sys.dont_write_bytecode = True
 from harness import validate
 from runner import plan
 
-WORKFLOWS = {
-    'harness-tests': ('.github/workflows/spec-harness.yml', 'spec-gate', ('Validate specification and scope', 'Unit tests', 'Record actual step outcomes', 'Upload execution record')),
-    'changed-file-qa': ('.github/workflows/lightweight-qa.yml', 'qa', ('Check changed files',)),
-    'browser-smoke': ('.github/workflows/lightweight-qa.yml', 'qa', ('Real desktop click and mobile tap smoke',)),
-}
+from check_registry import WORKFLOWS
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
