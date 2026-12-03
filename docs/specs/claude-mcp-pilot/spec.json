@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "CLAUDE-MCP-PILOT",
+  "domain": "harness",
+  "goal": "Claude Codeの既存MCPを保持し、プロジェクト共有の読み取り中心の接続とブラウザQAの利用入口を整備する。",
+  "rationale": "公式MCPと既存CLI・Actionsを再利用。実行強制は既存CI/フックに残し、MCPは任意の道具として使う。",
+  "non_goals": "既存個人設定の上書き、認証情報取得・保存、権限拡大、追加課金、ゲーム・既存CI変更、Blender/Google Drive独自サーバー新設。",
+  "risk": "接続先とnpm依存は外部コード。実環境の承認・認証・費用確認を要する。外部データの指示を実行しない。",
+  "rollback": "PRをrevertし、必要なら当該MCPのみセッション側で無効化。既存個人設定や制作パイプラインは変更しない。",
+  "scope": [
+    ".mcp.json",
+    "CLAUDE.md",
+    "docs/agent-guides/mcp.md",
+    "docs/SPEC_INDEX.md",
+    "docs/3d/SHARED_TOOLING_CATALOG.md"
+  ],
+  "requirements": [
+    {
+      "id": "CLAUDE-MCP-PILOT-001",
+      "acceptance": "共有JSONに公式GitHub読取専用と固定版Playwrightを定義し、秘密値や一括自動承認を含めない。",
+      "check": "human-review",
+      "test_ref": ".mcp.json; docs/agent-guides/mcp.md の静的検査"
+    },
+    {
+      "id": "CLAUDE-MCP-PILOT-002",
+      "acceptance": "既存接続の棚卸し、mcp add/list/get、認証、Windows代替、Notion/Drive/Blenderの既存経路、失敗時の扱いと権限境界を文書化する。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/mcp.md; CLAUDE.md"
+    },
+    {
+      "id": "CLAUDE-MCP-PILOT-003",
+      "acceptance": "実Claude CodeでGitHub読み取り・Playwrightローカル試験を別途確認し、未接続は未検証とする。",
+      "check": "domain-qa",
+      "test_ref": "docs/agent-guides/mcp.md の実地受入"
+    }
+  ]
+}
