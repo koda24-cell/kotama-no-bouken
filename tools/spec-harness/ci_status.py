@@ -1,5 +1,7 @@
 """Read official GitHub PR/run/job status; never authorize a merge or human approval."""
 import argparse
+import base64
+import hashlib
 import json
 import os
 import re
@@ -7,6 +9,9 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+sys.dont_write_bytecode = True
+from harness import validate
+from runner import plan
 
 WORKFLOWS = {
     'harness-tests': ('.github/workflows/spec-harness.yml', 'spec-gate', ('Validate specification and scope', 'Unit tests', 'Record actual step outcomes', 'Upload execution record')),
@@ -76,7 +81,7 @@ def check_group(run, jobs, pr, repo, group):
     if len(found) != 1:
         return result
     job = found[0]
-    if job.get('conclusion') != 'success' or job.get('run_id') != run['id'] or job.get('run_attempt') != run.get('run_attempt'):
+    if job.get('conclusion') != 'success' or job.get('head_sha') != pr['head']['sha'] or job.get('run_id') != run['id'] or job.get('run_attempt') != run.get('run_attempt'):
         return result
     actual = {s.get('name'): s.get('conclusion') for s in job.get('steps', [])}
     result['steps'] = {s: actual.get(s, 'not_checked') for s in steps}
@@ -94,13 +99,41 @@ def next_stage(results):
         return 'review_pr_binding'
     return 'review_requirements_and_approval'
 
-def collect(api, number, groups):
+def load_task(api, pr):
+    if not isinstance(pr.get('changed_files'), int) or not 1 <= pr['changed_files'] <= 300:
+        raise ValueError('automatic task discovery requires 1–300 changed files')
+    files = []
+    for page in range(1, (pr['changed_files'] + 99) // 100 + 1):
+        rows = api.get('pulls/' + str(pr['number']) + '/files', {'per_page': 100, 'page': page})
+        files.extend(rows)
+    if len(files) != pr['changed_files']:
+        raise ValueError('incomplete or moved PR file list')
+    specs = [f['filename'] for f in files if re.fullmatch(r'docs/specs/[a-z0-9][a-z0-9-]*/spec\.json', f['filename']) and f.get('status') != 'removed']
+    if len(specs) != 1:
+        raise ValueError('expected one changed task spec')
+    path = specs[0]
+    blob = api.get('contents/' + path, {'ref': pr['head']['sha']})
+    if blob.get('type') != 'file' or blob.get('encoding') != 'base64' or blob.get('path') != path:
+        raise ValueError('unexpected spec file response')
+    raw = base64.b64decode(blob['content'].replace('\n', ''), validate=True)
+    if len(raw) > 262144:
+        raise ValueError('spec size limit exceeded')
+    spec = validate(json.loads(raw))
+    selected = plan(spec)
+    return {'id': spec['id'], 'path': path, 'sha256': hashlib.sha256(raw).hexdigest(), 'plan': selected}
+
+def collect(api, number, groups=None):
     pr = api.get('pulls/' + str(number))
     if pr.get('number') != number or pr.get('state') != 'open' or not same_repo(pr['base'].get('repo'), api.repo) or not same_repo(pr['head'].get('repo'), api.repo):
         raise ValueError('expected an open same-repository PR')
     sha = pr['head']['sha']
     if not re.fullmatch(r'[0-9a-f]{40}', sha):
         raise ValueError('invalid head SHA')
+    task = load_task(api, pr) if groups is None else None
+    if task:
+        groups = [x['check'] for x in task['plan']]
+    if not groups:
+        raise ValueError('no selected verification groups; manual review required')
     listing = api.get('actions/runs', {'head_sha': sha, 'event': 'pull_request', 'per_page': 100})
     if listing.get('total_count', 0) > 100:
         raise ValueError('too many runs; narrow task')
@@ -130,20 +163,23 @@ def collect(api, number, groups):
     latest = api.get('pulls/' + str(number))
     if latest.get('state') != 'open' or latest['head']['sha'] != sha or latest['base']['sha'] != pr['base']['sha']:
         raise ValueError('PR moved during verification; rerun')
-    return {'repository': api.repo, 'pr': number, 'head': sha, 'base': pr['base']['sha'], 'groups': results, 'stage': next_stage(results), 'approval': 'not_checked', 'merge_authorized': False}
+    if task:
+        for result, item in zip(results, task['plan']):
+            result['requirement_ids'] = item['requirements']
+    return {'repository': api.repo, 'pr': number, 'head': sha, 'base': pr['base']['sha'], 'task': task, 'coverage': 'spec_plan' if task else 'diagnostic_subset', 'groups': results, 'stage': next_stage(results), 'approval': 'not_checked', 'merge_authorized': False}
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--repo', required=True)
     p.add_argument('--pr', type=int, required=True)
-    p.add_argument('--checks', nargs='+', choices=tuple(WORKFLOWS) + ('domain-qa', 'human-review'), required=True)
+    p.add_argument('--checks', nargs='+', choices=tuple(WORKFLOWS) + ('domain-qa', 'human-review'), help='optional diagnostic subset; default is the full plan from the PR spec')
     args = p.parse_args()
     try:
         if args.pr <= 0:
             raise ValueError('invalid PR number')
-        report = collect(GitHub(args.repo), args.pr, list(dict.fromkeys(args.checks)))
+        report = collect(GitHub(args.repo), args.pr, list(dict.fromkeys(args.checks)) if args.checks else None)
         print(json.dumps(report, indent=2, ensure_ascii=False))
-        return 0 if report['stage'] == 'review_requirements_and_approval' else 2
+        return 0 if report['stage'] == 'review_requirements_and_approval' and report['coverage'] == 'spec_plan' else 2
     except (ValueError, OSError, KeyError, TypeError, urllib.error.URLError) as exc:
         print(json.dumps({'stage': 'blocked', 'error_type': type(exc).__name__, 'merge_authorized': False}))
         return 1

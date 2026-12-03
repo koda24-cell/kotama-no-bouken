@@ -42,7 +42,7 @@ Python標準ライブラリ＋Gitのみの tools/spec-harness/ を別repoへコ�
 新規spec/ブランチの履歴は task_lifecycle.py で各コミット当時の仕様に照合する。最終差分だけでは見えない一時的範囲逸脱、後付け範囲拡張、仕様改訂と実装の混在も失敗にする。仕様改訂は新しい revision_reason を記録した仕様のみのコミットにする。ID/domain固定、最終差分も現行仕様に収める。線形履歴（最大200コミット）を使い、merge commitは拒否する。必要なら履歴を破壊せず新規ブランチで再検証。旧ブランチには強制しない。
 ```sh
 python -B tools/spec-harness/task_lifecycle.py --base development
-python -B tools/spec-harness/ci_status.py --repo koda24-cell/kotama-no-bouken --pr 123 --checks harness-tests changed-file-qa
+python -B tools/spec-harness/ci_status.py --repo koda24-cell/kotama-no-bouken --pr 123
 ``
-後者はPR番号を実際の番号に置換し、公式RESTのrun/job/stepと現在のhead/baseを比較。公開repoは認証なしでも利用可能（レート制限あり）。必要な場合は既存の読み取り権限付きGH_TOKEN/GITHUB_TOKENを環境で渡す。新規トークン作成不要、値は出力しない。検査が成功してもPR関連情報が空の場合head_verified_only（PR・baseの確認が不足）。別PR・古いSHA・別workflow・失敗・skip・再実行前のjob・通信異常は合格にしない。専門検査と人間承認は保留。0=選択CIグループの照合成功、2=未確認等、1=取得不能。全要求の合格・マージ権限を意味しない。CI上の検査スクリプト自体が信頼できるかはレビュー・必須チェック設定が別途必要。
+後者はPR番号を実際の番号に置換。PR差分から1件の仕様を選び、head固定で取得した仕様のSHA256・要求ID・全検査計画を自動記録し、公式RESTのrun/job/stepと現在のhead/baseを比較。--checks は調査用の部分検査であり、全体合格判定に使えない。公開repoは認証なしでも利用可能（レート制限あり）。必要な場合は既存の読み取り権限付きGH_TOKEN/GITHUB_TOKENを環境で渡す。新規トークン作成不要、値は出力しない。検査が成功してもPR関連情報が空の場合head_verified_only（PR・baseの確認が不足）。別PR・古いSHA・別workflow・失敗・skip・再実行前のjob・通信異常は合格にしない。専門検査と人間承認は保留。0=選択CIグループの照合成功、2=未確認等、1=取得不能。全要求の合格・マージ権限を意味しない。CI上の検査スクリプト自体が信頼できるかはレビュー・必須チェック設定が別途必要。
 CIは統合後、strict履歴検査にbase側の既存スクリプトを使用する（導入PRのみ候補版）。workflowや管理設定変更を防止する強制権限ではない。最新の履歴検査結果をPRログに保存。
