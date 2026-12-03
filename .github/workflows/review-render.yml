@@ -5,7 +5,7 @@ name: Review render (Blender 5.3, NOT_APPROVED)
 on:
   push:
     branches-ignore: [main, development]
-    paths: ['render-jobs/**', 'tools/**/*.py']
+    paths: ['render-jobs/**', 'tools/**/*.py', '.github/workflows/review-render.yml']
 permissions:
   contents: read
 concurrency:
