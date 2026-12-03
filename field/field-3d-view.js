@@ -208,12 +208,21 @@ function load(file) {
   if (!g.cache.has(file)) g.cache.set(file, retryLoad(()=>boundedAsset(file)).then(x=>limitPhoneTextures(x.scene)).catch(e=>{g.cache.delete(file);throw e;}));
   return g.cache.get(file);
 }
+function f1DaylightRequested(){try{return window.KotamaF1Daylight===true||new URLSearchParams(location.search).get('f1daylight')==='1'||localStorage.getItem('kotama.f1.daylight')==='1';}catch(_){return false;}}
 // 階層ごとの空気（背景・霧・環境光）。第1階層は ENV_B1（元の値のまま）
 function applyEnv(area, env) {
+  if(env?.daylight){ // F1 daylight V8 review flag only
+    if(!g.reviewFill){g.reviewFill=new THREE.AmbientLight(0xbac6ac,.32);g.scene.add(g.reviewFill);}
+    g.reviewFill.color.setHex(env.fill.color);g.reviewFill.intensity=env.fill.intensity;
+    g.renderer.toneMappingExposure=env.exposure;
+    g.scene.background.setHex(env.background);g.scene.fog.color.setHex(env.fog.color);g.scene.fog.density=PHONE_VIEW?Math.max(env.fog.density,0.06):env.fog.density;
+    if(g.hemi){g.hemi.color.setHex(env.hemi.sky);g.hemi.groundColor.setHex(env.hemi.ground);g.hemi.intensity=g.high?env.hemi.high:env.hemi.low;}
+    g.camera.far=viewFar(env.far||48);g.camera.updateProjectionMatrix();g.envArea=area;return;
+  }
   const review=area===1; // V7 illumination is the approved first-stratum default.
   const E = review?{...(env||ENV_B1),hemi:{sky:0xbac6b4,ground:0x626f58,high:1.9,low:2.2}}:(env||ENV_B1);
   if(review&&!g.reviewFill){g.reviewFill=new THREE.AmbientLight(0xbac6ac,.32);g.scene.add(g.reviewFill);}
-  if(g.reviewFill)g.reviewFill.intensity=review?.32:0;
+  if(g.reviewFill){g.reviewFill.color.setHex(0xbac6ac);g.reviewFill.intensity=review?.32:0;}
   g.renderer.toneMappingExposure=review?1.48:1.3;
   g.scene.background.setHex(E.background); g.scene.fog.color.setHex(E.fog.color); g.scene.fog.density = PHONE_VIEW ? Math.max(E.fog.density,0.085) : E.fog.density;
   if (g.hemi) { g.hemi.color.setHex(E.hemi.sky); g.hemi.groundColor.setHex(E.hemi.ground); g.hemi.intensity = g.high ? E.hemi.high : E.hemi.low; }
@@ -350,7 +359,7 @@ async function buildFloor() {
   report(75,'マップ組み立て');
   const S = {}; for (const k of g.requiredSharedKeys) S[k] = await load(FILES[k]);
   // The sacred presentation owns no save or interaction state.
-  g.natureV6?.dispose();g.natureV6=null;g.natureV6Error=null;g.firstLayerDressError=null;g.sacredWaterError=null;g.cameraPortals=[]; g.firstLayerDress?.dispose(); g.firstLayerDress=null; g.sacredTrial?.dispose(); g.sacredTrial = null; g.sacredTrialError = null;
+  g.daylightV8?.dispose();g.daylightV8=null;g.daylightV8Error=null;g.natureV6?.dispose();g.natureV6=null;g.natureV6Error=null;g.firstLayerDressError=null;g.sacredWaterError=null;g.cameraPortals=[]; g.firstLayerDress?.dispose(); g.firstLayerDress=null; g.sacredTrial?.dispose(); g.sacredTrial = null; g.sacredTrialError = null;
   // 片付け
   for (const c of [...g.world.children]) g.world.remove(c);
   for (const c of [...g.dyn.children]) if (c !== g.near) g.dyn.remove(c);
@@ -388,6 +397,13 @@ async function buildFloor() {
       console.warn('[field-3d] 神域の試験表示を読み込めないため従来表示を使います:', error);
     }
   }
+  // F1 daylight V8: review flag only; the normal game never loads the module.
+  let daylightMod=null,skyOpen=[];
+  if(area===1&&f1DaylightRequested()){
+    try{daylightMod=await import('./f1-daylight-v8.js');skyOpen=daylightMod.chooseSkyOpeningsV8(a,Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!fieldCharSolid(a,ch(x,z))),a.objects);}
+    catch(error){g.daylightV8Error=String(error.message||error);console.warn('[field-3d] 一層の昼光V8を読み込めません:',error);}
+  }
+  const skySet=new Set(skyOpen.map(t=>t.join(',')));
   if (!sacred) {
   // 床・天井・壁
   for (let ty = 0; ty < a.h; ty++) for (let tx = 0; tx < a.w; tx++) {
@@ -399,7 +415,7 @@ async function buildFloor() {
     else if (c === '*') { place(g.world, S.floorSoil, x, 0, z, rot); place(g.world, S.fern, x + (r - 0.5) * 1.8, 0, z + (hash(tx, ty, 2) - 0.5) * 1.8, r * 6, 0.85); }
     else if (c === '.') place(g.world, r < 0.14 ? S.floorBroken : r < 0.26 ? S.floorSoil : S.floor, x, 0, z, rot);
     else place(g.world, S.floor, x, 0, z, rot);
-    place(g.world, hash(tx, ty, 3) < 0.3 ? S.ceilRoots : S.ceil, x, 4, z, rot);
+    if(!skySet.has(tx+','+ty)) place(g.world, hash(tx, ty, 3) < 0.3 ? S.ceilRoots : S.ceil, x, 4, z, rot);
     for (const d of DIR_ORDER) {
       const [dx, dy] = DIR_VEC[d]; if (!wallCell(tx + dx, ty + dy)) continue;
       const ex = x + dx * CELL / 2, ez = z + dy * CELL / 2, k = hash(tx * 4 + DIR_ORDER.indexOf(d), ty, 5), ry = FACE_YAW[d] + Math.PI;
@@ -437,7 +453,7 @@ async function buildFloor() {
   }
   if(area===1&&a.f<2){
     try{const {buildFirstLayerProgression}=await import('./f1-layer-progression-v4.js');
-      const dressing=await buildFirstLayerProgression({world:g.world,area:{...a,reviewOpenTiles:Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!wallCell(x,z)),reviewWalkableTiles:Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!fieldCharSolid(a,ch(x,z)))}});
+      const dressing=await buildFirstLayerProgression({world:g.world,area:{...a,reviewOpenTiles:Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!wallCell(x,z)),reviewWalkableTiles:Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!fieldCharSolid(a,ch(x,z))),reviewSkyOpenings:skyOpen}});
       if(token!==g.buildToken||curKey()!==key){dressing.dispose();return;}
       g.firstLayerDress=dressing;applyEnv(area,dressing.env);
     }catch(error){g.firstLayerDressError=String(error.message||error);console.warn('[field-3d] 一層の段階装飾を読み込めません:',error);}
@@ -448,6 +464,13 @@ async function buildFloor() {
       const nature=await buildFirstLayerNatureV6({world:g.world,area:a,openTiles:tiles.filter(([x,z])=>!wallCell(x,z)),walkTiles:tiles.filter(([x,z])=>!fieldCharSolid(a,ch(x,z)))});
       if(token!==g.buildToken||curKey()!==key){nature.dispose();return;}g.natureV6=nature;
     }catch(error){g.natureV6Error=String(error.message||error);console.warn('[field-3d] V6の自然装飾を読み込めません:',error);}
+  }
+  if(daylightMod){
+    try{const tiles=Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat();
+      const daylight=await daylightMod.buildFirstLayerDaylightV8({world:g.world,area:a,openings:skyOpen,walkTiles:tiles.filter(([x,z])=>!fieldCharSolid(a,ch(x,z))),camera:g.camera,phone:PHONE_VIEW});
+      if(token!==g.buildToken||curKey()!==key){daylight.dispose();return;}
+      g.daylightV8=daylight;applyEnv(area,daylight.env);daylight.update(performance.now()/1000,g.camera);
+    }catch(error){g.daylightV8Error=String(error.message||error);console.warn('[field-3d] 一層の昼光V8を組み立てられません:',error);}
   }
   g.cameraPortals=[...(g.sacredTrial?.cameraPortals?.()||[]),...(g.firstLayerDress?.cameraPortals?.()||[])];
   // 物（宝箱・採集・灯・NPC・イベント・仕掛け・階段など）
@@ -754,7 +777,7 @@ function frame() {
   const effectHz=PHONE_VIEW?20:30;
   const themeStep=!g.lastThemeTick||now-g.lastThemeTick>=1000/effectHz;
   const themeDt=Math.min(.15,g.lastThemeTick?(now-g.lastThemeTick)/1000:dt);
-  if(themeStep){g.lastThemeTick=now;g.natureV6?.update(g.camera.position.x,g.camera.position.z);g.sacredTrial?.update?.(now / 1000);}
+  if(themeStep){g.lastThemeTick=now;g.natureV6?.update(g.camera.position.x,g.camera.position.z);g.daylightV8?.update(now/1000,g.camera);g.sacredTrial?.update?.(now / 1000);}
   if (themeStep && g.theme?.area === 4 && g.envArea === 4) g.theme.tick(themeDt, now, g.camera.position);
   updatePool(g.camera.position, g.envArea === 4);
   if (themeStep && g.theme && g.envArea === g.theme.area && g.envArea !== 4) g.theme.tick(themeDt, now, g.camera.position);
@@ -786,9 +809,9 @@ function gameReviewState() {
     entries:g.entries.map(e=>({key:e.o.key,kind:e.kind,state:e.state,at:e.at.toArray(),objectId:e.o.id||null,sprite:e.o.sprite,hasObject:!!e.obj,modelName:e.obj?.name||null,objectUuid:e.obj?.uuid||null,modelRotationY:e.obj?.rotation.y??null,modelBounds:e.obj?new THREE.Box3().setFromObject(e.obj).getSize(new THREE.Vector3()).toArray():null,childNames:e.obj?e.obj.children.map(c=>c.name):[]})),
     waterMeshCount:g.world?.children.filter(o=>o.isMesh&&o.geometry===waterGeo).length??0,
     foes:[...g.foes].map(([key,v])=>({key,visible:v.grp.visible,meshOrSprite:v.sp.type,textureLoaded:!!v.sp.material.map?.image,textureRasterized:!!v.sp.material.map?.userData.svgRasterized,textureSize:v.sp.material.map?.image?[v.sp.material.map.image.width,v.sp.material.map.image.height]:null})),
-    natureV6Info:g.natureV6?.info()||null,natureV6Error:g.natureV6Error||null,firstLayerProgressionInfo:g.firstLayerDress?.info()||null,firstLayerProgressionError:g.firstLayerDressError||null,sacredWaterError:g.sacredWaterError||null,staticTrialInfo:g.sacredTrial?.info()||null,trialFallback:g.sacredTrialError||null };
+    daylightV8Info:g.daylightV8?.info()||null,daylightV8Error:g.daylightV8Error||null,natureV6Info:g.natureV6?.info()||null,natureV6Error:g.natureV6Error||null,firstLayerProgressionInfo:g.firstLayerDress?.info()||null,firstLayerProgressionError:g.firstLayerDressError||null,sacredWaterError:g.sacredWaterError||null,staticTrialInfo:g.sacredTrial?.info()||null,trialFallback:g.sacredTrialError||null };
 }
-window.KotamaField3D = { active, input, build, frame, toggle, releaseFoeImages, retryLoad:()=>{if(document.body.dataset.screen!=='field')return;if(g.renderer?.getContext().isContextLost()){window.Kotama3DLoading?.fail('GPUの復旧を待ってから再試行してください');return;}if(g.buildingKey){g.retryRequested=true;window.Kotama3DLoading?.waiting?.('現在の読み込みを完了後に再試行します');return;}g.floorFailures.delete(curKey());g.failed=false;g.webgl=true;g.pref=true;window.Kotama3DLoading?.show();build();}, gameReviewState, natureGeometryReview:()=>g.natureV6?.geometryReview()||null, sacredTrialInfo: () => g.sacredTrial?.info() || (g.sacredTrialError ? {active:false,fallbackReason:g.sacredTrialError} : null), isEnabled: () => g.pref, setPreview, previewOn: (n) => g.preview.has(n), themeInfo: () => g.theme?.info(), renderInfo: () => ({ calls: g.renderer?.info.render.calls, triangles: g.renderer?.info.render.triangles, memory: { ...g.renderer?.info.memory } }),
+window.KotamaField3D = { active, input, build, frame, toggle, rebuild:()=>{if(g.buildingKey||!fieldOk())return false;g.builtKey='';build();return true;}, releaseFoeImages, retryLoad:()=>{if(document.body.dataset.screen!=='field')return;if(g.renderer?.getContext().isContextLost()){window.Kotama3DLoading?.fail('GPUの復旧を待ってから再試行してください');return;}if(g.buildingKey){g.retryRequested=true;window.Kotama3DLoading?.waiting?.('現在の読み込みを完了後に再試行します');return;}g.floorFailures.delete(curKey());g.failed=false;g.webgl=true;g.pref=true;window.Kotama3DLoading?.show();build();}, gameReviewState, natureGeometryReview:()=>g.natureV6?.geometryReview()||null, sacredTrialInfo: () => g.sacredTrial?.info() || (g.sacredTrialError ? {active:false,fallbackReason:g.sacredTrialError} : null), isEnabled: () => g.pref, setPreview, previewOn: (n) => g.preview.has(n), themeInfo: () => g.theme?.info(), renderInfo: () => ({ calls: g.renderer?.info.render.calls, triangles: g.renderer?.info.render.triangles, memory: { ...g.renderer?.info.memory } }),
   // 診断用：直近の描画の回数・三角形数と、GPU に残っているジオメトリ・テクスチャの数（後処理の分も含めて1フレーム）
   stats: () => (g.renderer ? { calls: g.renderer.info.render.calls, triangles: g.renderer.info.render.triangles, geometries: g.renderer.info.memory.geometries, textures: g.renderer.info.memory.textures, lights: g.lights.length, wallCull:g.wallCullStats } : null) };
 // 読み込みが探索画面の開始より遅れた場合に備えて、いまの状態で一度組み立てる

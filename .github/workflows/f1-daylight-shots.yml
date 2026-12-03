@@ -1,0 +1,79 @@
+name: F1 daylight V8 shots
+on:
+  push:
+    branches: ['spec/f1-daylight-v8']
+    paths: ['field/f1-daylight-v8.js', 'field/field-3d-view.js', 'field/f1-layer-progression-v4.js', 'field/f1-ceiling-seal-v5.js', 'tools/f1-v8/**', '.github/workflows/f1-daylight-shots.yml']
+permissions:
+  contents: read
+concurrency:
+  group: f1-daylight-shots
+  cancel-in-progress: true
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1 three@0.180.0
+      - run: npx playwright install --with-deps chromium
+      - name: Normal view regression (flag off)
+        run: |
+          python3 -m http.server 8000 >/tmp/kotama-http.log 2>&1 &
+          sleep 1
+          node tools/f1-v6/verify-normal-v7.mjs
+      - name: Current vs daylight V8 shots
+        run: F1V8_OUT=shots node tools/f1-v8/verify-daylight.mjs
+      - name: Compose comparisons
+        if: always()
+        run: |
+          python3 -m pip install --quiet pillow
+          mkdir -p review
+          cp shots/report.json review/ 2>/dev/null || true
+          python3 tools/f1-v8/compose.py shots review
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: f1-v8-review
+          path: |
+            review/
+            f1-v7-normal-evidence/report.json
+          retention-days: 14
+  save:
+    needs: shots
+    if: always() && needs.shots.result != 'skipped' && needs.shots.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: spec/f1-daylight-v8
+          persist-credentials: true
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: f1-v8-review
+          path: /tmp/f1v8
+      - name: Commit review images
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          dst="docs/reviews/f1-v8/run-$RUN_ID"
+          mkdir -p "$dst"
+          cp /tmp/f1v8/review/*.jpg "$dst/" 2>/dev/null || true
+          cp /tmp/f1v8/review/report.json "$dst/" 2>/dev/null || true
+          test -f /tmp/f1v8/f1-v7-normal-evidence/report.json && cp /tmp/f1v8/f1-v7-normal-evidence/report.json "$dst/normal-v7-report.json" || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$dst"
+          git diff --cached --quiet && exit 0
+          git commit -q -m "F1 daylight V8 review shots (flag only, run $RUN_ID)"
+          git push -q origin HEAD:spec/f1-daylight-v8 || { git pull -q --rebase origin spec/f1-daylight-v8 && git push -q origin HEAD:spec/f1-daylight-v8; }
