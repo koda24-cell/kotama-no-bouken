@@ -1,0 +1,393 @@
+{
+  "quality": "high",
+  "floors": [
+    {
+      "floor": 1,
+      "poses": {
+        "corridor": {
+          "x": 3,
+          "z": 9,
+          "dir": "up"
+        },
+        "toward_sky": {
+          "x": 18,
+          "z": 1,
+          "dir": "right"
+        },
+        "under_sky": {
+          "x": 19,
+          "z": 1,
+          "dir": "right"
+        }
+      },
+      "daylight": {
+        "version": 8,
+        "floor": 0,
+        "openings": [
+          [
+            20,
+            1
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            19,
+            16
+          ],
+          [
+            5,
+            18
+          ],
+          [
+            3,
+            17
+          ],
+          [
+            25,
+            13
+          ],
+          [
+            22,
+            1
+          ],
+          [
+            25,
+            7
+          ],
+          [
+            25,
+            5
+          ],
+          [
+            18,
+            11
+          ],
+          [
+            10,
+            3
+          ],
+          [
+            7,
+            17
+          ],
+          [
+            14,
+            7
+          ],
+          [
+            15,
+            13
+          ],
+          [
+            16,
+            3
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            3,
+            15
+          ],
+          [
+            17,
+            15
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            12,
+            6
+          ],
+          [
+            18,
+            3
+          ],
+          [
+            9,
+            5
+          ],
+          [
+            11,
+            14
+          ],
+          [
+            13,
+            19
+          ],
+          [
+            14,
+            17
+          ],
+          [
+            9,
+            11
+          ],
+          [
+            18,
+            9
+          ],
+          [
+            18,
+            13
+          ],
+          [
+            23,
+            11
+          ],
+          [
+            5,
+            11
+          ],
+          [
+            18,
+            5
+          ],
+          [
+            15,
+            1
+          ],
+          [
+            25,
+            15
+          ],
+          [
+            21,
+            10
+          ]
+        ],
+        "wellRadius": 1.5,
+        "counts": {
+          "wells": 34,
+          "shafts": 34,
+          "pools": 34,
+          "canopyCards": 374,
+          "vines": 136,
+          "flowers": 195,
+          "motes": 1224,
+          "pointLights": 3
+        },
+        "disposed": false
+      },
+      "environment": {
+        "daylight": {
+          "area": 1,
+          "background": 11062246,
+          "fogDensity": 0.024,
+          "far": 48,
+          "exposure": 1.55,
+          "hemisphereIntensity": 2,
+          "fillIntensity": 0.42
+        },
+        "current": {
+          "area": 1,
+          "background": 857877,
+          "fogDensity": 0.044,
+          "far": 48,
+          "exposure": 1.48,
+          "hemisphereIntensity": 1.9,
+          "fillIntensity": 0.32
+        }
+      }
+    },
+    {
+      "floor": 2,
+      "poses": {
+        "corridor": {
+          "x": 18,
+          "z": 9,
+          "dir": "right"
+        },
+        "toward_sky": {
+          "x": 7,
+          "z": 17,
+          "dir": "up"
+        },
+        "under_sky": {
+          "x": 7,
+          "z": 16,
+          "dir": "up"
+        }
+      },
+      "daylight": {
+        "version": 8,
+        "floor": 1,
+        "openings": [
+          [
+            7,
+            15
+          ],
+          [
+            9,
+            19
+          ],
+          [
+            13,
+            19
+          ],
+          [
+            19,
+            1
+          ],
+          [
+            12,
+            1
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            9,
+            3
+          ],
+          [
+            3,
+            19
+          ],
+          [
+            21,
+            11
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            25,
+            10
+          ],
+          [
+            8,
+            11
+          ],
+          [
+            25,
+            2
+          ],
+          [
+            18,
+            9
+          ],
+          [
+            15,
+            2
+          ]
+        ],
+        "wellRadius": 1.5,
+        "counts": {
+          "wells": 16,
+          "shafts": 16,
+          "pools": 16,
+          "canopyCards": 176,
+          "vines": 64,
+          "flowers": 95,
+          "motes": 576,
+          "pointLights": 3
+        },
+        "disposed": false
+      },
+      "environment": {
+        "daylight": {
+          "area": 1,
+          "background": 10470108,
+          "fogDensity": 0.028,
+          "far": 48,
+          "exposure": 1.52,
+          "hemisphereIntensity": 1.9,
+          "fillIntensity": 0.38
+        },
+        "current": {
+          "area": 1,
+          "background": 857877,
+          "fogDensity": 0.044,
+          "far": 48,
+          "exposure": 1.48,
+          "hemisphereIntensity": 1.9,
+          "fillIntensity": 0.32
+        }
+      }
+    },
+    {
+      "floor": 3,
+      "poses": {
+        "corridor": {
+          "x": 9,
+          "z": 7,
+          "dir": "up"
+        },
+        "toward_sky": {
+          "x": 13,
+          "z": 3,
+          "dir": "left"
+        },
+        "under_sky": {
+          "x": 12,
+          "z": 3,
+          "dir": "left"
+        }
+      },
+      "daylight": {
+        "version": 8,
+        "floor": 2,
+        "openings": [
+          [
+            11,
+            3
+          ],
+          [
+            15,
+            8
+          ],
+          [
+            3,
+            13
+          ]
+        ],
+        "wellRadius": 1,
+        "counts": {
+          "wells": 3,
+          "shafts": 0,
+          "pools": 3,
+          "canopyCards": 33,
+          "vines": 12,
+          "flowers": 22,
+          "motes": 108,
+          "pointLights": 0
+        },
+        "disposed": false
+      },
+      "environment": {
+        "daylight": {
+          "area": 1,
+          "background": 9680591,
+          "fogDensity": 0.032,
+          "far": 40,
+          "exposure": 1.5,
+          "hemisphereIntensity": 1.8,
+          "fillIntensity": 0.34
+        },
+        "current": {
+          "area": 1,
+          "background": 1056536,
+          "fogDensity": 0.045,
+          "far": 40,
+          "exposure": 1.48,
+          "hemisphereIntensity": 1.9,
+          "fillIntensity": 0.32
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "passed": true
+}
