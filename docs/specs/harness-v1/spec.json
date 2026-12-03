@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "HARNESS-V1",
+  "domain": "harness",
+  "goal": "既存機能を変更せず、仕様と検証証拠を紐づける段階導入",
+  "rationale": "AIの判断の揺れと検査漏れを減らす。既存の軽量QAと専門QAを維持する。 追加決定（12/03）: 既存PRの停止を避けて spec/ ブランチから仕様先行を強制する。ローカル状態は便宜上の再開用でありCI証拠と区別する。",
+  "non_goals": "既存141ワークフローの置換、全PRへの強制、ブランチ保護変更、外部AI起動、素材の正式採用",
+  "risk": "試験導入。既存案件を止めない。証拠の真正性や承認は別途確認。",
+  "rollback": "本PRをrevert。既存ワークフロー・ゲームデータは変更しない。",
+  "scope": [
+    "tools/spec-harness/*",
+    "docs/agent-guides/spec-harness.md",
+    ".github/workflows/spec-harness.yml",
+    "AGENTS.md",
+    "docs/agent-guides/spec-harness-adapters.md"
+  ],
+  "requirements": [
+    {
+      "id": "HARNESS-V1-001",
+      "acceptance": "不完全仕様、重複要求、未登録検査を拒否する",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_harness.py:test_missing_requirement,test_duplicate,test_unregistered_check"
+    },
+    {
+      "id": "HARNESS-V1-002",
+      "acceptance": "仕様外の変更を検出し無制限scopeを拒否する",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_harness.py:test_scope,test_wildcard"
+    },
+    {
+      "id": "HARNESS-V1-003",
+      "acceptance": "古い証拠、不足、未検査、重複を拒否する",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_harness.py:test_evidence"
+    },
+    {
+      "id": "HARNESS-V1-004",
+      "acceptance": "独立したread-only CIで単体テストと差分範囲を検査する",
+      "check": "domain-qa",
+      "test_ref": ".github/workflows/spec-harness.yml:実PR run"
+    },
+    {
+      "id": "HARNESS-V1-005",
+      "acceptance": "領域別の検査グループを選択し重複を排除。固定コマンド以外を実行せず、外部検査・承認は未確認として残す。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_runner.py"
+    },
+    {
+      "id": "HARNESS-V1-006",
+      "acceptance": "新規spec/ブランチは仕様なし、初回に実装混在、仕様削除を拒否。旧案件は移行猶予。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_strict.py"
+    },
+    {
+      "id": "HARNESS-V1-007",
+      "acceptance": "検査中断時のローカル報告を同一SHA・仕様・base・検査計画でのみ再利用し、失敗/未検査を再実行。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_resume.py"
+    },
+    {
+      "id": "HARNESS-V1-008",
+      "acceptance": "実CIのステップ結果、head SHA、仕様SHA、run IDを自動記録し未確認を明示する。",
+      "check": "domain-qa",
+      "test_ref": "tools/spec-harness/ci_evidence.py:実Actions artifact"
+    },
+    {
+      "id": "HARNESS-V1-009",
+      "acceptance": "別Gitリポジトリへ共通CLIを移植し、仕様先行と範囲外拒否を実行検証する。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_strict.py:test_portable_history"
+    },
+    {
+      "id": "HARNESS-V1-010",
+      "acceptance": "任意導入できるGitコミット前検査がspec/ブランチのステージ済み仕様と範囲を確認し、既存ブランチは変更しない。CIは古いブランチの未導入状態を妨げない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_pre_commit.py"
+    }
+  ]
+}
