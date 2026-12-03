@@ -12,7 +12,11 @@
     ".claude/skills/kotama-design-review/SKILL.md",
     ".claude/agents/testspec-writer.md",
     "tools/spec-harness/review_gate.py",
-    "tools/spec-harness/test_review_gate.py"
+    "tools/spec-harness/test_review_gate.py",
+    "docs/agent-guides/subagent-catalog.md",
+    "tools/spec-harness/test_subagent_definitions.py",
+    "AGENTS.md",
+    "docs/SPEC_INDEX.md"
   ],
   "requirements": [
     {
@@ -33,5 +37,6 @@
       "check": "human-review",
       "test_ref": ".claude/agents/testspec-writer.md; docs/agent-guides/design-review-testspec.md"
     }
-  ]
+  ],
+  "revision_reason": "最新development統合（Claude、2026-12-03）: testspec-writer が専門エージェント索引と定義契約テストに未登録で、AGENTS.md の『索引から役割を選ぶ』規定上選択されない。手順書とスキルも AGENTS.md・SPEC_INDEX から辿れない。索引1行・契約1件・スキル索引1行・SPEC_INDEX 1行だけ追加する。機能単位は既存 kotama-feature-cycle を優先する旨を索引に明記。"
 }
