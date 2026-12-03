@@ -2,6 +2,7 @@
 新規重要仕様は docs/specs/<task>/spec.json に置き、必要なMarkdown補足とともに、ここまたは分野別索引から参照する。承認状態が不明な既存文書は「要照合」とし、自動的に承認済みにしない。
 | 分野 | 参照先 | 状態 |
 | --- | --- | --- |
+| 段階的スキル読み込み | [PROGRESSIVE-SKILLS](specs/progressive-skills/spec.json) | 試験導入・機械可読正本 |
 | 共通ハーネス | [HARNESS-V1](specs/harness-v1/spec.json) | 試験運用・機械可読正本 |
 | コンテキスト・フィードバック | [CONTEXT-FEEDBACK](specs/context-feedback/spec.json) | 試験導入・機械可読正本 |
 | SDD基盤 | [SDD-001](specs/sdd-001/SPEC.md) | 実装指示・PRレビュー待ち |
