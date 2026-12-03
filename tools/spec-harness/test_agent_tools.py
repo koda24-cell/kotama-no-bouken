@@ -44,7 +44,7 @@ class AgentToolsTests(unittest.TestCase):
                                                     "unit_price": "110", "total": "1100"})
         self.assertEqual(packs("100", "10", "110")["packs"], 10)
         self.assertEqual(packs("101", "10", "110")["packs"], 11)
-        self.assertEqual(packs("100", "10", "110")["total"], "1000")
+        self.assertEqual(packs("100", "10", "110")["total"], "1100")
         self.assertEqual(packs("0", "10", "110")["packs"], 0)
         self.assertEqual(packs("0", "10", "110")["total"], "0")
         self.assertEqual(packs("3", "2", "0.10")["total"], "0.20")
