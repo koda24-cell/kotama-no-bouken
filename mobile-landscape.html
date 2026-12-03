@@ -14,10 +14,15 @@
     html, body { margin: 0; overflow: hidden; background: #0a1621; }
     .landscape-stage {
       position: fixed;
-      inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      inset: 0;
       container-type: size;
       overflow: hidden;
+    }
+    #safe-area-probe {
+      position: fixed;
+      visibility: hidden;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     }
     /* Standalone iOS cannot return Safari chrome. Offer a reversible,
        inset game viewport without reloading or changing the save origin. */
@@ -51,6 +56,7 @@
 </head>
 <body>
   <div class="landscape-stage"></div>
+  <span id="safe-area-probe" aria-hidden="true"></span>
   <noscript>ゲームをプレイするには JavaScript を有効にしてください。</noscript>
   <script>
     const game = document.createElement("iframe");
@@ -61,6 +67,28 @@
     entry.search = location.search;
     entry.hash = location.hash;
     game.src = entry.href;
+    const portrait = matchMedia("(orientation: portrait)");
+    const edges = ["top", "right", "bottom", "left"];
+    const probe = document.getElementById("safe-area-probe");
+
+    function layoutControls() {
+      const root = game.contentDocument?.documentElement;
+      if (!root) return;
+      const safe = getComputedStyle(probe);
+      const insetDisplay = document.documentElement.classList.contains("kotama-inset-display");
+      const properties = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"];
+      edges.forEach((edge, index) => {
+        // A clockwise rotation maps the logical top edge to the physical right edge.
+        const value = insetDisplay ? "0px" : safe[properties[(index + Number(portrait.matches)) % 4]];
+        root.style.setProperty(`--screen-safe-${edge}`, value);
+      });
+    }
+
+    game.addEventListener("load", layoutControls);
+    window.addEventListener("resize", layoutControls);
+    portrait.addEventListener("change", layoutControls);
+    window.visualViewport?.addEventListener("resize", layoutControls);
+    new MutationObserver(layoutControls).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     document.querySelector(".landscape-stage").append(game);
   </script>
 </body>

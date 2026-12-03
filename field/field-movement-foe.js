@@ -46,20 +46,6 @@ function fieldSetupInput() {
   });
   $("field-action")?.addEventListener("pointerdown", e => { e.preventDefault(); if (fieldState.mapOpen) { fieldToggleFullMap(false); return; } fieldActionPressed(); });
   $("field-dialog")?.addEventListener("click", e => { if (!e.target.closest("[data-choice]")) fieldActionPressed(); });
-  const location = $("field-location");
-  if (location && !$("field-tutorial-event")) {
-    const entry = document.createElement("button");
-    entry.id = "field-tutorial-event";
-    entry.className = "secondary-button";
-    entry.type = "button";
-    entry.textContent = "迷宮の手引き";
-    entry.hidden = true;
-    entry.addEventListener("click", () => {
-      const event = fieldFacingObject();
-      if (event?.kind === "tutorial") fieldInteract(event);
-    });
-    location.append(entry);
-  }
   $("field-home-button")?.addEventListener("click", () => { if (!fieldState.lock) fieldAskReturnHome(); });
   fieldSetupRetreatChoice();
 }
@@ -190,12 +176,7 @@ function fieldFacingObject() {
   // [GRID] 正面の1マス。開いた扉は調べる対象から外す
   const d = FIELD_DIRS[fieldState.dir] || FIELD_DIRS.down, p = fieldPlayerTile();
   const tx = p.tx + d.dx, ty = p.ty + d.dy;
-  const facing = a.objects.find(o => !o.walk && !(o.kind === "door" && fieldDoorOpen(o)) && o.tx === tx && o.ty === ty);
-  if (facing) return facing;
-  // 1Fの入口を調べると手引きを開ける。入口の移動・帰還判定は既存のまま。
-  return a.n === 1 && a.f === 0 && p.tx === a.start.tx && p.ty === a.start.ty
-    ? { key: "labyrinth-tutorial", kind: "tutorial", name: "迷宮の手引き" }
-    : null;
+  return a.objects.find(o => !o.walk && !(o.kind === "door" && fieldDoorOpen(o)) && o.tx === tx && o.ty === ty) || null;
 }
 function fieldUpdateNear() {
   const o = fieldState.lock ? null : fieldFacingObject(), key = o ? o.key : "";
@@ -204,8 +185,6 @@ function fieldUpdateNear() {
   document.querySelectorAll("#field-map .field-object.is-near").forEach(el => el.classList.remove("is-near"));
   if (key) document.querySelector(`#field-map .field-object[data-key="${CSS.escape(key)}"]`)?.classList.add("is-near");
   $("field-action")?.classList.toggle("is-ready", !!key);
-  const entry = $("field-tutorial-event");
-  if (entry) entry.hidden = o?.kind !== "tutorial";
 }
 
 /* ------------------------------------------------------------

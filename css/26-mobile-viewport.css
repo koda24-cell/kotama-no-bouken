@@ -1,0 +1,93 @@
+/* The phone canvas covers the viewport; only controls respect device cutouts. */
+:root {
+  --screen-safe-top: 0px;
+  --screen-safe-right: 0px;
+  --screen-safe-bottom: 0px;
+  --screen-safe-left: 0px;
+}
+
+html[data-mobile-host] body { padding: 0; min-height: 100dvh; }
+html[data-mobile-host] body.town-shell .game {
+  width: 100%; max-width: none; height: 100dvh; min-height: 0;
+  margin: 0; gap: 0;
+}
+html[data-mobile-host] body.town-shell[data-screen="home"] .game { grid-template-rows: minmax(0, 1fr); }
+html[data-mobile-host] .town-shell .game > .footer-controls {
+  position: fixed;
+  inset: auto max(8px, var(--screen-safe-right)) max(3px, var(--screen-safe-bottom)) max(8px, var(--screen-safe-left));
+  z-index: 96; min-height: 0; width: auto; pointer-events: none;
+}
+html[data-mobile-host] .town-shell .footer-controls #system-message:empty { display: none; }
+html[data-mobile-host] .town-shell .footer-controls #system-message:not(:empty) {
+  background: #0a202beb; border-radius: 5px; padding: 2px 6px;
+}
+html[data-mobile-host] .town-shell:not([data-screen="home"]) .game > .topbar {
+  padding: max(3px, var(--screen-safe-top)) max(7px, var(--screen-safe-right)) 3px max(7px, var(--screen-safe-left));
+}
+html[data-mobile-host] .town-shell:not([data-screen="home"]) main > .screen.active {
+  padding-inline: max(var(--adventure-gutter), var(--screen-safe-left)) max(var(--adventure-gutter), var(--screen-safe-right));
+  padding-bottom: max(var(--adventure-gutter), var(--screen-safe-bottom));
+}
+html[data-mobile-host] .town-shell[data-screen="home"] .game > .topbar {
+  inset: max(var(--home-edge), var(--screen-safe-top)) max(var(--home-edge), var(--screen-safe-right)) auto max(var(--home-edge), var(--screen-safe-left));
+}
+html[data-mobile-host] #home .home-title-block {
+  top: max(var(--home-edge), var(--screen-safe-top)); left: max(var(--home-edge), var(--screen-safe-left));
+}
+html[data-mobile-host] #home :is(.home-actions,.home-chapter) { right: max(var(--home-edge), var(--screen-safe-right)); }
+html[data-mobile-host] #home :is(.home-actions,.home-party-portraits) { bottom: max(var(--home-edge), var(--screen-safe-bottom)); }
+html[data-mobile-host] .town-shell main > .screen.active { border-radius: 0; }
+html[data-mobile-host] .town-shell[data-screen="home"] #home { border: 0; }
+html[data-mobile-host] #kotama-admin-launcher.admin-menu-entry {
+  position: static !important; width: 100%; height: auto;
+  min-height: 34px !important; font-size: .8rem;
+  text-align: left; padding: 6px 10px;
+  background: #172b37 !important; border: 1px solid #819bab80 !important;
+}
+
+body[data-screen="field"] #field-location #field-inventory-open {
+  position: relative; inset: auto !important; z-index: 1;
+  grid-column: 1 / -1; grid-row: 3; pointer-events: auto;
+  min-height: 43px; padding: 5px 11px;
+  border: 1px solid #b7d0df; border-radius: 6px;
+  background: linear-gradient(160deg,#3b596b,#163447 55%,#102633);
+  color: #f5f2e3; font-family: "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  font-size: 14px; box-shadow: inset 0 1px #d3ecfa44, 0 2px 8px #071521d0;
+}
+body[data-screen="field"] #field-location #field-inventory-open small { color: #e3c88b; }
+
+html[data-mobile-host] body[data-screen="field"] #field-location {
+  top: max(var(--hud-edge), var(--screen-safe-top));
+  left: max(var(--hud-edge), var(--screen-safe-left));
+  max-width: calc(100% - var(--map-w) - var(--screen-safe-left) - var(--screen-safe-right) - 24px);
+  gap: 2px 6px; padding: 5px 7px;
+}
+html[data-mobile-host] body[data-screen="field"] #field-map-rail {
+  top: max(var(--hud-edge), var(--screen-safe-top)) !important;
+  right: max(var(--hud-edge), var(--screen-safe-right)) !important;
+}
+html[data-mobile-host] body[data-screen="field"] #field-danger {
+  right: max(var(--hud-edge), var(--screen-safe-right));
+  bottom: calc(var(--party-h) + max(var(--hud-edge), var(--screen-safe-bottom)) + 8px) !important;
+}
+html[data-mobile-host] body[data-screen="field"] #field-party-hud {
+  left: max(var(--hud-edge), var(--screen-safe-left)); right: max(var(--hud-edge), var(--screen-safe-right));
+  bottom: max(var(--hud-edge), var(--screen-safe-bottom));
+}
+html[data-mobile-host] body[data-screen="field"] #field-pad {
+  left: max(var(--hud-edge), var(--screen-safe-left));
+  right: calc(var(--map-w) + max(16px, var(--screen-safe-right)));
+  bottom: calc(var(--party-h) + max(var(--hud-edge), var(--screen-safe-bottom)) + 6px) !important;
+}
+
+@media (max-height: 420px) {
+  html[data-mobile-host] body[data-screen="field"] #field-location #field-inventory-open { min-height: 36px; font-size: 12px; }
+  html[data-mobile-host] body[data-screen="field"] #field-pad .field-dpad {
+    --field-pad-key: clamp(29px, 9.5dvh, 40px);
+    grid-template-columns: repeat(3, var(--field-pad-key)); grid-template-rows: repeat(3, var(--field-pad-key));
+  }
+  html[data-mobile-host] body[data-screen="field"] #field-pad .field-dpad button { width: var(--field-pad-key); height: var(--field-pad-key); }
+}
+@media (max-height: 360px) {
+  html[data-mobile-host] body[data-screen="field"] #field:has(#field-party-hud.kotama-party-hud) { --party-h: 80px; }
+}
