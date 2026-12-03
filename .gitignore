@@ -1,0 +1,3 @@
+# Python bytecode caches (created when scripts run without -B)
+__pycache__/
+*.py[cod]
