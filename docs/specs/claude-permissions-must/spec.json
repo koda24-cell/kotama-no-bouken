@@ -17,7 +17,9 @@
     ".mcp.json",
     "tools/permissions/srt_mcp.json",
     "tools/permissions/launch_mcp.py",
-    "tools/permissions/probe_srt.py"
+    "tools/permissions/probe_srt.py",
+    "tools/spec-harness/test_mcp_config.py",
+    "docs/agent-guides/mcp.md"
   ],
   "requirements": [
     {
@@ -51,5 +53,5 @@
       "test_ref": "tools/permissions/probe_srt.py"
     }
   ],
-  "revision_reason": "ユーザー追加指示（書籍写真）：Bash子孫だけでなく独立stdio MCPをOS境界で隔離し、資格情報ファイルの明示拒否と実プロセス検査を追加する。"
+  "revision_reason": "最新development統合（Claude、2026-12-03）: #942でマージ済みのMCP回帰テストと手順書がPlaywrightの直接npx起動を固定しており、本仕様の隔離ランチャーと矛盾する。tests/test_mcp_config.py と docs/agent-guides/mcp.md を範囲に加え、Playwrightを隔離ランチャー経由に統一する。#935の編集後フック（PostToolUse）は settings.json に保持する。"
 }
