@@ -14,7 +14,10 @@
     "tools/spec-harness/test_ci_status.py",
     ".github/workflows/spec-harness.yml",
     "docs/agent-guides/spec-harness.md",
-    "docs/agent-guides/spec-harness-adapters.md"
+    "docs/agent-guides/spec-harness-adapters.md",
+    ".github/workflows/lightweight-qa.yml",
+    "tools/spec-harness/qa_base.py",
+    "tools/spec-harness/test_qa_base.py"
   ],
   "requirements": [
     {
@@ -40,6 +43,13 @@
       "acceptance": "新規spec/ブランチで実Actionsによる履歴検査・単体検査を行い、既存軽量QAを維持する。",
       "check": "domain-qa",
       "test_ref": ".github/workflows/spec-harness.yml"
+    },
+    {
+      "id": "HARNESS-LIFECYCLE-005",
+      "acceptance": "PRのチェックアウト済みマージ候補の第2親がイベントheadと一致する場合のみ、第1親をQA比較元として使用する。古いイベントbaseとの差は明示し、意図しないheadを拒否する。手動QAは従来通り直前commitと比較。実CI軽量QAを再確認。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_qa_base.py"
     }
-  ]
+  ],
+  "revision_reason": "実CI 47018712599 で並行PR #912の統合後、pull_requestイベントの旧baseとcheckoutしたmerge commitの実baseが異なり浅いcloneに旧baseがなく失敗。軽量QAは実merge親を一貫した比較元にする。検査項目の省略なし。PR #907の既存変更は保持し別途競合解消が必要。"
 }
