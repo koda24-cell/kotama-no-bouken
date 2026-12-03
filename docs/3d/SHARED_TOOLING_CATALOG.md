@@ -630,3 +630,13 @@
 - 公式GitHub MCP（MIT、読み取り専用）・Microsoft Playwright MCP（Apache-2.0、0.0.86固定）・Notion公式HTTP MCP（必要時のみ認証）。目的: PR/Actions調査、UI確認、資料参照。担当GPT/Claude。導入候補: `spec/claude-mcp-pilot`。手順・権限・検証は [MCPガイド](../agent-guides/mcp.md)。設定の静的確認のみ、Claude Code接続・認証・実UI操作・依存取得は未検証。既存Drive、Blender/Docker、ArtCraft、Actionsは維持。追加課金・認証情報保存なし。
 
 - 同日改善: 公式GitHubの /readonly URLとヘッダー併用、Playwright v0.0.86のローカルorigin指定・サービスワーカー停止、設定の正例/負例を既存ハーネスの単体検査に追加。公式固定版README確認済み。実接続・ブラウザ動作・npm取得は未検証。origin指定は完全なセキュリティ境界ではない。
+
+
+## 2D・3D融合制作：コタマ優先技術（2026-12-04）
+担当 GPT / Claude / Codex。ユーザー指示によりブラウザRPGに直接効果がある標準機能のみ優先。**技術登録・導入計画。新規実装、5.3実行、素材承認は未実施。**
+| 優先 | 技術・公式資料 | 適用先と検証 |
+| --- | --- | --- |
+| 1 | [UV Project](https://docs.blender.org/manual/en/latest/modeling/modifiers/modify/uv_project.html) / [Shrinkwrap](https://docs.blender.org/manual/en/latest/modeling/modifiers/deform/shrinkwrap.html) | お札・紋章・壁画・氷のひび・玉座装飾。原本メッシュを変更せず独立した低ポリゴン装飾面を投影/追従。UVを確定し、必要なら既存ベイク手順で統合。斜め視点・裏面・Z-fighting・UV範囲を検証。 |
+| 2 | [画像→テクスチャ付きメッシュ平面](https://docs.blender.org/manual/en/latest/scene_layout/object/editing/convert.html) / [glTF](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) | ステンドグラス、草葉、花、遠景、魔法陣。既存F6画像カード（PR #631）・画像埋込・GLB QAを再利用し、透過は原則MASK、必要時のみBLEND。発光とアルファの再import確認、容量・描画負荷比較。 |
+| 3 | [Grease Pencil Trace Image (5.3)](https://docs.blender.org/manual/ja/5.3/grease_pencil/modes/object/trace_image.html) / [Line Art API](https://docs.blender.org/api/main/bpy.types.GreasePencilLineartModifier.html) / [Drawing API](https://docs.blender.org/api/main/bpy.types.GreasePencilDrawing.html) | 既存モデルの線画を生成してイラスト制御入力へ。許諾済みの二値輪郭を曲線/独立装飾メッシュに変換する試験。直接GLBにGrease Pencilが残ると仮定しない。5.3 APIは実環境で照合する。 |
+既存の造形・ベイク研究 PR #897 と画像カード PR #631 を尊重し再実装しない。優先するのは上記の接続・検証。Brushstroke Tools、全キャラ再制作、ゲーム内動的デカール、アニメーション全面移行は効果・負荷・互換性未確認のため保留。Blender標準機能（Blender GPL、生成素材の権利は入力ごとに別確認）。第三者画像やアドオン本体は取得・配布しない。追加課金なし。固定Blender 5.3.0 + ClamAV共通ゲート、既存GLB監査、正面/側面/斜め画像、NOT_APPROVED、承認後のみ正式保存。未確認の最新APIを5.3実装済みとしない。次工程は spec 先行、合成画像のみの小規模比較試験、実行結果と出典を本項目へ追記。
