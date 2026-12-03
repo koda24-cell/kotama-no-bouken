@@ -1,0 +1,15 @@
+# 正本仕様索引
+新規仕様は docs/specs/<id>/SPEC.md に置き、ここまたは分野別索引から参照する。承認状態が不明な既存文書は「要照合」とし、自動的に承認済みにしない。
+| 分野 | 参照先 | 状態 |
+| --- | --- | --- |
+| SDD基盤 | [SDD-001](specs/sdd-001/SPEC.md) | 実装指示・PRレビュー待ち |
+| 運用 | [仕様先行ガイド](agent-guides/spec-first.md) | PRレビュー待ち |
+| 共通ゲーム設計 | [MASTER_SPEC](world-tree-recreation/MASTER_SPEC.md) | 要照合：旧5階層記述あり |
+| 探索・フィールド | [FIELD_SPEC](field-and-story/FIELD_SPEC.md) | 要照合：実装時点の仕様 |
+| 3Dフィールド | [FIELD_3D_SPEC](field-and-story/FIELD_3D_SPEC.md) | 要照合 |
+| 迷宮 | [LABYRINTH_SPEC](field-and-story/LABYRINTH_SPEC.md) | 要照合 |
+| 戦闘UI | [IMPLEMENTATION_SPEC](battle-visual-refresh/IMPLEMENTATION_SPEC.md) | 要照合 |
+| シナリオ | [最新の参照ルール](agent-guides/story.md) | 確定・提案の区別は参照先 |
+| 3D品質承認 | [ASSET_PROMOTION_POLICY](3d/ASSET_PROMOTION_POLICY.md) | 運用ルール・実行成否は別 |
+| ツール | [共有カタログ](3d/SHARED_TOOLING_CATALOG.md) | 実行検証状態は各項目 |
+| 未解決事項 | [決定・未解決台帳](DECISIONS.md) | 随時更新 |
