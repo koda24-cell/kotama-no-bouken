@@ -71,6 +71,9 @@ class PlanTests(Base):
         self.write("tools/other.py", "x = 2\n")
         self.commit("other2")
         self.assertEqual(rr.plan(self.root, before, self.head()), [])
+        self.write("tools/review/review_render.py", "# changed\n")
+        self.commit("automation")
+        self.assertEqual(len(rr.plan(self.root, before, self.head())), 1)
 
     def test_new_branch_without_merge_base_considers_all(self):
         self.job()
@@ -140,6 +143,14 @@ class SaveRegisterTests(Base):
         self.assertIn({"label": "制作コード", "path": "tools/floor6/demo.py"}, entry["assets"])
         self.assertFalse(rr.register(self.root, job, res["dir"], "V2", author="Claude", now="t2"))
         self.assertEqual(rr.save(self.root, jobs, arts, "77")[0]["status"], "exists")
+
+    def test_single_artifact_extracted_flat(self):
+        self.job()
+        self.commit("job")
+        nested = self.artifact(run_id="8")
+        flat = self.root.parent / f"{self.root.name}-flat"
+        (nested / rr.ARTIFACT.format(run="8", name="f6-demo")).rename(flat)
+        self.assertEqual(rr.save(self.root, [{"name": "f6-demo"}], flat, "8")[0]["status"], "saved")
 
     def test_save_rejects_unsafe_or_unapproved_outputs(self):
         self.job()

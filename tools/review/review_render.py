@@ -29,6 +29,8 @@ SAVE_EXT = {".png", ".jpg", ".glb", ".blend", ".json"}
 MAX_BYTES = 20_000_000
 VIEW_LABELS = {"front": "正面", "side": "側面", "angle": "斜め", "top": "真上", "closeup": "近景", "back": "背面"}
 ARTIFACT = "shared-blender53-NOT-APPROVED-{run}-{name}"
+# Changing the automation itself re-runs every job (existing versions are kept).
+AUTOMATION = {"tools/review/review_render.py", ".github/workflows/review-render.yml"}
 
 
 class JobError(ValueError):
@@ -90,7 +92,8 @@ def plan(root, before, after, only=None):
     for f in sorted((Path(root) / JOB_DIR).glob("*.json")):
         rel = f"{JOB_DIR}/{f.name}"
         job = load_job(root, rel)
-        selected = job["name"] == only if only else (paths is None or rel in paths or job["script"] in paths)
+        selected = job["name"] == only if only else (
+            paths is None or rel in paths or job["script"] in paths or bool(paths & AUTOMATION))
         if selected:
             jobs.append({k: job[k] for k in ("name", "script", "output_dir")})
     if only and not jobs:
@@ -111,7 +114,10 @@ def version_of(src, run_id):
 
 
 def save_one(root, job, artifacts, run_id):
-    art = Path(artifacts) / ARTIFACT.format(run=run_id, name=job["name"])
+    # download-artifact puts each match in its own folder, except when the
+    # pattern matched exactly one artifact: then it is extracted flat.
+    nested = Path(artifacts) / ARTIFACT.format(run=run_id, name=job["name"])
+    art = nested if nested.is_dir() else Path(artifacts)
     src = art / job["output_dir"]
     result = {"name": job["name"], "job": f"{JOB_DIR}/{job['name']}.json"}
     if not src.is_dir():
