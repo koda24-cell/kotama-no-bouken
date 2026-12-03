@@ -5,4 +5,4 @@ Use the short skill index in AGENTS.md. Do not load every skill or all domain pr
 - Producers directly save their own verified artifacts and register them on the review site as required by AGENTS and the preserved publication procedure. Never treat a review or saved artifact as formal adoption.
 - For reference collection, read the Pinterest repository AGENTS.md first as required.
 - No additional paid service, unauthorized exposure, or unverified completion claim.
-For approved high-volume QA, delegate to test-runner or log-investigator in a fresh context; pass only the test specification and receive the compact report (see AGENTS). No autonomous activation or raw-log forwarding.
+For approved high-volume QA, delegate to the relevant specialist from the AGENTS.md catalog in a fresh context; pass only the test specification and receive the compact report (see AGENTS). No autonomous activation or raw-log forwarding.

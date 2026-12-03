@@ -2,6 +2,7 @@
 Claude Codeを主対象とし、他AIも同じ入出力契約を利用する。正本は ../specs/progressive-skills/spec.json。既存仕様・QA・人間の承認を維持する。
 
 ## 起動・分担
+[専門サブエージェント索引](subagent-catalog.md) から担当を選ぶ。テスト以外も同じ承認・短い入出力契約を適用し、全員起動や孫エージェント起動をしない。
 - test-runner（Haiku、Bash/Read/Grep）は、人間が「テストして」「テスト実行して」等と対象とテスト範囲を明示した時、または既に明示承認済みのテスト工程のみ起動。単なるスキル探索や別案件の承認は不可。副作用のある追加実行は人間判断。既存CIはそのまま。
 - log-investigator（Sonnet、Read/Grep/Glob）は大量ログの調査専用。承認範囲内の読取のみ。新規実行、修正、権限変更なし。
 - Claudeは非forkの独立コンテキストを使用。全会話・全スキル・全ログを渡さない。別環境で実サブエージェントが使えなければ既存CI/決定的スクリプトと短い要約で代替し、独立実行済みとは報告しない。
@@ -24,5 +25,5 @@ baseなしのrunner報告は --base none。CLI終了0=全登録グループpasse
 親は生ログを読み込む代わりに上記を使い、修正後は新SHAで再検証する。継続要約には承認・未解決・証拠参照を残す。
 
 ## 検証・制約
-定義: .claude/agents/test-runner.md / log-investigator.md。Claude公式: https://code.claude.com/docs/en/sub-agents
+定義: .claude/agents/ の索引登録済み8件。Claude公式: https://code.claude.com/docs/en/sub-agents
 toolsの制限とpermissionModeはBashの内部操作を完全には隔離しない。親の権限モードが優先される場合もあるため、bypassPermissionsを使わず既存承認を維持。設定/プロンプトだけで未承認起動や出力長を強制できるとは言わない。ネイティブ実機で登録・起動・親への返却・権限停止・使用量を比較するまでは試験導入。別repoの移植も個別確認。 
