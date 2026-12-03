@@ -68,6 +68,12 @@
       "acceptance": "別Gitリポジトリへ共通CLIを移植し、仕様先行と範囲外拒否を実行検証する。",
       "check": "harness-tests",
       "test_ref": "tools/spec-harness/test_strict.py:test_portable_history"
+    },
+    {
+      "id": "HARNESS-V1-010",
+      "acceptance": "任意導入できるGitコミット前検査がspec/ブランチのステージ済み仕様と範囲を確認し、既存ブランチは変更しない。CIは古いブランチの未導入状態を妨げない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_pre_commit.py"
     }
   ]
 }
