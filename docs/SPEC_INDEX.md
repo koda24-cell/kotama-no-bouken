@@ -13,6 +13,7 @@
 | Claude MCP | [CLAUDE-MCP-PILOT](specs/claude-mcp-pilot/spec.json) | 試験導入候補・実接続未検証 |
 | 自律ループ | [AUTONOMY-LOOP](specs/autonomy-loop/spec.json) | 試験導入・判定器と独立評価を実証、手動スキルの実起動は要確認 |
 | 自律ループ再開 | [AUTONOMY-LOOP-RESUME](specs/autonomy-loop-resume/spec.json) | 試行上限をチェックポイントに固定 |
+| AI実行環境検証 | [AI-RUNTIME-VERIFICATION](specs/ai-runtime-verification/spec.json) | [Actions検証と引き継ぎ](agent-guides/ai-runtime-verification.md) |
 | 編集後フック | [CLAUDE-POST-EDIT](specs/claude-post-edit-hook/spec.json) | 試験導入・Claude本体からの自動発火は要確認 |
 | 機能単位V字モデル | [FEATURE-CYCLE](specs/feature-cycle/spec.json) | 試験導入・vplan構造検査、手動スキルの実起動は要確認 |
 | 設計レビュー・テスト仕様 | [DESIGN-REVIEW-TESTSPEC](specs/design-review-testspec/spec.json) | 試験導入・review_gate判定を確認、testspec-writerの実起動は要確認 |
