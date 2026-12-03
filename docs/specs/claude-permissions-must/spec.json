@@ -13,7 +13,11 @@
     "docs/agent-guides/claude-permissions.md",
     "docs/specs/claude-permissions-must/spec.json",
     "tools/spec-harness/test_claude_permissions.py",
-    "tools/permissions/web_gate.py"
+    "tools/permissions/web_gate.py",
+    ".mcp.json",
+    "tools/permissions/srt_mcp.json",
+    "tools/permissions/launch_mcp.py",
+    "tools/permissions/probe_srt.py"
   ],
   "requirements": [
     {
@@ -33,6 +37,19 @@
       "acceptance": "実Claude Codeでダミー秘密・間接読み取り拒否、通常編集・テスト、ask優先、MCP・Hooks、Windows/WSL2の起動可否を確認し、人がレビューする。",
       "check": "human-review",
       "test_ref": "docs/agent-guides/claude-permissions.md"
+    },
+    {
+      "id": "CLAUDE-PERMISSIONS-MUST-004",
+      "acceptance": "固定版SRT経由のみでローカルMCPを起動し、秘密を渡さず、ネットワーク既定拒否、設定不備や依存不足で停止する。既存HTTP読取MCPは維持する。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_claude_permissions.py"
+    },
+    {
+      "id": "CLAUDE-PERMISSIONS-MUST-005",
+      "acceptance": "実SRTで親・子・孫によるダミー秘密の読取、書込、環境変数、未許可ネットワークの拒否を検証し、通常の読取とMCP起動を確認する。",
+      "check": "human-review",
+      "test_ref": "tools/permissions/probe_srt.py"
     }
-  ]
+  ],
+  "revision_reason": "ユーザー追加指示（書籍写真）：Bash子孫だけでなく独立stdio MCPをOS境界で隔離し、資格情報ファイルの明示拒否と実プロセス検査を追加する。"
 }
