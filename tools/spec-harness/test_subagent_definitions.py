@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 AGENTS = {
     "test-runner": ("Bash, Read, Grep", "haiku", 12),
+    "test-to-code": ("Read, Grep, Glob", "sonnet", 12),
     "log-investigator": ("Read, Grep, Glob", "sonnet", 10),
     "code-reviewer": ("Read, Grep, Glob", "sonnet", 12),
     "asset-validator": ("Bash, Read, Grep", "haiku", 12),
@@ -15,7 +16,7 @@ AGENTS = {
     "spec-validator": ("Bash, Read, Grep", "sonnet", 12),
     "testspec-writer": ("Read, Grep, Glob", "sonnet", 12),
 }
-SKILLS = ("kotama-skill-plan", "kotama-skill-run")
+SKILLS = ("kotama-skill-plan", "kotama-skill-run", "test-loop")
 
 def parse(path):
     content = path.read_text(encoding="utf-8")
