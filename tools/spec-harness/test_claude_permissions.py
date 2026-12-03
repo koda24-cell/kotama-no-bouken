@@ -31,7 +31,10 @@ class PermissionContract(unittest.TestCase):
 
     def test_sandbox(self):
         s = CONFIG["sandbox"]
-        self.assertTrue(s["enabled"] and s["failIfUnavailable"])
+        # Sandbox is used wherever the platform supports it; strict per-device mode
+        # (failIfUnavailable: true) lives in each user's untracked settings.local.json.
+        self.assertTrue(s["enabled"])
+        self.assertIs(s["failIfUnavailable"], False)
         self.assertFalse(s["allowUnsandboxedCommands"] or s["autoAllowBashIfSandboxed"])
         self.assertEqual(s["excludedCommands"], [])
         self.assertIn("./**/.env", s["filesystem"]["denyRead"])

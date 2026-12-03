@@ -118,7 +118,7 @@
   "enableAllProjectMcpServers": false,
   "sandbox": {
     "enabled": true,
-    "failIfUnavailable": true,
+    "failIfUnavailable": false,
     "allowUnsandboxedCommands": false,
     "autoAllowBashIfSandboxed": false,
     "excludedCommands": [],
