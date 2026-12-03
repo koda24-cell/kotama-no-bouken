@@ -22,6 +22,7 @@
 - `gravel_sparse`: 草地の隙間に小石が散る
 - `gravel_dense`: 岩の根元に集まる大小混在の砂利
 - `gravel_path`: 踏み固められた細い道状の砂利
+- 進捗: `gravel_sparse` V1/V2 をレビュー候補として制作（NOT_APPROVED、PR #956、`docs/3d/f6-gravel-sparse/`）
 - 石の色・角度・埋まり具合を変える。完全な均等配置やタイル境界の不自然な切断を避ける
 
 ## 3. 茂み
