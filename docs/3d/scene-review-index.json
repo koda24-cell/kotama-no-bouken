@@ -226,6 +226,114 @@
       ],
       "design": "docs/3d/F3_CITY_V3_DESIGN_20261127.md",
       "preview": "preview/f3-city-v3-playtest.html"
+    },
+    {
+      "id": "f6-gravel-sparse",
+      "version": "V1",
+      "floor": 6,
+      "title": "第6層 花園 砂利 gravel_sparse V1（初版。露出が強く均一寄り）",
+      "author": "Claude",
+      "updated_at": "2026-12-03T10:32:35.630639+00:00",
+      "source_sha": "2926b5f9df3d7a5eccf709c4174f58a269c02d2d",
+      "pr": 954,
+      "public_review": true,
+      "approval": "NOT_APPROVED",
+      "kind": "asset",
+      "images": [
+        {
+          "path": "docs/3d/f6-gravel-sparse/v1/angle.png",
+          "label": "斜め（草の確認用表示あり）"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v1/top.png",
+          "label": "真上・タイル全体"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v1/front.png",
+          "label": "正面"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v1/side.png",
+          "label": "側面"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v1/closeup.png",
+          "label": "近景"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v1/angle_stones_only.png",
+          "label": "小石のみ（地面・草なし）"
+        }
+      ],
+      "assets": [
+        {
+          "label": "GLB（小石のみ・材質別5メッシュ）",
+          "path": "docs/3d/f6-gravel-sparse/v1/gravel_sparse.glb"
+        },
+        {
+          "label": "manifest（検査・ハッシュ・run）",
+          "path": "docs/3d/f6-gravel-sparse/v1/manifest.json"
+        },
+        {
+          "label": "生成コード",
+          "path": "tools/floor6/gravel_sparse_v1.py"
+        }
+      ],
+      "design": "docs/3d/F6_NATURE_PROPS_PLAN.md"
+    },
+    {
+      "id": "f6-gravel-sparse",
+      "version": "V2",
+      "floor": 6,
+      "title": "第6層 花園 砂利 gravel_sparse V2（露出・群れ・最小径を調整、確認用の草つき）",
+      "author": "Claude",
+      "updated_at": "2026-12-03T10:32:35.630639+00:00",
+      "source_sha": "2926b5f9df3d7a5eccf709c4174f58a269c02d2d",
+      "pr": 954,
+      "public_review": true,
+      "approval": "NOT_APPROVED",
+      "kind": "asset",
+      "images": [
+        {
+          "path": "docs/3d/f6-gravel-sparse/v2/angle.png",
+          "label": "斜め（草の確認用表示あり）"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v2/top.png",
+          "label": "真上・タイル全体"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v2/front.png",
+          "label": "正面"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v2/side.png",
+          "label": "側面"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v2/closeup.png",
+          "label": "近景"
+        },
+        {
+          "path": "docs/3d/f6-gravel-sparse/v2/angle_stones_only.png",
+          "label": "小石のみ（地面・草なし）"
+        }
+      ],
+      "assets": [
+        {
+          "label": "GLB（小石のみ・材質別5メッシュ）",
+          "path": "docs/3d/f6-gravel-sparse/v2/gravel_sparse.glb"
+        },
+        {
+          "label": "manifest（検査・ハッシュ・run）",
+          "path": "docs/3d/f6-gravel-sparse/v2/manifest.json"
+        },
+        {
+          "label": "生成コード",
+          "path": "tools/floor6/gravel_sparse_v1.py"
+        }
+      ],
+      "design": "docs/3d/F6_NATURE_PROPS_PLAN.md"
     }
   ]
 }
