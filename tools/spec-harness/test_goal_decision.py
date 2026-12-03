@@ -22,13 +22,17 @@ class GoalDecisionTests(unittest.TestCase):
                        "spec_sha256": DIGEST, "checks": select(self.spec)}
         self.report["checks"][0]["status"] = "passed"
 
+    def review(self, status):
+        return {"head": HEAD, "base": BASE, "spec_sha256": DIGEST,
+                "status": status, "source": "fixture independent review"}
+
     def verdict(self, **kw):
-        opts = dict(attempt=1, limit=3, review="passed")
+        opts = dict(attempt=1, limit=3, review=self.review("passed"))
         opts.update(kw)
         return decide(self.spec, self.report, HEAD, BASE, DIGEST, **opts)
 
     def test_review_required(self):
-        self.assertEqual(self.verdict(review="not_checked"), "await_reviewer")
+        self.assertEqual(self.verdict(review=None), "await_reviewer")
         self.assertEqual(self.verdict(), "ready_for_review")
 
     def test_retry_and_cap(self):
@@ -39,9 +43,21 @@ class GoalDecisionTests(unittest.TestCase):
         self.assertEqual(self.verdict(limit=4), "blocked")
 
     def test_independent_rejection(self):
-        self.assertEqual(self.verdict(review="failed", retryable=True), "retry")
-        self.assertEqual(self.verdict(review="blocked"), "blocked")
+        self.assertEqual(self.verdict(review=self.review("failed"), retryable=True), "retry")
+        self.assertEqual(self.verdict(review=self.review("blocked")), "blocked")
         self.assertEqual(self.verdict(stop=True), "blocked")
+
+    def test_stale_or_invalid_review(self):
+        for field, value in (("head", BASE), ("base", HEAD),
+                             ("spec_sha256", "d"*64), ("source", ""),
+                             ("status", "unknown"), ("status", [])):
+            record = self.review("passed")
+            record[field] = value
+            self.assertEqual(self.verdict(review=record), "blocked")
+        record = self.review("passed")
+        del record["source"]
+        self.assertEqual(self.verdict(review=record), "blocked")
+        self.assertEqual(self.verdict(review="passed"), "blocked")
 
     def test_stale_or_changed_plan(self):
         for k, value in (("head", BASE), ("base", HEAD), ("spec_sha256", "d"*64)):
