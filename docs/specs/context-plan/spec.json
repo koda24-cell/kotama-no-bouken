@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "CONTEXT-PLAN",
+  "domain": "harness",
+  "goal": "作業開始時に固定コミットの必読資料・対象仕様・分野別資料を重複なく選び、読み込み量を見積もる",
+  "rationale": "運用規約だけでなく再現可能な読込計画を生成し、無関係な資料の一括読み込みを減らす。既存Gemini索引を置換しない。",
+  "non_goals": "自動LLM起動、実トークン監視、要約、秘密検出、外部送信、既存ジョブ変更、権限変更、追加課金",
+  "risk": "必読資料の省略・古い仕様・不正パス。コミット固定、必読を省略せず超過時は停止、内容を出力しない。",
+  "rollback": "本PRのrevert。既存ハーネス・Gemini索引は保持。",
+  "scope": [
+    "tools/spec-harness/context_plan.py",
+    "tools/spec-harness/test_context_plan.py",
+    "docs/agent-guides/context-feedback.md",
+    "docs/agent-guides/spec-harness-adapters.md",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "CONTEXT-PLAN-001",
+      "acceptance": "固定HEADの仕様と必読・分野別・明示追加資料からパス・バイト量・blob SHAを取得し、重複を除く。未コミット仕様、不正パス、欠損を拒否。資料内容を出力しない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_context_plan.py"
+    },
+    {
+      "id": "CONTEXT-PLAN-002",
+      "acceptance": "必読資料の予算超過はblocked、任意資料の予算超過はdeferred。必読を切り捨てない。分野別選択と追加資料の検査を単体テストで確認する。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_context_plan.py"
+    },
+    {
+      "id": "CONTEXT-PLAN-003",
+      "acceptance": "既存AI共通アダプターに任意の開始手順を記載し、既存CIを変更しない。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/spec-harness-adapters.md"
+    }
+  ]
+}
