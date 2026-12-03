@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from agent_tools import birthday, multiply, now
+from agent_tools import birthday, multiply, now, packs
 
 
 class AgentToolsTests(unittest.TestCase):
@@ -35,6 +35,25 @@ class AgentToolsTests(unittest.TestCase):
         for q, p in (("1", ""), ("1", "NaN"), ("1", "1e2"), ("-1", "2"), ("1.5", "2"), ("1", "-2")):
             with self.subTest(q=q, p=p), self.assertRaises(ValueError):
                 multiply(q, p)
+
+    def test_packs(self):
+        self.assertEqual(packs("99", "10", "110"), {"quantity": 99, "pack_size": 10, "packs": 10,
+                                                    "unit_price": "110", "total": "1100"})
+        self.assertEqual(packs("100", "10", "110")["packs"], 10)
+        self.assertEqual(packs("101", "10", "110")["packs"], 11)
+        self.assertEqual(packs("0", "10", "110")["total"], "0")
+        self.assertEqual(packs("3", "2", "0.10")["total"], "0.20")
+
+    def test_packs_without_price(self):
+        result = packs("99", "10")
+        self.assertEqual(result["packs"], 10)
+        self.assertNotIn("total", result)
+
+    def test_packs_invalid(self):
+        for q, n, p in (("99", "0", "110"), ("99", "-1", "110"), ("99", "2.5", "110"), ("9.9", "10", "110"),
+                        ("x", "10", "110"), ("99", "10", "不明"), ("99", "10", "NaN")):
+            with self.subTest(q=q, n=n, p=p), self.assertRaises(ValueError):
+                packs(q, n, p)
 
 
 if __name__ == "__main__":

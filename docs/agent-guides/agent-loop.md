@@ -18,6 +18,7 @@
 python tools/spec-harness/agent_tools.py now --offset +09:00
 python tools/spec-harness/agent_tools.py birthday --birth 1928-11-18 --today 2026-12-03
 python tools/spec-harness/agent_tools.py multiply --quantity 99 --unit-price 10
+python tools/spec-harness/agent_tools.py packs --quantity 99 --pack-size 10 --unit-price 110
 python -m unittest discover -s tools/spec-harness -p test_agent_tools.py -v
 ```
 上記の日付・価格は固定テスト例であり、実世界の価格調査結果ではない。実案件では時計出力・誕生日の一次情報・同一通貨の実際の価格を使う。セット販売の場合は必要パック数を切り上げる。価格不明なら金額を断定しない。固定例は次の誕生日2027-11-18、99歳、仮単価10なら990。
