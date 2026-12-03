@@ -3,6 +3,7 @@
 | 分野 | 参照先 | 状態 |
 | --- | --- | --- |
 | 共通ハーネス | [HARNESS-V1](specs/harness-v1/spec.json) | 試験運用・機械可読正本 |
+| エージェントループ | [AGENT-LOOP-V1](specs/claude-agent-loop-v1/spec.json) | 試験導入候補・Claude実地未検証 |
 | SDD基盤 | [SDD-001](specs/sdd-001/SPEC.md) | 実装指示・PRレビュー待ち |
 | 運用 | [仕様先行ガイド](agent-guides/spec-first.md) | PRレビュー待ち |
 | 共通ゲーム設計 | [MASTER_SPEC](world-tree-recreation/MASTER_SPEC.md) | 要照合：旧5階層記述あり |
