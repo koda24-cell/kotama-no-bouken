@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "F1-DAYLIGHT-V8",
+  "domain": "ui",
+  "goal": "第1層（1F〜3F）を、迷宮の入口らしい外の森・青空・木漏れ日の光・自然とのつながりが感じられる明るい見た目にする。承認までは試験表示（フラグ）に限定する。",
+  "rationale": "ユーザー指摘: 第1層が他の層より暗く一番見にくい。全面の天井と暗い青緑の霧が主因。壁・全体の造形は維持し、自然とのつながりの表現を増やして改善する（参考: 森に開いた回廊、明るい森の小道、空の見える苔むした遺跡）。",
+  "non_goals": "通常ゲームの既定表示の変更（承認後に別途切替）、マップ・物・敵・宝箱・セーブ・階段の変更、既存V7装飾・3F神域closed_ruins_v4・水面V4の置換、新規GLB・外部素材・追加課金、第2層以降。",
+  "risk": "吹き抜け・光・透過カードによるスマホの描画負荷。光源数は固定少数、カードはインスタンス化、スマホでは数を減らす。フラグなしの通常表示は既存の verify-normal-v7 で回帰確認する。",
+  "rollback": "フラグを使わなければ従来表示。PRをrevert。",
+  "scope": [
+    "field/f1-daylight-v8.js",
+    "field/field-3d-view.js",
+    "field/f1-layer-progression-v4.js",
+    "field/f1-ceiling-seal-v5.js",
+    "tools/f1-v8/**",
+    ".github/workflows/f1-daylight-shots.yml",
+    "docs/3d/F1_DAYLIGHT_V8_DESIGN.md",
+    "docs/reviews/f1-v8/**",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "F1-DAYLIGHT-V8-001",
+      "acceptance": "フラグ有効時、1F・2Fの天井に間隔をあけた吹き抜けが開き青空が見え、光の柱と床の光だまりがある。3Fは既存の3つの吹き抜けに空が見える。霧と環境光は明るく、遠景が黒く沈まない。",
+      "check": "changed-file-qa",
+      "test_ref": "tools/f1-v8/verify-daylight.mjs"
+    },
+    {
+      "id": "F1-DAYLIGHT-V8-002",
+      "acceptance": "吹き抜けの縁の垂れ葉・ツタ、光だまりの小花、漂う花粉で自然とのつながりを表現し、中央1.8mの通路をふさがない。光源は固定少数でスマホでは装飾数を減らす。",
+      "check": "browser-smoke",
+      "test_ref": "tools/f1-v8/verify-daylight.mjs"
+    },
+    {
+      "id": "F1-DAYLIGHT-V8-003",
+      "acceptance": "フラグなしの通常表示は従来どおり（既存 verify-normal-v7 が成功）。マップ・物・敵・宝箱報酬・セーブは不変。同じ地点の現行／V8比較画像をGitに保存しユーザーが確認する。",
+      "check": "human-review",
+      "test_ref": "docs/reviews/f1-v8/"
+    }
+  ]
+}
