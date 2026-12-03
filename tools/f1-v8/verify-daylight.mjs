@@ -64,7 +64,7 @@ try {
     await setMode(f, true);
     const lit = await page.evaluate(() => KotamaField3D.gameReviewState());
     assert.equal(lit.daylightV8Error, null, 'daylight build error on floor ' + (f + 1));
-    const poses = await page.evaluate(openings => {
+    const poses = await page.evaluate(({openings, windows}) => {
       const geo = KotamaField3D.natureGeometryReview(), walk = new Set(geo.walkTiles.map(t => t.join(',')));
       const w = (x, z) => walk.has(x + ',' + z), dirs = [['up', 0, -1], ['right', 1, 0], ['down', 0, 1], ['left', -1, 0]];
       const along = geo.walkTiles.map(([x, z]) => ({x, z, dir: w(x, z - 1) && w(x, z + 1) ? 'up' : w(x - 1, z) && w(x + 1, z) ? 'right' : null})).filter(p => p.dir);
@@ -72,8 +72,10 @@ try {
       outer: for (const [ox, oz] of openings) for (const [dir, dx, dz] of dirs) {
         if (w(ox - dx, oz - dz) && w(ox - 2 * dx, oz - 2 * dz)) { result.toward_sky = {x: ox - 2 * dx, z: oz - 2 * dz, dir}; result.under_sky = {x: ox - dx, z: oz - dz, dir}; break outer; }
       }
+      const names = {'0,-1': 'up', '1,0': 'right', '0,1': 'down', '-1,0': 'left'};
+      if (windows[0]) result.forest_window = {x: windows[0].tile[0], z: windows[0].tile[1], dir: names[windows[0].dir.join(',')]};
       return result;
-    }, lit.daylightV8Info.openings);
+    }, {openings: lit.daylightV8Info.openings, windows: lit.daylightV8Info.windows || []});
     const floor = {floor: f + 1, poses, daylight: lit.daylightV8Info, environment: {daylight: lit.environment}};
     for (const mode of ['daylight', 'current']) {
       if (mode === 'current') { await setMode(f, false); floor.environment.current = (await page.evaluate(() => KotamaField3D.gameReviewState())).environment; }
