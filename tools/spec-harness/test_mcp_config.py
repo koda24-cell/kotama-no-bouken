@@ -1,5 +1,6 @@
 """Regression checks for the shared MCP pilot; never start servers or read credentials."""
 import copy
+import importlib.util
 import json
 from pathlib import Path
 import unittest
@@ -23,11 +24,8 @@ EXPECTED = {
         },
         "kotama-playwright": {
             "type": "stdio",
-            "command": "npx",
-            "args": [
-                "--yes", "@playwright/mcp@0.0.86", "--headless", "--isolated",
-                "--block-service-workers", "--allowed-origins", ORIGINS,
-            ],
+            "command": "python3",
+            "args": ["-B", "tools/permissions/launch_mcp.py"],
         },
     },
 }
@@ -72,17 +70,26 @@ class MCPConfigTests(unittest.TestCase):
         self.assertFalse(approved(config))
 
     def test_reject_unpinned_or_unsafe_browser(self):
-        for old, new in (
-            ("@playwright/mcp@0.0.86", "@playwright/mcp@latest"),
-            ("--isolated", "--extension"),
-            ("--block-service-workers", "--no-sandbox"),
-            (ORIGINS, "https://example.invalid"),
+        for command, args in (
+            ("npx", ["--yes", "@playwright/mcp@0.0.86"]),
+            ("npx", ["--yes", "@playwright/mcp@latest"]),
+            ("python3", ["-B", "tools/permissions/launch_mcp.py", "--no-sandbox"]),
+            ("python3", ["-B", "other.py"]),
         ):
-            with self.subTest(option=old):
+            with self.subTest(command=command, args=args):
                 config = copy.deepcopy(EXPECTED)
-                args = config["mcpServers"]["kotama-playwright"]["args"]
-                args[args.index(old)] = new
+                config["mcpServers"]["kotama-playwright"].update(command=command, args=args)
                 self.assertFalse(approved(config))
+
+    def test_pinned_isolated_browser(self):
+        spec = importlib.util.spec_from_file_location(
+            "kotama_mcp_launcher", ROOT / "tools/permissions/launch_mcp.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(mod.VERSIONS["@playwright/mcp"], "0.0.86")
+        self.assertEqual(mod.BROWSER_ARGS, ("--headless", "--isolated", "--browser", "chromium",
+                                          "--block-service-workers", "--allowed-origins", ORIGINS))
+        self.assertEqual(mod.load_policy()["network"]["allowedDomains"], [])
 
     def test_duplicate_json_keys(self):
         with self.assertRaises(ValueError):
