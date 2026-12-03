@@ -217,7 +217,9 @@ def mcp_session(args, cwd, env):
                 "protocolVersion": "2024-11-05", "capabilities": {},
                 "clientInfo": {"name": "kotama-ci", "version": "1"}
             })
-            require(result["serverInfo"]["version"] == "0.0.86", "unexpected MCP server version")
+            require(result["serverInfo"]["name"] == "Playwright" and result["protocolVersion"],
+                    "unexpected MCP initialize response")
+            client.server_version = result["serverInfo"]["version"]
             client.send("notifications/initialized", request=False)
             tools = {tool["name"] for tool in client.send("tools/list")["tools"]}
             require({"browser_navigate", "browser_click", "browser_snapshot",
@@ -258,7 +260,10 @@ def browser_test(report, candidate=None):
         else:
             config = entry["args"]
             require(config[:2] == ["--yes", "@playwright/mcp@0.0.86"], "MCP package changed")
-            args = ["node", str(INSTALL / "node_modules/@playwright/mcp/cli.js"),
+            package = INSTALL / "node_modules/@playwright/mcp"
+            require(json.loads((package / "package.json").read_text())["version"] == "0.0.86",
+                    "unexpected installed Playwright MCP package version")
+            args = ["node", str(package / "cli.js"),
                     *config[2:], "--sandbox", "--output-dir", str(scratch)]
             cwd = scratch
         with fixture_server(8765) as (allowed_port, hits), fixture_server(0) as (denied_port, denied):
@@ -290,7 +295,8 @@ def browser_test(report, candidate=None):
                 require(result.get("isError") and "ERR_BLOCKED_BY_CLIENT" in tool_text(result)
                         and not denied, "unlisted direct origin was not denied")
                 require(not client.tool("browser_close").get("isError"), "browser close failed")
-    return "initialize/list, navigation, click, snapshot, PNG, direct origin deny and clean shutdown"
+    return (f"server {client.server_version}: initialize/list, navigation, click, snapshot, PNG, "
+            "direct origin deny and clean shutdown")
 
 
 def main():

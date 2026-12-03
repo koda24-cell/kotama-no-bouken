@@ -24,7 +24,6 @@ jobs:
       AUDIT_BASE: ${{ github.event.pull_request.base.sha }}
       AUDIT_HEAD: ${{ github.event.pull_request.head.sha }}
       AUDIT_CANDIDATE: f096f67b36072569f05aef15450397dce8903eb0
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/kotama-runtime-browsers
     steps:
       - uses: actions/checkout@v7
         with:
@@ -49,10 +48,12 @@ jobs:
             /tools/permissions/
             /tools/spec-harness/test_claude_permissions.py
             /tools/spec-harness/test_mcp_config.py
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Prepare existing fixed dependencies
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/kotama-runtime-browsers
         run: |
           npm install --prefix tools/hooks --no-package-lock --no-audit --no-fund
           install_dir="$HOME/.local/share/kotama-mcp"
