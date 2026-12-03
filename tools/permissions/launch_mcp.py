@@ -52,7 +52,9 @@ def run_srt(args, policy, workdir, env):
         return subprocess.call([node, cli, "--settings", str(config), "--", *args],
                                cwd=workdir, env=env)
 
-BROWSER_ARGS = ("--headless", "--isolated", "--browser", "chromium",\n                "--block-service-workers", "--allowed-origins",\n                "http://localhost:8765;http://127.0.0.1:8765;http://localhost:4173;http://127.0.0.1:4173;http://localhost:8000;http://127.0.0.1:8000")
+BROWSER_ARGS = ("--headless", "--isolated", "--browser", "chromium",
+                "--block-service-workers", "--allowed-origins",
+                "http://localhost:8765;http://127.0.0.1:8765;http://localhost:4173;http://127.0.0.1:4173;http://localhost:8000;http://127.0.0.1:8000")
 
 def main():
     try:
