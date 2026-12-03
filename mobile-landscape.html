@@ -24,16 +24,6 @@
       padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
         env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     }
-    /* Standalone iOS cannot return Safari chrome. Offer a reversible,
-       inset game viewport without reloading or changing the save origin. */
-    html.kotama-inset-display .landscape-stage {
-      inset: calc(env(safe-area-inset-top, 0px) + 12px)
-        calc(env(safe-area-inset-right, 0px) + 24px)
-        calc(env(safe-area-inset-bottom, 0px) + 12px)
-        calc(env(safe-area-inset-left, 0px) + 24px);
-      border-radius: 8px;
-      outline: 1px solid #827652;
-    }
     #kotama-mobile-game {
       display: block;
       width: 100%;
@@ -75,11 +65,10 @@
       const root = game.contentDocument?.documentElement;
       if (!root) return;
       const safe = getComputedStyle(probe);
-      const insetDisplay = document.documentElement.classList.contains("kotama-inset-display");
       const properties = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"];
       edges.forEach((edge, index) => {
         // A clockwise rotation maps the logical top edge to the physical right edge.
-        const value = insetDisplay ? "0px" : safe[properties[(index + Number(portrait.matches)) % 4]];
+        const value = safe[properties[(index + Number(portrait.matches)) % 4]];
         root.style.setProperty(`--screen-safe-${edge}`, value);
       });
     }
@@ -88,7 +77,6 @@
     window.addEventListener("resize", layoutControls);
     portrait.addEventListener("change", layoutControls);
     window.visualViewport?.addEventListener("resize", layoutControls);
-    new MutationObserver(layoutControls).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     document.querySelector(".landscape-stage").append(game);
   </script>
 </body>
