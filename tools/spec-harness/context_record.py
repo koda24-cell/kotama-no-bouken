@@ -91,8 +91,12 @@ def main():
     parser.add_argument("--spec", type=Path, required=True)
     parser.add_argument("--record", type=Path, required=True)
     args = parser.parse_args()
-    raw = args.spec.read_bytes()
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    root = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()).resolve()
+    relative = args.spec.resolve().relative_to(root).as_posix()
+    require(re.fullmatch(r"docs/specs/[^/]+/spec\.json", relative), "invalid spec path")
+    raw = subprocess.check_output(["git", "show", head + ":" + relative], cwd=root)
+    require(raw == args.spec.read_bytes(), "uncommitted specification change")
     validate_record(read_record(args.record), json.loads(raw), head, hashlib.sha256(raw).hexdigest())
     print("PASS checkpoint structure only; evidence authenticity and approval are separate")
 
