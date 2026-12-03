@@ -63,6 +63,7 @@ class PermissionContract(unittest.TestCase):
         self.assertEqual(mcp["kotama-playwright"]["command"], "python3")
         self.assertEqual(mcp["kotama-playwright"]["args"], ["-B", "tools/permissions/launch_mcp.py"])
         self.assertEqual(mcp["kotama-github-readonly"]["headers"]["X-MCP-Readonly"], "true")
+        self.assertEqual(mcp["kotama-github-readonly"]["url"], "https://api.githubcopilot.com/mcp/readonly")
         self.assertIn("mcp__kotama-playwright", CONFIG["permissions"]["ask"])
         path = ROOT / "tools/permissions/launch_mcp.py"
         spec = importlib.util.spec_from_file_location("kotama_mcp_launcher", path)
