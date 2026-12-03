@@ -624,3 +624,9 @@
 
 ## 共通コード品質リント（2026-12-03）
 - ESLint 9.39.1（https://eslint.org/）、Ruff 0.14.8（https://docs.astral.sh/ruff/）、actionlint 1.7.7（https://github.com/rhysd/actionlint）。固定版、MIT、既存軽量QAを補完。旧実装は run 47025014651 で正常異常fixture 7/7、変更3/3、指摘0。今回の短い報告への改善は再検証待ち。[運用ガイド](../agent-guides/lint.md)。外部コードの再配布・有料サービスなし。
+
+
+## Claude Code MCP 共通接続候補（2026-12-03）
+- 公式GitHub MCP（MIT、読み取り専用）・Microsoft Playwright MCP（Apache-2.0、0.0.86固定）・Notion公式HTTP MCP（必要時のみ認証）。目的: PR/Actions調査、UI確認、資料参照。担当GPT/Claude。導入候補: `spec/claude-mcp-pilot`。手順・権限・検証は [MCPガイド](../agent-guides/mcp.md)。設定の静的確認のみ、Claude Code接続・認証・実UI操作・依存取得は未検証。既存Drive、Blender/Docker、ArtCraft、Actionsは維持。追加課金・認証情報保存なし。
+
+- 同日改善: 公式GitHubの /readonly URLとヘッダー併用、Playwright v0.0.86のローカルorigin指定・サービスワーカー停止、設定の正例/負例を既存ハーネスの単体検査に追加。公式固定版README確認済み。実接続・ブラウザ動作・npm取得は未検証。origin指定は完全なセキュリティ境界ではない。
