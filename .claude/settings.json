@@ -45,7 +45,17 @@
       "Bash(git push * main)",
       "Bash(git push *:main*)",
       "Bash(git push * refs/heads/main*)",
-      "Bash(dangerouslyDisableSandbox:true)"
+      "Bash(dangerouslyDisableSandbox:true)",
+      "Read(~/.gnupg/**)",
+      "Edit(~/.gnupg/**)",
+      "Read(~/.config/gcloud/**)",
+      "Edit(~/.config/gcloud/**)",
+      "Read(~/.azure/**)",
+      "Edit(~/.azure/**)",
+      "Read(~/.kube/**)",
+      "Edit(~/.kube/**)",
+      "Read(~/.docker/**)",
+      "Edit(~/.docker/**)"
     ],
     "ask": [
       "Edit(/.claude/**)",
@@ -71,7 +81,8 @@
       "Bash(wget *)",
       "Bash(gh *)",
       "Bash(docker *)",
-      "WebSearch"
+      "WebSearch",
+      "mcp__kotama-playwright"
     ],
     "allow": [
       "Bash(git status)",
@@ -123,7 +134,12 @@
         "~/.git-credentials",
         "~/.netrc",
         "~/.npmrc",
-        "~/.claude/.credentials.json"
+        "~/.claude/.credentials.json",
+        "~/.gnupg",
+        "~/.config/gcloud",
+        "~/.azure",
+        "~/.kube",
+        "~/.docker"
       ],
       "denyWrite": [
         "./.claude",
@@ -200,6 +216,56 @@
         },
         {
           "name": "NOTION_API_KEY",
+          "mode": "deny"
+        }
+      ],
+      "files": [
+        {
+          "path": "~/.ssh",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.aws",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.config/gh",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.git-credentials",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.netrc",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.npmrc",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.claude/.credentials.json",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.gnupg",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.config/gcloud",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.azure",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.kube",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.docker",
           "mode": "deny"
         }
       ]
