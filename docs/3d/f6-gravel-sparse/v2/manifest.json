@@ -1,0 +1,88 @@
+{
+  "asset_id": "gravel_sparse",
+  "version": "V2",
+  "floor": 6,
+  "status": "NOT_APPROVED",
+  "tile_size": [
+    1,
+    1
+  ],
+  "origin": "tile centre, meadow ground at z=0",
+  "blender": "5.3.0",
+  "source_script": "tools/floor6/gravel_sparse_v1.py",
+  "source_commit": "d7c10735c5b6fd611bb32270023f96fe35f38762",
+  "render_run_id": "47085427702",
+  "stone_count": 38,
+  "angular_count": 22,
+  "triangles": 4598,
+  "draw_calls": 5,
+  "materials": {
+    "gravel_sparse_gravel_granite": 1419,
+    "gravel_sparse_gravel_slate": 686,
+    "gravel_sparse_gravel_warm": 677,
+    "gravel_sparse_gravel_pale": 311,
+    "gravel_sparse_gravel_dark": 351
+  },
+  "bounds": {
+    "x": [
+      -0.4562506675720215,
+      0.400480717420578
+    ],
+    "y": [
+      -0.4074985086917877,
+      0.4249725937843323
+    ],
+    "z": [
+      -0.03357338905334473,
+      0.04732561856508255
+    ]
+  },
+  "sink_fraction": [
+    0.301,
+    0.556
+  ],
+  "radius_range": [
+    0.0111,
+    0.0515
+  ],
+  "checks": {
+    "inside_tile": true,
+    "every_pebble_embedded": true,
+    "stone_count_in_range": true
+  },
+  "review_context": "meadow-tone ground and grass blades in PNGs only; not exported",
+  "files": {
+    "angle.png": {
+      "bytes": 1210114,
+      "sha256": "a3a224a6b2bc11a8dcb5189cacc4cbb659c8998b2b418ae6b685fdc224e611c3"
+    },
+    "angle_stones_only.png": {
+      "bytes": 1016291,
+      "sha256": "87f813cc237c98a7dd8e6a10463642de325dca591077c94685f06235b64cc890"
+    },
+    "closeup.png": {
+      "bytes": 1356366,
+      "sha256": "f966329d8fbf0959f0515b98c53bb9e51692548b5a34ee36e90225ce6a465ac5"
+    },
+    "front.png": {
+      "bytes": 1164606,
+      "sha256": "ba60db3cb07da60e0639dd5afcf69f6b5f9c1c6ea208fb847aadcdc40e6345e5"
+    },
+    "gravel_sparse.blend": {
+      "bytes": 237244,
+      "sha256": "6b8d933e1c6768590b406dc94ef9219b40449e45c8554d11435212b24e122beb"
+    },
+    "gravel_sparse.glb": {
+      "bytes": 109940,
+      "sha256": "b3f652401cdbc200a23ad421f4699b90e0980686e96bc613d73f01a8bad20d9b"
+    },
+    "side.png": {
+      "bytes": 1148699,
+      "sha256": "48393a6aa1c16a83df56909caf69a6a24bea691d12808a310ca85f0c806edbd2"
+    },
+    "top.png": {
+      "bytes": 1283050,
+      "sha256": "fb315081d1c0e0726b8da4923e89d59f090279ef0096c503b9c9ccb5a755087a"
+    }
+  }
+}
