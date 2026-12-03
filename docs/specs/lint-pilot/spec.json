@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "LINT-PILOT",
+  "domain": "harness",
+  "goal": "既存QAを保持し、重大なJS/Python/Actionsの問題を変更範囲で検出。AIには短い結果を返す。",
+  "rationale": "既存の検査を再利用し、AI負荷を削減。細かな書式や新しいルールを増やさず、重要な検査・短い報告・復旧可能性を優先。",
+  "non_goals": "ゲームコード・素材・既存QA・main・ブランチ保護の変更、全ファイル一括修正、自動書き換え、全リポジトリ一括導入。",
+  "risk": "ブラウザの共有グローバル・Blender依存・既存workflowに偽陽性が出る可能性。既存変更ファイルは報告、新規ファイルは選定規則で失敗。ツール実行障害は失敗。",
+  "rollback": "PRを閉じるかマージ後に当該PRをrevert。既存QAは独立して動く。",
+  "scope": [
+    "tools/lint/*",
+    ".github/workflows/quality-lint.yml",
+    "docs/agent-guides/lint.md",
+    "docs/agent-guides/spec-harness.md",
+    "docs/3d/SHARED_TOOLING_CATALOG.md",
+    "AGENTS.md",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "LINT-PILOT-001",
+      "acceptance": "固定バージョンのESLint/Ruff/actionlintで正常・異常fixtureを実検査し、異常を検出する。ツール障害は成功としない。",
+      "check": "domain-qa",
+      "test_ref": ".github/workflows/quality-lint.yml / lint_changed.py --self-test"
+    },
+    {
+      "id": "LINT-PILOT-002",
+      "acceptance": "merge-baseからの変更対象だけを選択し、既存ファイルの指摘は報告、新規ファイルの指摘はCI失敗、削除は対象外。既存QAを変更しない。 AI向け標準出力は合否件数と最大10件の代表的な指摘に限定し、全詳細は既存JSONに保持。",
+      "check": "domain-qa",
+      "test_ref": "tools/lint/lint_changed.py --self-test; PR差分検査"
+    },
+    {
+      "id": "LINT-PILOT-003",
+      "acceptance": "PR単位read-only・1 job・時間上限、追加課金なし、機械検査ルールと段階展開手順を永続化。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/lint.md; .github/workflows/quality-lint.yml"
+    }
+  ]
+}
