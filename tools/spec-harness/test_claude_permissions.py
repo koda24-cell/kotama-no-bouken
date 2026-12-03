@@ -57,5 +57,31 @@ class PermissionContract(unittest.TestCase):
         self.assertNotIn("example.org", out)
         self.assertEqual(json.loads(run("not-json"))["hookSpecificOutput"]["permissionDecision"], "deny")
 
+
+    def test_mcp_srt_contract(self):
+        mcp = json.loads((ROOT / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+        self.assertEqual(mcp["kotama-playwright"]["command"], "python3")
+        self.assertEqual(mcp["kotama-playwright"]["args"], ["-B", "tools/permissions/launch_mcp.py"])
+        self.assertEqual(mcp["kotama-github-readonly"]["headers"]["X-MCP-Readonly"], "true")
+        self.assertIn("mcp__kotama-playwright", CONFIG["permissions"]["ask"])
+        path = ROOT / "tools/permissions/launch_mcp.py"
+        spec = importlib.util.spec_from_file_location("kotama_mcp_launcher", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        policy = mod.load_policy()
+        self.assertEqual(policy["network"]["allowedDomains"], [])
+        self.assertEqual(policy["filesystem"]["allowWrite"], [])
+        self.assertEqual(policy["credentials"], CONFIG["sandbox"]["credentials"])
+        self.assertIn({"path": "~/.ssh", "mode": "deny"}, policy["credentials"]["files"])
+        self.assertEqual(mod.VERSIONS["@anthropic-ai/sandbox-runtime"], "0.0.83")
+        from unittest.mock import patch
+        import os
+        with patch.dict(os.environ, {"GITHUB_TOKEN": "dummy", "UNLISTED_SECRET": "dummy", "NODE_OPTIONS": "dummy"}):
+            env = mod.clean_env(Path.home())
+        self.assertFalse({"GITHUB_TOKEN", "UNLISTED_SECRET", "NODE_OPTIONS"} & set(env))
+        with patch.object(mod, "package_cli", side_effect=ValueError("missing")), patch.object(mod, "run_srt") as runner, patch.object(sys, "argv", ["launch_mcp.py"]):
+            self.assertEqual(mod.main(), 1)
+            runner.assert_not_called()
+
 if __name__ == "__main__":
     unittest.main()
