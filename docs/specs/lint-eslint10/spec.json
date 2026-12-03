@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "LINT-ESLINT10",
+  "domain": "harness",
+  "goal": "共通リントの固定ESLintを、サポート終了した9.39.1から現行の10系最新版10.15.0へ更新し、既存の検査規則・短い報告・CI構成を保ったまま動作を実証する。",
+  "rationale": "ESLint v9.xは2026-08-06にEOL（https://eslint.org/version-support/）。CIのnpm installでもdeprecated警告が出ている。v10はv10.15.0が最新(2026-11-13、https://github.com/eslint/eslint/releases)。tools/lint/eslint-one.mjs はLinter APIとコア7規則だけを使い、v10の主な破壊的変更（設定ファイル探索・Node要件・jiti）の影響を受けない。ローカルのESLint 10.1.0で既存fixture3件と追加規則の検出、リポジトリのJS 227ファイルで指摘0・構文解析失敗0を確認済み。Oxlint/Biomeは判定基準と呼び出しの作り直しが必要なため採用しない。",
+  "non_goals": "検査規則の追加・変更、Ruff/actionlintの版変更、ゲームコードの修正、全ファイル一括検査の導入、CI必須化・権限変更、追加課金。",
+  "risk": "低〜中。v10.15.0がCIのNode 22で動かない、または解析結果が変わる可能性。CIのfixture自己検査が失敗すれば合格としない。戻す場合は版指定のみrevert。",
+  "rollback": "このPRをrevertし eslint@9.39.1 に戻す。",
+  "scope": [
+    "docs/specs/lint-eslint10/spec.json",
+    ".github/workflows/quality-lint.yml",
+    "tools/lint/lint_changed.py",
+    "docs/agent-guides/lint.md",
+    "docs/3d/SHARED_TOOLING_CATALOG.md",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "LINT-ESLINT10-001",
+      "acceptance": "quality-lint.yml が eslint@10.15.0 を固定版でインストールし、CIの『Verify actual lint engines with fixtures』で全fixtureがPASSする（既存3件のESLint fixtureを含む）。",
+      "check": "domain-qa",
+      "test_ref": ".github/workflows/quality-lint.yml; tools/lint/lint_changed.py --self-test"
+    },
+    {
+      "id": "LINT-ESLINT10-002",
+      "acceptance": "self-testに、既存規則 no-unreachable と valid-typeof の異常fixtureを追加し、v10で検出されることをCIで確認する。規則の追加・削除はしない。",
+      "check": "domain-qa",
+      "test_ref": "tools/lint/lint_changed.py::self_test"
+    },
+    {
+      "id": "LINT-ESLINT10-003",
+      "acceptance": "lint.md と共有カタログの版表記を10.15.0に更新し、9.39.1のEOL、ローカル検証(10.1.0)とCI実行IDを区別して記録する。SPEC_INDEXから本仕様へ辿れる。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/lint.md; docs/3d/SHARED_TOOLING_CATALOG.md; docs/SPEC_INDEX.md"
+    }
+  ]
+}

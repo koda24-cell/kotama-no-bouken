@@ -32,7 +32,7 @@ jobs:
           python-version: '3.12'
       - name: Install fixed lint versions
         run: |
-          npm install --prefix "$RUNNER_TEMP/lint-deps" --ignore-scripts --no-save --package-lock=false --no-audit --no-fund eslint@9.39.1
+          npm install --prefix "$RUNNER_TEMP/lint-deps" --ignore-scripts --no-save --package-lock=false --no-audit --no-fund eslint@10.15.0
           python -m pip install --disable-pip-version-check ruff==0.14.8
           GOBIN="$RUNNER_TEMP/lint-bin" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
           "$RUNNER_TEMP/lint-bin/actionlint" -version
