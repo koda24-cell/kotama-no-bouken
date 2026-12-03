@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from harness import validate
-from context_record import read_record, validate_record
+from context_record import CheckpointError, read_record, validate_record
 
 COMMON = (
     "AGENTS.md",
@@ -25,8 +25,8 @@ DOMAINS = {
     "illustration": ("docs/agent-guides/tooling.md", "docs/agent-guides/publication.md"),
     "animation": ("docs/agent-guides/tooling.md", "docs/agent-guides/publication.md"),
     "audio": ("docs/agent-guides/tooling.md",),
-    "ui": ("docs/agent-guides/regression.md", "docs/LIGHTWEIGHT_QA.md"),
-    "code": ("docs/agent-guides/regression.md", "docs/LIGHTWEIGHT_QA.md"),
+    "ui": ("docs/agent-guides/regression.md", "docs/LIGHTWEIGHT_QA.md", "docs/agent-guides/lint.md"),
+    "code": ("docs/agent-guides/regression.md", "docs/LIGHTWEIGHT_QA.md", "docs/agent-guides/lint.md"),
     "docs": (),
     "harness": ("docs/agent-guides/spec-harness-adapters.md", "docs/agent-guides/harness-quality-principles.md"),
 }
@@ -123,6 +123,9 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
+    except CheckpointError as exc:
+        print("BLOCKED: checkpoint " + str(exc), file=sys.stderr)
+        sys.exit(1)
     except (ValueError, OSError, subprocess.CalledProcessError, TypeError, RecursionError):
         print("BLOCKED: invalid, missing, or uncommitted context input", file=sys.stderr)
         sys.exit(1)
