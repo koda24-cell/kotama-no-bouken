@@ -45,6 +45,20 @@ def multiply(quantity, unit_price):
     return {"quantity": int(quantity), "unit_price": unit_price, "total": format(total, "f")}
 
 
+def packs(quantity, pack_size, unit_price=None):
+    for label, value in (("quantity", quantity), ("pack size", pack_size)):
+        if not re.fullmatch(r"[0-9]{1,18}", value):
+            raise ValueError(f"{label} must be a nonnegative integer (up to 18 digits)")
+    if int(pack_size) == 0:
+        raise ValueError("pack size must be at least 1")
+    count = -(-int(quantity) // int(pack_size))
+    result = {"quantity": int(quantity), "pack_size": int(pack_size), "packs": count}
+    if unit_price is not None:
+        priced = multiply(str(count), unit_price)
+        result.update(unit_price=priced["unit_price"], total=priced["total"])
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -56,12 +70,18 @@ def main():
     calc = sub.add_parser("multiply")
     calc.add_argument("--quantity", required=True)
     calc.add_argument("--unit-price", required=True)
+    pack = sub.add_parser("packs")
+    pack.add_argument("--quantity", required=True)
+    pack.add_argument("--pack-size", required=True)
+    pack.add_argument("--unit-price")
     args = parser.parse_args()
     try:
         if args.command == "now":
             result = now(args.offset)
         elif args.command == "birthday":
             result = birthday(args.birth, args.today)
+        elif args.command == "packs":
+            result = packs(args.quantity, args.pack_size, args.unit_price)
         else:
             result = multiply(args.quantity, args.unit_price)
     except (ValueError, OverflowError) as exc:

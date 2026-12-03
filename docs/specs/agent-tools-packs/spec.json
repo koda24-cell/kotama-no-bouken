@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "AGENT-TOOLS-PACKS",
+  "domain": "harness",
+  "goal": "セット販売品について、必要数量と1パックの入数から必要パック数（切り上げ）と合計金額を標準ライブラリで計算できるようにする。",
+  "rationale": "agent-loop.md は『セット販売の場合は必要パック数を切り上げる』と定めるが、agent_tools.py に該当機能がなく、AGENT-LOOP-V1実地検証(#926コメント)ではインラインPythonで代替した。証拠として再現可能な固定コマンドにする。既存multiplyを再利用し、新しい依存や実行経路は追加しない。",
+  "non_goals": "価格の検索・推定、通貨換算、税計算、ゲームコード・素材・CI・権限の変更、既存コマンドの挙動変更。",
+  "risk": "低。追加のみ。誤った切り捨てで金額を過少に出すことが主な危険であり、単体テストで境界を固定する。",
+  "rollback": "このPRをrevert。既存 now/birthday/multiply は不変。",
+  "scope": [
+    "docs/specs/agent-tools-packs/spec.json",
+    "tools/spec-harness/agent_tools.py",
+    "tools/spec-harness/test_agent_tools.py",
+    "docs/agent-guides/agent-loop.md"
+  ],
+  "requirements": [
+    {
+      "id": "AGENT-TOOLS-PACKS-001",
+      "acceptance": "packs --quantity Q --pack-size N --unit-price P が ceil(Q/N) パックと合計(パック数×P)を十進で返す。99本・10本入り・110円 → 10パック・1100。割り切れる場合(100/10)は切り上げない。Q=0は0パック。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_agent_tools.py::test_packs"
+    },
+    {
+      "id": "AGENT-TOOLS-PACKS-002",
+      "acceptance": "--unit-price を省略した場合はパック数のみ返し total を出さない（価格不明時に金額を断定しない）。入数0・負数・小数・非数値の数量/入数、不正な単価は ValueError（CLIはexit 2）。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_agent_tools.py::test_packs_without_price; test_packs_invalid; test_packs_cli_exit_code"
+    },
+    {
+      "id": "AGENT-TOOLS-PACKS-003",
+      "acceptance": "agent-loop.md の計算例に packs コマンドを追記し、既存 now/birthday/multiply の単体テストが全件合格のまま。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_agent_tools.py"
+    }
+  ],
+  "revision_reason": "quality-reviewer指摘: 002のtest_refが単価省略テスト・CLI終了コード検査を指していなかったため、実在するテストへ対応付け直す。合格条件は変更しない。"
+}
