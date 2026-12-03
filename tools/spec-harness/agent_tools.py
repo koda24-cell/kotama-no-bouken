@@ -1,0 +1,70 @@
+"""Small deterministic helpers for evidence-driven tasks. No network or eval."""
+import argparse
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal, localcontext
+import json
+import re
+
+
+def now(offset):
+    match = re.fullmatch(r"([+-])(\d{2}):(\d{2})", offset)
+    if not match:
+        raise ValueError("offset must be +/-HH:MM")
+    hours, minutes = int(match[2]), int(match[3])
+    if hours > 14 or minutes > 59 or (hours == 14 and minutes):
+        raise ValueError("offset outside supported range")
+    delta = timedelta(hours=hours, minutes=minutes)
+    zone = timezone(delta if match[1] == "+" else -delta)
+    return {"now": datetime.now(zone).isoformat(timespec="seconds"), "offset": offset}
+
+
+def birthday(birth, today):
+    birth, today = date.fromisoformat(birth), date.fromisoformat(today)
+    if birth > today:
+        raise ValueError("birth date is in the future")
+    if (birth.month, birth.day) == (2, 29):
+        raise ValueError("February 29 requires an explicit celebration policy")
+    candidate = birth.replace(year=today.year)
+    if candidate <= today:
+        candidate = candidate.replace(year=today.year + 1)
+    return {"next_birthday": candidate.isoformat(), "age": candidate.year - birth.year,
+            "as_of": today.isoformat(), "policy": "strictly after today"}
+
+
+def multiply(quantity, unit_price):
+    if not re.fullmatch(r"[0-9]{1,18}", quantity):
+        raise ValueError("quantity must be a nonnegative integer (up to 18 digits)")
+    if not re.fullmatch(r"[0-9]{1,18}(?:\.[0-9]{1,12})?", unit_price):
+        raise ValueError("unit price must be a nonnegative finite decimal")
+    with localcontext() as ctx:
+        ctx.prec = 60
+        total = Decimal(quantity) * Decimal(unit_price)
+    return {"quantity": int(quantity), "unit_price": unit_price, "total": format(total, "f")}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    clock = sub.add_parser("now")
+    clock.add_argument("--offset", default="+00:00")
+    bday = sub.add_parser("birthday")
+    bday.add_argument("--birth", required=True)
+    bday.add_argument("--today", required=True)
+    calc = sub.add_parser("multiply")
+    calc.add_argument("--quantity", required=True)
+    calc.add_argument("--unit-price", required=True)
+    args = parser.parse_args()
+    try:
+        if args.command == "now":
+            result = now(args.offset)
+        elif args.command == "birthday":
+            result = birthday(args.birth, args.today)
+        else:
+            result = multiply(args.quantity, args.unit_price)
+    except (ValueError, OverflowError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
