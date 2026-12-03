@@ -9,6 +9,7 @@
 | 読込計画 | [CONTEXT-PLAN](specs/context-plan/spec.json) | 試験導入・機械可読正本 |
 | コンテキスト・フィードバック | [CONTEXT-FEEDBACK](specs/context-feedback/spec.json) | 試験導入・機械可読正本 |
 | エージェントループ | [AGENT-LOOP-V1](specs/claude-agent-loop-v1/spec.json) | 試験導入候補・Claude実地未検証 |
+| Claude MCP | [CLAUDE-MCP-PILOT](specs/claude-mcp-pilot/spec.json) | 試験導入候補・実接続未検証 |
 | SDD基盤 | [SDD-001](specs/sdd-001/SPEC.md) | 実装指示・PRレビュー待ち |
 | 運用 | [仕様先行ガイド](agent-guides/spec-first.md) | PRレビュー待ち |
 | 共通ゲーム設計 | [MASTER_SPEC](world-tree-recreation/MASTER_SPEC.md) | 要照合：旧5階層記述あり |
