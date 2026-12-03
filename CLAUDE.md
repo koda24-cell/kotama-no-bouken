@@ -1,6 +1,6 @@
 # Claude entry point — コタマのぼうけん
 
-Read `AGENTS.md` first. For all tooling, add-ons, animation, textures, Blender, 2D and music tasks, **before starting**, read:
+Read `AGENTS.md` first. For multi-step research, calculation or production verification, use [the evidence loop](docs/agent-guides/agent-loop.md). Claude Code may load the project skill `/evidence-loop` and focused subagents under `.claude/agents/`; verify their availability in the actual session and use only when helpful. For all tooling, add-ons, animation, textures, Blender, 2D and music tasks, **before starting**, read:
 - `docs/3d/TOOLING_AUTO_SHARE_POLICY.md`
 - `docs/3d/SHARED_TOOLING_CATALOG.md`
 - `docs/3d/STYLIZED_GAME_TECH_LIBRARY.md` for stylized/3D work
