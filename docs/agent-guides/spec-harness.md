@@ -24,6 +24,11 @@
 | illustration / animation / audio | docs/agent-guides/tooling.md、各制作repoの最新機能カタログ、各専門検査 |
 | docs / harness | 仕様構造、差分範囲、関連単体テスト |
 チェックIDは harness-tests, changed-file-qa, browser-smoke, domain-qa, human-review。test_refはテストの実体を指す。任意shell実行の指定は受け付けない。既存QAは各自のCIで実行する（このCLIが代行実行するわけではない）。
+## 共通検査プラン・実行コマンド
+リポジトリルートで実行。Python 3.10+ とGitを使用。
+- python tools/spec-harness/runner.py plan --spec docs/specs/<task>/spec.json
+- python tools/spec-harness/runner.py run --spec docs/specs/<task>/spec.json --base <full-base-sha> --report <repo外のreport.json>
+領域既定の検査と要求に指定された検査を合成し、重複なく順序化する。harness-testsとchanged-file-qaは固定コマンドのみ実行、1コマンド180秒上限。既存QAの必要環境（Pillow/Node等）は事前準備。Playwright・専門QA・人による承認は既存CI/担当へ委譲し未確認として残す。実行前にcleanな作業ツリーと追跡済み仕様を要求。チェックグループの進捗を原子的にJSONへ記録。終了コード0=選択グループ通過、1=失敗/ブロック、2=外部未確認あり。グループ通過は個別要求の合格を意味しない。再開は現段階では手動、報告JSONからの自動承認は不可。
 ## 移行方針・未検証事項
 既存PRは仕様未導入でも現行QAを継続。新規重要案件から1 PR 1 specで試す。初版CIは opt-in 仕様の構造・差分範囲とハーネス単体テストを検査。仕様がないPRを拒否しない。CIを必須ステータスにはまだ設定しない。仕様・テストの変更や虚偽証拠を完全防止できない。権限はread-only CI以外未変更。AI固有フック、実サブエージェント起動、状態永続化、外部repo展開、信頼できる証拠の自動収集は次段階。
 ## 再利用

@@ -37,6 +37,12 @@
       "acceptance": "独立したread-only CIで単体テストと差分範囲を検査する",
       "check": "domain-qa",
       "test_ref": ".github/workflows/spec-harness.yml:実PR run"
+    },
+    {
+      "id": "HARNESS-V1-005",
+      "acceptance": "領域別の検査グループを選択し重複を排除。固定コマンド以外を実行せず、外部検査・承認は未確認として残す。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_runner.py"
     }
   ]
 }
