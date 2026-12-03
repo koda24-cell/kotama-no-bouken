@@ -3,6 +3,7 @@ Claude Codeの定義は .claude/agents/<name>.md。GPT / Gemini / Codex / Work �
 
 | ID | 担当・選択条件 | モデル | ツール |
 |---|---|---|---|
+| test-to-code | 承認済みテスト仕様のコード差分案（実行・書込なし） | Sonnet | Read, Grep, Glob |
 | test-runner | 承認済み既存テスト実行・集計 | Haiku | Bash, Read, Grep |
 | log-investigator | 失敗原因の読取調査 | Sonnet | Read, Grep, Glob |
 | code-reviewer | 承認済み差分の不具合・回帰・安全性をレビューする。 | sonnet | Read, Grep, Glob |
@@ -22,3 +23,5 @@ Claude Codeの定義は .claude/agents/<name>.md。GPT / Gemini / Codex / Work �
 
 ## 設定検査
 既存の harness-tests が tools/spec-harness/test_subagent_definitions.py を実行する。定義の名前、メタデータ、ツールとモデル・権限モード・上限・手動スキル設定を固定契約に照合する。限定されたフロントマターの書式検査であって、一般YAMLパーサーや実行権限の証明ではない。新しい役割は仕様改訂と検査契約の更新を先行する。
+
+追加試験導入の test-to-code と /test-loop は [テスト工程](test-loop-isolation.md) を参照。既存8役の実機受入は変更せず、追加役は個別に受入する。
