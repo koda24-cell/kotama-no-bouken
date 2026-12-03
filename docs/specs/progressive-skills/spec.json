@@ -19,7 +19,15 @@
     ".claude/agents/log-investigator.md",
     "docs/agent-guides/subagent-qa.md",
     "tools/spec-harness/qa_report_summary.py",
-    "tools/spec-harness/test_qa_report_summary.py"
+    "tools/spec-harness/test_qa_report_summary.py",
+    ".claude/agents/code-reviewer.md",
+    ".claude/agents/asset-validator.md",
+    ".claude/agents/browser-tester.md",
+    ".claude/agents/research-agent.md",
+    ".claude/agents/context-manager.md",
+    ".claude/agents/spec-validator.md",
+    "docs/agent-guides/subagent-catalog.md",
+    "tools/spec-harness/test_subagent_definitions.py"
   ],
   "requirements": [
     {
@@ -51,7 +59,19 @@
       "acceptance": "既存runnerのレポートから同一head/base/spec SHAを照合して短いグループ集計を生成し、失敗・未確認・不正入力を合格にしない。巨大ログや任意の理由文字列を転送しない。単体テストで検証する。",
       "check": "harness-tests",
       "test_ref": "tools/spec-harness/test_qa_report_summary.py"
+    },
+    {
+      "id": "PROGRESSIVE-SKILLS-006",
+      "acceptance": "六つの専門エージェントを短いYAMLメタデータと本文で追加。既存QA・仕様ハーネス・承認・非公開保護を再利用し、必要な一役だけ選び、結果を簡潔に返却する。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/subagent-catalog.md; .claude/agents/"
+    },
+    {
+      "id": "PROGRESSIVE-SKILLS-007",
+      "acceptance": "既存と新規の8定義と手動スキル2定義を単体テストで検査し、名前、許可ツール、モデル、ターン上限、手動スキル設定、余分な危険設定を照合する。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_subagent_definitions.py"
     }
   ],
-  "revision_reason": "2026-12-03 ユーザー追加指示: テスト仕様と短い結果返却で大量ログを独立サブエージェントに隔離し、段階的スキル管理と統合する。"
+  "revision_reason": "2026-12-03 ユーザー指示: 前回提示したコードレビュー・素材検査・ブラウザ検査・調査・コンテキスト整理・仕様照合の専門エージェントを追加し、短い索引・必要時委譲・設定検査を整備する。"
 }
