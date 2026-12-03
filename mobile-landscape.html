@@ -19,16 +19,6 @@
       container-type: size;
       overflow: hidden;
     }
-    /* Standalone iOS cannot return Safari chrome. Offer a reversible,
-       inset game viewport without reloading or changing the save origin. */
-    html.kotama-inset-display .landscape-stage {
-      inset: calc(env(safe-area-inset-top, 0px) + 12px)
-        calc(env(safe-area-inset-right, 0px) + 24px)
-        calc(env(safe-area-inset-bottom, 0px) + 12px)
-        calc(env(safe-area-inset-left, 0px) + 24px);
-      border-radius: 8px;
-      outline: 1px solid #827652;
-    }
     #kotama-mobile-game {
       display: block;
       width: 100%;
