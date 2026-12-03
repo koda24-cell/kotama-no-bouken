@@ -2,7 +2,7 @@ import copy
 import unittest
 
 from check_registry import select
-from goal_decision import decide
+from goal_decision import checkpoint_budget, decide
 
 HEAD = "a" * 40
 BASE = "b" * 40
@@ -83,6 +83,25 @@ class GoalDecisionTests(unittest.TestCase):
         self.assertEqual(self.verdict(), "await_external")
         self.report["checks"][1]["status"] = "passed"
         self.assertEqual(self.verdict(), "blocked")
+
+    def test_checkpoint_budget(self):
+        def record(results, limit=3):
+            rows = [dict(hypothesis="h%d" % i, action="a", observation="o", evidence="e",
+                         result=r, next_hypothesis="h%d" % (i + 1) if r == "retry" else "")
+                    for i, r in enumerate(results)]
+            return {"max_attempts": limit, "attempts": rows}
+        checkpoint_budget(record([]), 1, 3)
+        checkpoint_budget(record(["retry"]), 2, 3)
+        checkpoint_budget(record(["retry", "retry"]), 3, 3)
+        for rec, attempt, limit in (
+            (record(["retry", "retry"]), 1, 3),   # restarted count after resume
+            (record(["retry"]), 3, 3),            # skipped attempt
+            (record(["retry"]), 2, 5),            # raised budget
+            (record(["ready_for_review"]), 2, 3), # attempt after terminal result
+            (record(["retry", "retry", "retry"]), 4, 3),
+        ):
+            with self.subTest(attempt=attempt, limit=limit), self.assertRaises(ValueError):
+                checkpoint_budget(rec, attempt, limit)
 
 
 if __name__ == "__main__":

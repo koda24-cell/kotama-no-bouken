@@ -75,6 +75,17 @@ def decide(spec, report, head, base, digest, attempt, limit,
     return "ready_for_review"
 
 
+def checkpoint_budget(record, attempt, limit):
+    """Bind the declared attempt to an already validated context checkpoint."""
+    attempts = record["attempts"]
+    if record["max_attempts"] != limit:
+        raise ValueError("attempt budget differs from checkpoint")
+    if any(row["result"] != "retry" for row in attempts):
+        raise ValueError("checkpoint already has a terminal result")
+    if attempt != len(attempts) + 1 or attempt > limit:
+        raise ValueError("attempt number differs from checkpoint")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--spec", required=True, type=Path)
@@ -85,6 +96,8 @@ def main():
     p.add_argument("--review-record", type=Path, help="revision-bound independent review JSON outside repo")
     p.add_argument("--retryable", action="store_true")
     p.add_argument("--stop", action="store_true")
+    p.add_argument("--checkpoint", type=Path,
+                   help="existing context_record checkpoint outside repo; binds --attempt to recorded attempts")
     a = p.parse_args()
     try:
         root = Path(git("rev-parse", "--show-toplevel")).resolve()
@@ -114,6 +127,13 @@ def main():
             review = json.loads(review_raw)
             if not isinstance(review, dict):
                 raise ValueError("invalid review record")
+        if a.checkpoint is not None:
+            from context_record import read_record, validate_record
+            if a.checkpoint.resolve().is_relative_to(root):
+                raise ValueError("checkpoint must be outside repository")
+            record = validate_record(read_record(a.checkpoint), json.loads(raw), head,
+                                     hashlib.sha256(raw).hexdigest())
+            checkpoint_budget(record, a.attempt, a.max_attempts)
         result = decide(json.loads(raw), json.loads(data), head, a.base,
                         hashlib.sha256(raw).hexdigest(), a.attempt, a.max_attempts,
                         review, a.retryable, a.stop)
