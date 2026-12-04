@@ -1,0 +1,53 @@
+{
+  "version": "V2",
+  "status": "NOT_APPROVED",
+  "kind": "ore-copper",
+  "config": {
+    "seed": 41,
+    "rock": [
+      0.075,
+      0.065,
+      0.055
+    ],
+    "color": [
+      0.48,
+      0.19,
+      0.055
+    ],
+    "metal": 0.85,
+    "rough": 0.29,
+    "em": 0,
+    "trans": 0,
+    "count": 38,
+    "length": [
+      0.05,
+      0.19
+    ],
+    "radius": [
+      0.055,
+      0.17
+    ]
+  },
+  "host_unchanged_after_attachment": true,
+  "host_sha256": "1ec5abbf523a6fd506de1b02b2e9513a67ab00118906ce84503eba7e63b3d094",
+  "mineral_count": 38,
+  "mesh_count": 2,
+  "triangles": 32526,
+  "blender": "5.3.0",
+  "files": {
+    "ore-copper.glb": "357fc2caaedf9598baa48433ab1b08cca0c4f06cc9bfab033101ce9d1b827ebb",
+    "ore-copper.blend": "ff3d985b8e55ad7bc9f5ee0a001a8c8085b805502611ddc70158e028c0c50a76",
+    "front.png": "79780dde017379e0373c4d8cbb0e4537b0aeea9216b619bd51b931fb9b6db75d",
+    "side.png": "c9baf0d4630f160899c620250c149c3e20deaef78fa58d20c9529a0c3c8ae94d",
+    "angle.png": "24f41c5307d4c043311403e6f5032b9a559e9c9e6d89dd0e7502b415212f7dba"
+  },
+  "methods": [
+    "multiscale mesh deformation",
+    "applied Clouds Displace",
+    "Noise-to-Bump closeup shader",
+    "applied crystal edge bevel",
+    "coherent facet materials",
+    "surface raycast attachment"
+  ],
+  "limitations": "Blender procedural bump not baked to GLB; Geometry Nodes and high-to-low normal bake not implemented in this specimen; Web transmission and performance not verified."
+}

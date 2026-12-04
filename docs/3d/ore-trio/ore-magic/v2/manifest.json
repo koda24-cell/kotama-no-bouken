@@ -1,0 +1,53 @@
+{
+  "version": "V2",
+  "status": "NOT_APPROVED",
+  "kind": "ore-magic",
+  "config": {
+    "seed": 43,
+    "rock": [
+      0.025,
+      0.017,
+      0.039
+    ],
+    "color": [
+      0.18,
+      0.018,
+      0.46
+    ],
+    "metal": 0.28,
+    "rough": 0.21,
+    "em": 1.35,
+    "trans": 0.14,
+    "count": 27,
+    "length": [
+      0.12,
+      0.83
+    ],
+    "radius": [
+      0.045,
+      0.16
+    ]
+  },
+  "host_unchanged_after_attachment": true,
+  "host_sha256": "63e4716fa2e7c4bbccfb9ac520c6734a0aef0de5cec947831f82e329d2f0cc23",
+  "mineral_count": 27,
+  "mesh_count": 2,
+  "triangles": 28408,
+  "blender": "5.3.0",
+  "files": {
+    "ore-magic.glb": "f1d3a55ffea207b891d773eed4813d26ffca2d9b8f4c1c36dfc2c7f20c40203c",
+    "ore-magic.blend": "0608e09ffcd4416b1f2274a45cd228ad2b06077be65510d6d9bd77edc7f86cba",
+    "front.png": "6a3552fedd9893dc587a06bda5c89fb441c49235fff8dc9d03087eb0a89d3324",
+    "side.png": "fcdba51485c969d2e016c40d32e55271f685399b5e070aa490cb1d1e9664d405",
+    "angle.png": "503fe6519a54aa1346afee39d91f3cb9a41a6f5d2c1200694984df585e67f7d6"
+  },
+  "methods": [
+    "multiscale mesh deformation",
+    "applied Clouds Displace",
+    "Noise-to-Bump closeup shader",
+    "applied crystal edge bevel",
+    "coherent facet materials",
+    "surface raycast attachment"
+  ],
+  "limitations": "Blender procedural bump not baked to GLB; Geometry Nodes and high-to-low normal bake not implemented in this specimen; Web transmission and performance not verified."
+}
