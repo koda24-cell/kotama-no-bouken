@@ -352,6 +352,132 @@
         }
       ],
       "design": "docs/3d/PROCEDURAL_ORE_TRIO_20261204.md"
+    },
+    {
+      "id": "ore-copper",
+      "version": "V2",
+      "floor": 4,
+      "title": "第4層 銅鉄色鉱床 V2",
+      "author": "GPT",
+      "updated_at": "2026-12-04T13:55:26+00:00",
+      "source_sha": "2cd4292069d113c4b7ca4d33498694d16f853a94",
+      "pr": 966,
+      "public_review": true,
+      "approval": "NOT_APPROVED",
+      "kind": "asset",
+      "images": [
+        {
+          "path": "docs/3d/ore-trio/ore-copper/v2/angle.png",
+          "label": "斜め"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-copper/v2/front.png",
+          "label": "正面"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-copper/v2/side.png",
+          "label": "側面"
+        }
+      ],
+      "assets": [
+        {
+          "label": "GLB ore-copper",
+          "path": "docs/3d/ore-trio/ore-copper/v2/ore-copper.glb"
+        },
+        {
+          "label": "manifest",
+          "path": "docs/3d/ore-trio/ore-copper/v2/manifest.json"
+        },
+        {
+          "label": "制作コード",
+          "path": "tools/ore/procedural_ore_trio_v2.py"
+        }
+      ],
+      "design": "docs/3d/PROCEDURAL_ORE_TRIO_20261204.md"
+    },
+    {
+      "id": "ore-ice",
+      "version": "V2",
+      "floor": 2,
+      "title": "第2層 氷晶鉱床 V2",
+      "author": "GPT",
+      "updated_at": "2026-12-04T13:55:26+00:00",
+      "source_sha": "2cd4292069d113c4b7ca4d33498694d16f853a94",
+      "pr": 966,
+      "public_review": true,
+      "approval": "NOT_APPROVED",
+      "kind": "asset",
+      "images": [
+        {
+          "path": "docs/3d/ore-trio/ore-ice/v2/angle.png",
+          "label": "斜め"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-ice/v2/front.png",
+          "label": "正面"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-ice/v2/side.png",
+          "label": "側面"
+        }
+      ],
+      "assets": [
+        {
+          "label": "GLB ore-ice",
+          "path": "docs/3d/ore-trio/ore-ice/v2/ore-ice.glb"
+        },
+        {
+          "label": "manifest",
+          "path": "docs/3d/ore-trio/ore-ice/v2/manifest.json"
+        },
+        {
+          "label": "制作コード",
+          "path": "tools/ore/procedural_ore_trio_v2.py"
+        }
+      ],
+      "design": "docs/3d/PROCEDURAL_ORE_TRIO_20261204.md"
+    },
+    {
+      "id": "ore-magic",
+      "version": "V2",
+      "floor": 5,
+      "title": "第5層 発光魔鉱床 V2",
+      "author": "GPT",
+      "updated_at": "2026-12-04T13:55:26+00:00",
+      "source_sha": "2cd4292069d113c4b7ca4d33498694d16f853a94",
+      "pr": 966,
+      "public_review": true,
+      "approval": "NOT_APPROVED",
+      "kind": "asset",
+      "images": [
+        {
+          "path": "docs/3d/ore-trio/ore-magic/v2/angle.png",
+          "label": "斜め"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-magic/v2/front.png",
+          "label": "正面"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-magic/v2/side.png",
+          "label": "側面"
+        }
+      ],
+      "assets": [
+        {
+          "label": "GLB ore-magic",
+          "path": "docs/3d/ore-trio/ore-magic/v2/ore-magic.glb"
+        },
+        {
+          "label": "manifest",
+          "path": "docs/3d/ore-trio/ore-magic/v2/manifest.json"
+        },
+        {
+          "label": "制作コード",
+          "path": "tools/ore/procedural_ore_trio_v2.py"
+        }
+      ],
+      "design": "docs/3d/PROCEDURAL_ORE_TRIO_20261204.md"
     }
   ]
 }
