@@ -31,6 +31,16 @@ async function runTests(source,css){
     await h.api.showHitEffect("flame",h.target,{size:1});
     check(h.urls[1]==="blob:test-2","fresh URL on replay");
   }
+  for(const speed of [1,2]){
+    const h=overlay(speed);const duration=await h.api.showHitEffect("lightning",h.target,{size:1});
+    check(duration===(speed===1?3000:1500),"thunder duration");
+    check(h.nodes[0].classList.contains("hit-mage-thunder")&&!h.nodes[0].classList.contains("hit-mage-fire")&&h.nodes[0].classList.contains("hit-has-sprite"),"thunder overlay classes");
+    const cleanup=h.timers.find(t=>t.ms===duration&&!t.cleared);assert(cleanup,"thunder cleanup timer");cleanup.fn();
+    check(!h.nodes[0].isConnected&&h.revoked[0]==="blob:test-1","thunder cleanup");
+    await h.api.showHitEffect("lightning",h.target,{size:1});
+    check(h.urls[1]==="blob:test-2","thunder fresh URL");
+  }
+  const thunderBroken=overlay(1,"error");check(await thunderBroken.api.showHitEffect("lightning",thunderBroken.target,{size:1})===0,"thunder error fallback");
   const broken=overlay(1,"error");check(await broken.api.showHitEffect("flame",broken.target,{size:1})===0,"load error fallback");
   check(!broken.nodes[0].classList.contains("hit-has-sprite")&&broken.revoked.length===1,"keep CSS fallback and revoke");
   const timeout=overlay(1,"timeout");const pending=timeout.api.showHitEffect("flame",timeout.target,{size:1});timeout.timers.find(t=>t.ms===1200).fn();
@@ -42,9 +52,9 @@ async function runTests(source,css){
   check(standard.urls[1].includes("青い氷")&&standard.urls[2].includes("紫電"),"ice and lightning unchanged");
   async function cast(id,actorId,stacks,reducedMotion,fast,loadOk){
     const events=[],node=makeNode(),target={ref:{id:"enemy",hp:100,maxHp:100}};
-    const env={mageCompressionStacks:{mage:stacks},window:{matchMedia:()=>({matches:reducedMotion})},loadMageFireGif:async()=>{events.push("load");return loadOk?{size:1}:null;},enemyHpTotal:()=>100,enemyHitTargetNode:()=>node,displayEnemyNode:()=>null,showHitEffect:(kind,_target,blob)=>{events.push([kind,!!blob]);return blob?Promise.resolve(3000):null;},setTimeout:(fn,ms)=>{events.push(ms);fn();},wait:async ms=>{events.push(ms);},applyDamageToEnemyTarget:()=>{events.push("damage");return 10;},addBreakDamage(){},$:()=>null,combatNumber(){},flashEnemyDamage(){},sound(){},pushLog(){},renderBattle(){},lastEnemyAttackMissed:false};
+    const env={mageCompressionStacks:{mage:stacks},window:{matchMedia:()=>({matches:reducedMotion})},loadMageFireGif:async()=>{events.push("load");return loadOk?{size:1}:null;},loadMageThunderGif:async()=>{events.push("load-thunder");return loadOk?{size:1}:null;},enemyHpTotal:()=>100,enemyHitTargetNode:()=>node,displayEnemyNode:()=>null,showHitEffect:(kind,_target,blob)=>{events.push([kind,!!blob]);return blob?Promise.resolve(3000):null;},setTimeout:(fn,ms)=>{events.push(ms);fn();},wait:async ms=>{events.push(ms);},applyDamageToEnemyTarget:()=>{events.push("damage");return 10;},addBreakDamage(){},$:()=>null,combatNumber(){},flashEnemyDamage(){},sound(){},pushLog(){},renderBattle(){},lastEnemyAttackMissed:false};
     const keys=Object.keys(env);const fn=new Function(...keys,magicCode+";return applySequentialMagicHits;")(...Object.values(env));
-    const dealt=await fn({},[target],10,{id,name:id,element:id==="freeze"?"氷":"炎"},{id:actorId,name:"actor"},fast);
+    const dealt=await fn({},[target],10,{id,name:id,element:id==="freeze"?"氷":id==="thunder"?"雷":"炎"},{id:actorId,name:"actor"},fast);
     assert(dealt===10,"damage retained");return events;
   }
   let e=await cast("fire","mage",0,false,false,true);
@@ -53,7 +63,20 @@ async function runTests(source,css){
     e=await cast(...args);check(!e.includes("load")&&e.some(x=>Array.isArray(x)&&x[1]===false),"non-dedicated fallback: "+args.join(","));
   }
   e=await cast("fire","mage",0,false,false,false);check(e.includes("load")&&e.includes(140)&&e.includes(260)&&e.includes("damage"),"fetch failure fallback");
-  check(css.includes(".hit-effect-anchored.hit-mage-fire{mix-blend-mode:screen;filter:none}"),"fire-only screen blend");
+  e=await cast("thunder","mage",0,false,false,true);
+  check(JSON.stringify(e)===JSON.stringify(["load-thunder",["lightning",true],800,"damage",2200]),"thunder dispatch and impact");
+  for(const args of [["thunder","other",0,false,false,true],["thunder","mage",3,false,false,true],["thunder","mage",0,true,false,true],["thunder","mage",0,false,true,true]]){
+    e=await cast(...args);check(!e.includes("load-thunder")&&!e.includes("load")&&e.some(x=>Array.isArray(x)&&x[0]==="lightning"&&x[1]===false),"thunder fallback: "+args.join(","));
+  }
+  e=await cast("thunder","mage",0,false,false,false);check(e.includes("load-thunder")&&e.includes(140)&&e.includes(260)&&e.includes("damage"),"thunder fetch failure fallback");
+  check(css.includes(".hit-effect-anchored.hit-mage-fire{mix-blend-mode:screen;filter:none}"),"fire screen blend");
+  check(css.includes(".hit-effect-anchored.hit-mage-thunder{mix-blend-mode:screen;filter:none}"),"thunder screen blend");
+  // Verify the shared loader keeps independent caches and retries a failed fetch.
+  const paths=[],timers=[];
+  const loaderEnv={AbortController:class{constructor(){this.signal={};}abort(){}},setTimeout:fn=>{timers.push(fn);return timers.length;},clearTimeout(){},fetch:async path=>{paths.push(path);return {ok:paths.length!==2,blob:async()=>({size:1})};}};
+  const loader=new Function(...Object.keys(loaderEnv),hitCode+";return {loadMageFireGif,loadMageThunderGif};")(...Object.values(loaderEnv));
+  check(!!await loader.loadMageFireGif()&&await loader.loadMageThunderGif()===null,"independent loader and failed fetch");
+  check(!!await loader.loadMageThunderGif()&&!!await loader.loadMageFireGif()&&paths.length===3&&paths[0].includes("g29171")&&paths[1].includes("k7z015")&&paths[2]===paths[1],"retry thunder independently; fire cached");
   return tests;
 }
 const count=await runTests(readFileSync(new URL("../../script.js",import.meta.url),"utf8"),readFileSync(new URL("../../css/09-battle-effects.css",import.meta.url),"utf8"));
