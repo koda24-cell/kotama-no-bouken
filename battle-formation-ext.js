@@ -250,8 +250,29 @@
       const member = e?.members?.find(m => m.id === id) || (battleState.wolfClones || []).find(m => m.id === id);
       const row = member?.row || "front";
       unit.dataset.row = row;
-      if (!unit.querySelector(".formation-row-label")) {
-        const tag = document.createElement("em"); tag.className = "formation-row-label"; tag.textContent = rowLabel(row); unit.appendChild(tag);
+      let tag = unit.querySelector(".formation-row-label");
+      if (!tag) {
+        tag = document.createElement("em"); tag.className = "formation-row-label"; unit.appendChild(tag);
+      }
+      tag.textContent = rowLabel(row);
+    });
+    // Use actual combat rows, never child index, and keep the existing target/animation DOM order.
+    document.querySelectorAll("#battle-enemy .enemy-group").forEach(group => {
+      const units = Array.from(group.children).filter(unit => unit.classList.contains("enemy-group-unit"));
+      // Wolf illusions retain their existing special presentation.
+      if (group.classList.contains("wolf-enemy-group") || !units.length) return;
+      group.dataset.depthLayout = "true";
+      const hasRear = units.some(unit => unit.dataset.row === "rear");
+      const hasFront = units.some(unit => unit.dataset.row !== "rear");
+      for (const row of ["rear", "front"]) {
+        const rowUnits = units.filter(unit => (unit.dataset.row === "rear" ? "rear" : "front") === row);
+        if (!rowUnits.length) continue;
+        const span = Math.max(1, Math.min(4, Math.floor(12 / rowUnits.length)));
+        const start = Math.floor((12 - span * rowUnits.length) / 2) + 1;
+        rowUnits.forEach((unit, index) => {
+          unit.style.setProperty("--enemy-depth-column", (start + index * span) + " / span " + span);
+          unit.style.setProperty("--enemy-depth-row", row === "front" && hasRear && hasFront ? "2" : "1");
+        });
       }
     });
     // The legacy stun badge also uses the same compact icon-only treatment.
