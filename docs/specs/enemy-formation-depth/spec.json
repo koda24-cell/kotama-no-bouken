@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "ENEMY-FORMATION-DEPTH",
+  "domain": "ui",
+  "goal": "敵前衛を手前・大きく、後衛を奥・小さく少し暗くして背景の地面に馴染ませる。",
+  "rationale": "従来はDOMのnth-childで奥行きを決めており実際の前後列と不一致。既存rowを使用しDOM順・攻撃・セーブは維持。",
+  "non_goals": "敵データ・攻撃計算・GIF原本・味方カード・背景原本・公開範囲を変更しない。",
+  "risk": "1〜6体、死亡で再配置、後衛のみ、スマホcompact、ボス既存色、アニメ再描画。",
+  "rollback": "PR revertで既存配置に戻す。",
+  "scope": [
+    "battle-formation-ext.js",
+    "css/15-battle-ui-refresh.css",
+    "tools/qa/button-smoke.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "ENEMY-FORMATION-DEPTH-001",
+      "acceptance": "実rowを基準に前衛を下段、後衛を上段に配置し各列を中央寄せ。生存数変更・後衛のみでも維持。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs: formation depth"
+    },
+    {
+      "id": "ENEMY-FORMATION-DEPTH-002",
+      "acceptance": "前衛画像は後衛より約28%大きく、後衛画像のみ明度84%・彩度90%を適用、文字とHPは読みやすく維持。PCとスマホの表示で確認。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs: formation depth"
+    },
+    {
+      "id": "ENEMY-FORMATION-DEPTH-003",
+      "acceptance": "既存GIF攻撃・HP減少・通常復帰と操作検査を維持。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs + tools/qa/test-enemy-animation.mjs"
+    }
+  ]
+}
