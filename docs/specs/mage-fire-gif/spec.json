@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "MAGE-FIRE-GIF",
+  "domain": "ui",
+  "goal": "魔術師の基本スキル「ファイア」(mage/fire) にユーザー提供の30フレーム、3000ms GIFを紐付ける。",
+  "rationale": "developmentの既存showHitEffectとapplySequentialMagicHitsを再利用。原本は変更しない。フレームの輝度変化から約800msで命中表示、黒背景はscreen合成。通常は全尺、倍速では約1500msの短縮表示。",
+  "non_goals": "威力、消費SP、対象、術式圧縮倍率、セーブ、他スキル、他素材、main、配信設定の変更なし。",
+  "risk": "初回の2.48MB画像読み込み、GIF再生開始、複数対象、倍速、モーション軽減、読み込み失敗。高速多段時は既存炎演出で処理時間増大を抑える。",
+  "rollback": "本PRをrevert。ユーザー提供GIFと既存炎GIFは保持。",
+  "scope": [
+    "script.js",
+    "css/09-battle-effects.css",
+    "tools/qa/test-mage-fire-vfx.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "MAGE-FIRE-GIF-001",
+      "acceptance": "mage/fireだけ新GIFを対象の中心で再生、他の炎・氷・雷・ユニオンの素材マッピングを保持する。",
+      "check": "changed-file-qa",
+      "test_ref": "tools/qa/test-mage-fire-vfx.mjs"
+    },
+    {
+      "id": "MAGE-FIRE-GIF-002",
+      "acceptance": "通常3000ms・倍速1500ms、実再生約800msで命中。読み込み失敗・モーション軽減・高速多段では従来演出を維持し、戦闘を停止しない。",
+      "check": "changed-file-qa",
+      "test_ref": "tools/qa/test-mage-fire-vfx.mjs"
+    },
+    {
+      "id": "MAGE-FIRE-GIF-003",
+      "acceptance": "黒背景が敵を隠さずPC/スマホの対象位置で自然に表示される。",
+      "check": "browser-smoke",
+      "test_ref": "認証付き試遊でファイア実行・PC/スマホ目視"
+    }
+  ]
+}
