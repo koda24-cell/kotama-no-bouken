@@ -15,7 +15,7 @@
   "requirements": [
     {
       "id": "ENEMY-FORMATION-DEPTH-001",
-      "acceptance": "実rowを基準に前衛を下段、後衛を上段に配置し各列を中央寄せ。生存数変更・後衛のみでも維持。",
+      "acceptance": "実rowを基準に前衛を下段、後衛を上段に配置し各列を中央寄せ。生存数変更と既存の前衛死亡時の後衛繰り上がりに追従し、生存ID・実rowに一致する。最後の1体も中央に配置。",
       "check": "browser-smoke",
       "test_ref": "tools/qa/button-smoke.mjs: formation depth"
     },
@@ -38,5 +38,5 @@
       "test_ref": "tools/qa/button-smoke.mjs: hidden enemy labels and HP text"
     }
   ],
-  "revision_reason": "ユーザー追加指示：戦闘の前衛・後衛ラベルおよび敵HP数値を非表示にする。既存配置、HPゲージ、味方HP数値は維持。前回検査は登場アニメーション中のopacityを測定したため、表示安定後に検査し、実際の編成データと照合する。"
+  "revision_reason": "既存 battle-water-map.js の renderBattle ラッパーが生存先頭個体を前衛に、残りを後衛にすることを確認。前衛死亡時の繰り上がりは既存戦闘ルールなので変更しない。後衛のみの固定表示を要求するのではなく、実際の繰り上がり・生存ID・前後列の視覚差を検査する。ラベル非表示など他要件は維持。"
 }
