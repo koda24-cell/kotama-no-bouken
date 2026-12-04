@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "id": "PROC-VFX-001",
+  "domain": "3d",
+  "goal": "ユーザー提供7枚の参考技法を、既存3D制作環境で選択・再利用できる独立プロシージャル制作レシピ群へ整理し、実生成・Web向け変換・品質評価を段階検証する。",
+  "rationale": "既存PR #897のGeometry Nodes・変位・法線ベイク、#351の岩壁、#507の結晶、#528の追加造形と共通VFXカタログを再利用候補とし、重複した実行環境を設けない。画像の欠落ノードは推定で、第三者アドオンや画像の完全複製ではなく独自実装。",
+  "non_goals": "外部有料アドオン購入、画像転載、API課金、既存ゲームコード・正式資産・mainの変更、未検証の自動マージ。今回の仕様PRは実装前の設計と技術登録まで。実装・レビュー候補は別途承認された範囲で進める。",
+  "risk": "透過順序・TAA差・GPU負荷・GLB非対応の手続きノード/ボリューム・アニメーション・元モデル変更。実行前に既存権限と無料実行枠を確認。美術とゲーム採用は別承認。",
+  "rollback": "独立ブランチを閉じる。既存共有基盤・採用済み素材を変更せず、将来実装は独立PRでrevert可能にする。",
+  "scope": [
+    "docs/specs/procedural-environment-vfx/spec.json",
+    "docs/3d/PROCEDURAL_ENVIRONMENT_VFX_PLAN_20261204.md",
+    "docs/3d/SHARED_TOOLING_CATALOG.md"
+  ],
+  "requirements": [
+    {
+      "id": "PROC-VFX-001-001",
+      "acceptance": "地形: 同一seedで再現可能な複数山頂・傾斜・高さのパラメータ付き実メッシュ。3方向PNG、GLB再読込、面数・寸法・seed記録。",
+      "check": "domain-qa",
+      "test_ref": "docs/3d/PROCEDURAL_ENVIRONMENT_VFX_PLAN_20261204.md#terrain"
+    },
+    {
+      "id": "PROC-VFX-001-002",
+      "acceptance": "岩肌: 大中小の変位、方向性亀裂・侵食を分離。追加処理前後で原本のハッシュ不変、複数視点と法線ベイク・軽量候補の比較。",
+      "check": "domain-qa",
+      "test_ref": "docs/3d/PROCEDURAL_ENVIRONMENT_VFX_PLAN_20261204.md#rock_relief"
+    },
+    {
+      "id": "PROC-VFX-001-003",
+      "acceptance": "境界: 同一形状の硬いマスク/ディザ/滑らかマスクを独立WebGL比較。既存Three.js版のalphaHash対応を確認し、TAA非使用時のちらつきと描画順も測定。",
+      "check": "browser-smoke",
+      "test_ref": "docs/3d/PROCEDURAL_ENVIRONMENT_VFX_PLAN_20261204.md#edge_blend"
+    },
+    {
+      "id": "PROC-VFX-001-004",
+      "acceptance": "魔法: Geometry Nodesの時間依存変位を用いた二重シェルまたは独立曲線の原創サンプル。複数時刻PNG、ループ境界、発光・色・速度の変更を確認。GLBのみでGNが動くと主張しない。",
+      "check": "domain-qa",
+      "test_ref": "docs/3d/PROCEDURAL_ENVIRONMENT_VFX_PLAN_20261204.md#magic"
+    },
+    {
+      "id": "PROC-VFX-001-005",
+      "acceptance": "霧: Noise→ColorRamp→Volume Scatterの密度変化を複数視点で確認。既存VFXプリセットを利用する軽量WebGL候補を別途比較し、スマホ計測と遮蔽を検証。",
+      "check": "domain-qa",
+      "test_ref": "docs/3d/PROCEDURAL_ENVIRONMENT_VFX_PLAN_20261204.md#fog"
+    },
+    {
+      "id": "PROC-VFX-001-006",
+      "acceptance": "表面追加: 原本を保持した任意メッシュの複製上へ面法線・高さ・seedに応じて霜、氷塊、下向きつららを追加。処理前後と追加分の分離を確認。外部Frosty Ice Tools本体は使用しない。",
+      "check": "domain-qa",
+      "test_ref": "docs/3d/PROCEDURAL_ENVIRONMENT_VFX_PLAN_20261204.md#surface_growth"
+    },
+    {
+      "id": "PROC-VFX-001-007",
+      "acceptance": "透明素材: ガラス屈折・体積吸収の厚み違いをBlenderで比較。glTFの対応するtransmission/volume/IOR拡張を再読込確認し、非対応端末向け不透明/簡易透過候補を区別。",
+      "check": "domain-qa",
+      "test_ref": "docs/3d/PROCEDURAL_ENVIRONMENT_VFX_PLAN_20261204.md#optical"
+    },
+    {
+      "id": "PROC-VFX-001-008",
+      "acceptance": "独立プレビューでPCとスマホ相当の描画、エラー・FPS・ドローコール・三角形・GPU依存の制約を記録。実スマホ未計測なら別記。",
+      "check": "browser-smoke",
+      "test_ref": "docs/3d/PROCEDURAL_ENVIRONMENT_VFX_PLAN_20261204.md#runtime"
+    },
+    {
+      "id": "PROC-VFX-001-009",
+      "acceptance": "全試験はNOT_APPROVED、既存共有Blender5.3+ClamAV使用、SHA/版/実行ID/実画像を保存。利用者の承認までゲーム資産・main・公開範囲を変更しない。",
+      "check": "human-review",
+      "test_ref": "docs/3d/PROCEDURAL_ENVIRONMENT_VFX_PLAN_20261204.md#approval"
+    }
+  ]
+}
