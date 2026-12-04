@@ -58,7 +58,7 @@ try {
         await press('#'+type+'-dialog-close');
         assert.equal(await page.locator('#'+type+'-dialog').isVisible(),false);
       }
-      const formation=await page.evaluate(()=>{
+      const formation=await page.evaluate(async()=>{
         resetTransientBattleState();
         battleState.tutorialMode=false;
         battleState.enemy=fieldCreateEnemy(Array(6).fill("lava-golem"),1);
@@ -66,37 +66,42 @@ try {
         battleState.busy=false;
         showScreen("battle");
         renderBattle();
-        const read=()=>{
+        const read=async()=>{
           const units=Array.from(document.querySelectorAll("#battle-enemy .enemy-group-unit"));
+          const deadline=performance.now()+3000;
+          while (units.some(unit=>Number(getComputedStyle(unit).opacity)<.99) && performance.now()<deadline) await new Promise(resolve=>setTimeout(resolve,50));
           return units.map(unit=>{
             const img=unit.querySelector("img"), rect=img.getBoundingClientRect();
             return {row:unit.dataset.row, col:getComputedStyle(unit).gridColumn,
               label:unit.querySelector(".formation-row-label")?.textContent,
+              labelHidden:getComputedStyle(unit.querySelector(".formation-row-label")).display==="none",
+              hpHidden:getComputedStyle(unit.querySelector(":scope > small")).display==="none",
+              gaugeVisible:unit.querySelector(".enemy-unit-hp").getBoundingClientRect().height>0,
               top:rect.top,bottom:rect.bottom,height:rect.height,
               filter:getComputedStyle(img).filter,opacity:getComputedStyle(unit).opacity};
           });
         };
-        const six=read();
+        const six=await read();
         battleState.enemy.members.slice(4).forEach(unit=>{unit.hp=0;});
         renderBattle();
-        const four=read();
+        const four=await read();
         battleState.enemy.members.filter(unit=>unit.row==="front").forEach(unit=>{unit.hp=0;});
         renderBattle();
-        const rearOnly=read();
+        const rearOnly=await read();
         return {six,four,rearOnly};
       });
       for(const units of [formation.six,formation.four]){
         const front=units.filter(unit=>unit.row==="front"),rear=units.filter(unit=>unit.row==="rear");
         assert.ok(front.length&&rear.length,JSON.stringify(units));
-        assert.ok(front.every(unit=>unit.label==="前衛"&&unit.opacity==="1"),JSON.stringify(units));
-        assert.ok(rear.every(unit=>unit.label==="後衛"&&unit.opacity==="1"&&unit.filter.includes("brightness(0.84)")),JSON.stringify(units));
+        assert.ok(front.every(unit=>unit.label==="前衛"&&Number(unit.opacity)>=.99&&unit.labelHidden&&unit.hpHidden&&unit.gaugeVisible),JSON.stringify(units));
+        assert.ok(rear.every(unit=>unit.label==="後衛"&&Number(unit.opacity)>=.99&&unit.labelHidden&&unit.hpHidden&&unit.gaugeVisible&&unit.filter.includes("brightness(0.84)")),JSON.stringify(units));
         assert.ok(Math.min(...front.map(unit=>unit.height))>=Math.max(...rear.map(unit=>unit.height))*1.2,JSON.stringify(units));
         assert.ok(Math.min(...front.map(unit=>unit.bottom))>Math.max(...rear.map(unit=>unit.bottom)),JSON.stringify(units));
         for(const row of [front,rear]) assert.equal(new Set(row.map(unit=>unit.col)).size,row.length);
       }
       assert.equal(formation.six.length,6);
       assert.equal(formation.four.length,4);
-      assert.ok(formation.rearOnly.length===2&&formation.rearOnly.every(unit=>unit.row==="rear"),JSON.stringify(formation.rearOnly));
+      assert.ok(formation.rearOnly.length===formation.four.filter(unit=>unit.row==="rear").length&&formation.rearOnly.every(unit=>unit.row==="rear"&&unit.labelHidden&&unit.hpHidden&&unit.gaugeVisible),JSON.stringify(formation.rearOnly));
       if(!mobile){
         const width=await page.locator(".game").evaluate(el=>({actual:el.getBoundingClientRect().width,expected:innerWidth}));
         assert.ok(Math.abs(width.actual-width.expected)<=2,JSON.stringify(width));
