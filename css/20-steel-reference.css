@@ -90,3 +90,10 @@ body.town-shell { background: #0b131b; padding: 0; display: flow-root; }
 .town-shell #formation-gallery-toolbar h2::after { content: "FORMATION"; }
 .town-shell #shop-shelf-heading h2::after { content: "SHOP"; }
 .town-shell #compendium .page-heading h2::after { content: "COMPENDIUM"; }
+
+/* Desktop uses the full viewport; mobile wrapper owns its safe margins. */
+@media (hover: hover) and (pointer: fine) {
+  body.town-shell .game { width: 100%; max-width: none; height: 100dvh; margin: 0; }
+  body:not(.town-shell) .game { width: 100%; max-width: none; margin-inline: 0; }
+  #battle.battle-screen { width: 100%; max-width: none; margin-inline: 0; }
+}

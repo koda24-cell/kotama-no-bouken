@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const results = [];
 const browser = await chromium.launch({headless:true});
 try {
-  for (const viewport of [{width:1366,height:768},{width:844,height:390}]) {
+  for (const viewport of [{width:1920,height:1080},{width:844,height:390}]) {
     const mobile = viewport.width < 1000;
     const tab = await browser.newPage({viewport, screen:viewport, deviceScaleFactor:1, isMobile:mobile, hasTouch:mobile});
     let page = tab.mainFrame();
@@ -30,6 +30,10 @@ try {
       await tab.goto(base+'/index.html?skipOpening', {waitUntil:'domcontentloaded',timeout:30000});
       if (mobile) page = await (await tab.locator('#kotama-mobile-game').elementHandle()).contentFrame();
       await screen('home');
+      if (!mobile) {
+        const size=await page.locator('.game').evaluate(el=>({width:el.getBoundingClientRect().width,viewport:innerWidth}));
+        assert.ok(Math.abs(size.width-size.viewport)<=2,JSON.stringify(size));
+      }
       await page.locator('#tutorial-overlay').waitFor({state:'hidden',timeout:5000});
       for (const name of ['formation','shop','training','settings']) {
         await press('.main-nav button[data-screen="'+name+'"]');
@@ -53,6 +57,46 @@ try {
         assert.equal(await page.locator('#'+type+'-dialog').isVisible(),true);
         await press('#'+type+'-dialog-close');
         assert.equal(await page.locator('#'+type+'-dialog').isVisible(),false);
+      }
+      if (!mobile) {
+        const combat=await page.evaluate(async()=>{
+          const random=Math.random;
+          try {
+            // Fresh disposable browser context, with no user save or live account data.
+            resetTransientBattleState();
+            battleState.tutorialMode=false;
+            battleState._roundActive=true;
+            battleState.turnCount=0;
+            battleState.enemy=fieldCreateEnemy(["lava-golem","lava-golem","lava-golem","lava-golem"],1);
+            const members=battleState.enemy.members;
+            members.slice(1).forEach(unit=>{unit.hp=0;});
+            const golem=members[0];
+            golem.ai=[golem.ai[0]];
+            golem.attack=200;
+            getParty().forEach(c=>{c.hp=effectiveStats(c).maxHp;});
+            battleState.turnOrder=getParty().map(c=>c.id);
+            battleState.guarding={};
+            battleState.busy=true;
+            Math.random=()=>0.99;
+            showScreen("battle");
+            renderBattle();
+            const before=getParty().reduce((n,c)=>n+c.hp,0);
+            const started=enemyTurn();
+            const img=document.querySelector("#battle-enemy img[data-enemy-idle]");
+            if (!img) throw new Error("golem image missing");
+            const end=performance.now()+4500;
+            let attacking=false;
+            while(performance.now()<end){
+              if(img.getAttribute("src")?.startsWith("blob:")){attacking=true;break;}
+              await new Promise(resolve=>setTimeout(resolve,50));
+            }
+            await started;
+            const after=getParty().reduce((n,c)=>n+c.hp,0);
+            return {before,after,attacking,returned:img.getAttribute("src")===img.dataset.enemyIdle};
+          } finally { Math.random=random; }
+        });
+        assert.ok(combat.attacking&&combat.returned&&combat.after<combat.before,JSON.stringify(combat));
+        result.actions.push("mixed-golem-real-turn");
       }
       assert.deepEqual(result.errors,[]);
       result.status='passed';

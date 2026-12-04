@@ -2427,7 +2427,7 @@ async function enemyTurn(){
   if(e._mixedEncounter&&Array.isArray(e.members)){
   for(const unit of e.members.filter(m=>m.hp>0)){
     if(!livingParty().length)break;
-    if(extEnemyAilmentTurn(unit)){renderBattle();continue;}
+    if(await extEnemyAilmentTurn(unit)){renderBattle();continue;}
     if(extEnemyParalyzed(unit)){pushEvent(`${unit.name}は麻痺して動けない！`);continue;}
     if(unit.ai)await extVariantAction(unit,turn,{preserveTaunt:true});
   }

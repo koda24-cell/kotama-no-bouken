@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "ENEMY-TURN-DESKTOP-WIDTH",
+  "domain": "ui",
+  "goal": "混成敵の攻撃不能を修正しPCではゲーム外枠を全幅化する。",
+  "rationale": "非同期状態異常判定のawait漏れで正常個体もスキップ。PCの画面幅上限を解除しスマホの安全余白は保持。",
+  "non_goals": "戦闘数値、AI、GIF原本、セーブ、スマホ安全領域、公開範囲を変更しない。",
+  "risk": "混成敵の状態異常、単体戦、デスクトップ各画面、モバイル回帰。",
+  "rollback": "PRをrevertする。",
+  "scope": [
+    "script.js",
+    "css/20-steel-reference.css",
+    "tools/qa/test-enemy-animation.mjs",
+    "tools/qa/button-smoke.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "ENEMY-TURN-DESKTOP-WIDTH-001",
+      "acceptance": "混成敵の通常個体が行動し、睡眠個体だけスキップ。攻撃GIFから待機復帰し、味方HPが減る。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/test-enemy-animation.mjs: actual mixed enemyTurn"
+    },
+    {
+      "id": "ENEMY-TURN-DESKTOP-WIDTH-002",
+      "acceptance": "PCのゲーム外枠は1920pxでもビューポート全幅、スマホのwrapperは維持。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs: desktop width"
+    }
+  ]
+}

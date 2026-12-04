@@ -15,6 +15,28 @@ const oneShot=vm.runInContext("extOneShotGif",context)(new Uint8Array(data));
 assert.equal(oneShot.length,data.length-19);
 assert.ok(!Buffer.from(oneShot).includes(Buffer.from("NETSCAPE2.0")));
 assert.throws(()=>vm.runInContext("extOneShotGif",context)(new Uint8Array(20)));
+// Reproduce the real mixed-enemy branch, including the asynchronous ailment verdict.
+// The browser fixture below independently exercises the GIF decoder and playback.
+const script=fs.readFileSync(new URL("../../script.js",import.meta.url),"utf8");
+const mixedStart=script.indexOf("  if(e._mixedEncounter&&Array.isArray(e.members)){",script.indexOf("async function enemyTurn()"));
+const mixedEnd=script.indexOf(" if(e.ai)",mixedStart);
+assert.ok(mixedStart>=0&&mixedEnd>mixedStart);
+const ailmentStart=source.indexOf("async function extEnemyAilmentTurn(e)");
+const ailmentEnd=source.indexOf("\n}",ailmentStart)+2;
+assert.ok(ailmentStart>=0&&ailmentEnd>ailmentStart);
+const mixedContext=vm.createContext({});
+vm.runInContext(`const actions=[]; const battleState={tauntTarget:"test"};
+function livingParty(){return [{hp:100}];}
+function extHasStatus(e,status){return e.status===status;}
+function pushEvent(){}
+function renderBattle(){}
+function extEnemyParalyzed(){return false;}
+async function extVariantAction(e){actions.push(e.id);}
+async function applyEnemyTurnStatuses(){actions.push("statuses");}
+`+source.slice(ailmentStart,ailmentEnd)+"\nasync function runMixed(e,turn){"+script.slice(mixedStart,mixedEnd)+"}",mixedContext);
+await vm.runInContext('runMixed({_mixedEncounter:true,members:[{id:"normal",hp:100,ai:[{}]},{id:"sleeping",hp:100,ai:[{}],status:"sleep"},{id:"golem",hp:100,ai:[{}]}]},1)',mixedContext);
+assert.equal(JSON.stringify(vm.runInContext("actions",mixedContext)),JSON.stringify(["normal","golem","statuses"]));
+console.log("Mixed enemy turn: normal and golem act; sleeping enemy skips.");
 const idle=fs.readFileSync(new URL("../../assets/monsters/enemy_monster_idle.gif",import.meta.url));
 const browser=await chromium.launch({headless:true});
 try {
