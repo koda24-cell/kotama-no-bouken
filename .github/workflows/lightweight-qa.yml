@@ -61,6 +61,8 @@ jobs:
           names=subprocess.check_output(["git","diff","--name-only","-z",base,"HEAD"]).decode().split("\0")
           run=any(n.startswith("tools/qa/") or n==".github/workflows/lightweight-qa.yml" or (n.endswith((".js",".mjs",".html",".css")) and not n.startswith(("tools/","docs/"))) for n in names)
           print("browser="+str(run).lower())
+          motion=any(n in ("battle-ext.js","script.js","data/field-enemies.js","tools/qa/test-enemy-animation.mjs",".github/workflows/lightweight-qa.yml","assets/monsters/enemy_monster_attack.gif","assets/monsters/enemy_monster_idle.gif") for n in names)
+          print("enemy_motion="+str(motion).lower())
           PY
       - name: Install existing Playwright version
         if: steps.scope.outputs.browser == 'true'
@@ -75,6 +77,9 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/index.html >/dev/null && break; sleep 1; done
           node tools/qa/button-smoke.mjs
+      - name: Enemy animation playback fixture
+        if: steps.scope.outputs.browser == 'true' && steps.scope.outputs.enemy_motion == 'true'
+        run: node tools/qa/test-enemy-animation.mjs
       - name: Report (no image or private data upload)
         if: always()
         uses: actions/upload-artifact@v7

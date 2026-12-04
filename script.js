@@ -1876,11 +1876,12 @@ function renderBattle(){const e=battleState.enemy;if(!e)return;$("turn-counter")
   if(e.members){
     img?.remove();placeholder.hidden=true;
     let group=display.querySelector(".enemy-group");if(!group){group=document.createElement("div");group.className="enemy-group";display.prepend(group);}
-    group.innerHTML=e.members.map(m=>m.hp>0?`<div class="enemy-group-unit" data-enemy-id="${esc(m.id)}"><img src="${esc(m.image)}" alt="${esc(m.name||"ゴブリン")}"><span>${esc(m.displayName||m.name||m.id.replace("goblin-","ゴブリン "))}</span><div class="enemy-unit-hp"><i style="width:${Math.max(0,m.hp)/m.maxHp*100}%"></i></div><div class="enemy-unit-status">${extEnemyStatusBadges(m).join("")}</div><small>${Math.max(0,m.hp)} / ${m.maxHp}</small></div>`:"").join("");
+    extRenderEnemyGroup(group,e.members.map(m=>m.hp>0?`<div class="enemy-group-unit" data-enemy-id="${esc(m.id)}"><img src="${esc(extEnemyBattleImage(m))}" ${extEnemyMotion(m)?`data-enemy-idle="${esc(extEnemyMotion(m).idle)}" data-enemy-fallback="${esc(m.image)}"`:""} alt="${esc(m.name||"ゴブリン")}"><span>${esc(m.displayName||m.name||m.id.replace("goblin-","ゴブリン "))}</span><div class="enemy-unit-hp"><i style="width:${Math.max(0,m.hp)/m.maxHp*100}%"></i></div><div class="enemy-unit-status">${extEnemyStatusBadges(m).join("")}</div><small>${Math.max(0,m.hp)} / ${m.maxHp}</small></div>`:"").join(""));
   }else{
     display.querySelector(".enemy-group")?.remove();
-    if(e.image){
-      if(!img||img.dataset.enemyImage!==e.image){img?.remove();img=document.createElement("img");img.className="enemy-image";img.dataset.enemyImage=e.image;img.src=e.image;img.alt=e.name;img.onerror=()=>{img.remove();if(placeholder){placeholder.hidden=false;placeholder.textContent=({slime:"SLIME",goblin:"GOBLIN",wolf:"WOLF",dragon:"DRAGON",maou:"MAOU"})[e.sprite]||"MONSTER";};};display.prepend(img);}else img.alt=e.name;
+    const battleImage=extEnemyBattleImage(e);
+    if(battleImage){
+      if(!img||img.dataset.enemyImage!==battleImage){img?.remove();img=document.createElement("img");img.className="enemy-image";img.dataset.enemyImage=battleImage;img.src=battleImage;img.alt=e.name;img.onerror=()=>{if(battleImage!==e.image&&extEnemyMotionFallback(img,e.image))return;img.remove();if(placeholder){placeholder.hidden=false;placeholder.textContent=({slime:"SLIME",goblin:"GOBLIN",wolf:"WOLF",dragon:"DRAGON",maou:"MAOU"})[e.sprite]||"MONSTER";};};display.prepend(img);}else img.alt=e.name;
       if(placeholder)placeholder.hidden=true;
     }else{img?.remove();if(placeholder){placeholder.hidden=false;placeholder.textContent=({slime:"SLIME",goblin:"GOBLIN",wolf:"WOLF",dragon:"DRAGON",maou:"MAOU"})[e.sprite]||"MONSTER";}}
     display.classList.remove("wolf-split");
