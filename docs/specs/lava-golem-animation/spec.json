@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "LAVA-GOLEM-ANIMATION",
+  "domain": "ui",
+  "goal": "第4層の溶岩ゴーレムに承認済みGIFの待機・攻撃・復帰を統合する。",
+  "rationale": "既存の敵行動・描画を利用し、原本GIFは改変しない。ダメージを接地に合わせ、複数敵では行動中の個体のみ切替。",
+  "non_goals": "戦闘数値、敵AI、セーブ形式、3D素材、他の敵の画像・演出、公開範囲を変更しない。",
+  "risk": "GIF再読み込み、混成敵再描画、連続攻撃、倍速、読み込み失敗、モバイル性能。既存CIを維持。",
+  "rollback": "本PRをrevertし静止画表示に戻す。元GIFは保持。",
+  "scope": [
+    "data/field-enemies.js",
+    "battle-ext.js",
+    "script.js",
+    "tools/qa/test-enemy-animation.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "LAVA-GOLEM-ANIMATION-001",
+      "acceptance": "待機GIFをループし、攻撃時だけ別GIFを先頭から一度再生し、終了後待機へ復帰。原画・透明度を保持。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/test-enemy-animation.mjs + 認証付きサイトの戦闘実地確認"
+    },
+    {
+      "id": "LAVA-GOLEM-ANIMATION-002",
+      "acceptance": "複数個体・再描画で攻撃中の個体の画像ノードを維持。接地約1750msでダメージ処理を開始し、他の敵の既存処理に影響しない。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/test-enemy-animation.mjs + 実際の戦闘"
+    },
+    {
+      "id": "LAVA-GOLEM-ANIMATION-003",
+      "acceptance": "GIFが未取得・不正時に既存演出を維持し、攻撃を進める。静止画フォールバックとURL解放。",
+      "check": "changed-file-qa",
+      "test_ref": "tools/qa/test-enemy-animation.mjs"
+    }
+  ]
+}
