@@ -8,24 +8,34 @@
   <meta name="apple-mobile-web-app-title" content="コタマのぼうけん">
   <link rel="manifest" href="./assets/pwa/manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/pwa/icon-180.png">
-  <meta name="theme-color" content="#0a1621">
+  <meta name="theme-color" content="#000000">
   <title>コタマのぼうけん</title>
   <style>
-    html, body { margin: 0; overflow: hidden; background: #0a1621; }
+    html, body { margin: 0; overflow: hidden; background: #000; }
+    :root {
+      --device-safe-top: env(safe-area-inset-top, 0px);
+      --device-safe-right: env(safe-area-inset-right, 0px);
+      --device-safe-bottom: env(safe-area-inset-bottom, 0px);
+      --device-safe-left: env(safe-area-inset-left, 0px);
+    }
     .landscape-stage {
+      /* Keep the actual game viewport inside symmetric black safety rails.
+         The larger device inset wins on both logical sides, even after rotation. */
+      --side-safe: max(24px, var(--device-safe-left), var(--device-safe-right));
+      --extra-side: 0px;
+      --extra-cross: 0px;
       position: fixed;
-      inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      inset: calc(var(--device-safe-top) + var(--extra-cross))
+        calc(var(--side-safe) + var(--extra-side))
+        calc(var(--device-safe-bottom) + var(--extra-cross))
+        calc(var(--side-safe) + var(--extra-side));
       container-type: size;
       overflow: hidden;
     }
-    /* Standalone iOS cannot return Safari chrome. Offer a reversible,
-       inset game viewport without reloading or changing the save origin. */
+    /* Preserve the reversible standalone inset display; never remove safety rails. */
     html.kotama-inset-display .landscape-stage {
-      inset: calc(env(safe-area-inset-top, 0px) + 12px)
-        calc(env(safe-area-inset-right, 0px) + 24px)
-        calc(env(safe-area-inset-bottom, 0px) + 12px)
-        calc(env(safe-area-inset-left, 0px) + 24px);
+      --extra-cross: 12px;
+      --extra-side: 24px;
       border-radius: 8px;
       outline: 1px solid #827652;
     }
@@ -36,6 +46,14 @@
       border: 0;
     }
     @media (orientation: portrait) {
+      /* A clockwise-rotated game maps logical left/right to physical top/bottom. */
+      .landscape-stage {
+        --side-safe: max(24px, var(--device-safe-top), var(--device-safe-bottom));
+        inset: calc(var(--side-safe) + var(--extra-side))
+          calc(var(--device-safe-right) + var(--extra-cross))
+          calc(var(--side-safe) + var(--extra-side))
+          calc(var(--device-safe-left) + var(--extra-cross));
+      }
       #kotama-mobile-game {
         position: absolute;
         top: 0;
