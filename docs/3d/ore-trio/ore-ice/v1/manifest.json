@@ -1,0 +1,45 @@
+{
+  "version": "V1",
+  "status": "NOT_APPROVED",
+  "kind": "ore-ice",
+  "config": {
+    "seed": 42,
+    "rock": [
+      0.14,
+      0.22,
+      0.29
+    ],
+    "color": [
+      0.1,
+      0.55,
+      0.83
+    ],
+    "metal": 0.0,
+    "rough": 0.17,
+    "em": 0.035,
+    "trans": 0.55,
+    "count": 17,
+    "length": [
+      0.24,
+      0.98
+    ],
+    "radius": [
+      0.055,
+      0.17
+    ]
+  },
+  "host_unchanged_after_attachment": true,
+  "host_sha256": "bfe12a0bc0b0c92f3d62a84d40b790567dbad4a9f220f6e33a704aa42d784e9f",
+  "mineral_count": 17,
+  "mesh_count": 2,
+  "triangles": 2232,
+  "blender": "5.3.0",
+  "files": {
+    "ore-ice.glb": "a0b1821cb78b5e9db741381e72e045fa0eabca05b6bda0d8c8eb1d96e84dd0ae",
+    "ore-ice.blend": "0b6ba51cd55e7f8cd338ff45f65fba50dd12d6fcdfe8d733fb432795388d7ca3",
+    "front.png": "0b1f53f897cc5a790532defe3830fb02f94932daf07ec182e16f473e72a62d13",
+    "side.png": "e7f6cb92fe2922cad7ceb9f84e15bf056466998a4b5fb32038933077f6c103b3",
+    "angle.png": "847b83f9fdde81501a6ff8396ebe0e45b989d07d2a1b07325c30f8349a9ccc25"
+  },
+  "limitations": "Python procedural mesh, not full Geometry Nodes framework; Web transmission and performance not verified."
+}

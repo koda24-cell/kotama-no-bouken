@@ -1,0 +1,45 @@
+{
+  "version": "V1",
+  "status": "NOT_APPROVED",
+  "kind": "ore-copper",
+  "config": {
+    "seed": 41,
+    "rock": [
+      0.12,
+      0.105,
+      0.085
+    ],
+    "color": [
+      0.49,
+      0.23,
+      0.075
+    ],
+    "metal": 0.78,
+    "rough": 0.29,
+    "em": 0,
+    "trans": 0,
+    "count": 30,
+    "length": [
+      0.09,
+      0.32
+    ],
+    "radius": [
+      0.07,
+      0.19
+    ]
+  },
+  "host_unchanged_after_attachment": true,
+  "host_sha256": "6d146f7724745af13799f045f9764ccf1f8fe7cb6e1abe91f1410df4b60a987c",
+  "mineral_count": 18,
+  "mesh_count": 2,
+  "triangles": 2338,
+  "blender": "5.3.0",
+  "files": {
+    "ore-copper.glb": "decf631481478a55b3de76dda93d35be5b43187720bae684142f0536575d3b1e",
+    "ore-copper.blend": "72a3945fb08121746d9c6a1ab7b94ed578dd634a34749a8b821aca3a740a4e71",
+    "front.png": "d9c21244d801bdd36cafa7c28744f4a69e0803d184f3b0700ddec826880258dc",
+    "side.png": "b2011390a3f1e4e842989c910f9d51baf58e82cc5ab221c6bce9837cb96de6f6",
+    "angle.png": "326144f04c036c4334384b61176f49906f1bbb37e59f5c954ba33a108f85fde3"
+  },
+  "limitations": "Python procedural mesh, not full Geometry Nodes framework; Web transmission and performance not verified."
+}
