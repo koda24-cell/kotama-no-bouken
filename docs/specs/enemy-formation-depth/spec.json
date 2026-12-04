@@ -30,6 +30,13 @@
       "acceptance": "既存GIF攻撃・HP減少・通常復帰と操作検査を維持。",
       "check": "browser-smoke",
       "test_ref": "tools/qa/button-smoke.mjs + tools/qa/test-enemy-animation.mjs"
+    },
+    {
+      "id": "ENEMY-FORMATION-DEPTH-004",
+      "acceptance": "通常戦闘の敵の前後列ラベル・現在HP/最大HP数値を表示しない。敵名・HPゲージ・状態異常・味方HP数値は保持。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs: hidden enemy labels and HP text"
     }
-  ]
+  ],
+  "revision_reason": "ユーザー追加指示：戦闘の前衛・後衛ラベルおよび敵HP数値を非表示にする。既存配置、HPゲージ、味方HP数値は維持。前回検査は登場アニメーション中のopacityを測定したため、表示安定後に検査し、実際の編成データと照合する。"
 }
