@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "MAGE-THUNDER-GIF",
+  "domain": "ui",
+  "goal": "魔術師のサンダー (mage/thunder) にユーザー提供の30フレームGIFを紐付ける。",
+  "rationale": "ファイア専用GIFの再生・位置合わせ・キャッシュ・フォールバックを共通利用。雷が中央に達し発光面積が増える800msを命中表示に使用。原本は640x360、3000ms、1050669 bytes、Git blob 0c88356bf6781bf1e2e8f65127c813f7ebe665ef。",
+  "non_goals": "ファイアの動作、威力、SP、術式圧縮倍率、対象、他スキル、セーブ、素材原本、main、配信設定は変更しない。",
+  "risk": "GIF初回読み込み、連続再生、合成、複数対象、倍速。大量連続攻撃では旧演出を維持。",
+  "rollback": "本PRをrevert。原本は保持。",
+  "scope": [
+    "script.js",
+    "css/09-battle-effects.css",
+    "tools/qa/test-mage-fire-vfx.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "MAGE-THUNDER-GIF-001",
+      "acceptance": "mage/thunderだけ新GIFを敵の中心で再生。既存ファイアと他スキルの素材・挙動保持。",
+      "check": "changed-file-qa",
+      "test_ref": "tools/qa/test-mage-fire-vfx.mjs"
+    },
+    {
+      "id": "MAGE-THUNDER-GIF-002",
+      "acceptance": "通常3000ms、倍速1500ms表示、800msで命中。高速多段、低モーション、読み込み失敗は従来の短い経路を維持。",
+      "check": "changed-file-qa",
+      "test_ref": "tools/qa/test-mage-fire-vfx.mjs"
+    },
+    {
+      "id": "MAGE-THUNDER-GIF-003",
+      "acceptance": "PC/スマホで黒背景が敵を隠さず雷の発光が敵中心に来る。",
+      "check": "browser-smoke",
+      "test_ref": "認証付き試遊でサンダー・ファイアを実行しPC/スマホ目視"
+    }
+  ]
+}
