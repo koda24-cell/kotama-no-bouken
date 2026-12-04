@@ -2257,3 +2257,68 @@ body:has(#battle.active.battle-ui-preview) #battle-support {
 
 /* Drop the floor artwork reference while battle is inactive. */
 #battle:not(.active){--battle-floor-art:none!important}
+
+
+/* Enemy perspective follows combat rows, not DOM order. Keep labels at full contrast. */
+#battle.battle-ui-preview .battle-arena #battle-enemy.enemy-display .enemy-group[data-depth-layout="true"] {
+  --enemy-front-height: clamp(76px, 18dvh, 168px);
+  display: grid !important;
+  grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  grid-auto-rows: auto;
+  align-items: end;
+  gap: 5px 0 !important;
+}
+#battle.battle-ui-preview .battle-arena #battle-enemy .enemy-group[data-depth-layout="true"] > .enemy-group-unit[data-row] {
+  grid-column: var(--enemy-depth-column) !important;
+  grid-row: var(--enemy-depth-row) !important;
+  --enemy-sprite-height: var(--enemy-front-height);
+  transform: none !important;
+  translate: none !important;
+  opacity: 1;
+  filter: none;
+  align-self: end;
+  max-width: 175px !important;
+}
+#battle.battle-ui-preview .battle-arena #battle-enemy .enemy-group[data-depth-layout="true"] > .enemy-group-unit[data-row="rear"] {
+  --enemy-sprite-height: calc(var(--enemy-front-height) * .78);
+}
+#battle.battle-ui-preview .battle-arena #battle-enemy .enemy-group[data-depth-layout="true"] > .enemy-group-unit[data-row] > img {
+  display: block;
+  margin-inline: auto;
+  height: var(--enemy-sprite-height) !important;
+  width: 100% !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center bottom;
+}
+#battle.battle-ui-preview .battle-arena #battle-enemy .enemy-group[data-depth-layout="true"] > .enemy-group-unit[data-row="rear"] > img {
+  filter: brightness(.84) saturate(.90);
+}
+/* Retain the existing Snowdrift color treatment as well as depth shading. */
+#battle.battle-ui-preview .battle-arena #battle-enemy[data-variant="snowdrift-boss"] .enemy-group[data-depth-layout="true"] > .enemy-group-unit[data-row="rear"] > img {
+  filter: hue-rotate(155deg) saturate(.72) brightness(1.18) drop-shadow(0 0 8px #9bdfff) brightness(.84);
+}
+#battle.battle-ui-preview .battle-arena #battle-enemy .enemy-group[data-depth-layout="true"] > .enemy-group-unit[data-row]::before {
+  top: calc(var(--enemy-sprite-height) - 8px);
+  bottom: auto;
+  width: 68%;
+  height: 16px;
+}
+#battle.battle-ui-preview .battle-arena #battle-enemy .enemy-group[data-depth-layout="true"] > .enemy-group-unit[data-row="rear"]::before {
+  width: 56%;
+  height: 11px;
+}
+@media (max-width: 899px), (pointer: coarse) and (max-height: 600px) {
+  #battle.battle-ui-preview .battle-arena #battle-enemy.enemy-display .enemy-group[data-depth-layout="true"] {
+    --enemy-front-height: clamp(35px, 12dvh, 65px);
+    gap: 2px 0 !important;
+  }
+  #battle.battle-ui-preview .battle-arena #battle-enemy .enemy-group[data-depth-layout="true"] > .enemy-group-unit[data-row]::before {
+    top: calc(var(--enemy-sprite-height) - 4px);
+    height: 8px;
+  }
+}
+/* The arena also needs to honor the desktop full-width shell rule. */
+@media (hover: hover) and (pointer: fine) and (min-width: 1100px) {
+  body:has(#battle.active.battle-ui-preview) .game { width: 100% !important; max-width: none !important; margin-inline: 0; }
+}
