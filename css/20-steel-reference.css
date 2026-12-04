@@ -90,3 +90,39 @@ body.town-shell { background: #0b131b; padding: 0; display: flow-root; }
 .town-shell #formation-gallery-toolbar h2::after { content: "FORMATION"; }
 .town-shell #shop-shelf-heading h2::after { content: "SHOP"; }
 .town-shell #compendium .page-heading h2::after { content: "COMPENDIUM"; }
+
+/* Installed web app: use all of the wrapper's safe viewport, not a framed
+   desktop-sized window. The wrapper still protects notches and home gestures. */
+@media (orientation: landscape) and (max-height: 600px) {
+  html.kotama-standalone body.town-shell { padding: 0; }
+  html.kotama-standalone .town-shell .game {
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    margin: 0;
+    gap: 3px;
+  }
+  html.kotama-standalone .town-shell main > :is(#home, #training, #formation, #shop, #settings, #compendium, #achievements).active {
+    border-radius: 0;
+  }
+  html.kotama-standalone .town-shell[data-screen="home"] .game {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  html.kotama-standalone .town-shell[data-screen="home"] .game > .footer-controls {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 96;
+    width: max-content;
+    max-width: 45%;
+    min-height: 0;
+    pointer-events: none;
+    text-align: center;
+    background: #0b1725c9;
+    border-radius: 4px;
+  }
+  html.kotama-standalone .town-shell .game > .footer-controls:has(#system-message:empty) { display: none; }
+}
+html.kotama-standalone #adventure-fullscreen,
+html.kotama-standalone [data-settings-command="adventure-fullscreen"] { display: none !important; }
