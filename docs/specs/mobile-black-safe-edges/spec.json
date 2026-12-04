@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "MOBILE-BLACK-SAFE-EDGES",
+  "domain": "ui",
+  "goal": "スマホ横画面の左右を黒い安全余白とし、全ゲーム画面・固定UI・ダンジョン描画を内側の実ビューポートに収める。",
+  "rationale": "端末のノッチ・角丸にUIが隠れる。外側の既存iframeを縮めれば各画面の個別パディングに頼らず統一できる。",
+  "non_goals": "PCレイアウト、ゲーム内容、素材、セーブ、画面内の個別UI、公開・配信変更。既存PR #909/#910の無断改変なし。",
+  "risk": "狭い端末のUI詰まり、縦持ち回転、PWA/Fullscreenを検証。#909/#910のwrapper変更との統合時は黒余白を保持し二重safe-areaを防ぐ。実機未確認を明記。",
+  "rollback": "本PRを閉じるかrevert。",
+  "scope": [
+    "mobile-landscape.html",
+    "tools/qa/button-smoke.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "MOBILE-BLACK-SAFE-EDGES-001",
+      "acceptance": "横向きでは左右同幅で最低24 CSS px、左右のsafe-area最大値以上。縦向き強制回転では物理上下を同様に確保。黒背景・iframe実寸を変更し全子画面に適用。既存insetモードは追加余白を維持。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs"
+    },
+    {
+      "id": "MOBILE-BLACK-SAFE-EDGES-002",
+      "acceptance": "PCは従来経路、スマホ実ブラウザの通常ナビと安全領域・左右反転/縦持ちを確認。ダンジョン/戦闘を含む全子画面への共通適用を確認し実機・実描画未検証を明示。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs"
+    }
+  ]
+}
