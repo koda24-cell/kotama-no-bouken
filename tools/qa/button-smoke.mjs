@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const results = [];
 const browser = await chromium.launch({headless:true});
 try {
-  for (const viewport of [{width:1366,height:768},{width:844,height:390}]) {
+  for (const viewport of [{width:1920,height:1080},{width:844,height:390}]) {
     const mobile = viewport.width < 1000;
     const tab = await browser.newPage({viewport, screen:viewport, deviceScaleFactor:1, isMobile:mobile, hasTouch:mobile});
     let page = tab.mainFrame();
@@ -30,6 +30,10 @@ try {
       await tab.goto(base+'/index.html?skipOpening', {waitUntil:'domcontentloaded',timeout:30000});
       if (mobile) page = await (await tab.locator('#kotama-mobile-game').elementHandle()).contentFrame();
       await screen('home');
+      if (!mobile) {
+        const size=await page.locator('.game').evaluate(el=>({width:el.getBoundingClientRect().width,viewport:innerWidth}));
+        assert.ok(Math.abs(size.width-size.viewport)<=2,JSON.stringify(size));
+      }
       await page.locator('#tutorial-overlay').waitFor({state:'hidden',timeout:5000});
       for (const name of ['formation','shop','training','settings']) {
         await press('.main-nav button[data-screen="'+name+'"]');
