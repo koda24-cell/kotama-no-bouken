@@ -478,6 +478,156 @@
         }
       ],
       "design": "docs/3d/PROCEDURAL_ORE_TRIO_20261204.md"
+    },
+    {
+      "id": "ore-copper",
+      "version": "V3",
+      "floor": 4,
+      "title": "第4層 銅鉄色鉱床 V3",
+      "author": "GPT",
+      "updated_at": "2026-12-04T15:27:30+00:00",
+      "source_sha": "cd508fdbafba6cc1f06633f5ac6f6ef55004d8e5",
+      "pr": 966,
+      "public_review": true,
+      "approval": "NOT_APPROVED",
+      "kind": "asset",
+      "images": [
+        {
+          "path": "docs/3d/ore-trio/ore-copper/v3/angle.png",
+          "label": "斜め"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-copper/v3/closeup.png",
+          "label": "近景"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-copper/v3/front.png",
+          "label": "正面"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-copper/v3/host_normal.png",
+          "label": "host normal"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-copper/v3/side.png",
+          "label": "側面"
+        }
+      ],
+      "assets": [
+        {
+          "label": "GLB ore-copper",
+          "path": "docs/3d/ore-trio/ore-copper/v3/ore-copper.glb"
+        },
+        {
+          "label": "manifest",
+          "path": "docs/3d/ore-trio/ore-copper/v3/manifest.json"
+        },
+        {
+          "label": "制作コード",
+          "path": "tools/ore/procedural_ore_trio_v3.py"
+        }
+      ],
+      "design": "docs/3d/PROCEDURAL_ORE_TRIO_20261204.md"
+    },
+    {
+      "id": "ore-ice",
+      "version": "V3",
+      "floor": 2,
+      "title": "第2層 氷晶鉱床 V3",
+      "author": "GPT",
+      "updated_at": "2026-12-04T15:27:30+00:00",
+      "source_sha": "cd508fdbafba6cc1f06633f5ac6f6ef55004d8e5",
+      "pr": 966,
+      "public_review": true,
+      "approval": "NOT_APPROVED",
+      "kind": "asset",
+      "images": [
+        {
+          "path": "docs/3d/ore-trio/ore-ice/v3/angle.png",
+          "label": "斜め"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-ice/v3/closeup.png",
+          "label": "近景"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-ice/v3/front.png",
+          "label": "正面"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-ice/v3/host_normal.png",
+          "label": "host normal"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-ice/v3/side.png",
+          "label": "側面"
+        }
+      ],
+      "assets": [
+        {
+          "label": "GLB ore-ice",
+          "path": "docs/3d/ore-trio/ore-ice/v3/ore-ice.glb"
+        },
+        {
+          "label": "manifest",
+          "path": "docs/3d/ore-trio/ore-ice/v3/manifest.json"
+        },
+        {
+          "label": "制作コード",
+          "path": "tools/ore/procedural_ore_trio_v3.py"
+        }
+      ],
+      "design": "docs/3d/PROCEDURAL_ORE_TRIO_20261204.md"
+    },
+    {
+      "id": "ore-magic",
+      "version": "V3",
+      "floor": 5,
+      "title": "第5層 発光魔鉱床 V3",
+      "author": "GPT",
+      "updated_at": "2026-12-04T15:27:30+00:00",
+      "source_sha": "cd508fdbafba6cc1f06633f5ac6f6ef55004d8e5",
+      "pr": 966,
+      "public_review": true,
+      "approval": "NOT_APPROVED",
+      "kind": "asset",
+      "images": [
+        {
+          "path": "docs/3d/ore-trio/ore-magic/v3/angle.png",
+          "label": "斜め"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-magic/v3/closeup.png",
+          "label": "近景"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-magic/v3/front.png",
+          "label": "正面"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-magic/v3/host_normal.png",
+          "label": "host normal"
+        },
+        {
+          "path": "docs/3d/ore-trio/ore-magic/v3/side.png",
+          "label": "側面"
+        }
+      ],
+      "assets": [
+        {
+          "label": "GLB ore-magic",
+          "path": "docs/3d/ore-trio/ore-magic/v3/ore-magic.glb"
+        },
+        {
+          "label": "manifest",
+          "path": "docs/3d/ore-trio/ore-magic/v3/manifest.json"
+        },
+        {
+          "label": "制作コード",
+          "path": "tools/ore/procedural_ore_trio_v3.py"
+        }
+      ],
+      "design": "docs/3d/PROCEDURAL_ORE_TRIO_20261204.md"
     }
   ]
 }
