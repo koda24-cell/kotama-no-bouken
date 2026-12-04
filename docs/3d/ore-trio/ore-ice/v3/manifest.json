@@ -1,0 +1,62 @@
+{
+  "version": "V3",
+  "status": "NOT_APPROVED",
+  "kind": "ore-ice",
+  "config": {
+    "seed": 42,
+    "rock": [
+      0.16,
+      0.23,
+      0.27
+    ],
+    "color": [
+      0.21,
+      0.68,
+      0.88
+    ],
+    "metal": 0.0,
+    "rough": 0.09,
+    "em": 0.008,
+    "trans": 0.88,
+    "count": 24,
+    "length": [
+      0.16,
+      0.98
+    ],
+    "radius": [
+      0.045,
+      0.18
+    ]
+  },
+  "host_unchanged_after_attachment": true,
+  "host_sha256": "1038cc1bd91e9fe86ac2ac14d71d9a512368a05418cd1adb1ed43e6c56f16d31",
+  "mineral_count": 20,
+  "mesh_count": 5,
+  "triangles": 41728,
+  "blender": "5.3.0",
+  "files": {
+    "ore-ice.glb": "bc2eb2c5b6638fa095899b4752c0727e59e892f4797accc1a114f366f824dc52",
+    "ore-ice.blend": "aa2ba8ac9ebcd0e691119ae44555bb5b46f77844888701fc5ca502a0d66c3571",
+    "host_normal.png": "3ed68e0572b4bbd1c945530d73afd7572209ff2229d0263d7414cde521183244",
+    "front.png": "9d60d9832679cb59e9f2b5a79536866022a5ff541dc578a466f42a882257f74f",
+    "side.png": "81dc1c226845617f4b0cbe898c7da65cddad2755978db81cd92655af62deab09",
+    "angle.png": "87a9bb27e143a3b1331280645272d7287f81064098f2e2ac63133a5562de16b8",
+    "closeup.png": "e925585f96fbcbe00ffa47aa34a3fc163990ff58281944c24fbacbcf60a98a70"
+  },
+  "methods": [
+    "multiscale mesh deformation",
+    "embedded GN curve-to-mesh veins",
+    "clustered seeded primary growth",
+    "GN instance-on-points satellites",
+    "internal fracture and inclusion meshes (transparent variants)",
+    "1024px tangent-space normal bake on host"
+  ],
+  "growth_groups": 5,
+  "satellite_count": 45,
+  "vein_vertices": 744,
+  "gn_satellite_vertices": 6840,
+  "internal_features": 100,
+  "normal_bake_nonflat_pixels": 504588,
+  "glb_normal_texture": true,
+  "limitations": "Copper opaque: no visible internal inclusions; internal feature meshes for ice and magic are artistic approximations, not mineral simulation. Normal baked on existing high-detail host, not high-to-low LOD. Web performance and transparency not verified."
+}

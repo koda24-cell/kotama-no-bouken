@@ -1,0 +1,30 @@
+{
+  "status": "NOT_APPROVED",
+  "blender": "5.3.0",
+  "files": {
+    "angle.png": {
+      "bytes": 472689,
+      "sha256": "f3f77c2f363cfe65836a13621bab4365287f4dca0de1554314f224bc00f2cd9c"
+    },
+    "front.png": {
+      "bytes": 470844,
+      "sha256": "c7e620cdaca170a850854d0735afa59c3249e85dd714c63633accb1b84d75520"
+    },
+    "manifest.json": {
+      "bytes": 1193,
+      "sha256": "851c751ab22c672f6eddaa4b1322f2b85020e75a6e3c5d22d67445710384b9f4"
+    },
+    "ore-magic.blend": {
+      "bytes": 152428,
+      "sha256": "63edf5c0925222dafee26ac8b94a6efc497072891a697119e52d8976c59a1938"
+    },
+    "ore-magic.glb": {
+      "bytes": 199972,
+      "sha256": "d69a860b8c187b41a1a77a89b520098ad80a49ae64ddee4b627c8a37c8d78f87"
+    },
+    "side.png": {
+      "bytes": 465583,
+      "sha256": "42468e223ba2319878976ad51c706c08120a059bea66379d288b552e25fa6074"
+    }
+  }
+}

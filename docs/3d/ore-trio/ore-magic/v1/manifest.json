@@ -1,0 +1,45 @@
+{
+  "version": "V1",
+  "status": "NOT_APPROVED",
+  "kind": "ore-magic",
+  "config": {
+    "seed": 43,
+    "rock": [
+      0.065,
+      0.047,
+      0.09
+    ],
+    "color": [
+      0.24,
+      0.035,
+      0.56
+    ],
+    "metal": 0.18,
+    "rough": 0.25,
+    "em": 0.8,
+    "trans": 0.1,
+    "count": 22,
+    "length": [
+      0.17,
+      0.74
+    ],
+    "radius": [
+      0.055,
+      0.15
+    ]
+  },
+  "host_unchanged_after_attachment": true,
+  "host_sha256": "f3591e91a92494864adbe99c3d36e3ad56d18500751018b468cec0db24f341e6",
+  "mineral_count": 22,
+  "mesh_count": 2,
+  "triangles": 2532,
+  "blender": "5.3.0",
+  "files": {
+    "ore-magic.glb": "d69a860b8c187b41a1a77a89b520098ad80a49ae64ddee4b627c8a37c8d78f87",
+    "ore-magic.blend": "63edf5c0925222dafee26ac8b94a6efc497072891a697119e52d8976c59a1938",
+    "front.png": "c7e620cdaca170a850854d0735afa59c3249e85dd714c63633accb1b84d75520",
+    "side.png": "42468e223ba2319878976ad51c706c08120a059bea66379d288b552e25fa6074",
+    "angle.png": "f3f77c2f363cfe65836a13621bab4365287f4dca0de1554314f224bc00f2cd9c"
+  },
+  "limitations": "Python procedural mesh, not full Geometry Nodes framework; Web transmission and performance not verified."
+}
