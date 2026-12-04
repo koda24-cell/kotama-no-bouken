@@ -93,12 +93,18 @@ try {
         battleState.enemy.members.slice(4).forEach(unit=>{unit.hp=0;});
         renderBattle();
         const four=await read(), fourExpected=expected();
-        battleState.enemy.members.filter(unit=>unit.row==="front").forEach(unit=>{unit.hp=0;});
+        const fallenFront=battleState.enemy.members.find(unit=>unit.hp>0&&unit.row==="front");
+        const nextFront=battleState.enemy.members.find(unit=>unit.hp>0&&unit.row==="rear");
+        if(!fallenFront||!nextFront) throw new Error("Missing promotion fixture");
+        fallenFront.hp=0;
         renderBattle();
-        const rearOnly=await read(), rearExpected=expected();
-        return {six,four,rearOnly,sixExpected,fourExpected,rearExpected};
+        const promoted=await read(), promotedExpected=expected();
+        battleState.enemy.members.filter(unit=>unit.hp>0&&unit.id!==nextFront.id).forEach(unit=>{unit.hp=0;});
+        renderBattle();
+        const last=await read(), lastExpected=expected();
+        return {six,four,promoted,last,sixExpected,fourExpected,promotedExpected,lastExpected,promotedId:nextFront.id,fallenId:fallenFront.id};
       });
-      for(const units of [formation.six,formation.four]){
+      for(const units of [formation.six,formation.four,formation.promoted]){
         const front=units.filter(unit=>unit.row==="front"),rear=units.filter(unit=>unit.row==="rear");
         assert.ok(front.length&&rear.length,JSON.stringify(units));
         assert.ok(front.every(unit=>unit.label==="前衛"&&Number(unit.opacity)>=.99&&unit.labelHidden&&unit.hpHidden&&unit.gaugeVisible),JSON.stringify(units));
@@ -107,17 +113,22 @@ try {
         assert.ok(Math.min(...front.map(unit=>unit.bottom))>Math.max(...rear.map(unit=>unit.bottom)),JSON.stringify(units));
         for(const row of [front,rear]) assert.equal(new Set(row.map(unit=>unit.col)).size,row.length);
       }
-      for(const [actual,expected] of [[formation.six,formation.sixExpected],[formation.four,formation.fourExpected],[formation.rearOnly,formation.rearExpected]]) {
+      for(const [actual,expected] of [[formation.six,formation.sixExpected],[formation.four,formation.fourExpected],[formation.promoted,formation.promotedExpected],[formation.last,formation.lastExpected]]) {
         assert.deepEqual(actual.map(({id,row})=>({id,row})),expected,"DOM rows must equal surviving combat members");
       }
       assert.equal(formation.six.length,6);
       assert.equal(formation.four.length,4);
-      assert.ok(formation.rearOnly.length===formation.four.filter(unit=>unit.row==="rear").length&&formation.rearOnly.every(unit=>unit.row==="rear"&&unit.labelHidden&&unit.hpHidden&&unit.gaugeVisible),JSON.stringify(formation.rearOnly));
+      assert.equal(formation.promoted.length,3);
+      assert.ok(!formation.promoted.some(unit=>unit.id===formation.fallenId),"Defeated front removed");
+      assert.ok(formation.promoted.some(unit=>unit.id===formation.promotedId&&unit.row==="front"),"Rear promoted to front");
+      assert.equal(formation.last.length,1);
+      assert.ok(formation.last[0].id===formation.promotedId&&formation.last[0].row==="front"&&formation.last[0].labelHidden&&formation.last[0].hpHidden&&formation.last[0].gaugeVisible,JSON.stringify(formation.last));
+      assert.equal(formation.last[0].col,"5 / span 4");
       if(!mobile){
         const width=await page.locator(".game").evaluate(el=>({actual:el.getBoundingClientRect().width,expected:innerWidth}));
         assert.ok(Math.abs(width.actual-width.expected)<=2,JSON.stringify(width));
       }
-      result.actions.push("enemy-formation-depth-six-four-rear-only");
+      result.actions.push("enemy-formation-depth-six-four-promotion-last");
       if (!mobile) {
         const combat=await page.evaluate(async()=>{
           const random=Math.random;
