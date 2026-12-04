@@ -806,26 +806,29 @@ function extRenderEnemyGroup(group, markup) {
   const template=document.createElement("template");
   template.innerHTML=markup;
   const previous=new Map(Array.from(group.children,node=>[node.dataset.enemyId,node]));
-  let cursor=group.firstElementChild;
+  const desired=[];
   for (const fresh of Array.from(template.content.children)) {
     let node=fresh;
+    const old=previous.get(fresh.dataset.enemyId);
     const nextImg=fresh.querySelector("img[data-enemy-idle]");
-    if (nextImg) {
-      const old=previous.get(fresh.dataset.enemyId);
-      const oldImg=old?.querySelector("img[data-enemy-idle]");
-      if (oldImg && oldImg.dataset.enemyIdle===nextImg.dataset.enemyIdle) {
-        // Keep the actively decoding image connected through HP/status rerenders.
-        for (const child of Array.from(old.children)) if (child!==oldImg) child.remove();
-        for (const child of Array.from(fresh.children)) if (child!==nextImg) old.append(child);
-        node=old;
-      } else {
-        nextImg.onerror=()=>extEnemyMotionFallback(nextImg,nextImg.dataset.enemyFallback);
-      }
+    const oldImg=old?.querySelector("img[data-enemy-idle]");
+    if (nextImg && oldImg && oldImg.dataset.enemyIdle===nextImg.dataset.enemyIdle) {
+      // Update the HP/status children without detaching the animated image or its parent.
+      for (const child of Array.from(old.children)) if (child!==oldImg) child.remove();
+      for (const child of Array.from(fresh.children)) if (child!==nextImg) old.append(child);
+      node=old;
+    } else {
+      if (nextImg) nextImg.onerror=()=>extEnemyMotionFallback(nextImg,nextImg.dataset.enemyFallback);
+      if (old) old.replaceWith(fresh);
     }
-    if (node!==cursor) group.insertBefore(node,cursor);
-    cursor=node.nextElementSibling;
+    desired.push(node);
   }
-  while (cursor) { const next=cursor.nextElementSibling; cursor.remove(); cursor=next; }
+  const keep=new Set(desired);
+  for (const node of Array.from(group.children)) if (!keep.has(node)) node.remove();
+  desired.forEach((node,index)=>{
+    const current=group.children[index];
+    if (node!==current) group.insertBefore(node,current||null);
+  });
 }
 function extMotionDelay(ms) { return new Promise(resolve=>setTimeout(resolve,Math.max(0,ms))); }
 async function extBeginEnemyMotion(unit) {
