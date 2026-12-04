@@ -1,5 +1,5 @@
 {
-  "script": "tools/ore/procedural_ore_trio_v2.py",
+  "script": "tools/ore/procedural_ore_trio_v3.py",
   "output_dir": "render-output/ore/ore-ice",
   "review_dir": "docs/3d/ore-trio/ore-ice",
   "review": {

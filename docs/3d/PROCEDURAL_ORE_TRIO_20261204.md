@@ -3,3 +3,6 @@
 
 ## V2
 V1コード・成果物を保持。#897 の細分化・実Displace・Noise/Bump・Bevel、#351 の多段頂点ノイズ、#507 のリング結晶を再構成。母岩の寸法・形状を3種別に調整し、実変位・結晶の埋め込み・連続ファセット・面取り・氷透過・魔石発光を強化。V2は高品質候補、LOD・normal bake・Geometry Nodes全体・Web性能は未検証。外部アドオンなし。
+
+## V3
+5項目の統合試験。氷晶/魔石の内部亀裂シート・内包物・魔石内発光核、連続した表面追従鉱脈、主結晶と小結晶の群生、Geometry Nodes Curve to Mesh + Instance on Points + Realize Instances、母岩の実1024px tangent normal bakeとGLB normalTexture検証。V1/V2を保持。銅鉄は不透明につき内部透過の視認対象外。実際の鉱物成長物理シミュレーションではない。高密度母岩のバンプ焼き付けでありLODベイクではない。未承認、ゲーム未変更。実描画とブラウザ確認は別。
