@@ -265,25 +265,28 @@ function skyDome(time) {
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float v=0.0,a=.52;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
-// Misty tall forest seen through the roof: layered trunk and crown silhouettes washed into white haze
-// (farther layers paler), soft light rays, a faint pale-aqua tint toward the zenith.
-float trees(vec3 d,float freq,float seed,float width,float topLo,float topHi){
- float el=asin(clamp(d.y,-1.0,1.0))/1.5708,u=atan(d.z,d.x)/6.2832*freq+seed,cell=floor(u),f=fract(u);
- float r1=h(vec2(cell,seed)),r2=h(vec2(cell+3.1,seed*1.7)),c=.25+.5*r1,w=width*(.6+.8*r2),top=mix(topLo,topHi,h(vec2(cell,seed+9.0)));
- float sway=(fbm(vec2(cell*3.1,el*4.0+seed))-.5)*.08;
- float trunk=(1.0-smoothstep(w*.55,w,abs(f-c-sway*el)))*(1.0-smoothstep(top-.04,top+.02,el))*step(-.02,el);
- float crown=smoothstep(.5,.66,fbm(vec2(u*1.6,el*5.0+seed*2.0)))*smoothstep(top-.28,top-.08,el)*(1.0-smoothstep(top+.12,top+.25,el));
- return clamp(max(trunk,crown*.85),0.0,1.0);}
+// Pale canopy skyline above the real trees: rounded broadleaf crown silhouettes in layers that rise
+// higher and slightly denser toward the viewer, washed into white haze (a forest world spreading overhead).
+float canopy(vec3 d,float freq,float seed,float base,float amp){
+ float el=asin(clamp(d.y,-1.0,1.0))/1.5708,u=atan(d.z,d.x)/6.2832*freq+seed,cell=floor(u),f=fract(u),H=base*.62;
+ for(int k=-1;k<=1;k++){float cc=cell+float(k),r=.42+.45*h(vec2(cc,seed)),cx=float(k)+.5+(h(vec2(cc,seed+3.0))-.5)*.6,dx=(f-cx)/r;
+  float bump=sqrt(max(0.0,1.0-dx*dx)),sub=sqrt(max(0.0,1.0-pow((f-cx-r*.45)/(r*.55),2.0)))*.55;
+  H=max(H,base+amp*(.5+.5*h(vec2(cc,seed+7.0)))*max(bump,sub));}
+ float leafy=(fbm(vec2(u*9.0,el*34.0+seed))-.5)*.07+(n(vec2(u*26.0,el*80.0))-.5)*.02;
+ return 1.0-smoothstep(H-.012+leafy,H+.008+leafy,el);}
 void main(){vec3 d=normalize(vDir);float y=clamp(d.y,0.0,1.0);
- vec3 haze=mix(vec3(.50,.58,.62),vec3(.72,.78,.81),smoothstep(.15,.95,y));
+ vec3 haze=mix(vec3(.50,.56,.60),vec3(.66,.70,.72),smoothstep(.1,.95,y)); // composer applies ACES+exposure afterwards
  vec3 c=mix(haze,vec3(.55,.70,.82),smoothstep(.75,1.0,y)*.3);
  float az=atan(d.z,d.x);
  float rays=pow(max(0.0,sin(az*23.0+fbm(vec2(az*4.0,1.3))*4.0)),6.0)*smoothstep(.05,.6,y)*.10;
  c+=vec3(1.0,.99,.95)*rays;
- float far=trees(d,84.0,1.7,.12,.72,.92),mid=trees(d,52.0,5.3,.16,.80,.97),near=trees(d,30.0,9.1,.2,.86,1.02);
- c=mix(c,vec3(.36,.44,.47),far*.55);
- c=mix(c,vec3(.22,.29,.32),mid*.7);
- c=mix(c,vec3(.09,.13,.15),near*.88);
+ float lt=fbm(vec2(az*6.0,y*9.0));
+ float far=canopy(d,30.0,1.7,.16,.10),mid=canopy(d,19.0,5.3,.21,.12),near=canopy(d,11.0,9.1,.27,.14);
+ c=mix(c,vec3(.30,.36,.40)+lt*.05,far*.6);
+ c=mix(c,vec3(.19,.24,.27)+lt*.05,mid*.72);
+ c=mix(c,vec3(.10,.14,.16)+lt*.05,near*.85);
+ vec2 ov=d.xz/(d.y+.18)*1.3;float over=smoothstep(.5,.6,fbm(ov*1.5+vec2(3.1,7.7))+(n(ov*9.0)-.5)*.08)*smoothstep(.42,.72,y);
+ c=mix(c,vec3(.22,.28,.31)+fbm(ov*4.0)*.06,over*.6);
  float s=max(dot(d,sun),0.0);c+=vec3(1.0,.96,.86)*(pow(s,24.0)*.55+pow(s,4.0)*.10);
  vec3 fogLin=vec3(.50,.60,.66);c=mix(fogLin,c,smoothstep(0.0,.07,d.y));c=mix(vec3(.05,.07,.04),c,smoothstep(-.25,-.03,d.y));
  gl_FragColor=vec4(c,1.0);
