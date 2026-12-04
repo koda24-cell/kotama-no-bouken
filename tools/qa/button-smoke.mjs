@@ -62,6 +62,13 @@ try {
         resetTransientBattleState();
         battleState.tutorialMode=false;
         battleState.enemy=fieldCreateEnemy(Array(6).fill("lava-golem"),1);
+        // Explicit formation fixture: two front, four rear, unique IDs and live HP.
+        assertFormationFixture();
+        function assertFormationFixture(){
+          const members=battleState.enemy.members;
+          if(members.length!==6 || new Set(members.map(unit=>unit.id)).size!==6) throw new Error("Invalid six-enemy fixture");
+          members.forEach((unit,index)=>{unit.row=index<2?"front":"rear";unit.hp=unit.maxHp;});
+        }
         battleState.turnOrder=getParty().map(c=>c.id);
         battleState.busy=false;
         showScreen("battle");
@@ -72,7 +79,7 @@ try {
           while (units.some(unit=>Number(getComputedStyle(unit).opacity)<.99) && performance.now()<deadline) await new Promise(resolve=>setTimeout(resolve,50));
           return units.map(unit=>{
             const img=unit.querySelector("img"), rect=img.getBoundingClientRect();
-            return {row:unit.dataset.row, col:getComputedStyle(unit).gridColumn,
+            return {id:unit.dataset.enemyId,row:unit.dataset.row, col:getComputedStyle(unit).gridColumn,
               label:unit.querySelector(".formation-row-label")?.textContent,
               labelHidden:getComputedStyle(unit.querySelector(".formation-row-label")).display==="none",
               hpHidden:getComputedStyle(unit.querySelector(":scope > small")).display==="none",
@@ -81,14 +88,15 @@ try {
               filter:getComputedStyle(img).filter,opacity:getComputedStyle(unit).opacity};
           });
         };
-        const six=await read();
+        const expected=()=>battleState.enemy.members.filter(unit=>unit.hp>0).map(unit=>({id:unit.id,row:unit.row}));
+        const six=await read(), sixExpected=expected();
         battleState.enemy.members.slice(4).forEach(unit=>{unit.hp=0;});
         renderBattle();
-        const four=await read();
+        const four=await read(), fourExpected=expected();
         battleState.enemy.members.filter(unit=>unit.row==="front").forEach(unit=>{unit.hp=0;});
         renderBattle();
-        const rearOnly=await read();
-        return {six,four,rearOnly};
+        const rearOnly=await read(), rearExpected=expected();
+        return {six,four,rearOnly,sixExpected,fourExpected,rearExpected};
       });
       for(const units of [formation.six,formation.four]){
         const front=units.filter(unit=>unit.row==="front"),rear=units.filter(unit=>unit.row==="rear");
@@ -98,6 +106,9 @@ try {
         assert.ok(Math.min(...front.map(unit=>unit.height))>=Math.max(...rear.map(unit=>unit.height))*1.2,JSON.stringify(units));
         assert.ok(Math.min(...front.map(unit=>unit.bottom))>Math.max(...rear.map(unit=>unit.bottom)),JSON.stringify(units));
         for(const row of [front,rear]) assert.equal(new Set(row.map(unit=>unit.col)).size,row.length);
+      }
+      for(const [actual,expected] of [[formation.six,formation.sixExpected],[formation.four,formation.fourExpected],[formation.rearOnly,formation.rearExpected]]) {
+        assert.deepEqual(actual.map(({id,row})=>({id,row})),expected,"DOM rows must equal surviving combat members");
       }
       assert.equal(formation.six.length,6);
       assert.equal(formation.four.length,4);
