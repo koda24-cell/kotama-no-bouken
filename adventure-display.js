@@ -11,11 +11,19 @@
     displayWindow.matchMedia("(display-mode: fullscreen)").matches;
   const ios = /iPhone|iPod|iPad/.test(displayWindow.navigator.userAgent) ||
     (/Mac/.test(displayWindow.navigator.platform) && displayWindow.navigator.maxTouchPoints > 1);
-  const insetMode = standalone && embeddedGame;
-  const nativeMode = !insetMode && displayDocument.fullscreenEnabled &&
+  // Home-screen apps already have no browser chrome. Never shrink the game.
+  if (standalone) {
+    document.documentElement.classList.add("kotama-standalone");
+    button.hidden = true;
+    const note = document.querySelector(".standalone-display-note");
+    if (note) note.hidden = false;
+    button.setAttribute("aria-pressed", "true");
+    return;
+  }
+  const nativeMode = displayDocument.fullscreenEnabled &&
     typeof root.requestFullscreen === "function";
-  const helpMode = !insetMode && !nativeMode && ios && !standalone;
-  if (!insetMode && !nativeMode && !helpMode) return;
+  const helpMode = !nativeMode && ios;
+  if (!nativeMode && !helpMode) return;
 
   const topbar = document.querySelector(".game > .topbar");
   const game = document.querySelector(".game");
@@ -31,10 +39,8 @@
   }
 
   function syncControl() {
-    const active = insetMode ? !root.classList.contains("kotama-inset-display")
-      : nativeMode && displayDocument.fullscreenElement === root;
-    const label = helpMode ? "全画面で遊ぶ方法" : active
-      ? (insetMode ? "余白付き表示にする" : "全画面を終了") : "全画面にする";
+    const active = nativeMode && displayDocument.fullscreenElement === root;
+    const label = helpMode ? "全画面で遊ぶ方法" : active ? "全画面を終了" : "全画面にする";
     button.setAttribute("aria-label", label);
     button.setAttribute("aria-pressed", String(active));
     button.title = label;
@@ -52,11 +58,6 @@
         const message = "Safariの共有メニューから「ホーム画面に追加」を選び、追加したアイコンから起動するとブラウザバーなしで遊べます。SafariとWebアプリでセーブや認証が別になる場合があります。";
         status.textContent = message;
         window.alert(message);
-      } else if (insetMode) {
-        root.classList.toggle("kotama-inset-display");
-        status.textContent = root.classList.contains("kotama-inset-display")
-          ? "余白付き表示に切り替えました。Safariのバーは表示されません。"
-          : "全画面表示に切り替えました。";
       } else if (displayDocument.fullscreenElement === root) {
         await displayDocument.exitFullscreen();
       } else {

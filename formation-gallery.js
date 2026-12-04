@@ -24,6 +24,7 @@ window.kotamaPartyHudContent = function(c) {
   const selected = document.getElementById("selected-party");
   const roster = document.getElementById("character-roster");
   const actions = root.querySelector(".page-actions");
+  const retry = document.getElementById("formation-done");
   const labels = { front: "前衛", rear: "後衛" };
   const filters = [
     ["all", "すべて"],
@@ -58,6 +59,10 @@ window.kotamaPartyHudContent = function(c) {
     if (focus) root.querySelector(focus)?.focus({ preventScroll: true });
   }
 
+  function saveFormation() {
+    if (!retryContext) persistAutoSave();
+  }
+
   function formationPositions(party) {
     return window.kotamaBattleExportRows?.() ??
       Object.fromEntries(party.map((member, index) => [
@@ -73,6 +78,7 @@ window.kotamaPartyHudContent = function(c) {
       element("h2", "", "パーティ編成"),
       element("p", "fg-count", `${party.length} / ${PARTY_LIMIT} 人`)
     );
+    if (retryContext && retry) bar.append(retry);
     return bar;
   }
 
@@ -87,6 +93,8 @@ window.kotamaPartyHudContent = function(c) {
 
     card.hidden = false;
     const art = card.querySelector(".character-art");
+    const image = art.querySelector("img");
+    if (image) image.loading = "eager";
     const title = card.querySelector("h3");
     const stats = card.querySelector(".character-stats");
     const remove = card.querySelector("[data-remove-character]");
@@ -112,6 +120,15 @@ window.kotamaPartyHudContent = function(c) {
     });
     const equipmentRows = element("div", "fg-equipment-rows");
     equipmentRows.append(...card.querySelectorAll(".equip-row"));
+    for (const select of equipmentRows.querySelectorAll("[data-equip]")) {
+      const equip = select.onchange;
+      select.onchange = event => {
+        const slot = select.dataset.equip;
+        const before = equipment[focused.id][slot];
+        equip.call(select, event);
+        if (equipment[focused.id][slot] !== before) saveFormation();
+      };
+    }
     equipmentPanel.append(element("summary", "", "装備を変更"), equipmentRows);
 
     const profileActions = element("div", "fg-profile-actions");
@@ -129,6 +146,7 @@ window.kotamaPartyHudContent = function(c) {
       appointSlot = null;
       gearId = null;
       removeCharacter(focused.id);
+      saveFormation();
     };
     profileActions.append(remove);
     const extra = [...card.children].filter(node => ![art, title, stats, remove].includes(node));
@@ -151,9 +169,12 @@ window.kotamaPartyHudContent = function(c) {
           if (changingPosition) {
             const source = positions[focusId];
             if (!source) return;
-            if (member && member.id !== focusId) positions[member.id] = { ...source };
-            positions[focusId] = { row, slot };
-            window.kotamaBattleImportRows(positions);
+            if (member?.id !== focusId) {
+              if (member) positions[member.id] = { ...source };
+              positions[focusId] = { row, slot };
+              window.kotamaBattleImportRows(positions);
+              saveFormation();
+            }
             changingPosition = false;
             refresh(destination);
             return;
@@ -242,10 +263,13 @@ window.kotamaPartyHudContent = function(c) {
           changingPosition = false;
           appointSlot = null;
           toggleCharacter(candidate.id);
-          if (slot && state.party.includes(candidate.id) && window.kotamaBattleImportRows) {
-            const rowPositions = { ...positions, [candidate.id]: slot };
-            window.kotamaBattleImportRows(rowPositions);
-            refresh(`[data-toggle-character="${candidate.id}"]`);
+          if (state.party.includes(candidate.id)) {
+            if (slot && window.kotamaBattleImportRows) {
+              const rowPositions = { ...positions, [candidate.id]: slot };
+              window.kotamaBattleImportRows(rowPositions);
+              refresh(`[data-toggle-character="${candidate.id}"]`);
+            }
+            saveFormation();
           }
         };
       }
@@ -264,11 +288,15 @@ window.kotamaPartyHudContent = function(c) {
       oldWorkspace.before(selected, roster);
       oldWorkspace.remove();
     }
+    if (retry && retry.parentElement !== actions) actions.append(retry);
     root.querySelector("#formation-gallery-toolbar")?.remove();
     root.classList.remove("formation-gallery");
     legacyRender();
 
-    if (tutorialState.started && !tutorialState.completed) return;
+    const tutorialActive = tutorialState.started && !tutorialState.completed;
+    actions.hidden = !tutorialActive;
+    if (retry) retry.textContent = tutorialActive ? "決定" : "同じステージに再挑戦";
+    if (tutorialActive) return;
 
     const party = getParty();
     if (!party.some(member => member.id === focusId)) {

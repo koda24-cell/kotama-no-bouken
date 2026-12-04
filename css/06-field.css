@@ -55,7 +55,6 @@
 .field-screen{position:relative;padding:8px 0 0}
 .field-screen:not(.active){display:none}
 .field-hud{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:6px 10px;border:1px solid #8da0c455;border-radius:6px;background:#0a1230e6}
-#field-tutorial-event{grid-column:2;grid-row:2;justify-self:start;min-height:44px;padding:5px 10px;white-space:nowrap;pointer-events:auto}
 .field-hud strong{color:var(--gold,#d8b45a);font-size:14px;letter-spacing:.06em;white-space:nowrap}
 .field-hint{color:#aebbd4;font-size:11px;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .field-home-button{padding:5px 10px;border:1px solid #8da0c477;border-radius:5px;background:#17266f;color:#fff;font-size:12px;white-space:nowrap}

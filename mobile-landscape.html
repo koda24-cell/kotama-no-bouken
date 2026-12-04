@@ -14,20 +14,15 @@
     html, body { margin: 0; overflow: hidden; background: #0a1621; }
     .landscape-stage {
       position: fixed;
-      inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      inset: 0;
       container-type: size;
       overflow: hidden;
     }
-    /* Standalone iOS cannot return Safari chrome. Offer a reversible,
-       inset game viewport without reloading or changing the save origin. */
-    html.kotama-inset-display .landscape-stage {
-      inset: calc(env(safe-area-inset-top, 0px) + 12px)
-        calc(env(safe-area-inset-right, 0px) + 24px)
-        calc(env(safe-area-inset-bottom, 0px) + 12px)
-        calc(env(safe-area-inset-left, 0px) + 24px);
-      border-radius: 8px;
-      outline: 1px solid #827652;
+    #safe-area-probe {
+      position: fixed;
+      visibility: hidden;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     }
     #kotama-mobile-game {
       display: block;
@@ -51,6 +46,7 @@
 </head>
 <body>
   <div class="landscape-stage"></div>
+  <span id="safe-area-probe" aria-hidden="true"></span>
   <noscript>ゲームをプレイするには JavaScript を有効にしてください。</noscript>
   <script>
     const game = document.createElement("iframe");
@@ -61,6 +57,26 @@
     entry.search = location.search;
     entry.hash = location.hash;
     game.src = entry.href;
+    const portrait = matchMedia("(orientation: portrait)");
+    const edges = ["top", "right", "bottom", "left"];
+    const probe = document.getElementById("safe-area-probe");
+
+    function layoutControls() {
+      const root = game.contentDocument?.documentElement;
+      if (!root) return;
+      const safe = getComputedStyle(probe);
+      const properties = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"];
+      edges.forEach((edge, index) => {
+        // A clockwise rotation maps the logical top edge to the physical right edge.
+        const value = safe[properties[(index + Number(portrait.matches)) % 4]];
+        root.style.setProperty(`--screen-safe-${edge}`, value);
+      });
+    }
+
+    game.addEventListener("load", layoutControls);
+    window.addEventListener("resize", layoutControls);
+    portrait.addEventListener("change", layoutControls);
+    window.visualViewport?.addEventListener("resize", layoutControls);
     document.querySelector(".landscape-stage").append(game);
   </script>
 </body>

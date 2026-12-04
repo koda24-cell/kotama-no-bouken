@@ -2638,7 +2638,7 @@ function startStageFromRetryContext(){
   beginStage();
 }
 function retrySameStage(){if(!retryContext)return;startStageFromRetryContext();}
-function goFormationForRetry(){if(!retryContext)return;showScreen("formation");setSystemMessage("編成・装備を調整し、「決定」を押すと同じステージを再開します。");}
+function goFormationForRetry(){if(!retryContext)return;showScreen("formation");setSystemMessage("編成・装備を調整し、「同じステージに再挑戦」を押してください。");}
 function startHiddenBoss(options={}){if(options.admin!==true&&!hiddenBossUnlocked())return;battleBgmSelections={};stageIntroStoryPending=false;retryContext=null;resetTransientBattleState();battleState.koCount=0;battleState.rankResult=null;battleState.hiddenBossMode=true;battleState.stage=6;battleState.maxStage=6;battleState.unionGauges={...Object.fromEntries(characters.map(c=>[c.id,0]))};getParty().forEach(c=>{c.hp=effectiveStats(c).maxHp;c.sp=c.maxSp;});beginStage();}
 function nextStage(){if(battleState.encounterMode&&typeof fieldReturnFromBattle==="function"){fieldReturnFromBattle();return;}// [FIELD]
 if(battleState.hiddenBossMode){showScreen("home");return;}if(battleState.stage>=battleState.maxStage){showScreen("clear");return;}if(typeof fieldEnterArea==="function"){fieldEnterArea(battleState.stage+1,{afterBoss:true});return;}// [FIELD] ボス撃破後は次のエリアのフィールドへ
@@ -2835,7 +2835,31 @@ function openFieldInventory(){
 
  if(inventory["return-scroll"]>0){const use=document.createElement("button");use.type="button";use.textContent="帰還の書を使う";use.onclick=()=>{if(state.screen!=="field"||!(inventory["return-scroll"]>0)||!confirm("帰還の書を1個使ってホームに戻りますか？"))return;inventory["return-scroll"]--;if(!inventory["return-scroll"])delete inventory["return-scroll"];dlg.close();fieldState.lock=false;fieldLeaveToHome("帰還の書を使用しました。");persistAutoSave();};list.prepend(use);}
  list.querySelectorAll("[data-discard]").forEach(b=>b.onclick=()=>{const x=rows[Number(b.dataset.discard)];if(x&&confirm("1個捨てますか？")){x.bag[x.id]--;if(!x.bag[x.id])delete x.bag[x.id];persistAutoSave();render();}});
- };$("field-inventory-items-tab").onclick=render;$("field-inventory-status-tab").onclick=renderFieldCharacterStatus;$("field-inventory-skills-tab").onclick=renderFieldSkills;$("field-inventory-formation-tab").onclick=renderFieldFormation;$("field-inventory-training-tab").onclick=renderFieldTraining;$("field-inventory-mission-tab").onclick=renderFieldMission;$("field-inventory-settings-tab").onclick=renderFieldSettings;$("field-inventory-suspend-tab").onclick=suspendFieldGame;dlg.querySelectorAll("nav button").forEach(b=>{const action=b.onclick;b.onclick=()=>{restoreFieldTrainingPanel();dlg.dataset.menuTab=b.id; $("field-inventory-count").textContent=carriedCount()+" / 60";dlg.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-current",String(x===b)));dlg.querySelector("h2").firstChild.textContent=b.textContent+" ";action();};});$("field-inventory-items-tab").click();dlg.showModal();dlg.onclose=()=>{restoreFieldTrainingPanel();fieldState.lock=false;fieldInput.keys.clear();fieldInput.pad.clear();};
+ };
+ const routes=[
+   ["items",render],["status",renderFieldCharacterStatus],["skills",renderFieldSkills],
+   ["formation",renderFieldFormation],["training",renderFieldTraining],["mission",renderFieldMission],
+   ["settings",renderFieldSettings]
+ ];
+ const buttons=routes.map(([tab])=>$("field-inventory-"+tab+"-tab"));
+ buttons.forEach((button,index)=>{
+   button.onclick=()=>{
+     restoreFieldTrainingPanel();
+     dlg.dataset.menuTab=button.id;
+     $("field-inventory-count").textContent=carriedCount()+" / 60";
+     buttons.forEach(item=>item.setAttribute("aria-current",String(item===button)));
+     dlg.querySelector("h2").firstChild.textContent=button.textContent+" ";
+     routes[index][1]();
+     list.scrollTop=0;
+   };
+ });
+ $("field-inventory-suspend-tab").onclick=suspendFieldGame;
+ buttons[0].click();
+ dlg.showModal();
+ dlg.querySelector("nav").scrollTop=0;
+ dlg.onclose=()=>{
+   restoreFieldTrainingPanel();fieldState.lock=false;fieldInput.keys.clear();fieldInput.pad.clear();
+ };
 }
 
 function renderFieldCharacterStatus(){

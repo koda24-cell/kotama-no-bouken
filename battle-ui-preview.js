@@ -115,6 +115,46 @@
     }
     arenaHeader.appendChild(tabs);
     battle.querySelector(".battle-arena")?.prepend(arenaHeader);
+
+    // On phones the title bar is hidden. Keep the real retreat and menu
+    // controls available in the battle HUD and restore them on desktop.
+    const compactMedia = matchMedia("(orientation: landscape) and (pointer: coarse) and (max-height: 600px)");
+    const hudControls = ["retreat-button", "list-button", "list-menu"].flatMap(id => {
+      const control = document.getElementById(id);
+      if (!control) return [];
+      const anchor = document.createComment(id);
+      control.before(anchor);
+      return [{ control, anchor }];
+    });
+    const mapToggle = document.getElementById("battle-field-map-toggle");
+    if (mapToggle) {
+      const compactMapToggle = document.createElement("button");
+      compactMapToggle.type = "button";
+      compactMapToggle.className = "battle-compact-map-toggle";
+      compactMapToggle.textContent = mapToggle.textContent;
+      compactMapToggle.setAttribute("aria-controls", "battle-field-map");
+      compactMapToggle.addEventListener("click", () => mapToggle.click());
+      const syncMap = () => {
+        compactMapToggle.hidden = mapToggle.hidden;
+        compactMapToggle.setAttribute("aria-expanded", mapToggle.getAttribute("aria-expanded") || "false");
+      };
+      new MutationObserver(syncMap).observe(mapToggle, { attributes: true, attributeFilter: ["hidden", "aria-expanded"] });
+      tabs.prepend(compactMapToggle);
+      syncMap();
+    }
+    const syncCompactHud = () => {
+      const compact = compactMedia.matches && battle.classList.contains("active");
+      if (battle.classList.contains("battle-compact-view") === compact) return;
+      battle.classList.toggle("battle-compact-view", compact);
+      for (const { control, anchor } of hudControls) {
+        if (compact && control.parentNode !== tabs) tabs.append(control);
+        else if (!compact && control.parentNode !== anchor.parentNode) anchor.after(control);
+      }
+      if (typeof updateTutorialSpotlight === "function") requestAnimationFrame(updateTutorialSpotlight);
+    };
+    compactMedia.addEventListener("change", syncCompactHud);
+    new MutationObserver(syncCompactHud).observe(battle, { attributes: true, attributeFilter: ["class"] });
+    syncCompactHud();
     // Observe the existing renderer; only set CSS order, never replace cards or handlers.
     function updateRows() {
       const cards = Array.from(party.querySelectorAll(".battle-member"));

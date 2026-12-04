@@ -1,0 +1,194 @@
+/* Match exploration inventory navigation to the navy and gold home menu. */
+#field-inventory-dialog[open],
+#field-inventory-dialog[open][data-menu-tab="field-inventory-status-tab"] {
+  --inventory-rail: clamp(152px, 18vw, 248px);
+  --inventory-edge: clamp(12px, 2vw, 28px);
+  --inventory-gap: clamp(9px, 1.5vw, 20px);
+  --inventory-gold: #f2d69a;
+  --inventory-line: #b6d1e078;
+  --inventory-navy: linear-gradient(107deg, #122b3deb, #19323f9b);
+  --inventory-choice: linear-gradient(180deg, #af8b55, #454332 17%, #2c3940 61%, #a18852);
+  --inventory-text: #f3f5ed;
+  grid-template-columns: var(--inventory-rail) minmax(0, 1fr) !important;
+  grid-template-rows: auto minmax(0, 1fr) auto !important;
+  gap: var(--inventory-gap) !important;
+  padding: max(var(--inventory-edge), var(--screen-safe-top, 0px), env(safe-area-inset-top))
+    max(var(--inventory-edge), var(--screen-safe-right, 0px), env(safe-area-inset-right))
+    max(var(--inventory-edge), var(--screen-safe-bottom, 0px), env(safe-area-inset-bottom))
+    max(var(--inventory-edge), var(--screen-safe-left, 0px), env(safe-area-inset-left)) !important;
+  background: radial-gradient(ellipse at 14% -20%, #3d5464, #1a303e 52%, #102330 80%) !important;
+  color: var(--inventory-text) !important;
+  font-family: "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, sans-serif;
+}
+
+#field-inventory-dialog[open] > h2 {
+  display: flex;
+  align-items: center;
+  grid-area: 1 / 1 / 2 / -1;
+  position: relative;
+  z-index: 5;
+  min-width: 0;
+  padding-block: 0 clamp(5px, 1dvh, 10px);
+  border-color: var(--inventory-line);
+  color: #f1f2e8;
+  font-size: clamp(1.25rem, 2.4vw, 2.15rem);
+  letter-spacing: .06em;
+  text-shadow: 0 2px 4px #08131a;
+}
+
+#field-inventory-dialog[open] > h2 span {
+  align-self: center;
+  color: #e4d6ae;
+  font-size: .65em;
+  font-variant-numeric: tabular-nums;
+}
+
+#field-inventory-dialog[open] > nav {
+  position: relative;
+  z-index: 5;
+  grid-area: 2 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-self: start;
+  width: 100%;
+  max-height: 100%;
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 6px;
+  overflow: auto;
+  scroll-padding-block: 6px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #829eae #122839;
+  border: 1px solid var(--inventory-line);
+  border-radius: 7px;
+  background: var(--inventory-navy);
+  box-shadow: inset 0 0 14px #86b6d530, 0 4px 18px #020d1870;
+}
+
+#field-inventory-dialog[open] > nav button {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  min-height: clamp(34px, 6dvh, 52px);
+  padding: 4px 10px;
+  border: 1px solid #a3bcc642;
+  border-radius: 4px;
+  background: linear-gradient(0deg, #132632ba, #223c4861);
+  color: var(--inventory-text);
+  font-size: clamp(.86rem, 1.35vw, 1.2rem);
+  font-weight: 600;
+  letter-spacing: .025em;
+  text-align: start;
+  white-space: nowrap;
+}
+
+#field-inventory-dialog[open] > nav button:is([aria-current="true"], :hover) {
+  border-color: var(--inventory-gold);
+  background: var(--inventory-choice);
+  box-shadow: inset 0 0 8px #ffdb8259, 0 0 8px #ffdb8230;
+  color: #fff6dc;
+  outline: none;
+}
+
+#field-inventory-dialog[open] > nav button::before {
+  content: var(--inventory-icon) / "";
+  flex: 0 0 1.25em;
+  color: var(--inventory-gold);
+  font-size: 1.08em;
+  line-height: 1;
+  text-align: center;
+}
+#field-inventory-items-tab { --inventory-icon: "▣"; }
+#field-inventory-status-tab { --inventory-icon: "◈"; }
+#field-inventory-skills-tab { --inventory-icon: "✦"; }
+#field-inventory-formation-tab { --inventory-icon: "▦"; }
+#field-inventory-training-tab { --inventory-icon: "⬖"; }
+#field-inventory-mission-tab { --inventory-icon: "▤"; }
+#field-inventory-settings-tab { --inventory-icon: "⚙︎"; }
+#field-inventory-suspend-tab { --inventory-icon: "Ⅱ"; }
+
+#field-inventory-dialog[open] #field-inventory-list {
+  grid-area: 2 / 2;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid #b6d1e063;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #122735d9, #10212ed9);
+  scrollbar-width: thin;
+  scrollbar-color: #829eae #122839;
+  overscroll-behavior: contain;
+}
+
+#field-inventory-dialog[open] #field-return-to-exploration {
+  grid-area: 3 / 2;
+  width: auto;
+  min-height: 40px;
+  justify-self: end;
+  margin: 0;
+  padding: 6px clamp(12px, 2vw, 24px);
+  border: 1px solid #ccb882;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #475046, #2d3c3f);
+  color: #fff3d2;
+  font-size: clamp(.9rem, 1.3vw, 1.08rem);
+  font-weight: 650;
+  letter-spacing: .02em;
+}
+
+#field-inventory-dialog[open] #field-return-to-exploration:is(:hover, :focus-visible) {
+  border-color: var(--inventory-gold);
+  background: var(--inventory-choice);
+  color: #fff6dc;
+}
+
+#field-inventory-dialog[open] > nav button:focus-visible,
+#field-inventory-dialog[open] #field-return-to-exploration:focus-visible {
+  outline: 2px solid #fff0bd;
+  outline-offset: -2px;
+}
+
+/* Keep character artwork full bleed while the active page uses the shared rail. */
+#field-inventory-dialog[open][data-menu-tab="field-inventory-status-tab"] {
+  --profile-accent: #f2d69a;
+}
+#field-inventory-dialog[data-menu-tab="field-inventory-status-tab"] #field-inventory-list {
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0;
+}
+#field-inventory-dialog[data-menu-tab="field-inventory-status-tab"] .field-status-switch {
+  padding: 6px 8px !important;
+  border: 1px solid #b6d1e058;
+  border-radius: 7px;
+  background: #102532dd;
+}
+#field-inventory-dialog[data-menu-tab="field-inventory-status-tab"] #field-status-detail .field-status-info {
+  border-radius: 6px;
+  background: #0d2131d1;
+}
+#field-inventory-dialog[data-menu-tab="field-inventory-status-tab"] #field-status-detail .field-status-art-caption {
+  left: max(48%, calc(var(--inventory-rail) + 40%));
+}
+
+@media (max-width: 700px), (max-height: 540px) {
+  #field-inventory-dialog[open],
+  #field-inventory-dialog[open][data-menu-tab="field-inventory-status-tab"] {
+    --inventory-rail: clamp(100px, 17vw, 150px);
+    --inventory-edge: 7px;
+    --inventory-gap: 6px;
+  }
+  #field-inventory-dialog[open] > h2 { font-size: 1.15rem; }
+  #field-inventory-dialog[open] > nav { gap: 3px; padding: 4px; }
+  #field-inventory-dialog[open] > nav button {
+    min-height: 30px;
+    gap: 5px;
+    padding-inline: 5px;
+    font-size: clamp(.7rem, 1.7vw, .9rem);
+  }
+  #field-inventory-dialog[open] #field-inventory-list { padding: 7px !important; }
+  #field-inventory-dialog[open] #field-return-to-exploration { min-height: 32px; font-size: .78rem; }
+  #field-inventory-dialog[data-menu-tab="field-inventory-status-tab"] #field-status-detail .field-status-art-caption { left: 57%; }
+}
