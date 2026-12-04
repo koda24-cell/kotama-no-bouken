@@ -11,7 +11,8 @@
     "data/field-enemies.js",
     "battle-ext.js",
     "script.js",
-    "tools/qa/test-enemy-animation.mjs"
+    "tools/qa/test-enemy-animation.mjs",
+    ".github/workflows/lightweight-qa.yml"
   ],
   "requirements": [
     {
@@ -32,5 +33,6 @@
       "check": "changed-file-qa",
       "test_ref": "tools/qa/test-enemy-animation.mjs"
     }
-  ]
+  ],
+  "revision_reason": "既存の軽量QAで対象差分時のみ追加fixtureを実行する。ローカル環境ではChromiumのナビゲーションが管理制限により拒否されたため、CIでの実ブラウザ検証を必須とする。合格条件は変更しない。"
 }
