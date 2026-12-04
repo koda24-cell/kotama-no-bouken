@@ -107,7 +107,7 @@ def main():
             info = d.get("daylightV8Info") or {}
             entry["counts"] = info.get("counts")
             page.evaluate("t=>{window.__openTiles=t;}", info.get("openTiles", []))
-            poses = page.evaluate(POSES, {"openings": info.get("openings", []), "windows": info.get("windows", [])})
+            poses = page.evaluate(POSES, {"openings": info.get("openings") or [], "windows": info.get("windows", [])})
             if a.poses:
                 poses = {k: v for k, v in poses.items() if k in a.poses.split(",")}
             entry["poses"] = poses

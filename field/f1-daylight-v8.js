@@ -7,8 +7,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { firstLayerTransition } from './f1-transition-v7.js';
 
 const ENV = [
-  { background: 0xc4dde8, fog: { color: 0xbfd8e6, density: .026 }, hemi: { sky: 0xa9cdec, ground: 0x48592f, high: 1.0, low: 1.25 }, exposure: 1.4, fill: { color: 0xcfe0ec, intensity: .1 }, sun: 4.2, far: 56 },
-  { background: 0xbcd6e2, fog: { color: 0xb7d1df, density: .029 }, hemi: { sky: 0xa6c9e6, ground: 0x46572e, high: 1.05, low: 1.3 }, exposure: 1.4, fill: { color: 0xcfdde8, intensity: .12 }, sun: 3.8, far: 52 },
+  { background: 0xa9c9df, fog: { color: 0xa6c5da, density: .019 }, hemi: { sky: 0xc4defa, ground: 0x5f7650, high: 1.7, low: 2.0 }, exposure: 1.44, fill: { color: 0xd8e6f2, intensity: .22 }, sun: 3.6, far: 56 },
+  { background: 0xa2c2d8, fog: { color: 0x9fbfd4, density: .022 }, hemi: { sky: 0xbcd8f4, ground: 0x5a7049, high: 1.65, low: 1.95 }, exposure: 1.43, fill: { color: 0xd4e2ee, intensity: .2 }, sun: 3.3, far: 52 },
   { background: 0x93b6cf, fog: { color: 0x93b0bd, density: .026 }, hemi: { sky: 0xbcd6ea, ground: 0x627348, high: 1.6, low: 1.9 }, exposure: 1.44, fill: { color: 0xdfe6ea, intensity: .22 }, sun: 0, far: 40 },
 ];
 export function daylightEnvV8(floor) { return { ...ENV[Math.max(0, Math.min(2, floor))], daylight: true }; }
@@ -33,16 +33,23 @@ export function chooseSkyOpeningsV8(area, walkTiles, objects = []) {
 
 /* Open-sky regions (V8 iteration 5): contiguous low-frequency patches of roofless corridor.
    1F is mostly open (entrance under the sky), 2F about a third; 3F keeps its sacred roof. */
-export function chooseOpenSkyV9(area, walkTiles) {
+export function chooseOpenSkyV9(area, walkTiles, objects = []) {
   if (area.f >= 2) return null;
-  const thr = area.f === 0 ? .3 : .6, sm = t => t * t * (3 - 2 * t);
+  const thr = area.f === 0 ? .76 : .84, sm = t => t * t * (3 - 2 * t);
   const vn = (x, z) => { const fx = x * .23, fz = z * .23, ix = Math.floor(fx), iz = Math.floor(fz), u = sm(fx - ix), v = sm(fz - iz);
     const a = hash(ix, iz, 211), b = hash(ix + 1, iz, 211), c = hash(ix, iz + 1, 211), d = hash(ix + 1, iz + 1, 211);
     const top = a + (b - a) * u; return top + (c + (d - c) * u - top) * v; };
-  const open = walkTiles.filter(([x, z]) => vn(x, z) > thr), openSet = new Set(open.map(t => t.join(','))), walkSet = new Set(walkTiles.map(t => t.join(',')));
+  const courtyards = walkTiles.filter(([x, z]) => vn(x, z) > thr), court = new Set(courtyards.map(t => t.join(',')));
+  const nearCourt = (x, z) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => court.has((x + dx) + ',' + (z + dz)));
+  const stairs = new Set(objects.filter(o => o.kind === 'stairs').map(o => o.tx + ',' + o.ty)), rate = area.f === 0 ? .2 : .11;
+  const skylights = [], near = (x, z) => skylights.some(([px, pz]) => Math.max(Math.abs(px - x), Math.abs(pz - z)) <= 1);
+  for (const { x, z, h } of walkTiles.map(([x, z]) => ({ x, z, h: hash(x, z, area.f + 3) })).sort((a, b) => a.h - b.h)) {
+    if (h > rate) break; if (stairs.has(x + ',' + z) || nearCourt(x, z) || near(x, z)) continue; skylights.push([x, z]);
+  }
+  const open = [...courtyards, ...skylights], openSet = new Set(open.map(t => t.join(','))), walkSet = new Set(walkTiles.map(t => t.join(',')));
   const lidless = [];
   for (let z = 0; z < area.h; z++) for (let x = 0; x < area.w; x++) { const k = x + ',' + z; if (!walkSet.has(k) || openSet.has(k)) lidless.push([x, z]); }
-  return { open, lidless };
+  return { open, courtyards, skylights, lidless };
 }
 
 /* Wall faces opened as stone arcades onto a small sky-lit forest niche. The niche cell must be a
@@ -226,6 +233,18 @@ function groundTexture() {
     ctx.globalAlpha = 1;
   });
 }
+function soilMossTexture() {
+  return canvasTexture(256, 256, (ctx, w, h) => {
+    let s = 61; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    ctx.filter = 'blur(1.2px)';
+    for (let i = 0; i < 1100; i++) {
+      const a = r() * 6.28, d = Math.pow(r(), .6) * w * .47, x = w / 2 + Math.cos(a) * d * (.7 + r() * .5), y = h / 2 + Math.sin(a) * d * (.55 + r() * .6), e = d / (w * .47);
+      ctx.fillStyle = r() < .45 ? ['#4a3e2c', '#5b4b34', '#3d3326'][Math.floor(r() * 3)] : ['#4f6a2a', '#62803a', '#7a9644', '#5a7033'][Math.floor(r() * 4)];
+      ctx.globalAlpha = (1 - e * e) * (.4 + r() * .55); ctx.beginPath(); ctx.arc(x, y, 1.5 + r() * 5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.filter = 'none'; ctx.globalAlpha = 1;
+  });
+}
 function poolTexture() {
   const t = canvasTexture(256, 256, (ctx, w, h) => {
     const g = ctx.createRadialGradient(w / 2, h / 2, 8, w / 2, h / 2, w / 2);
@@ -254,7 +273,7 @@ void main(){vec3 d=normalize(vDir);float y=clamp(d.y,0.0,1.0);
  vec3 cloud=mix(vec3(.60,.67,.80),vec3(1.0,.995,.98),lit);
  c=mix(c,cloud,cl*.95);
  float s=max(dot(d,sun),0.0);c+=vec3(1.0,.93,.76)*(pow(s,80.0)*1.4+pow(s,5.0)*.12);
- vec3 fogLin=vec3(.54,.72,.81);c=mix(fogLin,c,smoothstep(0.0,.07,d.y));c=mix(vec3(.05,.07,.04),c,smoothstep(-.25,-.03,d.y));
+ vec3 fogLin=vec3(.38,.56,.70);c=mix(fogLin,c,smoothstep(0.0,.07,d.y));c=mix(vec3(.05,.07,.04),c,smoothstep(-.25,-.03,d.y));
  gl_FragColor=vec4(c,1.0);
  #include <colorspace_fragment>
 }` });
@@ -288,7 +307,7 @@ void main(){vec3 p=position;float t=time*.25+seed*6.283;
 
 /* openings: [[tx,tz]] roof wells (1F/2F); for 3F the existing sacred-layout wells are read. */
 export async function buildFirstLayerDaylightV8({ world, area, openings, walkTiles, windows = [], openSky = null, renderer = null, camera, phone = false }) {
-  let wells = openSky ? [] : openings, wellRadius = 1.7, shafts = !openSky; // open-sky floors use no round wells
+  let wells = openSky ? openSky.skylights : openings, wellRadius = openSky ? 1.45 : 1.7, shafts = true;
   if (area.f >= 2) {
     const r = await fetch(new URL('../assets/3d/dungeons/b1_sacred_forest_candidates/scene/game-layout-v6.json', import.meta.url));
     if (!r.ok) throw Error('F3 layout unavailable for daylight');
@@ -325,9 +344,9 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
   } catch (error) { held.forEach(h => h.release()); throw error; }
   counts.props = {};
   /* top: place the prop so its highest point sits at this height (hanging vines). */
-  function prop(name, x, z, ry, s, top = null) {
+  function prop(name, x, z, ry, s, top = null, base = 0) {
     const src = props.get(name); if (!src) return false;
-    const box = propBox.get(name), y = top === null ? -box.min.y * s : top - box.max.y * s;
+    const box = propBox.get(name), y = top === null ? base - box.min.y * s : top - box.max.y * s;
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(UP, ry), new THREE.Vector3(s, s, s));
     const inv = src.matrixWorld.clone().invert(), chunk = Math.floor(x / 16) + ':' + Math.floor(z / 16);
     src.traverse(o => { if (!o.isMesh) return; const key = name + ':' + o.uuid + ':' + chunk; if (!propGroups.has(key)) propGroups.set(key, { o, list: [] }); propGroups.get(key).list.push(m.clone().multiply(inv).multiply(o.matrixWorld)); });
@@ -402,10 +421,26 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
   }
   stoneMat ||= own(new THREE.MeshStandardMaterial({ color: 0x7d8576, roughness: .95 }));
 
+  const soilRows = [], warmShaftRows = [];
   const shaftRows = [], poolRows = [], leafRows = [], vineRows = [], flowerRows = [], motePos = [], moteSeed = [], mossRows = [];
   const lean = new THREE.Vector3(SUN.x, 0, SUN.z).multiplyScalar(.55);
   const leafPerWell = phone ? 6 : 11, motesPerWell = phone ? 14 : 36;
+  const slabGeos = [];
+  /* Broken roof slab around a skylight: outer 4x4 square with a jagged, irregular hole, plus a few
+     hanging chunks at the rim so the opening reads as collapsed stone rather than a cut circle. */
+  function jaggedSkylight(tx, tz) {
+    const x = tx * 4, z = tz * 4, n = 13, sh = new THREE.Shape(); sh.moveTo(-2.02, -2.02); sh.lineTo(2.02, -2.02); sh.lineTo(2.02, 2.02); sh.lineTo(-2.02, 2.02); sh.closePath();
+    const hole = new THREE.Path(), pts = [];
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + hash(tx, tz, 400) * .5, rr = wellRadius * (.62 + hash(tx * 3 + i, tz, 401) * .62) * (i % 3 === 0 ? 1.12 : 1); pts.push([Math.max(-1.82, Math.min(1.82, Math.cos(a) * rr * 1.08)), Math.max(-1.82, Math.min(1.82, Math.sin(a) * rr))]); }
+    pts.forEach(([px, py], i) => i ? hole.lineTo(px, py) : hole.moveTo(px, py)); hole.closePath(); sh.holes.push(hole);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: .42, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.translate(x, 4.6, z); slabGeos.push(g);
+    for (let i = 0; i < n; i += 2) { if (hash(tx, i, 402) < .45) continue; const [px, py] = pts[i], cs = new THREE.Shape(), r0 = .22 + hash(i, tz, 403) * .3;
+      for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, rr = r0 * (.6 + hash(i, k, 404) * .6); k ? cs.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : cs.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      const c = new THREE.ExtrudeGeometry(cs, { depth: .25 + hash(i, tx, 405) * .3, bevelEnabled: false }); c.rotateX(Math.PI / 2); c.translate(x + px * 1.22, 4.3, z + py * 1.22); slabGeos.push(c); }
+    return pts;
+  }
   for (const [tx, tz] of wells) {
+    if (openSky) jaggedSkylight(tx, tz);
     const x = tx * 4, z = tz * 4, k = hash(tx, tz, 9);
     if (shafts) {
       shaftRows.push({ p: [x + lean.x * .5, 2.4, z + lean.z * .5], rx: -lean.z * .12, rz: lean.x * .12 });
@@ -488,7 +523,8 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
         else if (k < (c += rate.shrub * mul)) { prop('shrub', px(1.45), pz(1.45), ry, .48 + k * .6); counts.bushes++; }
         else if (k < (c += rate.flower * mul)) { prop('flowers', px(1.5), pz(1.5), ry, .8 + k * .5); counts.wallFlowers++; }
         else if (k < (c += rate.card * mul)) { for (const r of [0, Math.PI / 2]) flowerRowsB.push({ p: [px(1.55), .02, pz(1.55)], ry: r + ry, s: [.5, .42, 1] }); counts.wallFlowers++; }
-        else if (k < (c += rate.moss)) { mossRows.push({ p: [px(1.35), .02, pz(1.35)], rx: -Math.PI / 2, rz: ry, s: [1.3, 1.3, 1] }); }
+        if (hash(x * 7 + dx, z * 7 + dz, 130 + i) < .75) soilRows.push({ p: [px(1.62), .018, pz(1.62)], rx: -Math.PI / 2, rz: hash(z, x, 131 + i) * 6.28, s: [1.3 + k * .9, 1.1 + k * .7, 1] });
+        if (false) {} else if (k < (c += rate.moss)) { mossRows.push({ p: [px(1.35), .02, pz(1.35)], rx: -Math.PI / 2, rz: ry, s: [1.3, 1.3, 1] }); }
       }
     }
     if (corner && !stair && area.f < 2 && seed >= treeRate && seed < treeRate + .05) { const [dx, dz] = corner; prop('boulder', x * 4 + dx * 1.45, z * 4 + dz * 1.45, seed * 40, .36); }
@@ -545,13 +581,16 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
     const g = new THREE.ExtrudeGeometry(sh, { depth: .28 + hash(seed, 2, 341) * .12, bevelEnabled: false });
     g.rotateX(Math.PI / 2); g.translate(0, y, 0); g.rotateY(ry); g.translate(px, 0, pz); ledgeGeos.push(g);
   }
-  if (openSky) for (const [x, z] of openSky.open) {
+  if (openSky) for (const [x, z] of openSky.courtyards) {
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = x + dx, nz = z + dz, ry = Math.atan2(-dx, -dz), seed = x * 37 + z * 11 + dx * 5 + dz * 3;
       if (!isWalk(nx, nz)) {
-        if (hash(seed, 1, 342) < .62) {
+        if (hash(seed, 1, 342) < .92) {
           const t = (hash(seed, 2, 343) - .5) * 1.4, L = 1.6 + hash(seed, 3, 344) * 2.2;
           ledge(x * 4 + dx * 1.96 + dz * t, z * 4 + dz * 1.96 - dx * t, ry, L, .35 + hash(seed, 4, 345) * .6, 4.56, seed);
+          for (let b = 0; b < 6; b++) { if (hash(seed, b, 361) < .15) continue; const bt = (b - 2.5) * .7 + (hash(seed, b, 362) - .5) * .3, bh = .25 + hash(seed, b, 363) * .9, bw = .6 + hash(b, seed, 364) * .7;
+            const bg = new THREE.BoxGeometry(bw, bh, .55 + hash(seed, b, 365) * .3); bg.rotateY(ry + (hash(b, seed, 366) - .5) * .5); bg.translate(x * 4 + dx * 2.25 + dz * bt, 4.55 + bh / 2 - .05, z * 4 + dz * 2.25 - dx * bt); ledgeGeos.push(bg); }
+          if (hash(seed, 9, 367) < .5) prop('shrub', x * 4 + dx * 2.3 + dz * t, z * 4 + dz * 2.3 - dx * t, seed, .45, null, 4.55);
           for (let g = 0; g < 3; g++) { const gt = t + (g - 1) * L * .3; grassRows.push({ p: [x * 4 + dx * 1.78 + dz * gt, 4.5, z * 4 + dz * 1.78 - dx * gt], ry: ry + g, s: [.7, .45, 1] }); }
           if (hash(seed, 5, 346) < .4) prop('vines', x * 4 + dx * 1.8 + dz * t, z * 4 + dz * 1.8 - dx * t, Math.atan2(dx, dz), .8 + hash(seed, 6, 347) * .3, 4.55);
         }
@@ -575,6 +614,9 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
       else if ((o.isMesh || o.isPoints || o.isSprite || o.isLight) && o.visible) { v.setFromMatrixPosition(o.matrixWorld); if (hanging()) { o.visible = false; removed++; } }
     });
     counts.roofDecorRemoved = removed;
+    for (const wdw of windows) { const [cx, cz] = wdw.cell;
+      for (let i = 0; i < 3; i++) { const ox = (hash(cx, i, 375) - .5) * 2.4, oz = (hash(i, cz, 376) - .5) * 2.4; warmShaftRows.push({ p: [cx * 4 + ox - SUN.x * 1.6, 3.2, cz * 4 + oz - SUN.z * 1.6], rx: -SUN.z * .5, rz: SUN.x * .5, s: [.55 + hash(i, cx, 377) * .4, 1, .55 + hash(cz, i, 378) * .4] });
+        poolRows.push({ p: [cx * 4 + ox, .04, cz * 4 + oz], rx: -Math.PI / 2, rz: i * 2, s: [1.2, 1.2, 1] }); } }
     world.traverse(o => { for (const m of [].concat(o.material || [])) if (m?.emissive && m.emissiveIntensity > 0 && (m.emissive.r + m.emissive.g + m.emissive.b) > .6 && !dimmed.has(m)) { dimmed.set(m, m.emissiveIntensity); m.emissiveIntensity *= .3; } });
     world.traverse(o => { if (o.isPointLight && o.visible && !dimmedLights.has(o)) { dimmedLights.set(o, o.intensity); o.intensity *= .35; } });
     counts.glowDimmed = dimmed.size + dimmedLights.size;
@@ -607,12 +649,15 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
     const dappleMat = own(new THREE.MeshBasicMaterial({ map: crownMat.map, alphaTest: .42, side: THREE.DoubleSide, colorWrite: false, depthWrite: false }));
     const dm = instanced(cardGeo0, dappleMat, dappleRows, 'f1-v8:dapple-canopy'); if (dm) { dm.castShadow = true; dm.receiveShadow = false; } counts.dappleCards = dappleRows.length;
   }
+  ledgeGeos.push(...slabGeos);
   if (ledgeGeos.length) { const merged = mergeGeometries(ledgeGeos.map(g => g.index ? g.toNonIndexed() : g)); ledgeGeos.forEach(g => g.dispose()); merged.computeVertexNormals(); worldUV(merged, .3); own(merged); const m = new THREE.Mesh(merged, stoneMat); m.name = 'f1-v8:broken-ledges'; m.castShadow = m.receiveShadow = true; root.add(m); counts.ledges = ledgeGeos.length; }
   const grassMat = own(new THREE.MeshStandardMaterial({ map: own(grassTexture()), alphaTest: .45, side: THREE.DoubleSide, roughness: .85, metalness: 0 }));
   const grassMesh = instanced(own(new THREE.PlaneGeometry(1, 1).translate(0, .5, 0)), grassMat, grassRows, 'f1-v8:vivid-grass'); counts.grass = grassRows.length;
   if (grassMesh) { const c = new THREE.Color(); grassRows.forEach((_, i) => { const k = hash(i, 5, 360); grassMesh.setColorAt(i, c.setRGB(.95 + k * .25, 1.0, .62 + k * .18)); }); grassMesh.instanceColor.needsUpdate = true; }
   const mossMat = own(new THREE.MeshStandardMaterial({ map: own(mossTexture()), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 }));
   instanced(cardGeo0, mossMat, mossRows, 'f1-v8:moss-carpets');
+  const soilMat = own(new THREE.MeshStandardMaterial({ map: own(soilMossTexture()), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 }));
+  instanced(cardGeo0, soilMat, soilRows, 'f1-v8:soil-moss-edges'); counts.soilEdges = soilRows.length;
   if (!openSky) { const backGeo = own(new THREE.PlaneGeometry(1, 1)); instanced(backGeo, backMat, backRows, 'f1-v8:forest-backdrop'); }
   else {
     const gt = own(groundTexture()); gt.wrapS = gt.wrapT = THREE.RepeatWrapping; const W = (area.w + 12) * 4, H = (area.h + 12) * 4; gt.repeat.set(W / 6, H / 6);
@@ -624,6 +669,8 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
   const shaftGeo = own(new THREE.CylinderGeometry(wellRadius * .95, wellRadius * 1.35, 4.8, 24, 1, true));
   const shaftMat = own(shaftMaterial(time));
   const shaftMesh = instanced(shaftGeo, shaftMat, shaftRows, 'f1-v8:sun-shafts'); if (shaftMesh) shaftMesh.renderOrder = 5;
+  const warmMat = own(shaftMaterial(time)); warmMat.fragmentShader = warmMat.fragmentShader.replace('vec3(1.0,.97,.86),a', 'vec3(1.0,.86,.52),a*1.6');
+  const warmMesh = instanced(shaftGeo, warmMat, warmShaftRows, 'f1-v8:window-sun-shafts'); if (warmMesh) warmMesh.renderOrder = 5; counts.windowShafts = warmShaftRows.length;
   const poolGeo = own(new THREE.PlaneGeometry(3.6, 3.6));
   const poolMat = own(new THREE.MeshBasicMaterial({ map: poolTex, color: 0xfff1c8, transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   instanced(poolGeo, poolMat, poolRows, 'f1-v8:light-pools');
@@ -667,8 +714,8 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
       dome.position.copy(p); dome.scale.setScalar(Math.max(8, cam.far * .8));
       if (sunLight) { const snap = 52 / 2048, px = Math.round(p.x / snap) * snap, pz = Math.round(p.z / snap) * snap; sunLight.target.position.set(px, 0, pz); sunLight.position.set(px + SUN.x * 50, SUN.y * 50, pz + SUN.z * 50); }
       if (lights.length) {
-        const nearest = wells.map(([tx, tz]) => [tx * 4, tz * 4]).sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.z) - Math.hypot(b[0] - p.x, b[1] - p.z));
-        lights.forEach((l, i) => { const w = nearest[i]; if (w) { l.position.set(w[0] - lean.x * 1.5, 4.7, w[1] - lean.z * 1.5); l.target.position.set(w[0] + lean.x, 0, w[1] + lean.z); l.intensity = 70; } else l.intensity = 0; });
+        const nearest = [...wells.map(([tx, tz]) => [tx * 4, tz * 4, 0]), ...windows.map(w => [w.cell[0] * 4, w.cell[1] * 4, 1])].sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.z) - Math.hypot(b[0] - p.x, b[1] - p.z));
+        lights.forEach((l, i) => { const w = nearest[i]; if (w) { l.position.set(w[0] - lean.x * 1.5, 4.7, w[1] - lean.z * 1.5); l.target.position.set(w[0] + lean.x, 0, w[1] + lean.z); l.intensity = w[2] ? 140 : 70; l.color.setHex(w[2] ? 0xffd890 : 0xfff0d0); if (w[2]) l.position.y = 7.5; } else l.intensity = 0; });
       }
       for (const b of propBatches) { const s = b.boundingSphere; b.visible = Math.hypot(s.center.x - p.x, s.center.z - p.z) < 34 + s.radius; }
     },

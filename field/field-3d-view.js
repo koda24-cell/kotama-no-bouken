@@ -400,7 +400,7 @@ async function buildFloor() {
   // F1 daylight V8: review flag only; the normal game never loads the module.
   let daylightMod=null,skyOpen=[],wallWin=[],openSky=null;
   if(area===1&&f1DaylightRequested()){
-    try{daylightMod=await import('./f1-daylight-v8.js');const walkAll=Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!fieldCharSolid(a,ch(x,z)));openSky=daylightMod.chooseOpenSkyV9?.(a,walkAll)||null;skyOpen=openSky?openSky.open:daylightMod.chooseSkyOpeningsV8(a,walkAll,a.objects);wallWin=daylightMod.chooseWallWindowsV8(a,walkAll,(x,z)=>ch(x,z)==='#',a.objects);}
+    try{daylightMod=await import('./f1-daylight-v8.js');const walkAll=Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!fieldCharSolid(a,ch(x,z)));openSky=daylightMod.chooseOpenSkyV9?.(a,walkAll,a.objects)||null;skyOpen=openSky?openSky.open:daylightMod.chooseSkyOpeningsV8(a,walkAll,a.objects);wallWin=daylightMod.chooseWallWindowsV8(a,walkAll,(x,z)=>ch(x,z)==='#',a.objects);}
     catch(error){g.daylightV8Error=String(error.message||error);console.warn('[field-3d] 一層の昼光V8を読み込めません:',error);}
   }
   const skySet=new Set(skyOpen.map(t=>t.join(','))),winSet=new Set(wallWin.map(w=>[...w.tile,...w.dir].join(',')));
