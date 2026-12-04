@@ -766,6 +766,96 @@ function extPickPartyTarget(alive, act) {
   if (act.target === "rear") { const rear = alive.filter(c => EXT_REAR_IDS.includes(c.id)); if (rear.length) return weighted(rear); }
   return weighted(alive);
 }
+// Enemy motion clips are visual-only; immutable original GIFs are retained.
+const extEnemyMotionCache = new Map();
+function extEnemyMotion(unit) {
+  return unit?.fieldEnemyId && typeof FIELD_ENEMIES !== "undefined"
+    ? FIELD_ENEMIES[unit.fieldEnemyId]?.animation : null;
+}
+function extOneShotGif(bytes) {
+  // Remove only the exact infinite-loop application extension, leaving every frame intact.
+  const marker = [33,255,11,78,69,84,83,67,65,80,69,50,46,48,3,1,0,0,0];
+  const offset = bytes.findIndex((_,i) => i < 2048 && marker.every((v,j) => bytes[i+j] === v));
+  if (offset < 0 || String.fromCharCode(...bytes.subarray(0,6)) !== "GIF89a") throw new Error("Unsupported attack GIF");
+  const result = new Uint8Array(bytes.length-marker.length);
+  result.set(bytes.subarray(0,offset));
+  result.set(bytes.subarray(offset+marker.length),offset);
+  return result;
+}
+function extPrepareEnemyMotion(config) {
+  if (!extEnemyMotionCache.has(config.attack)) {
+    extEnemyMotionCache.set(config.attack, fetch(config.attack)
+      .then(response => { if (!response.ok) throw new Error("Attack clip unavailable"); return response.arrayBuffer(); })
+      .then(buffer => new Blob([extOneShotGif(new Uint8Array(buffer))], {type:"image/gif"}))
+      .catch(() => null));
+  }
+  return extEnemyMotionCache.get(config.attack);
+}
+function extEnemyBattleImage(unit) {
+  const config = extEnemyMotion(unit);
+  if (!config) return unit.image;
+  extPrepareEnemyMotion(config);
+  return config.idle;
+}
+function extEnemyMotionFallback(img, fallback) {
+  if (fallback && img.getAttribute("src") !== fallback) { img.src=fallback; return true; }
+  return false;
+}
+function extRenderEnemyGroup(group, markup) {
+  if (!markup.includes("data-enemy-idle")) { group.innerHTML=markup; return; }
+  const template=document.createElement("template");
+  template.innerHTML=markup;
+  const previous=new Map(Array.from(group.children,node=>[node.dataset.enemyId,node]));
+  let cursor=group.firstElementChild;
+  for (const fresh of Array.from(template.content.children)) {
+    let node=fresh;
+    const nextImg=fresh.querySelector("img[data-enemy-idle]");
+    if (nextImg) {
+      const old=previous.get(fresh.dataset.enemyId);
+      const oldImg=old?.querySelector("img[data-enemy-idle]");
+      if (oldImg && oldImg.dataset.enemyIdle===nextImg.dataset.enemyIdle) {
+        // Keep the actively decoding image connected through HP/status rerenders.
+        for (const child of Array.from(old.children)) if (child!==oldImg) child.remove();
+        for (const child of Array.from(fresh.children)) if (child!==nextImg) old.append(child);
+        node=old;
+      } else {
+        nextImg.onerror=()=>extEnemyMotionFallback(nextImg,nextImg.dataset.enemyFallback);
+      }
+    }
+    if (node!==cursor) group.insertBefore(node,cursor);
+    cursor=node.nextElementSibling;
+  }
+  while (cursor) { const next=cursor.nextElementSibling; cursor.remove(); cursor=next; }
+}
+function extMotionDelay(ms) { return new Promise(resolve=>setTimeout(resolve,Math.max(0,ms))); }
+async function extBeginEnemyMotion(unit) {
+  const config=extEnemyMotion(unit);
+  if (!config) return null;
+  const display=document.getElementById("battle-enemy");
+  const root=battleState.enemy;
+  if (!display) return null;
+  const img=root===unit ? display.querySelector(".enemy-image") :
+    Array.from(display.querySelectorAll(".enemy-group-unit")).find(node=>node.dataset.enemyId===unit.id)?.querySelector("img");
+  if (!img) return null;
+  const blob=await Promise.race([extPrepareEnemyMotion(config),extMotionDelay(1500).then(()=>null)]);
+  if (!blob || !img.isConnected || battleState.enemy!==root || state.screen!=="battle") return null;
+  const url=URL.createObjectURL(blob);
+  const oldError=img.onerror;
+  const restore=()=>{
+    if (img.getAttribute("src")===url) { img.onerror=oldError; img.src=config.idle; }
+    URL.revokeObjectURL(url);
+  };
+  try {
+    img.onerror=null;
+    img.src=url;
+    await Promise.race([img.decode(),extMotionDelay(1500).then(()=>{throw new Error("Decode timeout");})]);
+    if (!img.isConnected || battleState.enemy!==root || state.screen!=="battle") { restore(); return null; }
+    const started=performance.now();
+    await extMotionDelay(config.impactMs);
+    return {finish:async()=>{try { await extMotionDelay(config.durationMs-(performance.now()-started)); } finally { restore(); }}};
+  } catch (_) { restore(); return null; }
+}
+
 async function extVariantAction(e, turn, opts = {}) {
   const alive = livingParty(); if (!alive.length) return;
   const ratio = enemyHpTotal(e) / e.maxHp;
@@ -787,9 +877,11 @@ async function extVariantAction(e, turn, opts = {}) {
     const before = e.hp; e.hp = Math.min(e.maxHp, e.hp + Math.floor(e.maxHp * act.heal));
     pushEvent(`${e.name}は「${act.name}」を唱えた！ HPが${e.hp - before}回復した。`); renderBattle(); return;
   }
-  animateEnemyAttack();
   const sp = act.kind === "sp";
   pushEvent(`${e.name}は「${act.name}」${act.all ? "を放った" : "で攻撃した"}！`);
+  const motion=extEnemyMotion(e) ? await extBeginEnemyMotion(e) : null;
+  if (!motion) animateEnemyAttack();
+  try {
   sound("damage", true);
   const targets = act.all ? alive.slice() : [extPickPartyTarget(alive, act)];
   for (const c of targets) {
@@ -804,6 +896,7 @@ async function extVariantAction(e, turn, opts = {}) {
     if (c.hp <= 0) pushEvent(`${c.name}は戦闘不能になった！`);
   }
   if (!opts.preserveTaunt) battleState.tauntTarget = null;
+  } finally { if (motion) await motion.finish(); }
 }
 
 /* ============================================================
