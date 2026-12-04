@@ -58,6 +58,46 @@ try {
         await press('#'+type+'-dialog-close');
         assert.equal(await page.locator('#'+type+'-dialog').isVisible(),false);
       }
+      if (!mobile) {
+        const combat=await page.evaluate(async()=>{
+          const random=Math.random;
+          try {
+            // Fresh disposable browser context, with no user save or live account data.
+            resetTransientBattleState();
+            battleState.tutorialMode=false;
+            battleState._roundActive=true;
+            battleState.turnCount=0;
+            battleState.enemy=fieldCreateEnemy(["lava-golem","lava-golem","lava-golem","lava-golem"],1);
+            const members=battleState.enemy.members;
+            members.slice(1).forEach(unit=>{unit.hp=0;});
+            const golem=members[0];
+            golem.ai=[golem.ai[0]];
+            golem.attack=200;
+            getParty().forEach(c=>{c.hp=effectiveStats(c).maxHp;});
+            battleState.turnOrder=getParty().map(c=>c.id);
+            battleState.guarding={};
+            battleState.busy=true;
+            Math.random=()=>0.99;
+            showScreen("battle");
+            renderBattle();
+            const before=getParty().reduce((n,c)=>n+c.hp,0);
+            const started=enemyTurn();
+            const img=document.querySelector("#battle-enemy img[data-enemy-idle]");
+            if (!img) throw new Error("golem image missing");
+            const end=performance.now()+4500;
+            let attacking=false;
+            while(performance.now()<end){
+              if(img.getAttribute("src")?.startsWith("blob:")){attacking=true;break;}
+              await new Promise(resolve=>setTimeout(resolve,50));
+            }
+            await started;
+            const after=getParty().reduce((n,c)=>n+c.hp,0);
+            return {before,after,attacking,returned:img.getAttribute("src")===img.dataset.enemyIdle};
+          } finally { Math.random=random; }
+        });
+        assert.ok(combat.attacking&&combat.returned&&combat.after<combat.before,JSON.stringify(combat));
+        result.actions.push("mixed-golem-real-turn");
+      }
       assert.deepEqual(result.errors,[]);
       result.status='passed';
     } catch(e) {
