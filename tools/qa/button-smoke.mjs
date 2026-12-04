@@ -20,6 +20,18 @@ try {
     const screen = async (name) => {
       await page.waitForFunction(n => document.body?.dataset.screen === n && document.getElementById(n)?.classList.contains('active'), name, {timeout:5000});
     };
+    const assertSafeFrame = async (side, portrait = false) => {
+      const bounds = await tab.locator('#kotama-mobile-game').boundingBox();
+      const size = tab.viewportSize();
+      assert.ok(bounds);
+      const start = portrait ? bounds.y : bounds.x;
+      const end = portrait ? size.height - bounds.y - bounds.height : size.width - bounds.x - bounds.width;
+      assert.ok(Math.abs(start - side) < 1 && Math.abs(end - side) < 1,
+        'The game iframe must leave symmetric black rails');
+      assert.equal(await tab.locator('body').evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(0, 0, 0)');
+      assert.ok(Math.abs(await page.evaluate(() => innerWidth) - (portrait ? bounds.height : bounds.width)) < 1,
+        'The child viewport, including fixed-position UI, must be inside the rails');
+    };
     const menu = async () => {
       await press('#list-button');
       assert.equal(await page.locator('#list-menu').isVisible(),true);
@@ -28,7 +40,13 @@ try {
     try {
       const base = process.env.KOTAMA_SMOKE_URL || 'http://127.0.0.1:8000';
       await tab.goto(base+'/index.html?skipOpening', {waitUntil:'domcontentloaded',timeout:30000});
-      if (mobile) page = await (await tab.locator('#kotama-mobile-game').elementHandle()).contentFrame();
+      if (mobile) {
+        page = await (await tab.locator('#kotama-mobile-game').elementHandle()).contentFrame();
+        await page.waitForLoadState('domcontentloaded');
+        await assertSafeFrame(24);
+      } else {
+        assert.equal(await tab.locator('#kotama-mobile-game').count(), 0);
+      }
       await screen('home');
       await page.locator('#tutorial-overlay').waitFor({state:'hidden',timeout:5000});
       for (const name of ['formation','shop','training','settings']) {
@@ -53,6 +71,32 @@ try {
         assert.equal(await page.locator('#'+type+'-dialog').isVisible(),true);
         await press('#'+type+'-dialog-close');
         assert.equal(await page.locator('#'+type+'-dialog').isVisible(),false);
+      }
+      if (mobile) {
+        // Real browser layout with simulated asymmetric notch/rounded edge values.
+        const simulate = async (top, right, bottom, left) => {
+          await tab.evaluate(values => {
+            for (const [i, edge] of ['top','right','bottom','left'].entries())
+              document.documentElement.style.setProperty('--device-safe-' + edge, values[i] + 'px');
+          }, [top,right,bottom,left]);
+        };
+        await simulate(0, 47, 21, 0);
+        await assertSafeFrame(47);
+        await simulate(0, 0, 21, 47);
+        await assertSafeFrame(47);
+        await tab.setViewportSize({width:390,height:844});
+        await simulate(47, 0, 21, 0);
+        await tab.waitForFunction(() => matchMedia('(orientation: portrait)').matches);
+        await assertSafeFrame(47, true);
+        await tab.setViewportSize(viewport);
+        await simulate(0, 0, 0, 0);
+        await tab.waitForFunction(() => matchMedia('(orientation: landscape)').matches);
+        await assertSafeFrame(24);
+        await tab.evaluate(() => document.documentElement.classList.add('kotama-inset-display'));
+        await assertSafeFrame(48);
+        await tab.evaluate(() => document.documentElement.classList.remove('kotama-inset-display'));
+        await assertSafeFrame(24);
+        result.safeFrame = 'passed';
       }
       assert.deepEqual(result.errors,[]);
       result.status='passed';
