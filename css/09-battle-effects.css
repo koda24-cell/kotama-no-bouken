@@ -116,3 +116,8 @@
 .battle-arena .hit-effect-anchored.hit-slash::before,.battle-arena .hit-effect-anchored.hit-slash::after,.battle-arena .hit-effect-anchored.hit-samurai::before{z-index:6;filter:drop-shadow(0 0 12px #fff);}
 .battle-arena .hit-effect-anchored .hit-core,.battle-arena .hit-effect-anchored .hit-ring,.battle-arena .hit-effect-anchored .hit-particle{z-index:5}
 @media(max-width:620px){.battle-arena .hit-effect-anchored{width:210px;height:180px}.battle-arena .hit-effect-anchored.hit-slash,.battle-arena .hit-effect-anchored.hit-samurai{width:250px;height:200px}}
+
+/* Mage Fire: the supplied GIF has a dark opaque background. Blend the entire
+   overlay against the arena (not just against its isolated CSS effect). */
+.battle-arena .hit-effect-anchored.hit-mage-fire{mix-blend-mode:screen;filter:none}
+.battle-arena .hit-effect-anchored.hit-mage-fire .hit-animated-sprite{mix-blend-mode:normal;filter:contrast(1.12)}
