@@ -34,6 +34,7 @@ const along=geo.walkTiles.map(([x,z])=>({x,z,dir:w(x,z-1)&&w(x,z+1)?'up':w(x-1,z
 const r={corridor:along[Math.floor(along.length*.45)]};
 outer:for(const[ox,oz]of openings)for(const[dir,dx,dz]of dirs)if(w(ox-dx,oz-dz)&&w(ox-2*dx,oz-2*dz)){r.toward_sky={x:ox-2*dx,z:oz-2*dz,dir};r.under_sky={x:ox-dx,z:oz-dz,dir};break outer;}
 const names={'0,-1':'up','1,0':'right','0,1':'down','-1,0':'left'};
+const open=new Set((window.__openTiles||[]).map(t=>t.join(',')));const oc=along.filter(p=>open.has(p.x+','+p.z)&&open.has(p.dir==='up'?p.x+','+(p.z-1):(p.x+1)+','+p.z)&&open.has(p.dir==='up'?p.x+','+(p.z-2):(p.x+2)+','+p.z));if(oc.length)r.open_corridor=oc[Math.floor(oc.length*.5)];
 if(windows[0])r.forest_window={x:windows[0].tile[0],z:windows[0].tile[1],dir:names[windows[0].dir.join(',')]};
 return r;}"""
 STAND = """({x,z,dir})=>{const p=fieldTileCenter(x,z);fieldState.x=p.x;fieldState.y=p.y;fieldState.dir=dir;fieldState.positioned=true;fieldState.view=null;fieldState.stepUntil=0;fieldState.triggerTile=x+','+z;fieldUpdateVision(true);fieldUpdateNear();KotamaField3D.build();}"""
@@ -54,6 +55,7 @@ def main():
     ap.add_argument("--quality", default="high")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--chrome", default="/usr/bin/google-chrome")
+    ap.add_argument("--pre", default="", help="debug JS evaluated before each screenshot")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -104,6 +106,7 @@ def main():
             entry["daylightError"] = d.get("daylightV8Error")
             info = d.get("daylightV8Info") or {}
             entry["counts"] = info.get("counts")
+            page.evaluate("t=>{window.__openTiles=t;}", info.get("openTiles", []))
             poses = page.evaluate(POSES, {"openings": info.get("openings", []), "windows": info.get("windows", [])})
             if a.poses:
                 poses = {k: v for k, v in poses.items() if k in a.poses.split(",")}
@@ -117,6 +120,9 @@ def main():
                     page.evaluate(STAND, pose)
                     page.wait_for_function("({x,z})=>{const p=KotamaField3D.gameReviewState().camera?.position;return p&&Math.hypot(p[0]-x*4,p[2]-z*4)<2;}", arg=pose, timeout=120000)
                     page.wait_for_timeout(1200)
+                    if a.pre:
+                        print("PRE", page.evaluate(a.pre), flush=True)
+                        page.wait_for_timeout(600)
                     page.screenshot(path=str(out / f"{floor + 1}f-{name}-{mode}.png"))
             entry["seconds"] = round(time.time() - tf, 1)
             report["floors"].append(entry)

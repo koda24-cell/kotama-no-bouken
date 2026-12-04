@@ -398,9 +398,9 @@ async function buildFloor() {
     }
   }
   // F1 daylight V8: review flag only; the normal game never loads the module.
-  let daylightMod=null,skyOpen=[],wallWin=[];
+  let daylightMod=null,skyOpen=[],wallWin=[],openSky=null;
   if(area===1&&f1DaylightRequested()){
-    try{daylightMod=await import('./f1-daylight-v8.js');const walkAll=Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!fieldCharSolid(a,ch(x,z)));skyOpen=daylightMod.chooseSkyOpeningsV8(a,walkAll,a.objects);wallWin=daylightMod.chooseWallWindowsV8(a,walkAll,(x,z)=>ch(x,z)==='#',a.objects);}
+    try{daylightMod=await import('./f1-daylight-v8.js');const walkAll=Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!fieldCharSolid(a,ch(x,z)));openSky=daylightMod.chooseOpenSkyV9?.(a,walkAll)||null;skyOpen=openSky?openSky.open:daylightMod.chooseSkyOpeningsV8(a,walkAll,a.objects);wallWin=daylightMod.chooseWallWindowsV8(a,walkAll,(x,z)=>ch(x,z)==='#',a.objects);}
     catch(error){g.daylightV8Error=String(error.message||error);console.warn('[field-3d] 一層の昼光V8を読み込めません:',error);}
   }
   const skySet=new Set(skyOpen.map(t=>t.join(','))),winSet=new Set(wallWin.map(w=>[...w.tile,...w.dir].join(',')));
@@ -454,7 +454,7 @@ async function buildFloor() {
   }
   if(area===1&&a.f<2){
     try{const {buildFirstLayerProgression}=await import('./f1-layer-progression-v4.js');
-      const dressing=await buildFirstLayerProgression({world:g.world,area:{...a,reviewOpenTiles:Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!wallCell(x,z)),reviewWalkableTiles:Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!fieldCharSolid(a,ch(x,z))),reviewSkyOpenings:skyOpen,reviewWallWindows:wallWin}});
+      const dressing=await buildFirstLayerProgression({world:g.world,area:{...a,reviewOpenTiles:Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!wallCell(x,z)),reviewWalkableTiles:Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat().filter(([x,z])=>!fieldCharSolid(a,ch(x,z))),reviewSkyOpenings:openSky?[]:skyOpen,reviewSkyTiles:openSky?openSky.lidless:undefined,reviewWallWindows:wallWin}});
       if(token!==g.buildToken||curKey()!==key){dressing.dispose();return;}
       g.firstLayerDress=dressing;applyEnv(area,dressing.env);
     }catch(error){g.firstLayerDressError=String(error.message||error);console.warn('[field-3d] 一層の段階装飾を読み込めません:',error);}
@@ -468,7 +468,7 @@ async function buildFloor() {
   }
   if(daylightMod){
     try{const tiles=Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat();
-      const daylight=await daylightMod.buildFirstLayerDaylightV8({world:g.world,area:a,openings:skyOpen,windows:wallWin,walkTiles:tiles.filter(([x,z])=>!fieldCharSolid(a,ch(x,z))),camera:g.camera,phone:PHONE_VIEW});
+      const daylight=await daylightMod.buildFirstLayerDaylightV8({world:g.world,area:a,openings:skyOpen,windows:wallWin,openSky,renderer:g.renderer,walkTiles:tiles.filter(([x,z])=>!fieldCharSolid(a,ch(x,z))),camera:g.camera,phone:PHONE_VIEW});
       if(token!==g.buildToken||curKey()!==key){daylight.dispose();return;}
       g.daylightV8=daylight;applyEnv(area,daylight.env);daylight.update(performance.now()/1000,g.camera);
     }catch(error){g.daylightV8Error=String(error.message||error);console.warn('[field-3d] 一層の昼光V8を組み立てられません:',error);}
