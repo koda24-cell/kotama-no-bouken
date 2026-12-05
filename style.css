@@ -553,3 +553,19 @@ body[data-screen="battle"] .gold-display{display:none!important;}
 body:has(#battle.active.battle-execution-view) .tutorial-overlay { background:transparent!important; }
 body:has(#battle.active.battle-execution-view) #tutorial-spotlight { visibility:hidden!important; }
 body:has(#battle.active.battle-execution-view) .tutorial-highlight { box-shadow:none!important; }
+
+
+/* SP damage rain: reference-inspired typography only. No battle layout change. */
+#battle-enemy .sp-damage-rain{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden;isolation:isolate}
+#battle-enemy .sp-damage-hit{position:absolute;display:flex;flex-direction:column;align-items:center;white-space:nowrap;line-height:.94;font-family:Impact,"Arial Black",system-ui,sans-serif;font-style:italic;font-weight:1000;font-variant-numeric:tabular-nums;color:var(--sp-hit-color,#62eaff);transform:translate(-50%,-50%) skewX(-7deg);animation:sp-damage-fly 1.55s cubic-bezier(.18,.72,.24,1) both}
+#battle-enemy .sp-damage-hit b{font-size:clamp(22px,4.3vw,54px);font-weight:1000;letter-spacing:-.055em;-webkit-text-stroke:clamp(1.6px,.27vw,3.6px) #06101e;paint-order:stroke fill;text-shadow:2px 4px 0 #07101e,0 0 8px var(--sp-hit-color)}
+#battle-enemy .sp-damage-hit small{position:relative;z-index:1;color:#fff35f;background:#081121;padding:.15em .65em;clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);font:900 italic clamp(10px,1.5vw,17px)/1 system-ui,sans-serif;letter-spacing:.015em;text-shadow:1px 2px #000}
+#battle-enemy .sp-damage-special{z-index:2}
+#battle-enemy .sp-damage-special b{font-size:clamp(32px,5.8vw,76px);-webkit-text-stroke:clamp(2px,.35vw,4.5px) #06101e;text-shadow:3px 5px 0 #06101e,0 0 13px var(--sp-hit-color)}
+#battle-enemy .sp-damage-special::after{content:"";position:absolute;z-index:-1;inset:42% -20% 15%;background:linear-gradient(90deg,transparent,var(--sp-hit-color),transparent);clip-path:polygon(0 60%,100% 0,85% 40%,100% 45%,0 100%,20% 60%);opacity:.55}
+#battle-enemy .sp-damage-total{position:absolute;left:3%;bottom:12%;z-index:3;display:flex;flex-direction:column;align-items:flex-start;line-height:.94;white-space:nowrap;font-family:Impact,"Arial Black",system-ui,sans-serif;font-weight:1000;font-style:italic;transform:skewX(-8deg);filter:drop-shadow(0 2px 2px #000)}
+#battle-enemy .sp-damage-total-title,#battle-enemy .sp-damage-total-hits{display:block;background:linear-gradient(100deg,#061121,#113b61);color:#83efff;padding:4px 13px 4px 9px;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%);font:900 italic clamp(10px,1.5vw,17px)/1 system-ui,sans-serif}
+#battle-enemy .sp-damage-total-value{color:#f4ff48;font-size:clamp(28px,5vw,60px);letter-spacing:-.06em;-webkit-text-stroke:clamp(2px,.35vw,4px) #07101a;paint-order:stroke fill;text-shadow:3px 4px 0 #05090e}
+@keyframes sp-damage-fly{0%{opacity:0;transform:translate(-50%,-22%) skewX(-7deg) scale(.7)}9%{opacity:1;transform:translate(-50%,-50%) skewX(-7deg) scale(1.18)}26%{transform:translate(-50%,-60%) skewX(-7deg) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--sp-drift,0px)),-123%) skewX(-7deg) scale(.92)}}
+@media(max-width:950px) and (orientation:landscape){#battle-enemy .sp-damage-hit b{font-size:clamp(18px,3.25vw,32px)}#battle-enemy .sp-damage-special b{font-size:clamp(24px,4.1vw,43px)}#battle-enemy .sp-damage-total-value{font-size:clamp(23px,3.6vw,39px)}#battle-enemy .sp-damage-total-title,#battle-enemy .sp-damage-total-hits{font-size:10px;padding:3px 8px}}
+@media(prefers-reduced-motion:reduce){#battle-enemy .sp-damage-hit{animation:none;transform:translate(-50%,-50%) skewX(-7deg)}}
