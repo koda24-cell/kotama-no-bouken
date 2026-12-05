@@ -954,7 +954,7 @@ export async function createTheme(api) {
   const wt = createB2WaterTiles({ CELL, DIR_VEC, DIR_ORDER, FACE_YAW, hash, M4, proc, mats, CEIL_H, ceilY });   // [B2V4-W]
   let made = [], anim = { ripples: [], mists: [], fishes: [], caustics: [] }, root = null, last = { falls: [], bridge: null };
   let frost = null, frostError = null;   // [F2-FROST-V1] 強化（フラグ時のみ。field/f2-frost-v1.js）
-  let frostOn = false, frostHooks = { falls: [], gates: [], atrium: null };   // [F2-FROST-V2] 強化版で置き換える既存物（滝の帯・入口の氷柱・吹き抜けの縦穴）の位置
+  let frostOn = false, frostHooks = { falls: [], gates: [], atrium: null };   // [F2-FROST-V2] 強化版で置き換える既存物（滝の帯・吹き抜けの縦穴）の位置。入口の氷柱はユーザー指示で元のまま
   let extraGeos = [], extraMats = [];   // 組み立てごとに作る物（作り直すときに破棄する）
   let floraTick = null;                 // [B2V4-F]
   let ownedDisposed = 0;                // 診断用：作り直しで破棄した形・素材の累計（themeInfo().ownedDisposed）
@@ -1748,7 +1748,7 @@ export async function createTheme(api) {
     frostError = null;
     if (f2FrostOn()) {
       try {
-        const fm = await import('./f2-frost-v1.js?v=20261205-2');
+        const fm = await import('./f2-frost-v1.js?v=20261205-3');
         frost = fm.buildFrostV1({ g, root, a, ch, wallCell, objAt: (tx, ty) => objAt.has(`${tx},${ty}`), CELL, ceilY, groundY, rootY, wallZ, hash, atrium: sky ? { tx: sky.cx, ty: sky.cy } : null, phone: !g.high, themeMats: mats, hooks: frostHooks });
       } catch (err) { frost = null; frostError = String((err && err.message) || err); console.warn('[B2] frost V1 unavailable', err); }
     }
@@ -1847,8 +1847,7 @@ export async function createTheme(api) {
         for (const q of [side, opp]) {
           // 階段・出口の側（d の反対＝物のある側）の角へ寄せ、入口を左右から挟む門柱にする（立った位置の真横に来ない）
           const [qx, qy] = DIR_VEC[q], [fx, fy] = DIR_VEC[d], px = tx * CELL + qx * 1.35 - fx * 1.3, pz = ty * CELL + qy * 1.35 - fy * 1.3;
-          if (frostOn) frostHooks.gates.push({ x: px, z: pz, yaw: FACE_YAW[q], tx, ty, out: [fx, fy] });   // [F2-FROST-V2] 入口の氷柱は強化版が作る
-          else placeAsset(B, 'pillars', pc, px, -0.05, pz, FACE_YAW[q], 0.55, tx, ty);
+          placeAsset(B, 'pillars', pc, px, -0.05, pz, FACE_YAW[q], 0.55, tx, ty);
         }
         pairs++; break;
       }
