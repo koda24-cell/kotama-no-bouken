@@ -25,6 +25,7 @@
 | 3Dフィールド | [FIELD_3D_SPEC](field-and-story/FIELD_3D_SPEC.md) | 要照合 |
 | 迷宮 | [LABYRINTH_SPEC](field-and-story/LABYRINTH_SPEC.md) | 要照合 |
 | 戦闘UI | [IMPLEMENTATION_SPEC](battle-visual-refresh/IMPLEMENTATION_SPEC.md) | 要照合 |
+| SPダメージ演出のみ | [SP-DAMAGE-UI-ONLY](specs/sp-damage-ui-only/spec.json) | 試験実装・検証待ち |
 | シナリオ | [最新の参照ルール](agent-guides/story.md) | 確定・提案の区別は参照先 |
 | 3D品質承認 | [ASSET_PROMOTION_POLICY](3d/ASSET_PROMOTION_POLICY.md) | 運用ルール・実行成否は別 |
 | レビュー描画の自動化 | [REVIEW-RENDER-AUTOMATION](specs/review-render-automation/spec.json) | 試験導入。未承認候補のみ |
