@@ -7,8 +7,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { firstLayerTransition } from './f1-transition-v7.js';
 
 const ENV = [
-  { background: 0xa9c9df, fog: { color: 0xa6c5da, density: .019 }, hemi: { sky: 0xc4defa, ground: 0x5f7650, high: 1.7, low: 2.0 }, exposure: 1.44, fill: { color: 0xd8e6f2, intensity: .22 }, sun: 3.6, far: 56 },
-  { background: 0xa2c2d8, fog: { color: 0x9fbfd4, density: .022 }, hemi: { sky: 0xbcd8f4, ground: 0x5a7049, high: 1.65, low: 1.95 }, exposure: 1.43, fill: { color: 0xd4e2ee, intensity: .2 }, sun: 3.3, far: 52 },
+  { background: 0xa9c9df, fog: { color: 0xa6c5da, density: .019 }, hemi: { sky: 0xc4defa, ground: 0x5f7650, high: 1.7, low: 2.0 }, exposure: 1.44, fill: { color: 0xd8e6f2, intensity: .22 }, sun: 3.6, far: 46 },
+  { background: 0xa2c2d8, fog: { color: 0x9fbfd4, density: .022 }, hemi: { sky: 0xbcd8f4, ground: 0x5a7049, high: 1.65, low: 1.95 }, exposure: 1.43, fill: { color: 0xd4e2ee, intensity: .2 }, sun: 3.3, far: 44 },
   { background: 0x93b6cf, fog: { color: 0x93b0bd, density: .026 }, hemi: { sky: 0xbcd6ea, ground: 0x627348, high: 1.6, low: 1.9 }, exposure: 1.44, fill: { color: 0xdfe6ea, intensity: .22 }, sun: 0, far: 40 },
 ];
 export function daylightEnvV8(floor) { return { ...ENV[Math.max(0, Math.min(2, floor))], daylight: true }; }
@@ -649,12 +649,13 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
     const b = new THREE.InstancedMesh(o.geometry, o.material, list.length); list.forEach((mm, i) => b.setMatrixAt(i, mm));
     b.computeBoundingBox(); b.computeBoundingSphere(); b.name = 'f1-v8:prop:' + key.split(':')[0]; root.add(b); propBatches.push(b);
   }
+  const crownMeshes = [];   // 描画距離で隠す（軽量化 2026-12-05）
   const crownMat = own(new THREE.MeshStandardMaterial({ map: own(leafClusterTexture()), alphaTest: .42, side: THREE.DoubleSide, vertexColors: true, roughness: .9, metalness: 0 }));
   for (const [, b] of crownBuckets) {
     const g = own(new THREE.BufferGeometry());
     g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setIndex(b.i);
-    g.computeBoundingSphere(); const m = new THREE.Mesh(g, crownMat); m.name = 'f1-v8:broadleaf-crowns'; m.castShadow = true; m.receiveShadow = true; root.add(m);
+    g.computeBoundingSphere(); const m = new THREE.Mesh(g, crownMat); m.name = 'f1-v8:broadleaf-crowns'; m.castShadow = true; m.receiveShadow = true; root.add(m); crownMeshes.push(m);
   }
   counts.crownCards = crownCount.cards;
   if (openSky && !phone) {
@@ -711,7 +712,8 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
     sunLight = new THREE.DirectionalLight(0xffeec4, daylightEnvV8(area.f).sun * (phone ? .7 : 1)); root.add(sunLight, sunLight.target);
     if (renderer && !phone) {
       renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      sunLight.castShadow = true; sunLight.shadow.mapSize.set(2048, 2048);
+      sunLight.castShadow = true; sunLight.shadow.mapSize.set(1536, 1536);
+      renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;   // 軽量化：影は毎フレーム描かず、3m 動いたときだけ描き直す
       const c = sunLight.shadow.camera; c.left = -26; c.right = 26; c.top = 26; c.bottom = -26; c.near = 1; c.far = 100;
       sunLight.shadow.bias = -.0006; sunLight.shadow.normalBias = .05;
       world.traverse(o => { if (o.isMesh) { o.receiveShadow = true; const m = Array.isArray(o.material) ? o.material[0] : o.material; if (!m?.transparent || m?.alphaTest > 0) o.castShadow = true; } });
@@ -719,7 +721,14 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
     }
     counts.sunShadows = !!sunLight.castShadow;
   }
-  let disposed = false;
+  let disposed = false, shadowKey = [NaN, NaN];
+  // 軽量化（2026-12-05）：既存の迷宮の部品（mod_* の個別メッシュ、約3700個）も、描画距離（34m）より外は隠す。
+  // 自分で隠したものだけ印を付けて戻す（他の処理が隠したものには触らない）
+  const FAR_R = 34, farList = [];
+  world.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !/mod_/.test((o.name || '') + '|' + (o.parent?.name || ''))) return;
+    const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); o.updateWorldMatrix(true, false);
+    const c = g.boundingSphere.center.clone().applyMatrix4(o.matrixWorld); farList.push({ o, x: c.x, z: c.z, r: g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() }); });
+  counts.farCulled = farList.length; let farTick = 0;
   return {
     env: daylightEnvV8(area.f),
     update(seconds, cam = camera) {
@@ -727,14 +736,18 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
       if (Number.isFinite(seconds)) time.value = seconds;
       const p = cam.position;
       dome.position.copy(p); dome.scale.setScalar(Math.max(8, cam.far * .8));
-      if (sunLight) { const snap = 52 / 2048, px = Math.round(p.x / snap) * snap, pz = Math.round(p.z / snap) * snap; sunLight.target.position.set(px, 0, pz); sunLight.position.set(px + SUN.x * 50, SUN.y * 50, pz + SUN.z * 50); }
+      if (sunLight) { const snap = 3, px = Math.round(p.x / snap) * snap, pz = Math.round(p.z / snap) * snap;
+        if (px !== shadowKey[0] || pz !== shadowKey[1]) { shadowKey = [px, pz]; sunLight.target.position.set(px, 0, pz); sunLight.position.set(px + SUN.x * 50, SUN.y * 50, pz + SUN.z * 50); sunLight.target.updateMatrixWorld(); if (renderer && sunLight.castShadow) renderer.shadowMap.needsUpdate = true; } }
       if (lights.length) {
         const nearest = [...wells.map(([tx, tz]) => [tx * 4, tz * 4, 0]), ...windows.map(w => [w.cell[0] * 4, w.cell[1] * 4, 1])].sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.z) - Math.hypot(b[0] - p.x, b[1] - p.z));
         lights.forEach((l, i) => { const w = nearest[i]; if (w) { l.position.set(w[0] - lean.x * 1.5, 4.7, w[1] - lean.z * 1.5); l.target.position.set(w[0] + lean.x, 0, w[1] + lean.z); l.intensity = w[2] ? 140 : 70; l.color.setHex(w[2] ? 0xffd890 : 0xfff0d0); if (w[2]) l.position.y = 7.5; } else l.intensity = 0; });
       }
-      for (const b of propBatches) { const s = b.boundingSphere; b.visible = Math.hypot(s.center.x - p.x, s.center.z - p.z) < 34 + s.radius; }
+      for (const b of propBatches) { const s = b.boundingSphere; b.visible = Math.hypot(s.center.x - p.x, s.center.z - p.z) < 26 + s.radius; }
+      if ((farTick++ % 6) === 0) for (const f of farList) { const far = Math.hypot(f.x - p.x, f.z - p.z) - f.r > FAR_R;
+        if (far) { if (f.o.visible) { f.o.visible = false; f.o.userData.f1v8Far = true; } } else if (f.o.userData.f1v8Far) { f.o.visible = true; delete f.o.userData.f1v8Far; } }
+      for (const m of crownMeshes) { const s = m.geometry.boundingSphere; m.visible = Math.hypot(s.center.x - p.x, s.center.z - p.z) < 40 + s.radius; }
     },
     info: () => ({ version: 8, iteration: openSky ? 5 : 4, floor: area.f, openTiles: (openSky?.open || []).map(t => t.slice()), openings: wells.map(w => w.slice()), windows: windows.map(w => ({ tile: w.tile.slice(), dir: w.dir.slice() })), wellRadius, counts, disposed }),
-    dispose() { if (disposed) return; disposed = true; dimmed.forEach((v, m) => { m.emissiveIntensity = v; }); dimmedLights.forEach((v, l) => { l.intensity = v; }); if (sunLight?.castShadow && renderer) { renderer.shadowMap.enabled = false; world.traverse(o => { for (const m of [].concat(o.material || [])) m.needsUpdate = true; }); } sunLight?.dispose(); root.removeFromParent(); root.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); lights.forEach(l => l.dispose()); owned.forEach(x => x.dispose()); held.forEach(h => h.release()); root.clear(); },
+    dispose() { if (disposed) return; disposed = true; for (const f of farList) if (f.o.userData.f1v8Far) { f.o.visible = true; delete f.o.userData.f1v8Far; } dimmed.forEach((v, m) => { m.emissiveIntensity = v; }); dimmedLights.forEach((v, l) => { l.intensity = v; }); if (sunLight?.castShadow && renderer) { renderer.shadowMap.enabled = false; renderer.shadowMap.autoUpdate = true; world.traverse(o => { for (const m of [].concat(o.material || [])) m.needsUpdate = true; }); } sunLight?.dispose(); root.removeFromParent(); root.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); lights.forEach(l => l.dispose()); owned.forEach(x => x.dispose()); held.forEach(h => h.release()); root.clear(); },
   };
 }
