@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "FIELD-MENU-STEEL-UI",
+  "domain": "ui",
+  "goal": "探索中のメニュー（インベントリから開く画面：所持品・ステータス・スキル・編成・強化・ミッション・その他）を、2026-12-03に作り直したホームの画面（編成・強化・育成など）と同じ青い鋼色の枠・金色の選択表示・見出しのデザインにそろえる。強化タブはホームと同じ強化画面のレイアウトを使う（探索中は武具工房を出さない）。",
+  "rationale": "ユーザー指摘（2026-12-05）：インベントリから開いた画面がホームのUIと異なるデザインになっている。編成・強化などのUIに合わせる。原因：ホームの6画面は f7ee704 で作り直されたが、探索メニューは旧デザインと旧強化パネルのまま。",
+  "non_goals": "メニューの項目・機能・順番の変更、ステータス画面の構成（立ち絵・能力値の配置）の変更、ホーム画面のデザイン変更、戦闘UIの変更、セーブ形式の変更。",
+  "risk": "強化パネルは同じ要素をホームと探索メニューで移動して使うため、探索中に武具工房を出さない分岐を保つ。スマホ横向きの既存の配置（16-mobile-landscape.css）を崩さない。",
+  "rollback": "PRをrevert。",
+  "scope": [
+    "script.js",
+    "index.html",
+    "css/21-training-reference.css",
+    "css/24-field-menu-steel.css",
+    "tools/field-menu-ui/**",
+    "docs/reviews/field-menu-steel-ui/**",
+    "docs/specs/field-menu-steel-ui/**"
+  ],
+  "requirements": [
+    {
+      "id": "FIELD-MENU-STEEL-UI-001",
+      "acceptance": "探索メニューの背景・見出し・左の項目・選択中の項目・一覧の枠・探索に戻るボタンが、ホームの編成・強化画面と同じ鋼色の枠と金色の選択表示になる。ステータスタブの強調色も金色にそろう。",
+      "check": "browser-smoke",
+      "test_ref": "tools/field-menu-ui/ui_shots.py"
+    },
+    {
+      "id": "FIELD-MENU-STEEL-UI-002",
+      "acceptance": "探索メニューの強化タブがホームの強化・育成画面と同じレイアウト（仲間タブ・立ち絵と能力・スキルツリー図・詳細）で表示され、習得・強化の操作が使える。武具工房のタブは探索中に出ない。ホームの強化画面は従来どおり。ページエラーなし。",
+      "check": "browser-smoke",
+      "test_ref": "tools/field-menu-ui/ui_shots.py"
+    },
+    {
+      "id": "FIELD-MENU-STEEL-UI-003",
+      "acceptance": "PC（1280×800）とスマホ横向き（844×390）で、ホームと探索メニューの同じ画面を撮った比較画像を保存し、ユーザーが確認する。",
+      "check": "human-review",
+      "test_ref": "docs/reviews/field-menu-steel-ui/"
+    }
+  ]
+}
