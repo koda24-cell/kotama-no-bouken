@@ -953,7 +953,8 @@ export async function createTheme(api) {
   const { CELL, DIR_VEC, DIR_ORDER, FACE_YAW, hash, g } = api;
   const wt = createB2WaterTiles({ CELL, DIR_VEC, DIR_ORDER, FACE_YAW, hash, M4, proc, mats, CEIL_H, ceilY });   // [B2V4-W]
   let made = [], anim = { ripples: [], mists: [], fishes: [], caustics: [] }, root = null, last = { falls: [], bridge: null };
-  let frost = null, frostError = null;   // [F2-FROST-V1] 強化V1（フラグ時のみ。field/f2-frost-v1.js）
+  let frost = null, frostError = null;   // [F2-FROST-V1] 強化（フラグ時のみ。field/f2-frost-v1.js）
+  let frostOn = false, frostHooks = { falls: [], gates: [], atrium: null };   // [F2-FROST-V2] 強化版で置き換える既存物（滝の帯・入口の氷柱・吹き抜けの縦穴）の位置
   let extraGeos = [], extraMats = [];   // 組み立てごとに作る物（作り直すときに破棄する）
   let floraTick = null;                 // [B2V4-F]
   let ownedDisposed = 0;                // 診断用：作り直しで破棄した形・素材の累計（themeInfo().ownedDisposed）
@@ -1101,6 +1102,7 @@ export async function createTheme(api) {
     const objAt = new Map(a.objects.map((o) => [`${o.tx},${o.ty}`, o]));
     const B = new Batcher();
     root = new THREE.Group(); root.name = 'b2_water_source'; g.world.add(root);
+    frostOn = f2FrostOn(); frostHooks = { falls: [], gates: [], atrium: null };   // [F2-FROST-V2]
     placedLog = [];
     ensureEnv(); if (envTex) g.scene.environment = envTex;
     if (g.renderer) { if (prevExposure === null) prevExposure = g.renderer.toneMappingExposure; g.renderer.toneMappingExposure = EXPOSURE; }
@@ -1167,7 +1169,8 @@ export async function createTheme(api) {
     const sky = skylightCandidates.length ? skylightCandidates[0] : null;
     if (sky) {
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) openCells.add(`${sky.cx + dx},${sky.cy + dz}`);
-      addAtrium(sky.cx * CELL, sky.cy * CELL, B, sky.cx, sky.cy);
+      if (frostOn) frostHooks.atrium = { x: sky.cx * CELL, z: sky.cy * CELL, tx: sky.cx, ty: sky.cy };   // [F2-FROST-V2] 縦穴は強化版が作る
+      else addAtrium(sky.cx * CELL, sky.cy * CELL, B, sky.cx, sky.cy);
     }
 
     // 結晶の溜まり場：行き止まり（優先）と部屋の角から、各フロア最大3か所（互いに7マス以上離す）
@@ -1745,8 +1748,8 @@ export async function createTheme(api) {
     frostError = null;
     if (f2FrostOn()) {
       try {
-        const fm = await import('./f2-frost-v1.js?v=20261205-1');
-        frost = fm.buildFrostV1({ g, root, a, ch, wallCell, objAt: (tx, ty) => objAt.has(`${tx},${ty}`), CELL, ceilY, groundY, rootY, wallZ, hash, atrium: sky ? { tx: sky.cx, ty: sky.cy } : null, phone: !g.high, themeMats: mats });
+        const fm = await import('./f2-frost-v1.js?v=20261205-2');
+        frost = fm.buildFrostV1({ g, root, a, ch, wallCell, objAt: (tx, ty) => objAt.has(`${tx},${ty}`), CELL, ceilY, groundY, rootY, wallZ, hash, atrium: sky ? { tx: sky.cx, ty: sky.cy } : null, phone: !g.high, themeMats: mats, hooks: frostHooks });
       } catch (err) { frost = null; frostError = String((err && err.message) || err); console.warn('[B2] frost V1 unavailable', err); }
     }
   }
@@ -1844,7 +1847,8 @@ export async function createTheme(api) {
         for (const q of [side, opp]) {
           // 階段・出口の側（d の反対＝物のある側）の角へ寄せ、入口を左右から挟む門柱にする（立った位置の真横に来ない）
           const [qx, qy] = DIR_VEC[q], [fx, fy] = DIR_VEC[d], px = tx * CELL + qx * 1.35 - fx * 1.3, pz = ty * CELL + qy * 1.35 - fy * 1.3;
-          placeAsset(B, 'pillars', pc, px, -0.05, pz, FACE_YAW[q], 0.55, tx, ty);
+          if (frostOn) frostHooks.gates.push({ x: px, z: pz, yaw: FACE_YAW[q], tx, ty, out: [fx, fy] });   // [F2-FROST-V2] 入口の氷柱は強化版が作る
+          else placeAsset(B, 'pillars', pc, px, -0.05, pz, FACE_YAW[q], 0.55, tx, ty);
         }
         pairs++; break;
       }
@@ -2196,7 +2200,8 @@ export async function createTheme(api) {
     // 滝の帯（高さ4.8m）を天井4mに収める。滝つぼ（奥の半分）は水面、手前に泡
     const sy = (CEIL_H - 0.3) / kit.waterfall.size.y, sx = 2.6 / kit.waterfall.size.x;   // 天井から落ちる高い滝
     const fwd = [Math.sin(ry), Math.cos(ry)];   // 壁から通路へ向かう向き
-    B.add('water', kit.waterfall, M4(ex + fwd[0] * 0.3, 0, ez + fwd[1] * 0.3, ry, [sx, sy, 1]), tx, ty);   // 壁の張り出し（最大0.15m）より手前
+    if (frostOn) frostHooks.falls.push({ x: ex, z: ez, ry, tx, ty });   // [F2-FROST-V2] 滝の帯は強化版が作る
+    else B.add('water', kit.waterfall, M4(ex + fwd[0] * 0.3, 0, ez + fwd[1] * 0.3, ry, [sx, sy, 1]), tx, ty);   // 壁の張り出し（最大0.15m）より手前
     B.add('water', proc.poolHalf, M4(ex + fwd[0] * 0.95, 0.07, ez + fwd[1] * 0.95, ry), tx, ty);   // 岩盤の床より少し上
     // 落水点の泡を複数の薄い輪で表現。水面より少し上に配置。
     for (let i = 0; i < 3; i++) {

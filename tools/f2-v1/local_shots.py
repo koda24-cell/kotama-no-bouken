@@ -52,6 +52,7 @@ def main():
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--chrome", default="/usr/bin/google-chrome")
     ap.add_argument("--pre", default="", help="debug JS evaluated before each screenshot")
+    ap.add_argument("--posejson", default="", help='extra poses per floor: {"1":{"name":{"x":3,"z":20,"dir":"left"}}}')
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -93,13 +94,19 @@ def main():
             entry = {"floor": floor + 1}
 
             def set_mode(day):
+                page.evaluate("()=>{window.__lastKey=KotamaField3D.gameReviewState().builtKey}")
                 page.evaluate("on=>{window.KotamaF2Frost=on;}", day)
-                page.wait_for_function("()=>window.KotamaField3D.rebuild()", timeout=120000, polling=500)
+                page.evaluate("async f=>{await fieldEnterArea(2,{floor:(f+1)%3,adminSkip:true});}", floor)
+                page.wait_for_function("f=>{const d=KotamaField3D.gameReviewState();return d.builtKey&&!d.buildingKey&&String(d.builtKey)!==String(window.__lastKey)}", arg=floor, timeout=240000)
+                page.evaluate("async f=>{await fieldEnterArea(2,{floor:f,adminSkip:true});}", floor)   # 入り直して作り直す（ゲーム本体は変更しない）
                 page.wait_for_function(BUILT, arg=[floor, day], timeout=240000)
 
             poses = page.evaluate(POSES)
-            if a.poses:
+            if a.poses and a.poses != "only":
                 poses = {k: v for k, v in poses.items() if k in a.poses.split(",")}
+            if a.posejson:
+                extra = json.loads(a.posejson).get(str(floor + 1), {})
+                poses = extra if a.poses == "only" else {**poses, **extra}
             entry["poses"] = poses
             for mode in modes:
                 set_mode(mode == "frost")

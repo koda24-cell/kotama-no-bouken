@@ -1,0 +1,86 @@
+{
+ "floors": [
+  {
+   "floor": 2,
+   "poses": {
+    "long": {
+     "x": 15,
+     "z": 1,
+     "dir": "down",
+     "n": 18
+    },
+    "long2": {
+     "x": 15,
+     "z": 13,
+     "dir": "left",
+     "n": 14
+    },
+    "feature2": {
+     "x": 16,
+     "z": 4,
+     "dir": "up",
+     "c": "~"
+    }
+   },
+   "current": {
+    "frost": null,
+    "error": null,
+    "render": {
+     "calls": 158,
+     "triangles": 679978,
+     "memory": {
+      "geometries": 141,
+      "textures": 29
+     }
+    }
+   },
+   "frost": {
+    "frost": {
+     "version": 2,
+     "counts": {
+      "atriumShaft": 1,
+      "falls": 2,
+      "gate_columns": 12,
+      "gates": 4,
+      "waterCells": 28,
+      "tufts": 5019,
+      "meadowTiles": 20,
+      "lilies": 52,
+      "niches": 0,
+      "icicles": 1116,
+      "icicles_small": 1943,
+      "ice_mass": 283
+     },
+     "buildMs": 47,
+     "tris": 184782,
+     "chunks": 106,
+     "lights": 0,
+     "mapUnchanged": true,
+     "envUnchanged": true,
+     "replaced": {
+      "falls": 2,
+      "gates": 4,
+      "atrium": true
+     },
+     "niches": []
+    },
+    "error": null,
+    "render": {
+     "calls": 187,
+     "triangles": 734749,
+     "memory": {
+      "geometries": 175,
+      "textures": 32
+     }
+    }
+   },
+   "seconds": 55.7
+  }
+ ],
+ "errors": [],
+ "timing": {
+  "boot_s": 0.9,
+  "total_s": 57.3
+ },
+ "saveKeys": []
+}
