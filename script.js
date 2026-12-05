@@ -1684,7 +1684,85 @@ function showEnemyOmen(kind="generic"){
 function showMaouOmen(){showEnemyOmen("maou");}
 function displayEnemyNode(){return $("battle-enemy");}
 function combatNumber(target,text,kind="damage"){if(kind==="heal"&&typeof target==="string"){const healed=parseInt(String(text).replace("+",""),10);if(healed>0)battleEmit("heal:applied",{targetId:target,amount:healed});}// [EVT]
-const node=typeof target==="string"?document.querySelector(`[data-party-id="${target}"]`):target;if(!node)return;const n=document.createElement("span");n.className=`combat-number ${kind}`;n.textContent=text;node.appendChild(n);setTimeout(()=>n.remove(),battleDelayMs(1350));}
+const node=typeof target==="string"?document.querySelector(`[data-party-id="${target}"]`):target;if(!node||spDamageUiSuppress(node,text,kind))return;const n=document.createElement("span");n.className=`combat-number ${kind}`;n.textContent=text;node.appendChild(n);setTimeout(()=>n.remove(),battleDelayMs(1350));}
+/* SP damage UI only: consume confirmed combat events, never modify combat state. */
+const spDamageUi = {active:false, count:0, total:0, displayed:0, layer:null};
+const spDamageUiColors = {"炎":"#ff8751","氷":"#66eaff","雷":"#c597ff","水":"#5ab7ff","風":"#8ff3c2","聖":"#ffe58b","光":"#ffe58b","闇":"#cb96ff","斬撃":"#f9e6cb","突":"#f7d6a5","壊":"#ffc980","打撃":"#ffc980"};
+function spDamageUiReset(remove=false){
+  spDamageUi.active=false;spDamageUi.count=0;spDamageUi.total=0;spDamageUi.displayed=0;
+  if(remove&&spDamageUi.layer){spDamageUi.layer.remove();spDamageUi.layer=null;}
+}
+function spDamageUiStart(info){
+  spDamageUiReset();
+  spDamageUi.active=info?.side==="party"&&["sp","magic"].includes(info.kind);
+}
+function spDamageUiElement(d){
+  if(d.element||d.action?.element)return d.element||d.action.element;
+  const actor=getCharacter(d.action?.actorId);
+  const skill=actor&&getCharacterSkills(actor).find(s=>s.id===d.action?.skillId);
+  if(skill?.xj?.element)return skill.xj.element;
+  if(actor&&(skill?.xj?.kind==="phys"||["charge","multiSlash","pierce","burst-blade"].includes(skill?.type)))return getWeaponPhysicalElement(actor);
+  return null;
+}
+function spDamageUiSuppress(node,text,kind){
+  const host=displayEnemyNode();
+  return !!(spDamageUi.active&&spDamageUi.displayed&&kind==="damage"&&/^-\d+$/.test(String(text))&&host&&node&&(node===host||host.contains(node)));
+}
+function spDamageUiHost(){
+  const host=displayEnemyNode();
+  if(!host)return null;
+  if(!spDamageUi.layer||spDamageUi.layer.parentElement!==host){
+    const layer=document.createElement("div");layer.className="sp-damage-rain";layer.setAttribute("aria-hidden","true");
+    host.appendChild(layer);spDamageUi.layer=layer;
+  }
+  return spDamageUi.layer;
+}
+function spDamageUiRecord(d){
+  if(!spDamageUi.active||d?.side!=="enemy"||d.action?.side!=="party"||
+    !["sp","magic"].includes(d.action?.kind)||d.statusDamage||!(d.amount>0)||!Number.isFinite(d.amount))return;
+  const layer=spDamageUiHost(),host=displayEnemyNode();
+  if(!layer||!host)return;
+  const target=[...host.querySelectorAll("[data-enemy-id]")].find(n=>n.dataset.enemyId===String(d.targetId))||
+    (d.targetId==="enemy"?host.querySelector('[data-enemy-id="wolf-main"]'):null)||
+    host.querySelector(".enemy-image,.enemy-placeholder")||host;
+  const a=host.getBoundingClientRect(),b=target.getBoundingClientRect();
+  const x=a.width?100*(b.left+b.width*.5-a.left)/a.width:50;
+  const y=a.height?100*(b.top+b.height*.40-a.top)/a.height:45;
+  spDamageUi.count++;spDamageUi.total+=d.amount;
+  const slots=[[-10,-10],[7,-18],[-22,4],[20,1],[0,12],[-6,-25],[15,14],[-18,-18],[25,-12],[-26,14],[9,-3],[-5,20]];
+  const [dx,dy]=slots[(spDamageUi.count-1)%slots.length];
+  const crit=d.critical===true||d.crit===true;
+  const special=crit||d.damageKind==="reaction"||d.damageKind==="follow-up";
+  const label=crit?"CRITICAL!":d.damageKind==="reaction"?"ELEMENTAL CHAIN!":d.damageKind==="follow-up"?"FOLLOW-UP!":"";
+  const n=document.createElement("span");n.className="sp-damage-hit"+(special?" sp-damage-special":"");
+  n.style.setProperty("--sp-hit-color",spDamageUiColors[spDamageUiElement(d)]||"#62eaff");
+  n.style.setProperty("--sp-drift",((spDamageUi.count%3)-1)*11+"px");
+  n.style.left=Math.max(18,Math.min(82,x+dx))+"%";n.style.top=Math.max(20,Math.min(76,y+dy))+"%";
+  if(label){const tag=document.createElement("small");tag.textContent=label;n.appendChild(tag);}
+  const number=document.createElement("b");number.textContent=d.amount.toLocaleString("ja-JP")+(crit?"!!":"");n.appendChild(number);
+  const existing=layer.querySelectorAll(".sp-damage-hit");
+  if(existing.length>=24)existing[0].remove();
+  layer.appendChild(n);spDamageUi.displayed++;
+  setTimeout(()=>n.remove(),1550);
+  let total=layer.querySelector(".sp-damage-total");
+  if(!total){
+    total=document.createElement("div");total.className="sp-damage-total";
+    for(const cls of ["sp-damage-total-title","sp-damage-total-value","sp-damage-total-hits"]){
+      const el=document.createElement("span");el.className=cls;total.appendChild(el);
+    }
+    total.firstElementChild.textContent="SP BURST";layer.appendChild(total);
+  }
+  total.children[1].textContent=spDamageUi.total.toLocaleString("ja-JP");
+  total.children[2].textContent=spDamageUi.count+" HIT";
+  clearTimeout(total._spUiTimer);total._spUiTimer=setTimeout(()=>total.remove(),2200);
+}
+document.addEventListener("battle:action:start",e=>spDamageUiStart(e.detail));
+document.addEventListener("battle:damage:applied",e=>spDamageUiRecord(e.detail));
+document.addEventListener("battle:action:end",()=>spDamageUiReset());
+document.addEventListener("battle:start",()=>spDamageUiReset(true));
+document.addEventListener("battle:end",e=>spDamageUiReset(e.detail?.result!=="win"));
+/* End SP damage UI only. */
+
 function flashEnemyDamage(target=null){
   const damaged=target||$("battle-enemy")?.querySelector(".enemy-image,.enemy-placeholder,.enemy-group-unit");
   if(!damaged)return;
