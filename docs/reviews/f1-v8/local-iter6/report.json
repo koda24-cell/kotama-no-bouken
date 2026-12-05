@@ -1,0 +1,179 @@
+{
+ "route": "local-first: tools/f1-v8/local_shots.py",
+ "iteration": 6,
+ "floors": [
+  {
+   "floor": 1,
+   "errors": [],
+   "saveKeys": [],
+   "counts": {
+    "wells": 35,
+    "shafts": 35,
+    "pools": 35,
+    "canopyCards": 927,
+    "vines": 105,
+    "flowers": 64,
+    "motes": 1856,
+    "pointLights": 3,
+    "windows": 16,
+    "trees": 400,
+    "roots": 48,
+    "ivy": 217,
+    "bushes": 302,
+    "wallFlowers": 267,
+    "props": {
+     "vines": 350,
+     "flowers": 398,
+     "fern": 183,
+     "shrub": 304,
+     "boulder": 17,
+     "log": 16
+    },
+    "roofDecorRemoved": 9,
+    "glowDimmed": 12,
+    "crownCards": 27339,
+    "dappleCards": 96,
+    "ledges": 354,
+    "grass": 534,
+    "soilEdges": 751,
+    "windowShafts": 48,
+    "sunShadows": true
+   },
+   "poses": {
+    "corridor": {
+     "x": 3,
+     "z": 9,
+     "dir": "up"
+    },
+    "toward_sky": {
+     "x": 18,
+     "z": 1,
+     "dir": "right"
+    },
+    "under_sky": {
+     "x": 19,
+     "z": 1,
+     "dir": "right"
+    },
+    "open_corridor": {
+     "x": 3,
+     "z": 18,
+     "dir": "up"
+    },
+    "forest_window": {
+     "x": 10,
+     "z": 19,
+     "dir": "down"
+    }
+   }
+  },
+  {
+   "floor": 2,
+   "errors": [],
+   "saveKeys": [],
+   "counts": {
+    "wells": 16,
+    "shafts": 16,
+    "pools": 16,
+    "canopyCards": 408,
+    "vines": 48,
+    "flowers": 32,
+    "motes": 792,
+    "pointLights": 3,
+    "windows": 6,
+    "trees": 347,
+    "roots": 33,
+    "ivy": 146,
+    "bushes": 166,
+    "wallFlowers": 215,
+    "props": {
+     "vines": 194,
+     "flowers": 219,
+     "fern": 82,
+     "shrub": 149,
+     "boulder": 9,
+     "log": 6
+    },
+    "roofDecorRemoved": 3,
+    "glowDimmed": 11,
+    "crownCards": 24792,
+    "dappleCards": 34,
+    "ledges": 76,
+    "grass": 0,
+    "soilEdges": 745,
+    "windowShafts": 18,
+    "sunShadows": true
+   },
+   "poses": {
+    "corridor": {
+     "x": 18,
+     "z": 9,
+     "dir": "right"
+    },
+    "toward_sky": {
+     "x": 7,
+     "z": 17,
+     "dir": "up"
+    },
+    "under_sky": {
+     "x": 7,
+     "z": 16,
+     "dir": "up"
+    },
+    "forest_window": {
+     "x": 10,
+     "z": 19,
+     "dir": "down"
+    }
+   }
+  },
+  {
+   "floor": 3,
+   "errors": [],
+   "saveKeys": [],
+   "counts": {
+    "wells": 3,
+    "shafts": 0,
+    "pools": 3,
+    "canopyCards": 63,
+    "vines": 9,
+    "flowers": 10,
+    "motes": 108,
+    "pointLights": 0,
+    "windows": 0,
+    "trees": 0,
+    "roots": 0,
+    "ivy": 36,
+    "bushes": 42,
+    "wallFlowers": 96,
+    "props": {
+     "vines": 45,
+     "flowers": 50,
+     "fern": 13,
+     "shrub": 32
+    },
+    "crownCards": 0,
+    "grass": 0,
+    "soilEdges": 536,
+    "windowShafts": 0
+   },
+   "poses": {
+    "corridor": {
+     "x": 9,
+     "z": 7,
+     "dir": "up"
+    },
+    "toward_sky": {
+     "x": 13,
+     "z": 3,
+     "dir": "left"
+    },
+    "under_sky": {
+     "x": 12,
+     "z": 3,
+     "dir": "left"
+    }
+   }
+  }
+ ]
+}

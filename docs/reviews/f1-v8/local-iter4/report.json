@@ -1,0 +1,165 @@
+{
+ "route": "local-first: tools/f1-v8/local_shots.py (Python Playwright + Chrome swiftshader, three r180 checkout)",
+ "floors": [
+  {
+   "floor": 1,
+   "errors": [],
+   "saveKeys": [],
+   "timing": {
+    "boot_s": 1.8,
+    "total_s": 122.0
+   },
+   "counts": {
+    "wells": 42,
+    "shafts": 42,
+    "pools": 42,
+    "canopyCards": 990,
+    "vines": 126,
+    "flowers": 80,
+    "motes": 1836,
+    "pointLights": 3,
+    "windows": 9,
+    "trees": 24,
+    "roots": 45,
+    "ivy": 217,
+    "bushes": 239,
+    "wallFlowers": 267,
+    "props": {
+     "vines": 343,
+     "flowers": 364,
+     "fern": 124,
+     "shrub": 180,
+     "boulder": 10,
+     "cedar": 18,
+     "log": 9
+    }
+   },
+   "poses": {
+    "corridor": {
+     "x": 3,
+     "z": 9,
+     "dir": "up"
+    },
+    "toward_sky": {
+     "x": 18,
+     "z": 1,
+     "dir": "right"
+    },
+    "under_sky": {
+     "x": 19,
+     "z": 1,
+     "dir": "right"
+    },
+    "forest_window": {
+     "x": 10,
+     "z": 19,
+     "dir": "down"
+    }
+   }
+  },
+  {
+   "floor": 2,
+   "errors": [],
+   "saveKeys": [],
+   "timing": {
+    "boot_s": 1.4,
+    "total_s": 144.6
+   },
+   "counts": {
+    "wells": 16,
+    "shafts": 16,
+    "pools": 16,
+    "canopyCards": 384,
+    "vines": 48,
+    "flowers": 32,
+    "motes": 720,
+    "pointLights": 3,
+    "windows": 4,
+    "trees": 15,
+    "roots": 33,
+    "ivy": 146,
+    "bushes": 148,
+    "wallFlowers": 215,
+    "props": {
+     "vines": 194,
+     "flowers": 192,
+     "fern": 64,
+     "shrub": 114,
+     "boulder": 7,
+     "cedar": 8,
+     "log": 4
+    }
+   },
+   "poses": {
+    "corridor": {
+     "x": 18,
+     "z": 9,
+     "dir": "right"
+    },
+    "toward_sky": {
+     "x": 7,
+     "z": 17,
+     "dir": "up"
+    },
+    "under_sky": {
+     "x": 7,
+     "z": 16,
+     "dir": "up"
+    },
+    "forest_window": {
+     "x": 10,
+     "z": 19,
+     "dir": "down"
+    }
+   }
+  },
+  {
+   "floor": 3,
+   "errors": [],
+   "saveKeys": [],
+   "timing": {
+    "boot_s": 1.5,
+    "total_s": 146.9
+   },
+   "counts": {
+    "wells": 3,
+    "shafts": 0,
+    "pools": 3,
+    "canopyCards": 63,
+    "vines": 9,
+    "flowers": 10,
+    "motes": 108,
+    "pointLights": 0,
+    "windows": 0,
+    "trees": 0,
+    "roots": 0,
+    "ivy": 36,
+    "bushes": 42,
+    "wallFlowers": 96,
+    "props": {
+     "vines": 45,
+     "flowers": 50,
+     "fern": 13,
+     "shrub": 32
+    }
+   },
+   "poses": {
+    "corridor": {
+     "x": 9,
+     "z": 7,
+     "dir": "up"
+    },
+    "toward_sky": {
+     "x": 13,
+     "z": 3,
+     "dir": "left"
+    },
+    "under_sky": {
+     "x": 12,
+     "z": 3,
+     "dir": "left"
+    }
+   }
+  }
+ ]
+}
