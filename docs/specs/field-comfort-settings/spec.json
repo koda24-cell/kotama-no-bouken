@@ -14,7 +14,12 @@
     "css/25-field-comfort.css",
     "tools/field-comfort/**",
     "docs/reviews/field-comfort-settings/**",
-    "docs/specs/field-comfort-settings/**"
+    "docs/specs/field-comfort-settings/**",
+    "script.js",
+    "field/field-3d-b2-water.js",
+    "field/field-3d-b4-b5-map.js",
+    "field/b5v6/b5v6-scene.js",
+    "field/b5v6/b5v6-geom.js"
   ],
   "requirements": [
     {

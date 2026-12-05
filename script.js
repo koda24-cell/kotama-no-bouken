@@ -2982,6 +2982,8 @@ function renderFieldSettings(){
   range.oninput=()=>{volume.value=range.value;out.textContent=range.value+"%";volume.dispatchEvent(new Event("input"));};range.onchange=()=>persistAutoSave();
   panel.append(card);
  }
+ // [VIEW-SETTINGS] 表示の設定（画面の揺れ・明るさ・ガンマ・フレームレートなど）を探索中も変えられるように
+ if(window.KotamaViewSettings){const view=document.createElement("section");view.className="field-view-settings";view.innerHTML="<h3>表示設定</h3>";box.append(view);window.KotamaViewSettings.render(view);}
 }
 
 function suspendFieldGame(){if(state.screen!=="field"||!confirm("現在の探索を一時中断しますか？"))return;try{localStorage.setItem("kotamaFieldSuspend",JSON.stringify(createSaveData()));}catch(e){alert("中断データを保存できませんでした。");return;}$("field-inventory-dialog").close();fieldState.lock=false;showScreen("home");}

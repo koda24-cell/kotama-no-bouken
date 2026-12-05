@@ -136,6 +136,18 @@ export class Bucket {
     this.map.clear();
     return out;
   }
+  // [LOADING] build と同じ結果。約120msごとに onStep(進み具合0〜1) を待って、読み込みゲージを描かせる
+  async buildAsync(parent, name = 'b5v6', onStep = null) {
+    const out = [], items = [...this.map.values()]; let t0 = performance.now();
+    for (let i = 0; i < items.length; i++) {
+      const { material, geos } = items[i];
+      const merged = mergeGeometries(geos, false); geos.forEach(g => g.dispose());
+      if (merged) { merged.computeBoundingSphere(); const m = new THREE.Mesh(merged, material); m.name = name + ':' + material.name; m.matrixAutoUpdate = false; m.updateMatrix(); parent.add(m); out.push(m); }
+      if (onStep && performance.now() - t0 > 120) { await onStep((i + 1) / items.length); t0 = performance.now(); }
+    }
+    this.map.clear();
+    return out;
+  }
 }
 
 // 尖頭アーチの高さ関数（t ∈ [-1,1]、端で 0、中央で 1）。pointedness 0=半円 1=正三角アーチ寄り

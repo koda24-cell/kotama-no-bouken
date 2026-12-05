@@ -1436,7 +1436,8 @@ export async function createTheme(api) {
     }
 
     await wt.begin(a, info, roles);   // [B2V4-W]
-    for (let ty = 0; ty < a.h; ty++) for (let tx = 0; tx < a.w; tx++) {
+    for (let ty = 0; ty < a.h; ty++) { if (ty % 4 === 3) await g.buildStage?.(78 + 10 * ty / a.h, `水源の組み立て ${ty + 1}/${a.h}`);   // [LOADING] 行ごとにゲージを進める
+    for (let tx = 0; tx < a.w; tx++) {
       if (wallCell(tx, ty)) continue;
       const c = ch(tx, ty), x = X(tx), z = Z(ty), key = `${tx},${ty}`;
       const fall = falls.get(key);
@@ -1666,6 +1667,7 @@ export async function createTheme(api) {
           B.add('rocks', pick(kit.rocks, hash(tx, ty, 43)), M4(x + (hash(tx, ty, 44) > 0.5 ? 1.5 : -1.5), -0.1, z + (hash(tx, ty, 45) - 0.5) * 2.4, hash(tx, ty, 46) * 6, 0.7), tx, ty);
         }
       }
+    }
     }
     for (const z of zones) addCrystalZone(z, B);
     for (const m of monuments) {
