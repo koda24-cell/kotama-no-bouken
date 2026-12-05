@@ -1,0 +1,42 @@
+{
+  "status": "NOT_APPROVED",
+  "blender": "5.3.0",
+  "files": {
+    "angle.png": {
+      "bytes": 1210114,
+      "sha256": "08d729bfdf7c85a14ed1dbc09e88b94243f55ff36b1f50e1cbac571f09248350"
+    },
+    "angle_stones_only.png": {
+      "bytes": 1016291,
+      "sha256": "9fa2f656c3fb3075ffbd5fee84c5542e27ca115a995efa155a80428bff23db7e"
+    },
+    "closeup.png": {
+      "bytes": 1356366,
+      "sha256": "2026d5679f85c109c568ab9ebc1f2cd784d6011e740406f7378b070ab82c7031"
+    },
+    "front.png": {
+      "bytes": 1164606,
+      "sha256": "b2ecfa0c661d6a7f1d5713f2f724e592ed44a5d855c5d1fc6ee9546b14fa0e82"
+    },
+    "gravel_sparse.blend": {
+      "bytes": 237374,
+      "sha256": "23359fb1efc41dfa35129721f7da18641c4d439f6dc7b89fc1b21f149599775c"
+    },
+    "gravel_sparse.glb": {
+      "bytes": 109940,
+      "sha256": "b3f652401cdbc200a23ad421f4699b90e0980686e96bc613d73f01a8bad20d9b"
+    },
+    "manifest.json": {
+      "bytes": 2283,
+      "sha256": "23feb8cb4a0a745838e7f91fa3290f024102f9087e10b96c7270e537a0d0c573"
+    },
+    "side.png": {
+      "bytes": 1148699,
+      "sha256": "d7edf2d6d21184de10abcb3f7efcd221a727670265bf8d211e052a53e68e3ac6"
+    },
+    "top.png": {
+      "bytes": 1283050,
+      "sha256": "e177f0e6d2f574c3e47b581232cd7b6e8aaf8474c6a9589269d7d7973b8d8347"
+    }
+  }
+}
