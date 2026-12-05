@@ -804,7 +804,12 @@ function collectFarCull() {
   g.farList = []; const v = new THREE.Vector3();
   g.world.traverse((o) => {
     if (!(o.isMesh || o.isInstancedMesh || o.isPoints) || o.userData.noFarCull) return;
-    const geo = o.geometry; if (!geo) return; if (!geo.boundingSphere) geo.computeBoundingSphere(); const bs = geo.boundingSphere; if (!bs || !Number.isFinite(bs.radius)) return;
+    if (/^(f1-v8|b5v6)/.test(o.name || '') || /^(f1-v8|b5v6)/.test(o.parent?.name || '')) return;   // 自前で距離を判定している物には触らない
+    const geo = o.geometry; if (!geo) return;
+    let bs;   // InstancedMesh は全インスタンスを含む球（形1つ分の球ではない）
+    if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); bs = o.boundingSphere; }
+    else { if (!geo.boundingSphere) geo.computeBoundingSphere(); bs = geo.boundingSphere; }
+    if (!bs || !Number.isFinite(bs.radius)) return;
     o.updateWorldMatrix(true, false); const r = bs.radius * o.matrixWorld.getMaxScaleOnAxis(); if (r > 40) return;   // 大きな地形・空は対象外
     v.copy(bs.center).applyMatrix4(o.matrixWorld); g.farList.push({ o, x: v.x, y: v.y, z: v.z, r });
   });
@@ -814,9 +819,12 @@ function cullFar() {
   if (!g.farList || !g.camera) return; const p = g.camera.position, far = g.camera.far; let hidden = 0;
   for (const f of g.farList) {
     const out = Math.hypot(f.x - p.x, f.y - p.y, f.z - p.z) - f.r > far;
+    // 自分が隠した物を他の処理が表示に戻していたら、その物はほかで管理されている：以後は触らない（点滅を防ぐ）
+    if (f.o.userData.viewFar && f.o.visible) { delete f.o.userData.viewFar; f.o.userData.noFarCull = true; f.skip = true; continue; }
     if (out) { if (f.o.visible) { f.o.visible = false; f.o.userData.viewFar = true; } if (f.o.userData.viewFar) hidden++; }
     else if (f.o.userData.viewFar) { f.o.visible = true; delete f.o.userData.viewFar; }
   }
+  if (g.farList.some((f) => f.skip)) g.farList = g.farList.filter((f) => !f.skip);
   if (g.farCullStats) g.farCullStats.hidden = hidden;
 }
 let fpsEl = null, fpsFrames = 0, fpsT0 = 0;
