@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "SP-DAMAGE-UI-ONLY",
+  "domain": "ui",
+  "goal": "ユーザー提示画像のような太い斜体・黒縁・属性色・高速連続数値・HIT/TOTALのSPダメージ演出だけを独立導入する。",
+  "rationale": "既存battle:damage:appliedの確定HP差を使う。通常攻撃、ダメージ倍率、SPコスト、敵AI、セーブ、戦闘画面配置を変更しない。PR970の火力変更を取り込まない。実際の会心/追撃/属性連鎖のイベント情報がある場合のみラベルを付け、現行未実装の効果を偽表示しない。",
+  "non_goals": "新規ダメージ計算・職業能力・画面レイアウト・素材変更・配信・main変更。",
+  "risk": "既存集計の重複表示、複数敵への位置ずれ、スマホでのはみ出しを防止。最大24数値、短時間で自動除去、演出待機なし、reduce-motion配慮。",
+  "rollback": "当PRの差分だけrevert。",
+  "scope": [
+    "script.js",
+    "style.css",
+    "docs/SPEC_INDEX.md",
+    "tools/test-sp-damage-ui.cjs"
+  ],
+  "requirements": [
+    {
+      "id": "SP-DAMAGE-UI-ONLY-001",
+      "acceptance": "SPの実命中ごとに個別表示し、HIT/TOTALが実HP減少と一致、旧集計と重複せず、通常攻撃と回復は維持。",
+      "check": "domain-qa",
+      "test_ref": "tools/test-sp-damage-ui.cjs"
+    },
+    {
+      "id": "SP-DAMAGE-UI-ONLY-002",
+      "acceptance": "太い斜体・黒縁・属性色・飛び出し演出・連続命中時の複数表示。PCと横スマホで操作を妨げず、要素上限と掃除を確認。",
+      "check": "browser-smoke",
+      "test_ref": "tools/test-sp-damage-ui.cjs; PC/横スマホ実ゲーム確認"
+    }
+  ]
+}
