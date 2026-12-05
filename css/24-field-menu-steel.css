@@ -1,0 +1,129 @@
+/* 探索メニュー（インベントリから開く画面）を、ホームの鋼色の画面（20-steel-reference.css）と同じ見た目にそろえる。2026-12-05
+   - 色・枠・金色の選択表示はホームの変数をこのダイアログにも定義して使う（探索中は body に .town-shell が付かないため）
+   - 配置（左の項目・右の一覧・下の戻るボタン、ステータスの立ち絵）は既存のまま。ここでは見た目だけを変える
+   - index.html の既存の <style>（field-menu-fullscreen / field-status-profile-v2）より後に読み込み、同じ詳細度で上書きする */
+#field-inventory-dialog {
+  --adventure-ink: #edf1ef;
+  --adventure-muted: #bdd0d7;
+  --adventure-gold: #ffe2a1;
+  --adventure-line: #829eae80;
+  --adventure-radius: 7px;
+  --adventure-panel: #152732;
+  --steel-panel: linear-gradient(145deg, #304753d9, #182a36eb 58%, #263b46eb);
+  --steel-gold: linear-gradient(180deg, #af8b55, #454332 17%, #2c3940 61%, #a18852);
+  --steel-focus: inset 0 0 11px #ffdb826b, 0 0 10px #ffdb8240;
+  --steel-engraving:
+    repeating-radial-gradient(ellipse at 52% -4%, transparent 0 11.5%, #c6e1ee15 11.65% 11.71%, transparent 11.9% 16%),
+    repeating-conic-gradient(from 3deg at 52% 0, #c6e1ee10 0 .09deg, transparent .32deg 22.5deg);
+  --profile-accent: #ffe2a1;
+}
+
+/* 画面全体：ホームの画面と同じ彫り線・光・鋼色の地 */
+#field-inventory-dialog[open] {
+  border: 1px solid #bfdae9c7 !important;
+  background:
+    var(--steel-engraving),
+    radial-gradient(ellipse at 51% -12%, #a4bdcb9c, transparent 40%),
+    radial-gradient(ellipse at 95% 103%, #7496ab66, transparent 33%),
+    linear-gradient(135deg, #344c5c, #162734 53%, #2d4552) !important;
+  box-shadow: inset 0 0 0 2px #e6f1fc23, inset 0 0 24px #95bfdf4a !important;
+  color: var(--adventure-ink) !important;
+}
+
+/* 見出し：ホームの見出しと同じ書体・影・下線、英字の小見出し */
+#field-inventory-dialog > h2 {
+  font-family: "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  color: #f1f2e8;
+  text-shadow: 0 2px 4px #08131a;
+  letter-spacing: .06em;
+  align-items: center;
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, #b2cadab3, #ccdfeb52 72%, transparent) 1;
+}
+#field-inventory-dialog > h2::after {
+  content: "FIELD MENU";
+  order: 1;
+  margin-inline-start: 13px;
+  font: 600 clamp(7px, .72vw, 12px)/1 Georgia, serif;
+  letter-spacing: .18em;
+  color: #c5d4dc;
+  text-shadow: none;
+}
+#field-inventory-dialog > h2 > #field-inventory-count { order: 2; margin-inline-start: auto; color: var(--adventure-gold); font-variant-numeric: tabular-nums; }
+
+/* ボタン共通：ホームと同じ濃い鋼色の地と細い線 */
+#field-inventory-dialog button {
+  border: 1px solid var(--adventure-line);
+  background: #152632d9;
+  color: var(--adventure-ink);
+  border-radius: 5px;
+}
+#field-inventory-dialog button:hover:not(:disabled),
+#field-inventory-dialog button:focus-visible {
+  outline: none;
+  border-color: #f4daa0;
+  box-shadow: var(--steel-focus);
+}
+
+/* 左の項目：ホームの上部ナビと同じく、選択中は金色の帯 */
+#field-inventory-dialog > nav { border-right-color: #8199a364 !important; }
+#field-inventory-dialog > nav button { background: transparent; border-color: #829eae55; letter-spacing: .04em; }
+#field-inventory-dialog > nav button[aria-current=true] {
+  background: var(--steel-gold) !important;
+  color: #fff6db !important;
+  border-color: #f4daa0 !important;
+  box-shadow: var(--steel-focus) !important;
+}
+
+/* 一覧と右の説明：ホームのカードと同じ鋼色のパネル */
+#field-inventory-list,
+#field-menu-detail {
+  border: 1px solid #7398a780 !important;
+  border-radius: var(--adventure-radius);
+  background: var(--steel-panel) !important;
+  box-shadow: inset 0 0 0 1px #e6f1fc14;
+}
+#field-menu-detail h3 { color: var(--adventure-gold) !important; }
+#field-inventory-list > div { border-bottom-color: #829eae40 !important; }
+#field-inventory-list h3 { color: #f1f2e8; text-shadow: 0 2px 4px #08131a; }
+
+/* 探索に戻る：ホームの「決定」と同じ金枠の主ボタン */
+#field-inventory-dialog #field-return-to-exploration {
+  background: var(--steel-gold) !important;
+  border-color: #f4daa0 !important;
+  color: #fff6db !important;
+  box-shadow: var(--steel-focus) !important;
+  border-radius: 20px;
+}
+
+/* 編成タブ：ホームの編成のカードに合わせ、入っている枠は金の縁 */
+#field-inventory-dialog .field-formation-slots button {
+  background: linear-gradient(160deg, #26404e, #122430 70%) !important;
+  border: 1px solid #7398a780 !important;
+  border-radius: 6px !important;
+}
+#field-inventory-dialog .field-formation-slots button:has(img) { border-color: #c9ad6e !important; box-shadow: inset 0 0 10px #ffdb8226; }
+#field-inventory-dialog .field-formation-board h3,
+#field-inventory-dialog .field-audio-settings h3 { color: #f1f2e8; text-shadow: 0 2px 4px #08131a; }
+#field-inventory-dialog .field-formation-row h4 { color: var(--adventure-gold); letter-spacing: .12em; }
+#field-inventory-dialog .field-audio-card { background: #10222dcc !important; border: 1px solid #7398a780 !important; border-radius: 6px; }
+
+/* 強化タブ：ホームの強化画面（.training-reference）を、探索メニューの一覧の中で使う */
+#field-inventory-dialog #progression-panel { background: transparent !important; border: 0 !important; padding: 0 !important; color: var(--adventure-ink); }
+#field-inventory-dialog[data-menu-tab="field-inventory-training-tab"] #field-inventory-list { overflow: auto; }
+
+/* ステータスタブ：強調色を黄緑から金に。上部の項目も金色の帯 */
+#field-inventory-dialog[data-menu-tab="field-inventory-status-tab"] > nav button[aria-current=true] {
+  background: var(--steel-gold) !important;
+  color: #fff6db !important;
+  border-color: #f4daa0 !important;
+  box-shadow: var(--steel-focus) !important;
+}
+#field-inventory-dialog[data-menu-tab="field-inventory-status-tab"] #field-inventory-list { background: transparent !important; border: 0 !important; box-shadow: none; }
+#field-inventory-dialog[open][data-menu-tab="field-inventory-status-tab"] { --profile-accent: #ffe2a1 !important; }
+#field-inventory-dialog[open][data-menu-tab="field-inventory-status-tab"] > nav button[aria-current=true] {
+  background: var(--steel-gold) !important; color: #fff6db !important; border-color: #f4daa0 !important; box-shadow: var(--steel-focus) !important;
+}
+/* 主ボタン（習得する・強化する など）：ホームと同じ金枠 */
+#field-inventory-dialog button.primary-button { background: var(--steel-gold) !important; border-color: #f4daa0 !important; color: #fff6db !important; box-shadow: var(--steel-focus) !important; }
+#field-inventory-dialog button.primary-button:disabled { opacity: .45; box-shadow: none !important; }

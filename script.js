@@ -856,6 +856,7 @@ function trainingGraph(tree,expansions,route,nodeCard,level){
 function renderProgressionPanelUnsafe(){
  const box=$("progression-panel");if(!box)return;
  const fieldTraining=!!box.closest("#field-inventory-dialog");
+ if(fieldTraining&&trainingTownView==="gear")trainingTownView="tree";   // 探索中は武具工房を出さない
  const trainingRoster=(fieldTraining?getParty():characters).filter(ch=>skillTreeDefinitions[ch.id]);
  if(!trainingRoster.length){box.textContent="強化できる仲間がいません。";return;}
  if(!trainingRoster.some(ch=>ch.id===trainingCharacterId)){trainingCharacterId=trainingRoster[0].id;selectedTrainingSkill=null;}
@@ -887,12 +888,13 @@ function renderProgressionPanelUnsafe(){
  const effectRows=getTrainingEffectPreview(c.id,selectedNode.id,selectedLevel,Math.min(selectedMax,selectedLevel+1));
  const canSelect=selectedEligibility.allowed?"":"disabled";
  const graphScroll=box.querySelector(".training-ref-scroll")?.scrollLeft||0;
- if(!fieldTraining){
+ const useTrainingReference=true;   // 2026-12-05：探索メニューの強化タブもホームと同じ強化画面のレイアウトを使う（旧の一覧型は下に残す）
+ if(useTrainingReference){
   const expansions=skillTreeExpansionDefinitions[c.id]||[];
   const routes=[["base","基本ルート"],...["a","b"].filter(side=>expansions.some(n=>n.kind==="root"&&n.sourceNode===side)).map(side=>[side,`SP ${side.toUpperCase()}`]),...(expansions.some(n=>n.kind==="solo")?[["solo","独立スキル"]]:[])];
   if(!routes.some(([route])=>route===trainingTownRoute))trainingTownRoute="base";
   const learned=treeNodes(c.id).filter(n=>getTreeLevel(c.id,n.id)>0);
-  const sideTabs=[["tree","スキルツリー"],["learned","習得スキル一覧"],["gear","武具工房"]];
+  const sideTabs=[["tree","スキルツリー"],["learned","習得スキル一覧"],["gear","武具工房"]].filter(([view])=>!(fieldTraining&&view==="gear"));
   const description=selectedNode.desc||selectedExpansion?.skill?.description||"";
   box.innerHTML=`<div class="training-reference">
     <div class="training-ref-roster">
