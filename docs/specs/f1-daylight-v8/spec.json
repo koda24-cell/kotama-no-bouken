@@ -16,7 +16,8 @@
     ".github/workflows/f1-daylight-shots.yml",
     "docs/3d/F1_DAYLIGHT_V8_DESIGN.md",
     "docs/reviews/f1-v8/**",
-    "docs/SPEC_INDEX.md"
+    "docs/SPEC_INDEX.md",
+    "index.html"
   ],
   "requirements": [
     {

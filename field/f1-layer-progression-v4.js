@@ -53,7 +53,7 @@ export async function buildFirstLayerProgression({world,area}){
     }
     world.updateMatrixWorld(true);
     world.traverse(mesh=>{if(!mesh.isMesh)return;const p=mesh.getWorldPosition(new THREE.Vector3()),level=Math.round(transition.blend(Math.round(p.x/4),Math.round(p.z/4))*4),original=mesh.material;const changed=Array.isArray(original)?original.map(m=>detailed(m,level)):detailed(original,level);if(changed!==original){materialRestores.set(mesh,original);mesh.material=changed;}});
-    const {createCeilingSealV5}=await import('./f1-ceiling-seal-v5.js');
+    const {createCeilingSealV5}=await import('./f1-ceiling-seal-v5.js?v=20261205-f1v8');
     const opens=new Set(area.reviewOpenTiles.map(t=>t.join(','))),caps=[];
     const windows=new Set((area.reviewWallWindows||[]).map(w=>[...w.tile,...w.dir].join(',')));
     for(const[x,z]of area.reviewOpenTiles)for(const[dx,dz,rot]of[[0,-1,0],[1,0,-Math.PI/2],[0,1,Math.PI],[-1,0,Math.PI/2]])if(!opens.has((x+dx)+','+(z+dz))&&!windows.has([x,z,dx,dz].join(',')))caps.push({position:[x*4+dx*2,0,z*4+dz*2],rotationY:rot});
