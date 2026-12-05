@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "FIELD-COMFORT-SETTINGS",
+  "domain": "ui",
+  "goal": "設定の「表示」に画面の揺れON/OFF・明るさ・ガンマ・フレームレート上限・解像度・描画距離・光のにじみ・視野角・描画品質・FPS表示を追加し、迷宮の3D表示へ反映する。マップ内の会話の枠を大きくし、立ち絵を戦闘のように右上に大きく出す。3Dマップの読み込みゲージを、マップ組み立て中も細かく進むようにする。全層の3D表示で、描画距離の外の物を描かない処理を入れて軽くする。",
+  "rationale": "ユーザー依頼（2026-12-05）：歩くと画面が揺れるのでON/OFF、ガンマやフレームレート・描画など調整の種類を増やす。マップ内イベントの文を見やすく、立ち絵は戦闘のように右上に大きく。読み込みのマップ生成部分のゲージを細分化。全層のマップ内の重さを確認して軽量化。",
+  "non_goals": "セーブデータの形式変更（設定は localStorage の表示設定だけ）、マップ・通行判定・イベント内容・戦闘・ホーム画面のデザインの変更、新規素材・追加課金。",
+  "risk": "距離で隠す処理が、他の処理（壁の透過・扉・敵）の表示切替とぶつかる。自分で隠した物だけ印を付けて戻し、描画距離（カメラの far）より内側は隠さないので見た目は変わらない。ガンマはSVGフィルタのため既定値（1.0）では何もかけない。",
+  "rollback": "PRをrevert。設定は localStorage の kotama.view.* を消せば既定に戻る。",
+  "scope": [
+    "index.html",
+    "view-settings.js",
+    "field/field-3d-view.js",
+    "css/25-field-comfort.css",
+    "tools/field-comfort/**",
+    "docs/reviews/field-comfort-settings/**",
+    "docs/specs/field-comfort-settings/**"
+  ],
+  "requirements": [
+    {
+      "id": "FIELD-COMFORT-SETTINGS-001",
+      "acceptance": "設定の「表示」に画面の揺れ・明るさ・ガンマ・フレームレート上限・解像度・描画距離・光のにじみ・視野角・描画品質・FPS表示があり、変更は保存され、迷宮の3D表示に反映される（揺れOFFで歩行時の上下動とぶつかり時の揺れが止まる）。",
+      "check": "browser-smoke",
+      "test_ref": "tools/field-comfort/check.py"
+    },
+    {
+      "id": "FIELD-COMFORT-SETTINGS-002",
+      "acceptance": "マップ内の会話は枠が大きく文字が読みやすく、話し手の立ち絵が右上に大きく表示される。立ち絵のない語りは枠だけ。読み込みゲージはマップ組み立て中に素材の読み込み数と工程名で細かく進む。",
+      "check": "browser-smoke",
+      "test_ref": "tools/field-comfort/check.py"
+    },
+    {
+      "id": "FIELD-COMFORT-SETTINGS-003",
+      "acceptance": "第1〜5層の同じ地点で、描画回数・三角形数・フレーム時間を変更前後で測って記録し、見た目が変わらないことを画像で確かめる。ページエラーなし。",
+      "check": "human-review",
+      "test_ref": "docs/reviews/field-comfort-settings/"
+    }
+  ]
+}
