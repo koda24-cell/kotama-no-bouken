@@ -1,0 +1,1 @@
+2026-12-05T19:39:48+09:00 refresh: far-cull fix, F3 V4 overlay anchors
