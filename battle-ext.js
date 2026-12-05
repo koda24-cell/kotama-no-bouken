@@ -441,6 +441,7 @@ function extResetBattle() {
   battleState.enemyUnitStatuses = {};
   for (const c of characters) { c._xjCharge = null; c._heat = 0; c._overheat = false; }
   battleState._evSnap = {}; battleState._evAction = null;
+  kotamaSpReset();
 }
 
 /* 毎ターン開始時：毒のダメージ */
@@ -1025,11 +1026,11 @@ function extActionInfo(action) {
   else if (action.type === "item") { info.kind = "item"; info.targetIds = [action.target].filter(Boolean); }
   else if (action.type === "imperial-release") {
     const skill = (actor?.spSkills || []).find(s => s.id === actor._xjCharge?.skillId);
-    info.kind = "sp"; info.skillId = skill?.id || null; info.skillName = skill?.name || null; info.element = skill?.element || null; info.released = true;
+    info.kind = "sp"; info.skillId = skill?.id || null; info.skillName = skill?.name || null; info.element = skill?.xj?.element || skill?.element || null; info.released = true;
   } else if (action.type === "skill") {
     const skill = getCharacterSkills(actor).find(s => s.id === action.skillId);
     const magicTypes = ["level-lightning-all", "level-lightning-single", "level-flare", "level-magic-bomb", "holy-light"];
-    info.skillId = action.skillId; info.skillName = skill?.name || null; info.element = skill?.element || null;
+    info.skillId = action.skillId; info.skillName = skill?.name || null; info.element = skill?.xj?.element || skill?.element || ((skill?.xj?.kind === "phys" || ["charge","multiSlash","pierce","burst-blade"].includes(skill?.type)) ? getWeaponPhysicalElement(actor) : null);
     info.kind = (skill && (magicTypes.includes(skill.type) || (actor?.id === "mage" && !skill.xj))) ? "magic" : "sp";
     info.targetIds = action.targetIds ? action.targetIds.slice() : (action.targetId ? [action.targetId] : (action.target ? [action.target] : []));
   } else if (action.targetId) info.targetIds = [action.targetId];
@@ -1039,10 +1040,13 @@ function extActionInfo(action) {
 // 行動の開始／終了。行動中は battleState._evAction に現在の行動を持ち、ダメージ通知に添える。
 function extEmitActionStart(info) {
   battleState._evAction = info;
+  kotamaSpStart(info);
   battleEmit("action:start", info);
 }
 function extEmitActionEnd() {
-  const info = battleState._evAction; battleState._evAction = null;
+  const info = battleState._evAction;
+  kotamaSpFinish();
+  battleState._evAction = null;
   if (info) battleEmit("action:end", info);
 }
 function extEmitEnemyActionStart() {
@@ -1062,4 +1066,166 @@ function extEmitDamage(targetId, side, amount, extra) {
   }
   if (amount > 0) extWakeOnDamage(targetId, side, extra);
   battleEmit(amount > 0 ? "damage:applied" : "damage:missed", Object.assign({ targetId, side, amount, action: battleState._evAction || null }, extra));
+  if (side === "enemy") kotamaSpRecord(targetId, amount);
+}
+
+
+/* SP damage chain pilot. Gameplay uses explicit calls, not UI event listeners. */
+const KOTAMA_SP_ELEMENTS = new Set(["炎","氷","雷","聖","闇","水","風","斬撃","突","壊"]);
+const KOTAMA_SP_COLORS = {"炎":"#ff925d","氷":"#83e1ff","雷":"#ce9cff","聖":"#ffeaa0","闇":"#c49aff","水":"#74b9ff","風":"#9aefb5","斬撃":"#f7e0c5","突":"#f6e2ae","壊":"#ffc889"};
+const KOTAMA_SP_CHAIN_RATES = [0,0,.20,.35,.50,.70,1];
+function kotamaSpElement(element) {
+  const normalized = element === "打撃" ? "壊" : element === "斬" ? "斬撃" : element === "光" ? "聖" : element;
+  return KOTAMA_SP_ELEMENTS.has(normalized) ? normalized : null;
+}
+function kotamaSpReset() {
+  battleState._kotamaSp = { turn: -1, targets: new Map(), used: new Set(), action: null };
+  displayEnemyNode()?.querySelectorAll(".kotama-sp-layer").forEach(n => n.remove());
+}
+function kotamaSpStart(info) {
+  if (!battleState._kotamaSp) kotamaSpReset();
+  const state = battleState._kotamaSp;
+  state.action = null;
+  if (!info || info.side !== "party" || !["sp","magic"].includes(info.kind) ||
+      battleState.tutorialMode || window.kotamaAdminBattleSettings?.oneHitKill) return;
+  if (state.turn !== battleState.turnCount) {
+    state.turn = battleState.turnCount; state.targets.clear(); state.used.clear();
+  }
+  state.action = { info, element: kotamaSpElement(info.element), hits: new Map(), count: 0, total: 0,
+    crit: false, bonus: null, wasBroken: !!battleState.enemy?._brokenTurns };
+}
+function kotamaSpCritical(amount) {
+  const c = battleState._kotamaSp?.action;
+  if (!c || c.bonus || battleState._statusTick || !(amount > 0)) return amount;
+  c.crit = Math.random() < .10;
+  return c.crit ? Math.floor(amount * 1.5) : amount;
+}
+function kotamaSpSuppressLegacy(node, text, kind) {
+  const c = battleState._kotamaSp?.action, host = displayEnemyNode();
+  return !!(c?.count && kind === "damage" && /^-\d+$/.test(String(text)) && host && node && (node === host || host.contains(node)));
+}
+function kotamaSpTarget(id) {
+  const enemy = battleState.enemy;
+  if (!enemy) return null;
+  return livingEnemyTargets(enemy).find(t => String(t.ref.id) === String(id) ||
+    (t.kind === "main" && (id === "enemy" || id === "wolf-main"))) || null;
+}
+function kotamaSpRecord(id, amount) {
+  const c = battleState._kotamaSp?.action;
+  if (!c || battleState._statusTick || !(amount > 0)) { if(c) c.crit = false; return; }
+  const label = c.bonus?.label || (c.crit ? "CRITICAL" : "");
+  const element = c.bonus?.element || c.element;
+  c.count++; c.total += amount;
+  kotamaSpPopup(id, amount, element, label, !!c.bonus || c.crit, c.count);
+  kotamaSpTotal(c);
+  c.crit = false;
+  if (c.bonus) return;
+  const key = String(id);
+  const prev = c.hits.get(key) || { max: 0, amount: 0 };
+  prev.max = Math.max(prev.max, amount); prev.amount += amount;
+  c.hits.set(key, prev);
+}
+function kotamaSpReactionLabel(elements) {
+  const n = elements.size;
+  if (n > 2) return ({3:"三属性共鳴",4:"属性崩壊",5:"属性大爆発",6:"万象崩壊"})[n];
+  const has = (a,b) => elements.has(a) && elements.has(b);
+  if (has("炎","氷")) return "熱衝撃";
+  if (has("水","雷")) return "感電";
+  if (has("氷","壊")) return "粉砕";
+  if (has("炎","雷")) return "過負荷";
+  if (has("炎","風")) return "火炎拡散";
+  if (has("聖","闇")) return "相克";
+  return "属性反応";
+}
+function kotamaSpChain(state, id, element) {
+  if (!element) return null;
+  let elements = state.targets.get(id);
+  if (!elements) { elements = new Set(); state.targets.set(id,elements); }
+  if (elements.has(element) || elements.size >= 6) return null;
+  elements.add(element);
+  const n = elements.size;
+  return n >= 2 ? { label: kotamaSpReactionLabel(elements), rate: KOTAMA_SP_CHAIN_RATES[n], element } : null;
+}
+function kotamaSpFinish() {
+  const state = battleState._kotamaSp, c = state?.action, enemy = battleState.enemy;
+  if (!c) return;
+  try {
+    const actor = getCharacter(c.info.actorId);
+    if (!enemy || !actor || actor.hp <= 0 || !c.hits.size) return;
+    const gunner = getParty().find(p => p.id === "gunner" && p.hp > 0 && !isActionIncapacitated(p) &&
+      !["sleep","paralysis","petrify","confusion","bindArm"].some(s => extHasStatus(p,s)));
+    for (const [id, hit] of c.hits) {
+      const target = kotamaSpTarget(id);
+      if (!target || target.ref.hp <= 0) continue;
+      let used = 0;
+      const bonus = (label, rate, element) => {
+        if (used >= 5 || target.ref.hp <= 0 || enemyHpTotal(enemy) <= 0) return false;
+        const multiplier = element ? enemyElementMultiplier(target.ref, element) : 1;
+        if (!(multiplier > 0)) return false;
+        const requested = Math.floor(hit.max * rate * Math.min(1,multiplier));
+        if (!(requested > 0)) return false;
+        c.bonus = { label, element };
+        try {
+          const dealt = applyDamageToEnemyTarget(enemy, target, requested);
+          if (dealt > 0) { used++; pushLog(label + "！ " + dealt + "ダメージ。"); return true; }
+          return false;
+        } finally { c.bonus = null; }
+      };
+      const chain = kotamaSpChain(state,id,c.element);
+      if (chain) bonus(chain.label,chain.rate,chain.element);
+      const enchant = actor._princessEnchant;
+      const enchantElement = enchant?.turns > 0 ? kotamaSpElement(enchant.element) : null;
+      if (enchantElement) {
+        if (bonus("属性付加",.15,enchantElement)) {
+          const linked = kotamaSpChain(state,id,enchantElement);
+          if (linked) bonus(linked.label,linked.rate,linked.element);
+        }
+      }
+      if (["warrior","samurai","assassin","gunner"].includes(actor.id)) bonus("追撃",.20,c.element);
+      if (gunner && actor.id !== gunner.id && !state.used.has("gunner")) {
+        if (bonus("援護射撃",.20,"壊")) { state.used.add("gunner"); animatePartyIcon(gunner.id); }
+      }
+      if (["reaper","assassin"].includes(actor.id) && extHasStatus(target.ref,"poison")) bonus("毒誘発",.20,null);
+      if (target.kind === "main" && enemy._brokenTurns) {
+        if (!c.wasBroken && !state.used.has("break")) {
+          if (bonus("弱点撃破",.35,c.element)) state.used.add("break");
+        } else if (c.wasBroken) bonus("崩壊",.15,c.element);
+      }
+    }
+  } finally {
+    state.action = null;
+  }
+}
+function kotamaSpLayer() {
+  const host = displayEnemyNode();
+  if (!host) return null;
+  let layer = host.querySelector(".kotama-sp-layer");
+  if (!layer) { layer = document.createElement("div"); layer.className = "kotama-sp-layer"; layer.setAttribute("aria-hidden","true"); host.appendChild(layer); }
+  return layer;
+}
+function kotamaSpPopup(id, amount, element, label, strong, count) {
+  const host = displayEnemyNode(), layer = kotamaSpLayer();
+  if (!host || !layer) return;
+  const target = [...host.querySelectorAll("[data-enemy-id]")].find(n => n.dataset.enemyId === String(id)) ||
+    host.querySelector(".enemy-image,.enemy-placeholder") || host;
+  const a = host.getBoundingClientRect(), b = target.getBoundingClientRect();
+  const x = a.width ? 100 * (b.left + b.width*.5 - a.left) / a.width : 50;
+  const y = a.height ? 100 * (b.top + b.height*.36 - a.top) / a.height : 45;
+  const n = document.createElement("span");
+  n.className = "kotama-sp-hit" + (strong ? " kotama-sp-hit-strong" : "");
+  n.style.setProperty("--sp-color", KOTAMA_SP_COLORS[element] || "#fff4de");
+  n.style.left = Math.max(12,Math.min(88,x + ((count%5)-2)*9))+"%";
+  n.style.top = Math.max(14,Math.min(80,y + ((Math.floor(count/5)%3)-1)*13))+"%";
+  if (label) { const tag=document.createElement("small"); tag.textContent=label; n.appendChild(tag); }
+  const value=document.createElement("b"); value.textContent=amount.toLocaleString("ja-JP"); n.appendChild(value);
+  const existing=layer.querySelectorAll(".kotama-sp-hit");
+  if(existing.length>=24) existing[0].remove();
+  layer.appendChild(n); setTimeout(()=>n.remove(),1300);
+}
+function kotamaSpTotal(c) {
+  const layer=kotamaSpLayer(); if(!layer)return;
+  let total=layer.querySelector(".kotama-sp-total");
+  if(!total){total=document.createElement("span");total.className="kotama-sp-total";layer.appendChild(total);}
+  total.textContent=c.count+" HIT  /  TOTAL "+c.total.toLocaleString("ja-JP");
+  clearTimeout(total._kotamaSpTimer); total._kotamaSpTimer=setTimeout(()=>total.remove(),1800);
 }
