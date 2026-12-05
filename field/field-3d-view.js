@@ -33,7 +33,12 @@ const PHONE_VIEW = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.u
 const PHONE_FAR = 24, PHONE_LIGHT_RANGE = 16;
 const PHONE_FPS = 30, PHONE_MAX_PIXELS = 900000;
 function phonePixelRatio(w,h){return Math.min(1,devicePixelRatio||1,Math.sqrt(PHONE_MAX_PIXELS/Math.max(1,w*h)));}
-function viewFar(distance){return PHONE_VIEW?Math.min(distance,PHONE_FAR):distance;}
+function viewFar(distance){const d=distance*viewDistanceMul();return PHONE_VIEW?Math.min(d,PHONE_FAR*viewDistanceMul()):d;}
+// [VIEW-SETTINGS] 表示の設定（view-settings.js）。無ければ既定値
+function VS(key,def){try{const v=window.KotamaViewSettings?.get(key);return v===undefined||v===null?def:v;}catch(_){return def;}}
+function viewDistanceMul(){return Math.min(1,Math.max(0.5,Number(VS('distance','1'))||1));}
+function basePixelRatio(w,h){return PHONE_VIEW?phonePixelRatio(w,h):g.high?Math.min(2,devicePixelRatio||1):Math.min(1.25,devicePixelRatio||1);}
+function viewPixelRatio(w,h){return basePixelRatio(w,h)*Math.min(1,Math.max(0.4,Number(VS('resolution','1'))||1));}
 const CELL = 4, EYE = 1.6, BACK = 1.1;    // 1マス4m、目の高さ、マスの後ろ寄りに立つ距離
 const STEP_MS = 230, TURN_MS = 210;       // 3D表示中の1歩・1回の旋回にかける時間
 const PREF_KEY = 'kotama.field3d', QUALITY_KEY = 'kotama.field3d.quality';
@@ -94,7 +99,7 @@ function ensureRenderer() {
   try {
     const r = new THREE.WebGLRenderer({ antialias: !PHONE_VIEW, powerPreference: PHONE_VIEW ? 'low-power' : 'high-performance' });
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.3; r.outputColorSpace = THREE.SRGBColorSpace;
-    r.setPixelRatio(PHONE_VIEW ? 1 : g.high ? Math.min(2, devicePixelRatio || 1) : Math.min(1.25, devicePixelRatio || 1));
+    r.setPixelRatio(viewPixelRatio(innerWidth, innerHeight));
     r.info.autoReset = false;
     g.renderer = r; g.canvas = r.domElement; g.canvas.className = 'field-3d-canvas'; g.canvas.setAttribute('aria-hidden', 'true');
     g.canvas.addEventListener('webglcontextlost',event=>{
@@ -109,12 +114,12 @@ function ensureRenderer() {
     g.scene = new THREE.Scene();
     g.scene.background = new THREE.Color(0x070d11); g.scene.fog = new THREE.FogExp2(0x0c1a20, 0.042);
     g.hemi = new THREE.HemisphereLight(0x7aa8c4, 0x1c241c, g.high ? 1.25 : 1.7); g.scene.add(g.hemi);   // 暗所でも形が読める明るさ（点光源の少ない低画質では強め）
-    g.camera = new THREE.PerspectiveCamera(68, 1, 0.05, viewFar(48));
+    g.camera = new THREE.PerspectiveCamera(Number(VS('fov',68))||68, 1, 0.05, viewFar(48));
     g.world = new THREE.Group(); g.dyn = new THREE.Group(); g.scene.add(g.world, g.dyn);
     setPool(PHONE_VIEW ? 4 : g.high ? 14 : 6);   // 点光源は多いほど重い（1画素ごとに全部を計算する）ため、近いものだけ
     if (g.high) {
       g.composer = new EffectComposer(r); g.composer.addPass(new RenderPass(g.scene, g.camera));
-      g.composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.5, 0.84)); g.composer.addPass(new OutputPass());
+      g.bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.5, 0.84); g.composer.addPass(g.bloomPass); g.composer.addPass(new OutputPass());
     }
     // 話しかけられる物の目印（ゆっくり回るひし形）
     const nm = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), new THREE.MeshBasicMaterial({ color: 0xbff4ff }));
@@ -128,7 +133,7 @@ function mount() {
   if (!g.badge) { g.badge = document.createElement('div'); g.badge.className = 'field-3d-badge'; g.badge.hidden = true; vp.appendChild(g.badge); }
   const w = vp.clientWidth, h = vp.clientHeight;
   if (w && h && (w !== g.size[0] || h !== g.size[1])) {
-    g.size = [w, h]; if(PHONE_VIEW)g.renderer.setPixelRatio(phonePixelRatio(w,h)); g.renderer.setSize(w, h, false); g.canvas.style.width = w + 'px'; g.canvas.style.height = h + 'px';
+    g.size = [w, h]; g.renderer.setPixelRatio(viewPixelRatio(w,h)); g.renderer.setSize(w, h, false); g.canvas.style.width = w + 'px'; g.canvas.style.height = h + 'px';
     g.camera.aspect = w / h; g.camera.updateProjectionMatrix();
     if (g.composer) { g.composer.setSize(w, h); g.composer.setPixelRatio(g.renderer.getPixelRatio()); }
   }
@@ -205,7 +210,7 @@ function limitPhoneTextures(scene){
   }});return scene;
 }
 function load(file) {
-  if (!g.cache.has(file)) g.cache.set(file, retryLoad(()=>boundedAsset(file)).then(x=>limitPhoneTextures(x.scene)).catch(e=>{g.cache.delete(file);throw e;}));
+  if (!g.cache.has(file)) { const hook=g.loadHook; hook?.start(); g.cache.set(file, retryLoad(()=>boundedAsset(file)).then(x=>limitPhoneTextures(x.scene)).catch(e=>{g.cache.delete(file);throw e;}).finally(()=>hook?.done())); }   // [LOADING] 組み立て中の読み込み数を数える
   return g.cache.get(file);
 }
 // 階層ごとの空気（背景・霧・環境光）。第1階層は ENV_B1（元の値のまま）
@@ -225,7 +230,7 @@ function applyEnv(area, env) {
 function loadTheme2() {
   // 以前の階層から戻った場合にも、破棄済みのテーマを再利用しない。
   if (g.theme?.area === 2) return Promise.resolve(g.theme);
-  return import('./field-3d-b2-water.js?v=20261126-asset-organized').then((m) => m.createTheme({ CELL, DIR_VEC, DIR_ORDER, FACE_YAW, hash, g, place, load, dimObj, removeObj, npcFile, FILES }));
+  return import('./field-3d-b2-water.js?v=20261205-b2v4').then((m) => m.createTheme({ CELL, DIR_VEC, DIR_ORDER, FACE_YAW, hash, g, place, load, dimObj, removeObj, npcFile, FILES }));
 }
 function loadTheme3() {
   if (g.theme?.area === 3) return Promise.resolve(g.theme);
@@ -234,7 +239,7 @@ function loadTheme3() {
 }
 async function loadTheme45(area) {
   if (area !== 4 && g.theme?.area === area) return g.theme;
-  const m = await import('./field-3d-b4-b5-map.js?v=20261122-n2');
+  const m = await import('./field-3d-b4-b5-map.js?v=20261205-load');
   return m.createTheme({ CELL, DIR_VEC, DIR_ORDER, FACE_YAW, hash, g, place, load, npcFile, FILES }, area);
 }
 function place(parent, src, x, y, z, ry = 0, s = 1) {
@@ -319,7 +324,10 @@ async function buildFloor() {
   const a = fieldArea(); if (!a) return;
   const key = a.buildKey || a.key, token = ++g.buildToken;   // [RANDOM-MAZE]
   g.buildingKey = key;
-  const report=(n,label)=>{if(token===g.buildToken&&curKey()===key)window.Kotama3DLoading?.progress(n,label);};
+  let lastPct=0;const report=(n,label)=>{if(token!==g.buildToken||curKey()!==key)return;n=Math.max(lastPct,n);lastPct=n;window.Kotama3DLoading?.progress(n,label);};
+  // [LOADING] 工程の区切りで画面を一度描かせ、ゲージが進んでいることが見えるようにする
+  const stage=async(n,label)=>{report(n,label);await new Promise(r=>{let done=false;const f=()=>{if(!done){done=true;r();}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,80);});};
+  g.buildStage=stage;
   report(5,'3Dテーマ準備');
   showBadge('3D表示を準備中…');
   const area = Number(fieldState.area);
@@ -363,17 +371,25 @@ async function buildFloor() {
   const X = (tx) => tx * CELL, Z = (ty) => ty * CELL;
   const objAt = new Map(a.objects.map((o) => [`${o.tx},${o.ty}`, o]));
   if (th) {
+    // [LOADING] 組み立て中の素材の読み込み数でゲージを進め、読み込みが無い間も少しずつ進める（92%まで）
+    const counter={s:0,d:0};let creepAt=77;
+    g.loadHook={start:()=>{counter.s++;},done:()=>{counter.d++;report(77+15*counter.d/Math.max(counter.s,1),`マップ組み立て（素材 ${counter.d}/${counter.s}）`);}};
+    const creep=setInterval(()=>{creepAt=Math.min(92,Math.max(creepAt,lastPct)+0.6);report(creepAt,counter.s?`マップ組み立て（素材 ${counter.d}/${counter.s}）`:'マップ組み立て（形を作成中）');},350);
+    await stage(77,'マップ組み立て（素材の準備）');
     try {
       await th.build(a, S, info);
+      clearInterval(creep);g.loadHook=null;
       if (curKey() !== key) { th.dispose(); g.buildingKey = ''; return; }
     }
     catch (e) {
+      clearInterval(creep);g.loadHook=null;
       console.error('[field-3d] 3Dマップの組み立てに失敗:', area, e);
       throw e;
     }
   }
   else {                                // 第1階層：ここから下は従来の組み立て（変更なし）
   let sacred = false;
+  await stage(78,'第1階層：地形の準備');
   if (area === 1 && a.f === 2) {
     try {
       const { buildSacredForestTrial } = await import('./field-3d-b1-sacred-trial.js?v=20261117-1');
@@ -442,6 +458,7 @@ async function buildFloor() {
       g.firstLayerDress=dressing;applyEnv(area,dressing.env);
     }catch(error){g.firstLayerDressError=String(error.message||error);console.warn('[field-3d] 一層の段階装飾を読み込めません:',error);}
   }
+  await stage(88,'第1階層：草木の配置');
   if(area===1){
     try{const {buildFirstLayerNatureV6}=await import('./f1-nature-v6.js');
       const tiles=Array.from({length:a.h},(_,z)=>Array.from({length:a.w},(_,x)=>[x,z])).flat();
@@ -476,6 +493,7 @@ async function buildFloor() {
   report(95,'初回描画待ち');
   g.sig = doorSig(a);
   wallCullObjects=g.world.children.filter(o=>o.userData.wallCullTile); wallCullCache.clear();wallCullCacheKey='';
+  collectFarCull();
   g.builtKey = key; g.buildingKey = ''; g.lastThemeTick=0; g.cam.ready = false; g.lastLightKey = '';
   for (const e of g.entries) syncEntry(e, S);
   showBadge('');
@@ -617,9 +635,10 @@ function updateCamera(dt) {
   let dyaw = t.yaw - c.yaw; while (dyaw > Math.PI) dyaw -= Math.PI * 2; while (dyaw < -Math.PI) dyaw += Math.PI * 2;
   c.yaw += dyaw * ky;
   const moving = c.pos.distanceTo(t.pos) > 0.05;
-  const bob = moving ? Math.sin(performance.now() / 85) * 0.035 : 0;
+  const shake = VS('shake', true) !== false;   // [VIEW-SETTINGS] 画面の揺れ OFF なら上下動とぶつかり揺れを止める
+  const bob = moving && shake ? Math.sin(performance.now() / 85) * 0.035 : 0;
   let bx = 0, bz = 0;
-  if (c.bump > 0) { c.bump = Math.max(0, c.bump - dt); const s = Math.sin((1 - c.bump / 0.18) * Math.PI) * 0.14; bx = c.bumpDir[0] * s; bz = c.bumpDir[1] * s; }
+  if (c.bump > 0) { c.bump = Math.max(0, c.bump - dt); const s = shake ? Math.sin((1 - c.bump / 0.18) * Math.PI) * 0.14 : 0; bx = c.bumpDir[0] * s; bz = c.bumpDir[1] * s; }
   const eye=resolveFirstLayerCameraV6(c.pos.x+bx,c.pos.z+bz,g.cameraPortals||[]);
   g.lastCameraClearanceAdjustments=eye.adjusted;
   g.camera.position.set(eye.x, c.pos.y + bob, eye.z);
@@ -739,7 +758,8 @@ function frame() {
   if (!fieldOk() || document.hidden || document.body.dataset.screen!=='field') return;
   if (!active()) { if (g.canvas && !g.canvas.hidden) applyMode(); if (eligible() && !g.buildingKey && g.builtKey !== curKey()) build(); return; }
   const now = performance.now();
-  if (g.maxFps && now - g.lastRender < 1000 / g.maxFps) return;
+  { const mf = Number(VS('maxFps', String(readMaxFps()))) || 0; g.maxFps = PHONE_VIEW ? Math.min(PHONE_FPS, mf || PHONE_FPS) : mf; }   // [VIEW-SETTINGS] フレームレート上限（すぐ反映）
+  if (g.maxFps && now - g.lastRender < 1000 / g.maxFps - 1) return;
   g.lastRender = now;
   const dt = g.lastT ? Math.min(PHONE_VIEW ? 0.1 : g.maxFps ? 1 : 0.05, (now - g.lastT) / 1000) : 0.016; g.lastT = now;
   mount();
@@ -763,11 +783,55 @@ function frame() {
   const ne = nk && g.entries.find((e) => e.o.key === nk);
   if (ne) { g.near.visible = true; g.near.position.set(ne.at.x, ne.at.y + 0.9 + Math.sin(now / 300) * 0.08, ne.at.z); g.near.rotation.y = now / 600; }
   else g.near.visible = false;
+  applyViewSettings(now);
   g.renderer.info.reset();   // 後処理（ブルーム）の分も含めて1フレームの描画数を数える
   try{if (g.composer) g.composer.render(); else g.renderer.render(g.scene, g.camera);}catch(e){recoverFloor(curKey(),e);return;}
   // Only dismiss the full-screen loading state after the first actual 3D frame.
   window.Kotama3DLoading?.ready();
-
+  fpsMeter(now);
+}
+// [VIEW-SETTINGS] 表示の設定を毎フレーム反映（視野角・光のにじみ・解像度・描画距離）と、遠くの物を描かない処理
+function applyViewSettings(now) {
+  const fov = Number(VS('fov', 68)) || 68; if (Math.abs(g.camera.fov - fov) > 0.01) { g.camera.fov = fov; g.camera.updateProjectionMatrix(); }
+  if (g.bloomPass) g.bloomPass.enabled = VS('bloom', true) !== false;
+  const res = String(VS('resolution', '1')); if (g.lastRes !== res) { g.lastRes = res; g.size = [0, 0]; mount(); }
+  const dm = viewDistanceMul(); if (g.lastDistMul && Math.abs(g.lastDistMul - dm) > 0.001) { g.camera.far = g.camera.far * dm / g.lastDistMul; g.camera.updateProjectionMatrix(); } g.lastDistMul = dm;
+  if (!g.farTick || now - g.farTick > 120) { g.farTick = now; cullFar(); }
+}
+// 遠くの物を描かない：描画距離（カメラの far）より外にある物だけを隠す（見た目は変わらず、描画の命令だけ減る）。
+// 自分で隠した物にだけ印（userData.viewFar）を付けて戻す。他の処理が隠した物には触らない
+function collectFarCull() {
+  g.farList = []; const v = new THREE.Vector3();
+  g.world.traverse((o) => {
+    if (!(o.isMesh || o.isInstancedMesh || o.isPoints) || o.userData.noFarCull) return;
+    if (/^(f1-v8|b5v6)/.test(o.name || '') || /^(f1-v8|b5v6)/.test(o.parent?.name || '')) return;   // 自前で距離を判定している物には触らない
+    const geo = o.geometry; if (!geo) return;
+    let bs;   // InstancedMesh は全インスタンスを含む球（形1つ分の球ではない）
+    if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); bs = o.boundingSphere; }
+    else { if (!geo.boundingSphere) geo.computeBoundingSphere(); bs = geo.boundingSphere; }
+    if (!bs || !Number.isFinite(bs.radius)) return;
+    o.updateWorldMatrix(true, false); const r = bs.radius * o.matrixWorld.getMaxScaleOnAxis(); if (r > 40) return;   // 大きな地形・空は対象外
+    v.copy(bs.center).applyMatrix4(o.matrixWorld); g.farList.push({ o, x: v.x, y: v.y, z: v.z, r });
+  });
+  g.farCullStats = { candidates: g.farList.length, hidden: 0 };
+}
+function cullFar() {
+  if (!g.farList || !g.camera) return; const p = g.camera.position, far = g.camera.far; let hidden = 0;
+  for (const f of g.farList) {
+    const out = Math.hypot(f.x - p.x, f.y - p.y, f.z - p.z) - f.r > far;
+    // 自分が隠した物を他の処理が表示に戻していたら、その物はほかで管理されている：以後は触らない（点滅を防ぐ）
+    if (f.o.userData.viewFar && f.o.visible) { delete f.o.userData.viewFar; f.o.userData.noFarCull = true; f.skip = true; continue; }
+    if (out) { if (f.o.visible) { f.o.visible = false; f.o.userData.viewFar = true; } if (f.o.userData.viewFar) hidden++; }
+    else if (f.o.userData.viewFar) { f.o.visible = true; delete f.o.userData.viewFar; }
+  }
+  if (g.farList.some((f) => f.skip)) g.farList = g.farList.filter((f) => !f.skip);
+  if (g.farCullStats) g.farCullStats.hidden = hidden;
+}
+let fpsEl = null, fpsFrames = 0, fpsT0 = 0;
+function fpsMeter(now) {
+  if (VS('fpsMeter', false) !== true) { if (fpsEl) { fpsEl.remove(); fpsEl = null; } return; }
+  if (!fpsEl) { fpsEl = document.createElement('div'); fpsEl.className = 'field-3d-fps'; document.getElementById('field-viewport')?.appendChild(fpsEl); fpsT0 = now; fpsFrames = 0; }
+  fpsFrames++; if (now - fpsT0 >= 500) { const ri = g.renderer.info.render; fpsEl.textContent = `${Math.round(fpsFrames * 1000 / (now - fpsT0))} FPS · ${ri.calls}回 · ${(ri.triangles / 1e6).toFixed(2)}M△`; fpsT0 = now; fpsFrames = 0; }
 }
 
 // 試験表示の切り替え（管理パネルから）。localStorage だけを書き、セーブデータには触れない
@@ -780,7 +844,7 @@ function setPreview(n, on) {
   if (fieldOk()) { g.builtKey = ''; build(); applyMode(); }
 }
 function gameReviewState() {
-  return { builtKey:g.builtKey, buildingKey:g.buildingKey, phoneView:PHONE_VIEW, sharedLoadReport:g.sharedLoadReport||null, drawDistance:g.camera?.far, floorFailures:Object.fromEntries(g.floorFailures),
+  return { builtKey:g.builtKey, buildingKey:g.buildingKey, phoneView:PHONE_VIEW, sharedLoadReport:g.sharedLoadReport||null, drawDistance:g.camera?.far,farCull:g.farCullStats||null,viewSettings:window.KotamaViewSettings?Object.fromEntries(window.KotamaViewSettings.items.map(i=>[i.key,window.KotamaViewSettings.get(i.key)])):null, floorFailures:Object.fromEntries(g.floorFailures),
     environment:{area:g.envArea,background:g.scene?.background?.getHex?.(),fogDensity:g.scene?.fog?.density,far:g.camera?.far,exposure:g.renderer?.toneMappingExposure,hemisphereIntensity:g.hemi?.intensity,fillIntensity:g.reviewFill?.intensity||0},
     cameraClearanceAdjustments:g.lastCameraClearanceAdjustments||0,camera:g.camera?{position:g.camera.position.toArray(),rotation:g.camera.rotation.toArray().slice(0,3)}:null,
     entries:g.entries.map(e=>({key:e.o.key,kind:e.kind,state:e.state,at:e.at.toArray(),objectId:e.o.id||null,sprite:e.o.sprite,hasObject:!!e.obj,modelName:e.obj?.name||null,objectUuid:e.obj?.uuid||null,modelRotationY:e.obj?.rotation.y??null,modelBounds:e.obj?new THREE.Box3().setFromObject(e.obj).getSize(new THREE.Vector3()).toArray():null,childNames:e.obj?e.obj.children.map(c=>c.name):[]})),

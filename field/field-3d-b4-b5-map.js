@@ -235,7 +235,8 @@ export function createTheme(api, area) {
     chasmPlan = magma && a.f !== 2 ? planChasms({ map: a, ch, wallCell, hash, reservedCells: new Set([...(b4Plan?.excludedWalls || [])]) }) : null;
     if (b4Plan) b4Plan.chasmCells = chasmPlan?.cellSet || new Set();
 
-    for (let ty = 0; ty < a.h; ty++) for (let tx = 0; tx < a.w; tx++) {
+    for (let ty = 0; ty < a.h; ty++) { if (ty % 4 === 3) await g.buildStage?.(78 + 9 * ty / a.h, `地形の組み立て ${ty + 1}/${a.h}`);   // [LOADING] 行ごとにゲージを進める
+    for (let tx = 0; tx < a.w; tx++) {
       if (wallCell(tx, ty)) continue;
       if (b5 && B5V6_ON) continue;   // V6 は床・壁・天井を b5v6 で作る
       const x = tx * CELL, z = ty * CELL, c = ch(tx, ty);
@@ -316,6 +317,8 @@ export function createTheme(api, area) {
         dynamic.push({ mesh: p, y: p.position.y, phase: hash(tx, ty, 94) * 6.28 });
       }
     }
+    }
+    await g.buildStage?.(87, '目印と大きな構造物');   // [LOADING]
     // ボスマスの視覚的ランドマーク。GLBが未展開でも探索は止めない。
     if (!mist) {
       let boss = null;
@@ -415,6 +418,7 @@ export function createTheme(api, area) {
       volcanicDetail=addB4VolcanicDetail({root,map:a,ch,wallCell,hash,CELL,plan:b4Plan,surfaces});
       lights.push(...volcanicDetail.lights);g.lights.push(...volcanicDetail.lights);
     }
+    await g.buildStage?.(89, '景色の組み立て');   // [LOADING]
     if (b5 && B5V6_ON) {
       const scene = await createB5V6Scene({ root: buildRoot, a, ch, wallCell, hash, CELL, g, lights, objects: a.objects });
       if (root !== buildRoot) { scene.dispose(); return; }

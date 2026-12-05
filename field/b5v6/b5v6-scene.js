@@ -85,7 +85,9 @@ export function pickVistas(a, ch, wallCell, hash, max = 2, avoid = new Set()) {
 export async function createB5V6Scene({ root, a, ch, wallCell, hash, CELL = 4, g, lights = [], objects = [] }) {
   const high = !!g?.high;
   const M = getB5V6Materials(high);
+  await g?.buildStage?.(89.5, '神殿の素材');   // [LOADING]
   await M.ready;
+  await g?.buildStage?.(90.5, '神殿の高さと眺め');   // [LOADING]
   M.setEnv(g?.renderer);
   const group = new THREE.Group(); group.name = 'b5v6'; root.add(group);
   const ownedGeo = [], ownedObj = [], updaters = [], myLights = [], disposers = [];
@@ -119,6 +121,7 @@ export async function createB5V6Scene({ root, a, ch, wallCell, hash, CELL = 4, g
     }
   }
 
+  await g?.buildStage?.(91, '神殿の建築');   // [LOADING]
   const bucket = new Bucket(12);
   const arch = buildB5V6Architecture({ holy, roseAt, a, ch, wallCell, hash, CELL, M, bucket, heights, breachFaces, openFaces, collapse: a.f === 2 ? 0.06 : 0.1, high });
   const addLight = (x, y, z, color, intensity, range) => { const L = { world: new THREE.Vector3(x, y, z), color, intensity, range, off: false }; g?.lights?.push(L); lights.push(L); myLights.push(L); return L; };
@@ -126,12 +129,14 @@ export async function createB5V6Scene({ root, a, ch, wallCell, hash, CELL = 4, g
   // 小物・灯り・VFX
   const flames = new FlameSystem(), embers = new EmberSystem(), goldMotes = new EmberSystem(0xffd890), mist = new GroundMist(), shafts = new LightShafts(), banners = new BannerSystem(M);
   const ctx = { bucket, flames, embers, mist, shafts, addLight, goldMotes };
+  await g?.buildStage?.(92.5, '小物と灯りの配置');   // [LOADING]
   const stats = layoutB5V6({ a, ch, wallCell, hash, CELL, M, arch, heights, ctx, banners, high, breaches, holy, procession, bossCell });
   banners.build(group, bucket);
   flames.build(group); embers.build(group); goldMotes.build(group); mist.build(group, CELL); shafts.build(group);
   ownedObj.push(flames, embers, mist, shafts, banners, goldMotes);
   updaters.push((t) => { flames.update(t); embers.update(t, g?.renderer?.getPixelRatio?.() || 1); goldMotes.update(t, g?.renderer?.getPixelRatio?.() || 1); mist.update(t); shafts.update(t); banners.update(t); });
-  const staticMeshes = bucket.build(group, 'b5v6');
+  await g?.buildStage?.(93.5, '形をまとめています');   // [LOADING]
+  const staticMeshes = await bucket.buildAsync(group, 'b5v6', (f) => g?.buildStage?.(93.5 + 0.5 * f, `形をまとめています ${Math.round(f * 100)}%`));
   for (const m of staticMeshes) ownedGeo.push(m.geometry);
   // 魔王の間に入ると空気が変わる：霧と環境光が暖かい金色へ（離れると元に戻る）
   if (bossCell && g?.scene?.fog) {
@@ -156,9 +161,11 @@ export async function createB5V6Scene({ root, a, ch, wallCell, hash, CELL = 4, g
   });
 
   // 5層専用の固有オブジェクト（階段・導きの灯・碑・宝箱・扉・採取点・亡霊の騎士）
+  await g?.buildStage?.(94, '固有の物（階段・宝箱など）');   // [LOADING]
   const kit = createB5V6Kit(M, { high }); ownedObj.push(kit); updaters.push(t => kit.update(t));
 
   // 遠景：奈落とビル群（破れ目と崩れた天井からだけ見える）
+  await g?.buildStage?.(94.5, '遠景の街');   // [LOADING]
   const center = new THREE.Vector3((a.w - 1) * CELL / 2, 0, (a.h - 1) * CELL / 2);
   const city = createB5V6DistantCity({ center, seed: 11 + a.f * 7, high, radius: [Math.max(a.w, a.h) * CELL * 0.5 + 45, Math.max(a.w, a.h) * CELL * 0.5 + 110], focus: [...vistas.map(v => { const c = v.cells[Math.floor(v.cells.length / 2)]; return { pos: new THREE.Vector3(c[0] * CELL + v.dx * 2, 0, c[1] * CELL + v.dz * 2), dir: new THREE.Vector3(v.dx, 0, v.dz), vista: true }; }), ...breaches.map(b => ({ pos: new THREE.Vector3(b.tx * CELL + b.dx * 2, 0, b.ty * CELL + b.dz * 2), dir: new THREE.Vector3(b.dx, 0, b.dz) }))] });
   group.add(city.group); ownedObj.push(city); updaters.push(t => city.update(t));

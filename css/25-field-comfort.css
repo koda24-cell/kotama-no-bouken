@@ -1,0 +1,85 @@
+/* 2026-12-05 表示の設定・マップ内の会話・FPS表示（view-settings.js / field/field-dialog.js / field/field-3d-view.js） */
+
+/* ---------- 3D画面の明るさ・ガンマ（既定では none） ---------- */
+.field-3d-canvas { filter: var(--kotama-view-filter, none); }
+
+/* ---------- 設定の行（ホームの設定「表示」と探索メニューの「その他」で共通）。ホームの鋼色・金の選択に合わせる ---------- */
+.view-settings { display: grid; gap: 8px; margin-top: 10px; }
+.view-setting-row {
+  display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 1.25fr); align-items: center; gap: 10px 16px;
+  padding: 10px 14px; border: 1px solid #7398a780; border-radius: 7px;
+  background: linear-gradient(145deg, #304753d9, #182a36eb 58%, #263b46eb);
+}
+.view-setting-label { display: grid; gap: 2px; min-width: 0; }
+.view-setting-label label { color: #f1f2e8; font-weight: 700; letter-spacing: .04em; }
+.view-setting-label small { color: #a8c4ce; font-size: .78rem; line-height: 1.35; }
+.view-setting-choice { display: flex; flex-wrap: wrap; gap: 6px; justify-self: end; }
+.view-setting-choice button, .view-setting-toggle, .view-setting-reset {
+  min-height: 34px; padding: 4px 14px; border: 1px solid #829eae80; border-radius: 18px; background: #152632d9; color: #edf1ef; cursor: pointer; font: inherit;
+}
+.view-setting-choice button[aria-checked="true"], .view-setting-toggle[aria-checked="true"] {
+  background: linear-gradient(180deg, #af8b55, #454332 17%, #2c3940 61%, #a18852); border-color: #f4daa0; color: #fff6db;
+  box-shadow: inset 0 0 11px #ffdb826b, 0 0 10px #ffdb8240;
+}
+.view-setting-toggle { justify-self: end; min-width: 84px; font-weight: 700; letter-spacing: .1em; }
+.view-setting-range { display: flex; align-items: center; gap: 10px; justify-self: stretch; }
+.view-setting-range input[type=range] { flex: 1; min-width: 80px; accent-color: #e7c27c; }
+.view-setting-range output { min-width: 3.6em; text-align: right; color: #ffe2a1; font-variant-numeric: tabular-nums; }
+.view-setting-reset { min-height: 30px; padding: 2px 10px; }
+.view-setting-choice button:hover, .view-setting-toggle:hover, .view-setting-reset:hover,
+.view-setting-choice button:focus-visible, .view-setting-toggle:focus-visible, .view-setting-reset:focus-visible { outline: none; border-color: #f4daa0; box-shadow: inset 0 0 11px #ffdb826b; }
+.view-settings-note { margin: 4px 2px 0; color: #a8c4ce; font-size: .8rem; }
+#settings-display.settings-options { overflow: auto; }
+@media (max-width: 700px), (orientation: landscape) and (max-height: 540px) {
+  .view-setting-row { grid-template-columns: 1fr; gap: 6px; padding: 8px 10px; }
+  .view-setting-choice, .view-setting-toggle { justify-self: start; }
+  .view-setting-label small { font-size: .72rem; }
+}
+
+/* ---------- マップ内の会話：枠を大きく、立ち絵は戦闘のように右上に大きく ---------- */
+#field-dialog.field-dialog {
+  left: clamp(8px, 4vw, 64px); right: clamp(8px, 4vw, 64px); bottom: clamp(8px, 2.6vh, 26px);
+  min-height: clamp(118px, 23vh, 210px); gap: 0;
+  padding: clamp(12px, 2vh, 22px) clamp(16px, 2.6vw, 34px) clamp(16px, 2.4vh, 26px);
+  border: 1px solid #bfdae9c7; border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 15% -30%, #a4bdcb55, transparent 50%),
+    linear-gradient(135deg, #1d3442f5, #0d1b25f5 58%, #1a2f3cf5);
+  box-shadow: inset 0 0 0 2px #e6f1fc1f, inset 0 0 24px #95bfdf33, 0 10px 26px #000b;
+}
+#field-dialog .field-dialog-body { position: relative; z-index: 1; }
+#field-dialog .field-dialog-name {
+  display: inline-block; margin-bottom: clamp(6px, 1vh, 10px); padding: 2px 16px 3px 2px;
+  color: #ffe2a1; font-size: clamp(15px, 1.35vw, 21px); font-weight: 700; letter-spacing: .08em;
+  border-bottom: 1px solid #ffe2a166;
+}
+#field-dialog .field-dialog-text { font-size: clamp(16px, 1.55vw, 24px); line-height: 1.8; letter-spacing: .03em; text-shadow: 0 1px 2px #000; }
+#field-dialog.is-narration .field-dialog-text { color: #dfe9f2; font-style: normal; }
+#field-dialog .field-dialog-next { right: 2px; bottom: -6px; color: #ffe2a1; font-size: clamp(12px, 1vw, 16px); }
+#field-dialog .field-dialog-portrait {
+  position: absolute; z-index: 0; right: clamp(0px, 2vw, 34px); bottom: calc(100% - 4px);
+  width: min(40vw, 560px); height: min(66vh, 740px); flex: none;
+  border: 0; background: none; overflow: visible; pointer-events: none;
+}
+#field-dialog .field-dialog-portrait img { width: 100%; height: 100%; object-fit: contain; object-position: right bottom; filter: drop-shadow(0 12px 18px #00131fcc); }
+#field-dialog.has-portrait .field-dialog-portrait { animation: field-dialog-portrait-in .28s ease-out; }
+@keyframes field-dialog-portrait-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+#field-dialog .field-dialog-choices { right: clamp(12px, 2vw, 30px); border: 1px solid #bfdae9c7; border-radius: 8px; background: #0f1f29f2; }
+#field-dialog .field-dialog-choices button { font-size: clamp(15px, 1.3vw, 19px); }
+/* 会話中は右上の地図と危険度を隠して立ち絵を見せる */
+#field.is-dialog #field-map-rail, #field.is-dialog #field-danger, #field.is-dialog #field-party-hud, #field.is-dialog #field-inventory-open { opacity: 0 !important; pointer-events: none !important; transition: opacity .2s; }
+#field-dialog.field-dialog { z-index: 60 !important; }
+@media (orientation: landscape) and (max-height: 540px) {
+  #field-dialog.field-dialog { min-height: 96px; padding: 8px 14px 12px; }
+  #field-dialog .field-dialog-text { font-size: 15px; line-height: 1.6; }
+  #field-dialog .field-dialog-portrait { width: min(34vw, 340px); height: min(72vh, 320px); }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  #field-dialog .field-dialog-portrait { width: 62vw; height: 46vh; }
+}
+
+/* ---------- FPS表示（設定でONのとき） ---------- */
+.field-3d-fps {
+  position: absolute; left: 8px; bottom: 8px; z-index: 40; padding: 3px 8px; border-radius: 4px;
+  background: #0b1b24cc; color: #cfe9f2; font: 600 12px/1.3 ui-monospace, Menlo, monospace; pointer-events: none;
+}
