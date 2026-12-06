@@ -640,3 +640,10 @@
 | 2 | [画像→テクスチャ付きメッシュ平面](https://docs.blender.org/manual/en/latest/scene_layout/object/editing/convert.html) / [glTF](https://docs.blender.org/manual/en/latest/addons/scene_gltf2.html) | ステンドグラス、草葉、花、遠景、魔法陣。既存F6画像カード（PR #631）・画像埋込・GLB QAを再利用し、透過は原則MASK、必要時のみBLEND。発光とアルファの再import確認、容量・描画負荷比較。 |
 | 3 | [Grease Pencil Trace Image (5.3)](https://docs.blender.org/manual/ja/5.3/grease_pencil/modes/object/trace_image.html) / [Line Art API](https://docs.blender.org/api/main/bpy.types.GreasePencilLineartModifier.html) / [Drawing API](https://docs.blender.org/api/main/bpy.types.GreasePencilDrawing.html) | 既存モデルの線画を生成してイラスト制御入力へ。許諾済みの二値輪郭を曲線/独立装飾メッシュに変換する試験。直接GLBにGrease Pencilが残ると仮定しない。5.3 APIは実環境で照合する。 |
 既存の造形・ベイク研究 PR #897 と画像カード PR #631 を尊重し再実装しない。優先するのは上記の接続・検証。Brushstroke Tools、全キャラ再制作、ゲーム内動的デカール、アニメーション全面移行は効果・負荷・互換性未確認のため保留。Blender標準機能（Blender GPL、生成素材の権利は入力ごとに別確認）。第三者画像やアドオン本体は取得・配布しない。追加課金なし。固定Blender 5.3.0 + ClamAV共通ゲート、既存GLB監査、正面/側面/斜め画像、NOT_APPROVED、承認後のみ正式保存。未確認の最新APIを5.3実装済みとしない。次工程は spec 先行、合成画像のみの小規模比較試験、実行結果と出典を本項目へ追記。
+
+## 2026-12-07 無料素材・制作記録の情報共有
+
+- 3D [PR43](https://github.com/koda24-cell/3d-asset-studio/pull/43) の `collection-staging/reports/2026-12-07.md`：常時無料PBR/モデル＋新Fab組。新規[1CAMOU GLB8体](https://1camou.itch.io/free-animated-voxel-3d-asset-pack)は個別CC0、導入/実行/品質未検証。
+- 音声 [PR14](https://github.com/koda24-cell/music-ai-studio/pull/14) の `reports/2026-12-07.md`：[KiritoMusic無料7SE](https://kiritomusic.itch.io/fantasy-menu-sounds)（商用/改変可・原本再配布不可）、[Elie16BGM](https://elie-automata.itch.io/holy-ground-orchestral-music)（商用可・第三者通知全文待ち）、Cozy期限付き（全文PDF待ち）を情報登録。試聴/導入なし。
+- 取得手順：公式の対象版/条件→利用可能な隔離ClamAVゲート→形式/品質→本人採用判定。3developmentの共通安全取得スクリプト404/PR514・8未統合のため今回は取得・実行しない。既存原本は保持。
+- 技術/発信正本は [進捗](../daily-research/2026-12-07/progress.md) / [編集案](../daily-research/2026-12-07/editorial.md)。鉱石run成功と最新PRのaction_requiredを分離。新しい実画像/ゲーム統合/公開なし。

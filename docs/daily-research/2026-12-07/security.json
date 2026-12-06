@@ -1,0 +1,84 @@
+{
+  "checked_at": "2026-12-07T08:16:21+09:00",
+  "mode": "URL_METADATA_ONLY",
+  "tools": [
+    "GitHub fetch/fetch_file/fetch_workflow_job_logs",
+    "Notion fetch/query",
+    "Web search/open"
+  ],
+  "downloaded": 0,
+  "new_scans": 0,
+  "new_format_checks": 0,
+  "new_renders": 0,
+  "new_image_visual_checks": 0,
+  "new_image_edits": 0,
+  "new_game_imports": 0,
+  "download_gate": {
+    "game": "development tools/security/safe_asset_download.py404、PR514open/unmerged",
+    "shared3d": "development同404、PR8open/unmerged",
+    "audio": "development同404、PR9は旧監査open/unmerged",
+    "result": "FAIL_CLOSED_NO_NEW_BINARY_ACCEPTANCE"
+  },
+  "existing_quarantine": {
+    "run": 44966536635,
+    "job": 137036723141,
+    "latest_status": "failure、11/22以降新runなし",
+    "observed": "EICAR試験ファイルがOK/Infected0→シェルexit1。素材再取得/再スキャン工程へ進まず",
+    "limits": "試験fixture自体の妥当性未確定。対象素材の今回感染検出やscanner故障と断定しない。",
+    "action": "2パック隔離維持"
+  },
+  "historical_audio_instrument_audit": {
+    "run": 46396643132,
+    "sha": "7504fa4a154d235fe32f1812d4cc2493b7e863ad",
+    "job": 141772236096,
+    "date": "2026-11-30",
+    "scanned": 59,
+    "infected": 0,
+    "exit_zero": "scan_rc非0失敗ゲートと成功jobから0と推定。Artifact scan-exit本文は未取得",
+    "definitions": "freshclamステップ成功。定義番号/更新詳細はArtifact内未取得",
+    "artifact": 15367761371,
+    "artifact_expired": false,
+    "skip_error_details": "全台帳未取得。新候補の安全証拠に流用しない"
+  },
+  "historical_ore_render": {
+    "run": 47363357920,
+    "job": 145147355150,
+    "date": "2026-12-04",
+    "engine": "Blender5.3.0/ClamAV",
+    "definitions": {
+      "daily": 28201,
+      "update_log": "更新確認"
+    },
+    "script_scan": {
+      "files": 1,
+      "infected": 0,
+      "gate": "SCAN_PASS"
+    },
+    "output_scan": {
+      "files": 9,
+      "infected": 0,
+      "gate": "SCAN_PASS"
+    },
+    "exit_zero": "SCAN_PASSと失敗ゲート/成功jobから0。個別scan-exit全文未取得",
+    "artifact": 15855282841,
+    "output_sha": "534debb4dd07fd7632bcf4d03ace9d3b4a9b2ec6b47e911da725a65b19f5b086",
+    "quality": "NOT_APPROVED、今回目視なし",
+    "latest_pr_checks": "PR966 latest head 7a5b...のCI3件はaction_required、以前のrun successを最新head合格としない"
+  },
+  "failures": [
+    "Kenney sci-fi current page inaccessible",
+    "Edington ended-sale vs cached0-price conflict",
+    "PolyHaven latest list dynamic/API案内のみ",
+    "初回JS読み取りバッチ括弧エラーは修正後再実行、保存副作用なし"
+  ],
+  "unperformed": [
+    "ダウンロード",
+    "ZIP展開前/後検査",
+    "新規ClamAV",
+    "Blender/アドオン実行",
+    "実PNG取得・目視",
+    "本人採用承認",
+    "note/X公開",
+    "main変更"
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "checked_at": "2026-12-07T08:16:21+09:00",
+  "branch": "development",
+  "sha": "eb6529fa9eebd2c9821d13c6d1a61526d289a92c",
+  "previous_snapshot": {
+    "date": "2026-11-30",
+    "branch": "docs/daily-research-20261130",
+    "path": "docs/daily-research/2026-11-30/progress.json",
+    "head": "8629ffd20802aa3fd3d195b1a05d43c0d3a90b8c"
+  },
+  "daily_interval": {
+    "start": "2026-12-06T08:00:00+09:00",
+    "end": "2026-12-07T08:00:00+09:00",
+    "development_reachable_commits": 0,
+    "prs_created_all_bases": 0,
+    "prs_merged_all_bases": 0
+  },
+  "since_previous": {
+    "start": "2026-11-30T08:45:16+09:00",
+    "end": "2026-12-07T08:16:21+09:00",
+    "days": 6.9799189814814815,
+    "development_reachable_commits": 201,
+    "created_prs_all_bases": 106,
+    "merged_prs_all_bases": 51,
+    "open_pr_stock": 414,
+    "previous_open_pr_stock": 368,
+    "stock_delta": 46
+  },
+  "method": "固定development SHAでcommits API since+100件ずつ3ページ(100+100+1)、4ページ目0。日次はUTC12/5 23:00→12/6 23:00。PR search/issues created/mergedは全base。open在庫差は作成/マージ件数ではない。201は時刻フィルタ履歴数でhead比較aheadではない。",
+  "origin": {
+    "earliest_verified_github_game_file_commit": "bd9edb22d43bab9555bb867b37208dd3453fa1e9",
+    "time": "2026-11-05T21:17:24+09:00",
+    "parents": 0,
+    "elapsed_days": 31.457604166666666,
+    "concept_start": null,
+    "local_production_start": null,
+    "github_full_scale_start": null
+  },
+  "observations": [
+    {
+      "pr": 968,
+      "state": "merged",
+      "scope": "魔術師ファイアGIFの戦闘演出、統合履歴のみ確認、今回実ブラウザ検証なし"
+    },
+    {
+      "pr": 965,
+      "state": "merged",
+      "scope": "混成敵の攻撃不能修正/PC全幅化、今回動作未実施"
+    },
+    {
+      "pr": 955,
+      "state": "merged",
+      "scope": "レビュー描画・保存・台帳自動化、全経路成功とは断定しない"
+    },
+    {
+      "pr": 966,
+      "state": "open",
+      "latest_head": "7a5b3140626152353510cc1d3dc779ef65e3c3b2",
+      "render_run": 47363357920,
+      "render_source_sha": "280ee6ef6b32bd8c0dafeb3392c2793b73be917b",
+      "render_status": "success",
+      "generated_kinds": 3,
+      "output_metadata_checked": "ore-copper V3 GLB/Blend/3方向PNG/closeup/normal",
+      "copper_manifest": {
+        "triangles": 47082,
+        "meshes": 4,
+        "mineral_count": 30,
+        "glb_bytes": 3450712,
+        "glb_sha256": "534debb4dd07fd7632bcf4d03ace9d3b4a9b2ec6b47e911da725a65b19f5b086"
+      },
+      "latest_ci": "action_required（Specification harness/Quality lint/Lightweight QA）、完了合格ではない",
+      "approval": "NOT_APPROVED",
+      "visual_checked_this_run": false
+    },
+    {
+      "pr": 972,
+      "state": "open",
+      "scope": "F2 frost試験表示、完成・承認とは数えない"
+    },
+    {
+      "pr": 958,
+      "state": "open",
+      "scope": "F1 daylight V8試験表示、完成・承認とは数えない"
+    }
+  ],
+  "unaggregated": {
+    "complete_features": null,
+    "complete_floors": null,
+    "model_candidates_total": null,
+    "rendered_models_total": null,
+    "user_approved_models": null,
+    "formally_saved_models": null,
+    "logged_revision_iterations_total": null
+  },
+  "new_rendered_models_this_run": 0,
+  "new_public_posts": 0,
+  "new_game_integrations": 0
+}
