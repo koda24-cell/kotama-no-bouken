@@ -11,11 +11,14 @@
   <meta name="theme-color" content="#0a1621">
   <title>コタマのぼうけん</title>
   <style>
-    html, body { margin: 0; overflow: hidden; background: #0a1621; }
+    html, body { margin: 0; overflow: hidden; background: #000; }
+    html {
+      --logical-side: max(24px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    }
     .landscape-stage {
       position: fixed;
-      inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      inset: env(safe-area-inset-top, 0px) var(--logical-side)
+        env(safe-area-inset-bottom, 0px) var(--logical-side);
       container-type: size;
       overflow: hidden;
     }
@@ -23,9 +26,9 @@
        inset game viewport without reloading or changing the save origin. */
     html.kotama-inset-display .landscape-stage {
       inset: calc(env(safe-area-inset-top, 0px) + 12px)
-        calc(env(safe-area-inset-right, 0px) + 24px)
+        calc(var(--logical-side) + 24px)
         calc(env(safe-area-inset-bottom, 0px) + 12px)
-        calc(env(safe-area-inset-left, 0px) + 24px);
+        calc(var(--logical-side) + 24px);
       border-radius: 8px;
       outline: 1px solid #827652;
     }
@@ -35,7 +38,30 @@
       height: 100%;
       border: 0;
     }
+    /* Only battle uses a desktop-sized logical viewport. The original game
+       document is kept alive, including saves, audio and input listeners. */
+    .landscape-stage.desktop-battle #kotama-mobile-game {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1440px;
+      height: 900px;
+      transform-origin: center center;
+      transform: translate(-50%, -50%) scale(var(--battle-scale, 1));
+    }
     @media (orientation: portrait) {
+      .landscape-stage {
+        inset: max(24px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))
+          env(safe-area-inset-right, 0px)
+          max(24px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))
+          env(safe-area-inset-left, 0px);
+      }
+      html.kotama-inset-display .landscape-stage {
+        inset: calc(max(24px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + 24px)
+          calc(env(safe-area-inset-right, 0px) + 12px)
+          calc(max(24px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + 24px)
+          calc(env(safe-area-inset-left, 0px) + 12px);
+      }
       #kotama-mobile-game {
         position: absolute;
         top: 0;
@@ -44,6 +70,9 @@
         height: 100cqw;
         transform: rotate(90deg);
         transform-origin: top left;
+      }
+      .landscape-stage.desktop-battle #kotama-mobile-game {
+        transform: translate(-50%, -50%) rotate(90deg) scale(var(--battle-scale, 1));
       }
     }
     noscript { display: grid; place-items: center; height: 100dvh; color: #f1ead5; }
@@ -60,8 +89,37 @@
     const entry = new URL("./index.html", location.href);
     entry.search = location.search;
     entry.hash = location.hash;
+    const stage = document.querySelector(".landscape-stage");
+    const portrait = matchMedia("(orientation: portrait)");
+    let screenObserver;
+    function fitBattle() {
+      if (!stage.classList.contains("desktop-battle")) return;
+      const w = portrait.matches ? stage.clientHeight : stage.clientWidth;
+      const h = portrait.matches ? stage.clientWidth : stage.clientHeight;
+      if (!w || !h) return;
+      stage.style.setProperty("--battle-scale", String(Math.min(w / 1440, h / 900, 1)));
+    }
+    function bindScreen() {
+      screenObserver?.disconnect();
+      try {
+        const body = game.contentDocument?.body;
+        if (!body) return;
+        function syncScreen() {
+          stage.classList.toggle("desktop-battle", body.dataset.screen === "battle");
+          fitBattle();
+        }
+        screenObserver = new MutationObserver(syncScreen);
+        screenObserver.observe(body, { attributes: true, attributeFilter: ["data-screen"] });
+        syncScreen();
+      } catch (_) {
+        stage.classList.remove("desktop-battle");
+      }
+    }
+    game.addEventListener("load", bindScreen);
+    window.addEventListener("resize", fitBattle);
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(fitBattle).observe(stage);
     game.src = entry.href;
-    document.querySelector(".landscape-stage").append(game);
+    stage.append(game);
   </script>
 </body>
 </html>
