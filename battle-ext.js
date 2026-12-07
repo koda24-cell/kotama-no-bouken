@@ -784,10 +784,16 @@ function extOneShotGif(bytes) {
 }
 function extPrepareEnemyMotion(config) {
   if (!extEnemyMotionCache.has(config.attack)) {
-    extEnemyMotionCache.set(config.attack, fetch(config.attack)
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    const pending = fetch(config.attack, {signal: controller.signal})
       .then(response => { if (!response.ok) throw new Error("Attack clip unavailable"); return response.arrayBuffer(); })
       .then(buffer => new Blob([extOneShotGif(new Uint8Array(buffer))], {type:"image/gif"}))
-      .catch(() => null));
+      .catch(() => {
+        if (extEnemyMotionCache.get(config.attack) === pending) extEnemyMotionCache.delete(config.attack);
+        return null;
+      }).finally(() => clearTimeout(timeout));
+    extEnemyMotionCache.set(config.attack, pending);
   }
   return extEnemyMotionCache.get(config.attack);
 }
@@ -840,7 +846,7 @@ async function extBeginEnemyMotion(unit) {
   const img=root===unit ? display.querySelector(".enemy-image") :
     Array.from(display.querySelectorAll(".enemy-group-unit")).find(node=>node.dataset.enemyId===unit.id)?.querySelector("img");
   if (!img) return null;
-  const blob=await Promise.race([extPrepareEnemyMotion(config),extMotionDelay(1500).then(()=>null)]);
+  const blob=await Promise.race([extPrepareEnemyMotion(config),extMotionDelay(12000).then(()=>null)]);
   if (!blob || !img.isConnected || battleState.enemy!==root || state.screen!=="battle") return null;
   const url=URL.createObjectURL(blob);
   const oldError=img.onerror;
@@ -849,9 +855,19 @@ async function extBeginEnemyMotion(unit) {
     URL.revokeObjectURL(url);
   };
   try {
-    img.onerror=null;
-    img.src=url;
-    await Promise.race([img.decode(),extMotionDelay(1500).then(()=>{throw new Error("Decode timeout");})]);
+    // load fires when an animated image can be displayed; decode() may
+    // reject for an animated GIF on some browsers even when load succeeds.
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{cleanup();reject(new Error("GIF load timeout"));},8000);
+      function cleanup(){clearTimeout(timer);img.removeEventListener("load",loaded);img.removeEventListener("error",failed);}
+      function loaded(){cleanup();resolve();}
+      function failed(){cleanup();reject(new Error("GIF load failed"));}
+      img.addEventListener("load",loaded,{once:true});
+      img.addEventListener("error",failed,{once:true});
+      img.onerror=null;
+      img.src=url;
+      if(img.complete&&img.naturalWidth>0)loaded();
+    });
     if (!img.isConnected || battleState.enemy!==root || state.screen!=="battle") { restore(); return null; }
     const started=performance.now();
     await extMotionDelay(config.impactMs);
