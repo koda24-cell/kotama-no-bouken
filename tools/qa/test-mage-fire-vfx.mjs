@@ -23,7 +23,7 @@ async function runTests(source,css){
   }
   for(const speed of [1,2]){
     const h=overlay(speed);const duration=await h.api.showHitEffect("flame",h.target,{size:1});
-    check(duration===(speed===1?3000:1500),"fire duration");
+    check(duration===3000,"fire duration");
     check(h.nodes[0].classList.contains("hit-mage-fire")&&h.nodes[0].classList.contains("hit-has-sprite"),"loaded overlay classes");
     check(h.urls[0]==="blob:test-1","fresh URL");
     const cleanup=h.timers.find(t=>t.ms===duration&&!t.cleared);assert(cleanup,"cleanup timer");cleanup.fn();
@@ -33,7 +33,7 @@ async function runTests(source,css){
   }
   for(const speed of [1,2]){
     const h=overlay(speed);const duration=await h.api.showHitEffect("lightning",h.target,{size:1});
-    check(duration===(speed===1?3000:1500),"thunder duration");
+    check(duration===3000,"thunder duration");
     check(h.nodes[0].classList.contains("hit-mage-thunder")&&!h.nodes[0].classList.contains("hit-mage-fire")&&h.nodes[0].classList.contains("hit-has-sprite"),"thunder overlay classes");
     const cleanup=h.timers.find(t=>t.ms===duration&&!t.cleared);assert(cleanup,"thunder cleanup timer");cleanup.fn();
     check(!h.nodes[0].isConnected&&h.revoked[0]==="blob:test-1","thunder cleanup");
@@ -43,7 +43,7 @@ async function runTests(source,css){
   const thunderBroken=overlay(1,"error");check(await thunderBroken.api.showHitEffect("lightning",thunderBroken.target,{size:1})===0,"thunder error fallback");
   const broken=overlay(1,"error");check(await broken.api.showHitEffect("flame",broken.target,{size:1})===0,"load error fallback");
   check(!broken.nodes[0].classList.contains("hit-has-sprite")&&broken.revoked.length===1,"keep CSS fallback and revoke");
-  const timeout=overlay(1,"timeout");const pending=timeout.api.showHitEffect("flame",timeout.target,{size:1});timeout.timers.find(t=>t.ms===1200).fn();
+  const timeout=overlay(1,"timeout");const pending=timeout.api.showHitEffect("flame",timeout.target,{size:1});timeout.timers.find(t=>t.ms===8000).fn();
   check(await pending===0&&timeout.revoked.length===1,"decode timeout fallback");
   const reduced=overlay(1,"load",true);check(reduced.api.showHitEffect("flame",reduced.target,{size:1})===null&&reduced.urls.length===0,"reduced motion");
   const standard=overlay(1);standard.api.showHitEffect("flame",standard.target);
