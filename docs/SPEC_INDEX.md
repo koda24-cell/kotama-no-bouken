@@ -24,6 +24,7 @@
 | 探索・フィールド | [FIELD_SPEC](field-and-story/FIELD_SPEC.md) | 要照合：実装時点の仕様 |
 | 3Dフィールド | [FIELD_3D_SPEC](field-and-story/FIELD_3D_SPEC.md) | 要照合 |
 | 迷宮 | [LABYRINTH_SPEC](field-and-story/LABYRINTH_SPEC.md) | 要照合 |
+| 試遊配信復旧 | [PREVIEW-RUNTIME-RECOVERY](specs/preview-runtime-recovery/spec.json) | 実装候補・配信実動作確認待ち |
 | 戦闘UI | [IMPLEMENTATION_SPEC](battle-visual-refresh/IMPLEMENTATION_SPEC.md) | 要照合 |
 | シナリオ | [最新の参照ルール](agent-guides/story.md) | 確定・提案の区別は参照先 |
 | 3D品質承認 | [ASSET_PROMOTION_POLICY](3d/ASSET_PROMOTION_POLICY.md) | 運用ルール・実行成否は別 |
