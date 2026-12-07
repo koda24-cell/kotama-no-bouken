@@ -2144,7 +2144,7 @@ const mageGifPromises=new Map();
 function loadMageGif(path){
   if(!mageGifPromises.has(path)){
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),2500);
+    const timeout=setTimeout(()=>controller.abort(),12000);
     const promise=fetch(path,{signal:controller.signal})
       .then(response=>{if(!response.ok)throw new Error("Magic GIF unavailable");return response.blob();})
       .then(blob=>{if(!blob.size)throw new Error("Empty magic GIF");return blob;})
@@ -2185,7 +2185,7 @@ function showHitEffect(kind="slash",targetNode=null,mageGifBlob=null){
     sprite.className="hit-animated-sprite";
     sprite.alt="";
     const source=URL.createObjectURL(mageGifBlob);
-    const duration=battleSpeed===2?1500:3000;
+    const duration=3000; // Animated GIF playback rate is not controlled by battleSpeed.
     mageGifPlayback=new Promise(resolve=>{
       let settled=false;
       const finish=loaded=>{
@@ -2203,7 +2203,7 @@ function showHitEffect(kind="slash",targetNode=null,mageGifBlob=null){
           resolve(0);
         }
       };
-      const timeout=setTimeout(()=>finish(false),1200);
+      const timeout=setTimeout(()=>finish(false),8000);
       sprite.onload=()=>finish(true);
       sprite.onerror=()=>finish(false);
       fx.appendChild(sprite);
