@@ -247,6 +247,33 @@ def scan(repo):
     return files, missing, denied, externals, hinted, dir_included, dir_skipped
 
 
+def preview_index_bytes(raw, shipped, revision):
+    """Set trial defaults only for the protected bundle; retain explicit opt-out."""
+    html = raw.decode("utf-8")
+    flags = []
+    if "field/f1-daylight-v8.js" in shipped:
+        flags.append(("f1daylight", "KotamaF1Daylight"))
+    if "field/f2-frost-v1.js" in shipped:
+        flags.append(("f2frost", "KotamaF2Frost"))
+    if flags:
+        # The original opt-in functions OR the URL and localStorage flags.
+        # Set the global only when no explicit opt-out was requested.
+        settings = ["const q=new URLSearchParams(location.search);"]
+        for key, name in flags:
+            settings.append(f"if(q.get('{key}')!=='0')window.{name}=true;")
+        html = html.replace("</head>", "<script>(()=>{" + "".join(settings) + "})();</script>\\n</head>", 1)
+    # Cache keys for local entry scripts/styles change with the bundle contents.
+    def stamp(m):
+        path = m.group(2)
+        if path.startswith(("http:", "https:", "//", "data:", "blob:")):
+            return m.group(0)
+        sep = "&" if "?" in path else "?"
+        return m.group(1) + path + sep + "preview_rev=" + revision + m.group(3)
+    html = re.sub(r"""(\\b(?:src|href)\\s*=\\s*["'])([^"'<>\\s]+?\\.(?:js|mjs|css)(?:\\?[^"'<>\\s]*)?)(["'])""",
+                  stamp, html, flags=re.I)
+    return html.encode("utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", required=True)
@@ -269,6 +296,18 @@ def main():
             errors.append("denied path selected: " + rel)
         rows.append({"path": rel, "bytes": size,
                      "sha256": hashlib.sha256(open(p, "rb").read()).hexdigest()})
+    # The index content is transformed only in the protected output; report the
+    # actual deployed bytes, not the source bytes.
+    preview_index = None
+    if "index.html" in files:
+        revision = hashlib.sha256("".join(row["sha256"] for row in rows).encode()).hexdigest()[:16]
+        with open(os.path.join(repo, "index.html"), "rb") as f:
+            preview_index = preview_index_bytes(f.read(), set(files), revision)
+        for row in rows:
+            if row["path"] == "index.html":
+                total += len(preview_index) - row["bytes"]
+                row.update(bytes=len(preview_index), sha256=hashlib.sha256(preview_index).hexdigest())
+                break
     # Explicit review entry and catalogue assets must not silently disappear.
     shipped = {row["path"]: row["sha256"] for row in rows}
     for rel in sorted(F3_REQUIRED):
@@ -323,7 +362,11 @@ def main():
         for rel in files:
             dst = os.path.join(out, rel)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copy2(os.path.join(repo, rel), dst)
+            if rel == "index.html" and preview_index is not None:
+                with open(dst, "wb") as f:
+                    f.write(preview_index)
+            else:
+                shutil.copy2(os.path.join(repo, rel), dst)
         with open(os.path.join(out, "_headers"), "w") as f:
             f.write("/*\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: no-referrer\n")
     return 0
