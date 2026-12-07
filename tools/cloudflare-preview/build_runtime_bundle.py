@@ -261,7 +261,7 @@ def preview_index_bytes(raw, shipped, revision):
         settings = ["const q=new URLSearchParams(location.search);"]
         for key, name in flags:
             settings.append(f"if(q.get('{key}')!=='0')window.{name}=true;")
-        html = html.replace("</head>", "<script>(()=>{" + "".join(settings) + "})();</script>\\n</head>", 1)
+        html = html.replace("</head>", "<script>(()=>{" + "".join(settings) + "})();</script>\n</head>", 1)
     # Cache keys for local entry scripts/styles change with the bundle contents.
     def stamp(m):
         path = m.group(2)
@@ -269,7 +269,7 @@ def preview_index_bytes(raw, shipped, revision):
             return m.group(0)
         sep = "&" if "?" in path else "?"
         return m.group(1) + path + sep + "preview_rev=" + revision + m.group(3)
-    html = re.sub(r"""(\\b(?:src|href)\\s*=\\s*["'])([^"'<>\\s]+?\\.(?:js|mjs|css)(?:\\?[^"'<>\\s]*)?)(["'])""",
+    html = re.sub(r"""(\b(?:src|href)\s*=\s*["'])([^"'<>\s]+?\.(?:js|mjs|css)(?:\?[^"'<>\s]*)?)(["'])""",
                   stamp, html, flags=re.I)
     return html.encode("utf-8")
 
