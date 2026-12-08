@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "UNITY-PSD-PREFAB-PILOT",
+  "domain": "docs",
+  "goal": "Unityへの将来展開用に、PSD/PSBからuGUI Prefabを組み立て、実画像を検査する制作手順と手動スキルをGitで共有する。現行ブラウザRPGは維持。",
+  "rationale": "2026-08-26 WonderPlanet公開記事の設計を参照し、既存の仕様先行・自律ループ・権限管理を再利用する。独自の手順を作成し非公開スキルは複製しない。",
+  "non_goals": "Unityへのゲーム移植、Editor導入、外部コード実行、依存変更、PC操作、CI追加、素材公開、本番Prefab生成。実行環境がない段階は準備のみ。",
+  "risk": "任意C#実行、原本の変更、外部依存、ライセンス、解像度差、文字欠損。実Editor検証前は導入済みと呼ばず、個別承認・固定版・隔離・既存権限を維持。",
+  "rollback": "このPRの追加文書・スキルと索引差分だけをrevert。既存ゲーム・素材を変更しない。",
+  "scope": [
+    "docs/specs/unity-psd-prefab-pilot/spec.json",
+    "docs/agent-guides/unity-psd-prefab.md",
+    ".claude/skills/kotama-unity-psd-prefab/SKILL.md",
+    "docs/3d/SHARED_TOOLING_CATALOG.md",
+    "AGENTS.md"
+  ],
+  "requirements": [
+    {
+      "id": "UNITY-PSD-PREFAB-PILOT-001",
+      "acceptance": "公開記事、UniCli、PSD Importerの出典・検証状態、既存機能との境界を記載し、AGENTSと台帳から手順を発見できる。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/unity-psd-prefab.md#受入検査"
+    },
+    {
+      "id": "UNITY-PSD-PREFAB-PILOT-002",
+      "acceptance": "明示起動、対象範囲固定、原本保存、evalの個別承認、最大3試行、独立評価と停止条件を手順・スキルに記載。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/unity-psd-prefab.md#受入検査"
+    },
+    {
+      "id": "UNITY-PSD-PREFAB-PILOT-003",
+      "acceptance": "将来の実Editor受入項目として共通Prefab、階層、アンカー、複数画面比率の実PNG、文字、実行時QAと証拠を明記し、未実行を区別。",
+      "check": "domain-qa",
+      "test_ref": "docs/agent-guides/unity-psd-prefab.md#受入検査"
+    }
+  ]
+}
