@@ -12,7 +12,8 @@
     "tools/qa/ui-design-handoff.mjs",
     "tools/qa/button-smoke.mjs",
     "docs/agent-guides/ui-design-handoff.md",
-    "docs/3d/SHARED_TOOLING_CATALOG.md"
+    "docs/3d/SHARED_TOOLING_CATALOG.md",
+    "tools/qa/test-unified-mobile-battle.mjs"
   ],
   "requirements": [
     {
@@ -33,5 +34,6 @@
       "check": "human-review",
       "test_ref": "docs/agent-guides/ui-design-handoff.md"
     }
-  ]
+  ],
+  "revision_reason": "既存の戦闘専用撮影fixtureにも同じ構造出力を適用する。要求・安全条件は変更しない。"
 }
