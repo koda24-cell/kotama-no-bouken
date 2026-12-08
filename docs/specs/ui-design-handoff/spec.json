@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "UI-DESIGN-HANDOFF",
+  "domain": "ui",
+  "goal": "実ブラウザのUI構造と撮影画像をFigma/PSD/Unity設計の共通基準へ渡す。現行表示を保つ。",
+  "rationale": "既存QA_CAPTURE_DIRと画像比較を再利用。意味のある階層・共通部品・実測値を記録し、デザインと実装を分離。WonderPlanet記事 https://developers.wonderpla.net/entry/2026/08/26/110022",
+  "non_goals": "ゲームコード変更、公開配信、外部自動送信、Figma完全変換、Unity実Editor、PSD変換、AI自動承認",
+  "risk": "iframe座標、隠し要素、文字や素材の公開。明示ローカル撮影のみ、テキスト内容やURL・入力値は収集せず、既存CIの公開JSONへ出さない。",
+  "rollback": "本PR差分のみrevert。既存操作QAと画像比較保持。",
+  "scope": [
+    "docs/specs/ui-design-handoff/spec.json",
+    "tools/qa/ui-design-handoff.mjs",
+    "tools/qa/button-smoke.mjs",
+    "docs/agent-guides/ui-design-handoff.md",
+    "docs/3d/SHARED_TOOLING_CATALOG.md"
+  ],
+  "requirements": [
+    {
+      "id": "UI-DESIGN-HANDOFF-001",
+      "acceptance": "明示QA_UI_HANDOFF=1かつQA_CAPTURE_DIR指定時のみ、同一画面の構造JSONを画像と並べる。親子ID、DOM役割、実測矩形、font/color/layoutを記録。スマホiframeは外側viewportへの座標変換を明記。秘密・テキスト・URLを含めない。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs; QA_UI_HANDOFF=1 QA_CAPTURE_DIR=... node tools/qa/button-smoke.mjs"
+    },
+    {
+      "id": "UI-DESIGN-HANDOFF-002",
+      "acceptance": "構造正規化の正常・不正座標・親欠損・上限・入力値/URL/任意属性除外を自己検査する。既存QA通常実行を変更しない。",
+      "check": "changed-file-qa",
+      "test_ref": "node tools/qa/ui-design-handoff.mjs --self-test"
+    },
+    {
+      "id": "UI-DESIGN-HANDOFF-003",
+      "acceptance": "現行V0と改善V1を分離、構造命名・既存部品再利用、同状態同寸法の比較、最大3試行と知見記録、PSD/Unityは未検証を明示。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/ui-design-handoff.md"
+    }
+  ]
+}
