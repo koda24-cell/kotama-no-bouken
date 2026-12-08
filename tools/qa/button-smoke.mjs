@@ -6,6 +6,7 @@ import { writeDesignHandoff } from './ui-design-handoff.mjs';
 
 const results = [];
 const captureDir = process.env.QA_CAPTURE_DIR;
+if(process.env.QA_UI_HANDOFF==='1'&&!captureDir) throw Error('QA_CAPTURE_DIR required for design handoff');
 if (captureDir) fs.mkdirSync(captureDir, {recursive:false});
 const browser = await chromium.launch({headless:true});
 try {
@@ -219,4 +220,4 @@ try {
   fs.writeFileSync('qa-output/buttons.json',JSON.stringify(results,null,2));
 }
 for(const r of results) console.log(JSON.stringify(r));
-if(results.length!==2 || results.some(r=>r.status!=='passed'||r.handoffErrors?.length)) process.exitCode=1;
+if(results.length!==2 || results.some(r=>r.status!=='passed'||r.handoffErrors?.length||(process.env.QA_UI_HANDOFF==='1'&&r.captureErrors?.length))) process.exitCode=1;
