@@ -2,9 +2,11 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { writeDesignHandoff } from './ui-design-handoff.mjs';
 const browser = await chromium.launch({headless:true});
 const base = process.env.KOTAMA_SMOKE_URL || 'http://127.0.0.1:8000';
 const captureDir = process.env.QA_BATTLE_CAPTURE_DIR;
+if(process.env.QA_UI_HANDOFF==='1'&&!captureDir) { await browser.close(); throw Error('QA_BATTLE_CAPTURE_DIR required for design handoff'); }
 if (captureDir) fs.mkdirSync(captureDir, {recursive:false});
 try {
   for (const viewport of [{width:844,height:390},{width:667,height:375}]) {
@@ -47,6 +49,7 @@ try {
     const metrics = await commands.evaluateAll(items=>items.map(el=>({text:el.textContent.trim(),font:parseFloat(getComputedStyle(el).fontSize),height:el.getBoundingClientRect().height})));
     assert.ok(metrics.length>0 && metrics.every(x=>x.font>=14 && x.height>=39.5),JSON.stringify(metrics));
     if(captureDir) await page.screenshot({path:path.join(captureDir,viewport.width+'x'+viewport.height+'-battle.png'),animations:'disabled',timeout:8000});
+    if(captureDir&&process.env.QA_UI_HANDOFF==='1') await writeDesignHandoff({tab:page,page:frame,viewport,name:'battle',captureDir});
     const first = commands.first();
     await first.scrollIntoViewIfNeeded();
     const button = await first.boundingBox();
@@ -72,5 +75,6 @@ try {
   });
   await pc.locator('#battle-commands .command-option:visible').first().waitFor({state:'visible'});
   if(captureDir) await pc.screenshot({path:path.join(captureDir,'1920x1080-battle.png'),animations:'disabled',timeout:8000});
+  if(captureDir&&process.env.QA_UI_HANDOFF==='1') await writeDesignHandoff({tab:pc,page:pc.mainFrame(),viewport:{width:1920,height:1080},name:'battle',captureDir});
   await pc.close();
 } finally { await browser.close(); }
