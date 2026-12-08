@@ -357,3 +357,35 @@ body[data-screen="field"] #field-party-hud.kotama-party-hud{left:var(--hud-edge)
  #field-party-hud.kotama-party-hud .kph-member{grid-template-rows:minmax(12px,auto) auto 5px;row-gap:2px}
  #field-party-hud.kotama-party-hud .kph-track{height:5px}
 }
+
+/* Mobile exploration only: map-first, single-row HP/SP HUD.
+   Keep the shared card DOM and actual current/max values; never alter battle. */
+@media (orientation:landscape) and (pointer:coarse) and (max-height:600px) {
+ body[data-screen="field"] #field:has(#field-party-hud.kotama-party-hud) { --party-h:48px; }
+ /* The later inline desktop hide rule must not suppress mobile touch controls. */
+ body[data-screen="field"] #field:not(:has(#field-fullmap:not([hidden]))) #field-pad {display:flex!important}
+ body[data-screen="field"] #field-party-hud.kotama-party-hud {
+   grid-template-columns:none;grid-template-rows:minmax(0,1fr);
+   grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+   gap:3px;
+ }
+ body[data-screen="field"] #field-party-hud.kotama-party-hud .kph-member {
+   grid-column:auto!important;grid-row:1!important;
+   grid-template-columns:minmax(0,1fr) minmax(12px,27%);
+   grid-template-rows:12px 12px 12px;
+   align-content:center;gap:1px 3px;padding:2px 4px;
+   border-width:1px 1px 1px 2px;border-radius:4px;
+ }
+ body[data-screen="field"] #field-party-hud .kph-portrait,
+ body[data-screen="field"] #field-party-hud .kph-name small {display:none}
+ body[data-screen="field"] #field-party-hud .kph-name {grid-column:1/-1;grid-row:1}
+ body[data-screen="field"] #field-party-hud .kph-name strong {font-size:11px;line-height:12px}
+ body[data-screen="field"] #field-party-hud .kph-label {
+   grid-column:1;align-self:center;font-size:10px;line-height:12px;gap:2px;
+ }
+ body[data-screen="field"] #field-party-hud .kph-hp-label {grid-row:2}
+ body[data-screen="field"] #field-party-hud .kph-sp-label {grid-row:3}
+ body[data-screen="field"] #field-party-hud .kph-track {grid-column:2;align-self:center;height:4px}
+ body[data-screen="field"] #field-party-hud .kph-hp {grid-row:2}
+ body[data-screen="field"] #field-party-hud .kph-sp {grid-row:3}
+}

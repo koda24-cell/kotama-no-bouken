@@ -110,6 +110,56 @@ try {
         await press('#'+type+'-dialog-close');
         assert.equal(await page.locator('#'+type+'-dialog').isVisible(),false);
       }
+      // Real shared exploration HUD, in the disposable context (not a user save).
+      // Compare the exact prior CSS by temporarily removing only the new media rule.
+      const fieldMetrics = await page.evaluate(async () => {
+        state.party = characters.slice(0,5).map(c=>c.id);
+        showScreen("field");
+        fieldEnsureExtraDom();
+        fieldRenderPartyHud();
+        fieldDrawMinimap();
+        window.Kotama3DLoading?.hide();
+        const hud = document.getElementById("field-party-hud");
+        const rect = el => {const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};};
+        const measure = () => ({
+          hud:rect(hud),viewport:rect(document.getElementById("field")),
+          map:rect(document.getElementById("field-map-rail")),
+          pad:rect(document.getElementById("field-pad")),
+          cards:[...hud.querySelectorAll(".kph-member")].map(el=>({
+            ...rect(el),name:el.querySelector(".kph-name strong").textContent,
+            hp:el.querySelector(".kph-hp-label b").textContent,
+            sp:el.querySelector(".kph-sp-label b").textContent,
+            portrait:getComputedStyle(el.querySelector(".kph-portrait")).display,
+            track:rect(el.querySelector(".kph-hp")).h,
+            labels:[...el.querySelectorAll(".kph-label")].map(label=>({width:label.clientWidth,scroll:label.scrollWidth}))
+          }))
+        });
+        const sheet=[...document.styleSheets].find(s=>s.href?.includes("15-formation-gallery.css"));
+        const index=[...sheet.cssRules].findIndex(rule=>rule.cssText.includes("--party-h: 48px"));
+        if(index<0)throw Error("compact field rule missing");
+        const rule=sheet.cssRules[index].cssText;
+        sheet.deleteRule(index);
+        let before;
+        try { before=measure(); } finally { sheet.insertRule(rule,index); }
+        return {before,after:measure()};
+      });
+      const {before,after}=fieldMetrics;
+      assert.equal(after.cards.length,5);
+      assert.deepEqual(after.cards.map(c=>[c.name,c.hp,c.sp]),before.cards.map(c=>[c.name,c.hp,c.sp]));
+      if(mobile){
+        assert.ok(before.hud.h>=100&&after.hud.h<=48&&after.hud.h>0,JSON.stringify(fieldMetrics));
+        assert.ok(after.cards.every(c=>c.portrait==="none"&&c.track===4&&c.y===after.cards[0].y&&c.labels.every(l=>l.scroll<=l.width+1)),JSON.stringify(fieldMetrics));
+        assert.ok(after.map.y+after.map.h<=after.hud.y+1);
+        assert.ok(after.pad.w>0&&after.pad.h>0&&after.pad.y+after.pad.h<=after.hud.y+1,JSON.stringify(after.pad));
+        assert.ok(after.cards.every(c=>c.x>=after.hud.x-1&&c.x+c.w<=after.hud.x+after.hud.w+1));
+      }else{
+        assert.equal(after.hud.h,before.hud.h);
+        assert.deepEqual(after.cards,before.cards);
+      }
+      result.fieldHud=fieldMetrics;
+      if(captureDir)await capture('field-hud');
+      await page.evaluate(()=>showScreen("home"));
+      await screen("home");
       if (!mobile) {
         const combat=await page.evaluate(async()=>{
           const random=Math.random;
