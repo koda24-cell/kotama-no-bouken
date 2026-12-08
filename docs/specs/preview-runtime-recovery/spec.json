@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "PREVIEW-RUNTIME-RECOVERY",
+  "domain": "ui",
+  "goal": "認証付き試遊で最新の第1/2層候補とGIFが標準URLから動作するよう改善する。",
+  "rationale": "前回配信のbundle-reportで素材は存在したが第1/2層はフラグのみ、JS/CSSは1時間キャッシュ、敵攻撃素材ロード失敗が永久キャッシュされる。",
+  "non_goals": "未承認3Dの正式採用、公開範囲変更、セーブ変更、戦闘数値変更、main変更、旧表示の削除。",
+  "risk": "キャッシュ再検証、試遊版の表示回帰、GIFロード時間。",
+  "rollback": "PRをpreview対象から外して再配信。通常コードと旧フラグは保持。",
+  "scope": [
+    "tools/cloudflare-preview/build_runtime_bundle.py",
+    "tools/cloudflare-preview/worker/_worker.js",
+    "battle-ext.js",
+    "tools/cloudflare-preview/test_preview_runtime_recovery.py",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "PREVIEW-RUNTIME-RECOVERY-001",
+      "acceptance": "配信物にV8/V1のモジュールが存在する場合のみ認証付き通常indexで既定有効。明示0で旧表示を比較できる。",
+      "check": "domain-qa",
+      "test_ref": "tools/cloudflare-preview/test_preview_runtime_recovery.py"
+    },
+    {
+      "id": "PREVIEW-RUNTIME-RECOVERY-002",
+      "acceptance": "新規配信のJS/CSS参照をバージョン更新し、workerはコードの再検証を要求する。",
+      "check": "domain-qa",
+      "test_ref": "tools/cloudflare-preview/test_preview_runtime_recovery.py"
+    },
+    {
+      "id": "PREVIEW-RUNTIME-RECOVERY-003",
+      "acceptance": "敵攻撃GIFの一時ロード失敗は再試行可能、攻撃再生待ち時間と復帰を検査。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/test-enemy-animation.mjs"
+    }
+  ]
+}

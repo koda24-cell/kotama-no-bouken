@@ -116,7 +116,11 @@ export default {
     const h = new Headers(res.headers);
     h.set("X-Robots-Tag", "noindex, nofollow");
     h.set("Referrer-Policy", "no-referrer");
-    h.set("Cache-Control", (h.get("Content-Type") || "").includes("text/html") ? "private, no-cache" : "private, max-age=3600");
+    // Preview code must be revalidated after every deployment, even for dynamic imports.
+    const type = h.get("Content-Type") || "";
+    const liveCode = /\.(?:m?js|css|json|html)$/i.test(url.pathname) ||
+      /(?:javascript|text\/css|text\/html|application\/json)/i.test(type);
+    h.set("Cache-Control", liveCode ? "private, no-cache, must-revalidate" : "private, max-age=3600");
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
   },
 };

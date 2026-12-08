@@ -3,6 +3,7 @@
 | 分野 | 参照先 | 状態 |
 | --- | --- | --- |
 | 段階的スキル読み込み | [PROGRESSIVE-SKILLS](specs/progressive-skills/spec.json) | 試験導入・機械可読正本 |
+| 試遊配信復旧 | [PREVIEW-RUNTIME-RECOVERY](specs/preview-runtime-recovery/spec.json) | 実装候補・配信実動作確認待ち |
 | コード品質 | [LINT-PILOT](specs/lint-pilot/spec.json) | 試験運用・実装検証 |
 | コード品質（ESLint更新） | [LINT-ESLINT10](specs/lint-eslint10/spec.json) | 10.15.0へ更新・CI検証 |
 | CI基盤（Actions Node 24） | [ACTIONS-NODE24](specs/actions-node24/spec.json) | 版更新・未実行WFは要確認 |
