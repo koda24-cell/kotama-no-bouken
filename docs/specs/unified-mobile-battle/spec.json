@@ -3,7 +3,7 @@
   "id": "UNIFIED-MOBILE-BATTLE",
   "domain": "ui",
   "goal": "PCとスマホで同じ戦闘UIを使い、横画面の全体を端末内に収める。探索移動ボタンの操作SEのみ無音化。",
-  "rationale": "12/7ユーザー指示。旧#909/#910/#962は競合し、幅900px未満の戦闘CSSで別配置になる。既存PC戦闘DOMを同じiframe内の論理PC viewportで表示し、端末に等比縮小する。",
+  "rationale": "PC版の同じ戦闘DOMと操作を維持し、固定論理PC viewportの等比縮小を行わず横スマホの実寸で表示。既存スマホCSSを利用し操作と文字の可読性を改善する。",
   "non_goals": "戦闘ロジック、既存SE/BGM、セーブ、素材、PCレイアウト、認証、試遊以外の公開範囲は変更しない。",
   "risk": "iframeのサイズ変更による描画・タップ位置、iOS回転、5人編成の可読性、探索回帰、他PRのキャッシュ版競合。実ブラウザ確認前は候補。",
   "rollback": "当PRの変更をrevertし旧iframe表示と移動SEに戻す。",
@@ -12,12 +12,14 @@
     "index.html",
     "script.js",
     "docs/SPEC_INDEX.md",
-    "tools/qa/test-unified-mobile-battle.mjs"
+    "tools/qa/test-unified-mobile-battle.mjs",
+    "css/16-mobile-landscape.css",
+    ".github/workflows/lightweight-qa.yml"
   ],
   "requirements": [
     {
       "id": "UNIFIED-MOBILE-BATTLE-001",
-      "acceptance": "横スマホでPC戦闘CSSの900px以上の幅を使用。戦闘開始・終了・回転でリロードせず、操作、セーブ、5人分カード・イベント・コマンドを維持。左右対称の黒余白。",
+      "acceptance": "横スマホでiframeはセーフエリア内の実寸と一致し、戦闘開始・終了・回転でリロードしない。左右黒余白、既存DOM・操作を保持し、主要コマンドの文字14px以上、最小タップ高さ40pxを検査。",
       "check": "browser-smoke",
       "test_ref": "tools/qa/test-unified-mobile-battle.mjs"
     },
@@ -29,9 +31,10 @@
     },
     {
       "id": "UNIFIED-MOBILE-BATTLE-003",
-      "acceptance": "PC・スマホで戦闘の見た目を比較し、操作可能なコマンドが見切れない。1〜3F回帰を維持。",
+      "acceptance": "PC・スマホで戦闘の実画面を撮影し、操作可能なコマンドへのアクセスを維持。1〜3F回帰を維持。実端末の見た目は別確認。",
       "check": "human-review",
       "test_ref": "docs/agent-guides/regression.md"
     }
-  ]
+  ],
+  "revision_reason": "2026-12-08 ユーザーからスマホ戦闘UIが小さすぎるとの指摘。固定1440×900の等比縮小を撤回し、既存同一DOMの実viewportレスポンシブ配置に変更。"
 }
