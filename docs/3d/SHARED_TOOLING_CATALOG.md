@@ -644,3 +644,6 @@
 
 ## Figma UI design pilot (2026-12-08)
 - Figma Starter + ChatGPT Figma連携。公式 https://www.figma.com/ / https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/ 。追加課金なしで認証、新規Designファイル作成、編集可能な4画面（戦闘844×390・667×375・1280×720、探索844×390）、ローカル共通コンポーネント2種、40インスタンス、色・寸法変数11個、オートレイアウト、実スクリーンショット取得、修正後再撮影を実証。DotGothic16を読戻し確認。既存CSS色を使用。候補値: コマンド120×44・16px、左右余白24–32px、HP/SPカード120×50。PR #982と競合するゲームコード変更なし。実ゲーム素材・背景・地図・数値は仮表示。実端末safe area、操作遷移、素材出力、コード連携・Unity、他AIの編集権限・無料枠上限は未検証。Figma原本はユーザーアカウントのファイルに保存、非公開リンクと画像は公開repoに掲載しない。商用利用・再配布の個別素材条件は未確認。正式採用は別承認。
+
+## UI design handoff / 2026-12-08
+- WonderPlanet記事 https://developers.wonderpla.net/entry/2026/08/26/110022 の考え方を既存Playwright撮影・画像比較へ適用。ローカルfixture限定で画面PNGと構造JSON（親子・実測座標・computed style）を手動出力する候補を追加。既存UI・依存・公開配信は変更しない。Figma/PSD/Unity共通の受け渡し、原本V0・改善V1、最大3試行、修正知見保存: [手順](../agent-guides/ui-design-handoff.md)。Figma直接変換・PSD抽出・Unity実Editor・全体自動修正は未検証。担当 GPT/Claude/Codex。外部素材配布なし、追加課金なし。正式統合は検査後。
