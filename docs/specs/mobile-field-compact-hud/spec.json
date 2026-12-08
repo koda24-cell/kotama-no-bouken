@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "MOBILE-FIELD-COMPACT-HUD",
+  "domain": "ui",
+  "goal": "スマホ横探索の味方HUDを省スペース化し迷宮・地図を見やすくする。",
+  "rationale": "現行共有HUDはスマホで106pxの2段。探索のみ48pxの1段へ変更、既存数値と状態を保持する。",
+  "non_goals": "PC・戦闘・編成・インベントリのUI、ゲームロジック、マップデータ、3D素材、セーブ、配信変更なし。",
+  "risk": "小型端末で文字の欠け、移動パッドや地図との重なり。既存の実DOMを測定する。",
+  "rollback": "当PRのCSS、キャッシュ版、QA差分のみrevert。",
+  "scope": [
+    "docs/specs/mobile-field-compact-hud/spec.json",
+    "css/15-formation-gallery.css",
+    "index.html",
+    "tools/qa/button-smoke.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "MOBILE-FIELD-COMPACT-HUD-001",
+      "acceptance": "横スマホ探索時のみ高さ48pxの1段。5人の名前・HP/SP数値・色バー・戦闘不能状態を保持。顔画像とLvは探索HUDのみ非表示。PCの既存2段と他画面は維持。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs"
+    },
+    {
+      "id": "MOBILE-FIELD-COMPACT-HUD-002",
+      "acceptance": "実DOMの旧/新の高さ・カード数・タップ操作領域とミニマップの非重複を測定し、実画面を一時撮影する。既存QAを保持。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs"
+    },
+    {
+      "id": "MOBILE-FIELD-COMPACT-HUD-003",
+      "acceptance": "1〜3F既存の回帰検査、実機表示・目視・配信の状態を区別し、未実施は明記。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/regression.md"
+    }
+  ]
+}
