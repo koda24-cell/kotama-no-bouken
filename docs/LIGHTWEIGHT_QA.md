@@ -20,3 +20,11 @@ npx playwright install chromium
 node tools/qa/button-smoke.mjs
 ```
 結果: qa-output/changes.json, qa-output/buttons.json。CIでは7日間artifact保存。公開不可の素材・認証情報・画面画像を出力に含めない。導入時点では実CI成功を確認するまで未検証。
+
+## UI画像フィードバック（Unity記事からの現行ブラウザ版への応用）
+正本: [UI-VISUAL-FEEDBACK](specs/ui-visual-feedback/spec.json)。PR #907の差分比較案を現行のスマホiframe・戦闘テストを保持して移植。既存PlaywrightとPillowのみ使用。
+- 通常の操作QAは従来通り。明示的に環境変数 `QA_CAPTURE_DIR` に新規ディレクトリ（親は既存、repo外を推奨）を指定した場合だけ、PC 1920×1080・横スマホ 844×390のhome/formation/shop/training/settings/compendium/achievementsを実撮影。スマホはiframeだけでなく外側Page全体を撮る。撮影できない場合はcaptureErrorsに記録し、操作結果と分離する。実セーブを使わない既存fixtureを利用。
+- 同じ版・状態・比率の基準画像と修正後画像を比較する。基準は修正前撮影または同じサイズ・状態・ファイル名に整えた承認済みデザイン。ファイル名は `1920x1080-home.png` など。原画は別保管、上書き禁止。基準がなければ未検査。RGB最大チャネル差20超の画素率・外接矩形は修正候補を絞るための補助で、フォント/アニメ/意図的変更を区別できない。欠損・破損・サイズ違いは未比較。画像を目視し、仕様・実操作・人の承認を別に確認。
+- bash例: `QA_CAPTURE_DIR=/tmp/ui-before node tools/qa/button-smoke.mjs`。PowerShellでは `$env:QA_CAPTURE_DIR = 'C:/temp/ui-before'` を設定し、同じnodeコマンドを実行。修正後は別の新規ディレクトリを指定。比較: `python tools/qa/ui_visual_compare.py --before /tmp/ui-before --after /tmp/ui-after`。必要に応じ `--require-complete`（欠損等のみ終了2、差分は不合格にしない）。実画像は許可済みの保管先にのみ保存する。
+- 同じ軽量QAジョブの自己検査と、撮影コード変更時だけ実14画面の撮影・同一入力比較fixtureを実行。これは撮影経路の検査であり、修正前後の実画面差分検証ではない。画像はrunner一時領域、アップロードは従来のJSONのみ。CIの実結果確認後に検証済みとする。追加依存・新ジョブ・外部送信・自動修正なし。
+- 既存自律ループへ実画像と差分報告を入力として渡し、許可済み範囲で最大3試行。戦闘・探索・回転・実端末・セーフエリアは別の専門QAを維持する。既存の#907参照切れ/triageの残項目はこのPRでは統合しない。

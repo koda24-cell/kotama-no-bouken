@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "UI-VISUAL-FEEDBACK",
+  "domain": "ui",
+  "goal": "Unity記事の実画面→比較→修正の考え方を現行ブラウザUIへ適用。既存PR #907の画像比較を再利用し、現在の操作QAを保持する。",
+  "rationale": "既存Playwright/Pillowと現在のスマホiframe・戦闘検査を再利用。古いPR #907全体の統合や別ブラウザ基盤は不要。",
+  "non_goals": "ゲームUI変更、デザイン自動承認、AIの自動起動、未公開画像のアップロード、参照切れ/triageの統合、Unity実機接続。",
+  "risk": "アニメやフォントによる差分ノイズ、撮影不能、画像の公開、CI時間。撮影は明示opt-in、CI試験は既存ジョブ内の一時領域、画像非公開。",
+  "rollback": "本PRの差分のみrevert。従来の操作QAと戦闘テストは保持。",
+  "scope": [
+    "docs/specs/ui-visual-feedback/spec.json",
+    "tools/qa/button-smoke.mjs",
+    "tools/qa/ui_visual_compare.py",
+    ".github/workflows/lightweight-qa.yml",
+    "docs/LIGHTWEIGHT_QA.md",
+    "docs/agent-guides/unity-psd-prefab.md"
+  ],
+  "requirements": [
+    {
+      "id": "UI-VISUAL-FEEDBACK-001",
+      "acceptance": "既存PC・横スマホの7画面を任意の新規ディレクトリへ実撮影。スマホは外側Page全体を撮影。撮影失敗は操作失敗と分離し、通常実行に影響しない。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs (QA_CAPTURE_DIR), lightweight-qa.yml capture fixture"
+    },
+    {
+      "id": "UI-VISUAL-FEEDBACK-002",
+      "acceptance": "同寸法PNGのRGB差分率と外接矩形を算出、欠損・寸法違い・破損を区別し、自己検査で正常/差分/欠損/サイズ/破損を確認。差分は診断であり美術合格ではない。",
+      "check": "changed-file-qa",
+      "test_ref": "tools/qa/ui_visual_compare.py --self-test"
+    },
+    {
+      "id": "UI-VISUAL-FEEDBACK-003",
+      "acceptance": "既存QA・戦闘テスト・権限を維持、実画像はCI一時領域のみでアップロードせず、基準原画や修正前撮影との比較手順を共有。",
+      "check": "human-review",
+      "test_ref": "docs/LIGHTWEIGHT_QA.md"
+    }
+  ]
+}
