@@ -11,11 +11,14 @@
   <meta name="theme-color" content="#0a1621">
   <title>コタマのぼうけん</title>
   <style>
-    html, body { margin: 0; overflow: hidden; background: #0a1621; }
+    html, body { margin: 0; overflow: hidden; background: #000; }
+    html {
+      --logical-side: max(24px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    }
     .landscape-stage {
       position: fixed;
-      inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
-        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      inset: env(safe-area-inset-top, 0px) var(--logical-side)
+        env(safe-area-inset-bottom, 0px) var(--logical-side);
       container-type: size;
       overflow: hidden;
     }
@@ -23,9 +26,9 @@
        inset game viewport without reloading or changing the save origin. */
     html.kotama-inset-display .landscape-stage {
       inset: calc(env(safe-area-inset-top, 0px) + 12px)
-        calc(env(safe-area-inset-right, 0px) + 24px)
+        calc(var(--logical-side) + 24px)
         calc(env(safe-area-inset-bottom, 0px) + 12px)
-        calc(env(safe-area-inset-left, 0px) + 24px);
+        calc(var(--logical-side) + 24px);
       border-radius: 8px;
       outline: 1px solid #827652;
     }
@@ -35,7 +38,20 @@
       height: 100%;
       border: 0;
     }
+    /* All screens use the safe-area viewport at native CSS pixel size. */
     @media (orientation: portrait) {
+      .landscape-stage {
+        inset: max(24px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))
+          env(safe-area-inset-right, 0px)
+          max(24px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))
+          env(safe-area-inset-left, 0px);
+      }
+      html.kotama-inset-display .landscape-stage {
+        inset: calc(max(24px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + 24px)
+          calc(env(safe-area-inset-right, 0px) + 12px)
+          calc(max(24px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) + 24px)
+          calc(env(safe-area-inset-left, 0px) + 12px);
+      }
       #kotama-mobile-game {
         position: absolute;
         top: 0;
@@ -60,8 +76,9 @@
     const entry = new URL("./index.html", location.href);
     entry.search = location.search;
     entry.hash = location.hash;
+    const stage = document.querySelector(".landscape-stage");
     game.src = entry.href;
-    document.querySelector(".landscape-stage").append(game);
+    stage.append(game);
   </script>
 </body>
 </html>

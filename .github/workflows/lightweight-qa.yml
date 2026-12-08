@@ -65,6 +65,8 @@ jobs:
           print("browser="+str(run).lower())
           visual=any(n in ("tools/qa/button-smoke.mjs","tools/qa/ui_visual_compare.py",".github/workflows/lightweight-qa.yml") for n in names)
           print("visual_fixture="+str(visual).lower())
+          mobile_battle=any(n in ("index.html","mobile-landscape.html","script.js","battle-ext.js","battle-ui-preview.js","tools/qa/test-unified-mobile-battle.mjs",".github/workflows/lightweight-qa.yml") or (n.startswith("css/") and ("battle" in n or "mobile" in n or "responsive" in n)) for n in names)
+          print("mobile_battle="+str(mobile_battle).lower())
           motion=any(n in ("battle-ext.js","script.js","data/field-enemies.js","tools/qa/test-enemy-animation.mjs",".github/workflows/lightweight-qa.yml","assets/monsters/enemy_monster_attack.gif","assets/monsters/enemy_monster_idle.gif") for n in names)
           print("enemy_motion="+str(motion).lower())
           PY
@@ -82,6 +84,9 @@ jobs:
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/index.html >/dev/null && break; sleep 1; done
           if [ "${{ steps.scope.outputs.visual_fixture }}" = true ]; then export QA_CAPTURE_DIR="$RUNNER_TEMP/ui-visual-fixture"; fi
           node tools/qa/button-smoke.mjs
+          if [ "${{ steps.scope.outputs.mobile_battle }}" = true ]; then
+            QA_BATTLE_CAPTURE_DIR="$RUNNER_TEMP/battle-readable" node tools/qa/test-unified-mobile-battle.mjs
+          fi
       - name: Verify actual UI capture fixture (no image upload)
         if: steps.scope.outputs.visual_fixture == 'true' && steps.scope.outputs.browser == 'true'
         run: |
