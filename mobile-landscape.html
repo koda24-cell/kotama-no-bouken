@@ -38,17 +38,7 @@
       height: 100%;
       border: 0;
     }
-    /* Only battle uses a desktop-sized logical viewport. The original game
-       document is kept alive, including saves, audio and input listeners. */
-    .landscape-stage.desktop-battle #kotama-mobile-game {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 1440px;
-      height: 900px;
-      transform-origin: center center;
-      transform: translate(-50%, -50%) scale(var(--battle-scale, 1));
-    }
+    /* All screens use the safe-area viewport at native CSS pixel size. */
     @media (orientation: portrait) {
       .landscape-stage {
         inset: max(24px, env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px))
@@ -71,9 +61,6 @@
         transform: rotate(90deg);
         transform-origin: top left;
       }
-      .landscape-stage.desktop-battle #kotama-mobile-game {
-        transform: translate(-50%, -50%) rotate(90deg) scale(var(--battle-scale, 1));
-      }
     }
     noscript { display: grid; place-items: center; height: 100dvh; color: #f1ead5; }
   </style>
@@ -90,34 +77,6 @@
     entry.search = location.search;
     entry.hash = location.hash;
     const stage = document.querySelector(".landscape-stage");
-    const portrait = matchMedia("(orientation: portrait)");
-    let screenObserver;
-    function fitBattle() {
-      if (!stage.classList.contains("desktop-battle")) return;
-      const w = portrait.matches ? stage.clientHeight : stage.clientWidth;
-      const h = portrait.matches ? stage.clientWidth : stage.clientHeight;
-      if (!w || !h) return;
-      stage.style.setProperty("--battle-scale", String(Math.min(w / 1440, h / 900, 1)));
-    }
-    function bindScreen() {
-      screenObserver?.disconnect();
-      try {
-        const body = game.contentDocument?.body;
-        if (!body) return;
-        function syncScreen() {
-          stage.classList.toggle("desktop-battle", body.dataset.screen === "battle");
-          fitBattle();
-        }
-        screenObserver = new MutationObserver(syncScreen);
-        screenObserver.observe(body, { attributes: true, attributeFilter: ["data-screen"] });
-        syncScreen();
-      } catch (_) {
-        stage.classList.remove("desktop-battle");
-      }
-    }
-    game.addEventListener("load", bindScreen);
-    window.addEventListener("resize", fitBattle);
-    if (typeof ResizeObserver !== "undefined") new ResizeObserver(fitBattle).observe(stage);
     game.src = entry.href;
     stage.append(game);
   </script>
