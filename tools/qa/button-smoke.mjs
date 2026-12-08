@@ -150,7 +150,7 @@ try {
         assert.ok(before.hud.h>=100&&after.hud.h<=48&&after.hud.h>0,JSON.stringify(fieldMetrics));
         assert.ok(after.cards.every(c=>c.portrait==="none"&&c.track===4&&c.y===after.cards[0].y&&c.labels.every(l=>l.scroll<=l.width+1)),JSON.stringify(fieldMetrics));
         assert.ok(after.map.y+after.map.h<=after.hud.y+1);
-        assert.ok(after.pad.y+after.pad.h<=after.hud.y+1);
+        assert.ok(after.pad.w>0&&after.pad.h>0&&after.pad.y+after.pad.h<=after.hud.y+1,JSON.stringify(after.pad));
         assert.ok(after.cards.every(c=>c.x>=after.hud.x-1&&c.x+c.w<=after.hud.x+after.hud.w+1));
       }else{
         assert.equal(after.hud.h,before.hud.h);
