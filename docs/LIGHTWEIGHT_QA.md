@@ -28,3 +28,6 @@ node tools/qa/button-smoke.mjs
 - bash例: `QA_CAPTURE_DIR=/tmp/ui-before node tools/qa/button-smoke.mjs`。PowerShellでは `$env:QA_CAPTURE_DIR = 'C:/temp/ui-before'` を設定し、同じnodeコマンドを実行。修正後は別の新規ディレクトリを指定。比較: `python tools/qa/ui_visual_compare.py --before /tmp/ui-before --after /tmp/ui-after`。必要に応じ `--require-complete`（欠損等のみ終了2、差分は不合格にしない）。実画像は許可済みの保管先にのみ保存する。
 - 同じ軽量QAジョブの自己検査と、撮影コード変更時だけ実14画面の撮影・同一入力比較fixtureを実行。これは撮影経路の検査であり、修正前後の実画面差分検証ではない。画像はrunner一時領域、アップロードは従来のJSONのみ。CIの実結果確認後に検証済みとする。追加依存・新ジョブ・外部送信・自動修正なし。
 - 既存自律ループへ実画像と差分報告を入力として渡し、許可済み範囲で最大3試行。戦闘・探索・回転・実端末・セーフエリアは別の専門QAを維持する。既存の#907参照切れ/triageの残項目はこのPRでは統合しない。
+
+## 実ゲーム表示異常の検出・復元実証（2026-12-08）
+[仕様](specs/ui-feedback-demonstration/spec.json)。撮影fixtureのPC・横スマホホームで、共通メニューの6つの子ボタンと各一意な画面IDを照合。編成ボタンの画面内矩形を取得し、正常・一時的なopacity 0・元style復元の3状態を同じ矩形で実撮影する。差分率1%以上、復元差分1%以下かつ異常差分より小さいことを検査。JSONのみ報告、画像はrunner一時領域。元ゲームファイルやユーザーセーブは変更しない。UnityのPrefab生成/PSD処理や独立AI修正の実証ではない。CI結果確認までは未検証。

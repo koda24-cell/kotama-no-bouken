@@ -48,6 +48,21 @@ def compare_sets(before, after):
             "note": "Advisory only; same viewport and state required. No automatic quality approval."}
 
 
+def compare_demo(directory):
+    rows = []
+    for size in VIEWPORTS:
+        before = directory / f"{size}-demo-before.png"
+        fault = compare_image(before, directory / f"{size}-demo-fault.png")
+        restored = compare_image(before, directory / f"{size}-demo-restored.png")
+        passed = (fault.get("changed_percent", -1) >= 1.0
+                  and 0 <= restored.get("changed_percent", -1) <= 1.0
+                  and fault.get("changed_percent", 0) > restored.get("changed_percent", 0))
+        rows.append({"viewport": size, "fault": fault, "restored": restored,
+                     "status": "passed" if passed else "failed"})
+    return {"status": "passed" if all(r["status"] == "passed" for r in rows) else "failed",
+            "rows": rows, "note": "Real browser, deliberate temporary opacity fault; not an autonomous AI fix."}
+
+
 def self_test():
     with tempfile.TemporaryDirectory() as tmp:
         a, b = Path(tmp) / "a.png", Path(tmp) / "b.png"
@@ -73,6 +88,7 @@ def self_test():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--demo", type=Path, help="Compare actual before/fault/restored button captures")
     parser.add_argument("--before", type=Path)
     parser.add_argument("--after", type=Path)
     parser.add_argument("--require-complete", action="store_true",
@@ -80,6 +96,11 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.self_test:
         self_test()
+    elif args.demo is not None:
+        report = compare_demo(args.demo)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        if report["status"] != "passed":
+            raise SystemExit(2)
     else:
         if args.before is None or args.after is None:
             parser.error("--before and --after are required")

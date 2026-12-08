@@ -50,6 +50,41 @@ try {
       }
       await page.locator('#tutorial-overlay').waitFor({state:'hidden',timeout:5000});
       await capture('home');
+      if (captureDir) {
+        // Real game DOM, isolated browser context only. Never edit game files.
+        const hierarchy = await page.locator('.main-nav').evaluate(nav => {
+          const buttons = [...nav.querySelectorAll(':scope > button[data-screen]')];
+          return buttons.map(button => ({
+            screen:button.dataset.screen,
+            tag:button.tagName,
+            targetCount:document.querySelectorAll('#'+CSS.escape(button.dataset.screen)+'.screen').length
+          }));
+        });
+        assert.deepEqual(hierarchy.map(x=>x.screen).sort(), ['compendium','formation','home','settings','shop','training']);
+        assert.ok(hierarchy.every(x=>x.tag==='BUTTON'&&x.targetCount===1));
+        const target = page.locator('.main-nav > button[data-screen="formation"]');
+        await target.scrollIntoViewIfNeeded();
+        const rect = await target.boundingBox();
+        assert.ok(rect && rect.width>0 && rect.height>0);
+        assert.ok(rect.x>=-0.5 && rect.y>=-0.5 && rect.x+rect.width<=viewport.width+0.5 && rect.y+rect.height<=viewport.height+0.5);
+        const x=Math.max(0,Math.floor(rect.x)), y=Math.max(0,Math.floor(rect.y));
+        const clip={x,y,width:Math.min(viewport.width,Math.ceil(rect.x+rect.width))-x,height:Math.min(viewport.height,Math.ceil(rect.y+rect.height))-y};
+        const shot=stage=>tab.screenshot({clip,animations:'disabled',timeout:8000,path:path.join(captureDir,viewport.width+'x'+viewport.height+'-demo-'+stage+'.png')});
+        const previous = await target.getAttribute('style');
+        await shot('before');
+        try {
+          await target.evaluate(el=>{el.style.setProperty('transition','none','important');el.style.setProperty('opacity','0','important');});
+          assert.equal(await target.evaluate(el=>getComputedStyle(el).opacity),'0');
+          await shot('fault');
+        } finally {
+          await target.evaluate((el,old)=>{if(old===null)el.removeAttribute('style');else el.setAttribute('style',old);},previous);
+        }
+        await tab.waitForTimeout(350);
+        assert.notEqual(await target.evaluate(el=>getComputedStyle(el).opacity),'0');
+        await shot('restored');
+        result.visualDemo={hierarchy,clip,styleRestored:(await target.getAttribute('style'))===previous};
+        assert.ok(result.visualDemo.styleRestored);
+      }
       for (const name of ['formation','shop','training','settings']) {
         await press('.main-nav button[data-screen="'+name+'"]');
         await screen(name);

@@ -86,6 +86,11 @@ jobs:
         if: steps.scope.outputs.visual_fixture == 'true' && steps.scope.outputs.browser == 'true'
         run: |
           python tools/qa/ui_visual_compare.py --before "$RUNNER_TEMP/ui-visual-fixture" --after "$RUNNER_TEMP/ui-visual-fixture" --require-complete > qa-output/ui-visual-fixture.json
+      - name: Demonstrate real UI fault detection and restoration
+        if: steps.scope.outputs.visual_fixture == 'true' && steps.scope.outputs.browser == 'true'
+        run: |
+          set -o pipefail
+          python tools/qa/ui_visual_compare.py --demo "$RUNNER_TEMP/ui-visual-fixture" | tee qa-output/ui-visual-demo.json
       - name: Enemy animation playback fixture
         if: steps.scope.outputs.browser == 'true' && steps.scope.outputs.enemy_motion == 'true'
         run: node tools/qa/test-enemy-animation.mjs
