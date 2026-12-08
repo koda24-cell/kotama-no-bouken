@@ -168,3 +168,29 @@
  #field-fullmap #field-map-workspace{min-height:0;min-width:0;overflow:hidden}
  #field-fullmap #field-map-canvas-wrap,#field-fullmap #field-map-tools{min-height:0;overflow:auto}
 }
+
+/* Native-size battle readability: preserve the shared battle controls and theme,
+   let long command lists scroll instead of scaling the whole desktop canvas. */
+@media (orientation:landscape) and (pointer:coarse) and (max-height:600px) {
+ body[data-screen="battle"] .game { width:100%!important;max-width:none!important;margin:0!important; }
+ body[data-screen="battle"] #battle.battle-ui-preview.active { box-sizing:border-box; }
+ #battle.battle-ui-preview .battle-preview-top-hud>.battle-preview-header-event-window #event-log { font-size:14px!important; }
+ #battle.battle-ui-preview .battle-preview-top-hud>.battle-preview-header-event-window>.window-title { font-size:12px!important; }
+ #battle.battle-ui-preview .battle-preview-tabs button { min-height:40px!important;min-width:40px!important;font-size:14px!important; }
+ #battle.battle-ui-preview .battle-arena>.battle-preview-primary-rail:not([hidden]) { width:clamp(130px,25vw,200px)!important; }
+ #battle.battle-ui-preview .battle-arena>.battle-preview-primary-rail .battle-preview-rail-button,
+ #battle.battle-ui-preview #battle-commands .command-option {
+   min-height:40px!important;font-size:15px!important;line-height:1.25!important;
+ }
+ #battle.battle-ui-preview .battle-arena>.battle-preview-arena-command { width:clamp(140px,28vw,225px)!important; }
+ #battle.battle-ui-preview.battle-preview-side-open .battle-arena>.battle-preview-arena-command {
+   left:calc(clamp(130px,25vw,200px) + 10px)!important;width:clamp(150px,29vw,245px)!important;
+ }
+ #battle.battle-ui-preview #battle-party .battle-member .member-head strong,
+ #battle.battle-ui-preview #battle-party .battle-member .member-name { font-size:14px!important; }
+ #battle.battle-ui-preview #battle-party .battle-member :is(.stat-line,.battle-gauge-label) { font-size:12px!important; }
+ #battle.battle-ui-preview .command-description { font-size:14px!important; }
+ #battle.battle-ui-preview .battle-arena>.battle-preview-arena-command,
+ #battle.battle-ui-preview .battle-arena>.battle-preview-primary-rail:not([hidden]) { overscroll-behavior:contain; }
+ #battle:not(.battle-ui-preview) .command-option { font-size:15px;min-height:40px; }
+}
