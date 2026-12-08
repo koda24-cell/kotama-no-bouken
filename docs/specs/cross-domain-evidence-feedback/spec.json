@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "CROSS-DOMAIN-EVIDENCE-FEEDBACK",
+  "domain": "docs",
+  "goal": "コタマの全開発・制作で実成果→比較→修正→再検査の原則を標準化し、既存QAと分野別ツールを選択する。",
+  "rationale": "#978-980の実画面フィードバックと既存の3D/QA/自律ループを再利用し、重複基盤や全件重量検査を避ける。",
+  "non_goals": "全PRの再検査、全分野の新CIや自動AI起動、Unity実機導入、素材自動承認、別repoの無断一括変更、ゲーム本体変更。",
+  "risk": "過剰な検査・画像差分の誤認・非公開資料漏洩・自動修正の無制限化。変更に応じて最小限の実検査、既存上限と権限・承認維持。",
+  "rollback": "追加された共通ガイドとAGENTS索引・QA記録差分のみrevert。従来の専門QAを保持。",
+  "scope": [
+    "docs/specs/cross-domain-evidence-feedback/spec.json",
+    "docs/agent-guides/evidence-feedback.md",
+    "AGENTS.md",
+    "docs/LIGHTWEIGHT_QA.md"
+  ],
+  "requirements": [
+    {
+      "id": "CROSS-DOMAIN-EVIDENCE-FEEDBACK-001",
+      "acceptance": "AGENTSの全作業規則から単一ガイドを参照し、全AI・新規/既存の変更・小修正にも適用。例外と未確認の扱いを明記。",
+      "check": "human-review",
+      "test_ref": "AGENTS.md; docs/agent-guides/evidence-feedback.md"
+    },
+    {
+      "id": "CROSS-DOMAIN-EVIDENCE-FEEDBACK-002",
+      "acceptance": "UI、戦闘/ロジック、3D、2D、VFX、音声、シナリオ、基盤、Unityで実成果と適切な比較・既存検査を定義し、対象外の重量QAを追加しない。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/evidence-feedback.md"
+    },
+    {
+      "id": "CROSS-DOMAIN-EVIDENCE-FEEDBACK-003",
+      "acceptance": "#980実測値と証拠URLを記録し、実証済み範囲と未検証・承認・独立レビューを分離。外部repoは個別検証。",
+      "check": "human-review",
+      "test_ref": "docs/LIGHTWEIGHT_QA.md; docs/agent-guides/evidence-feedback.md"
+    }
+  ]
+}
