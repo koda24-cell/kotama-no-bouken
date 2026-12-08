@@ -61,6 +61,7 @@ GPT / Claude / Gemini / Codex、チャット・Work・Actions共通。
 | autonomy-loop | 完了条件まで生成→独立評価→差し戻し（[手順](docs/agent-guides/autonomy-loop.md)） | 試行上限・承認待ちで停止 |
 | kotama-feature-cycle | 重要機能を仕様→V字テスト計画→独立レビューまで統括（[手順](docs/agent-guides/feature-cycle.md)） | 既存承認・CIを置換しない |
 | kotama-design-review | 新規の重要設計の段階承認・4観点レビュー判定・テスト仕様（[手順](docs/agent-guides/design-review-testspec.md)）。機能単位は feature-cycle を優先し二重実行しない | 承認前に製品コードを書かない |
+| kotama-unity-psd-prefab | Unity用PSD/PSB→uGUI候補の制作（[手順・正本](docs/agent-guides/unity-psd-prefab.md)） | 手動起動、Editor未検証、eval個別承認 |
 | test-loop | 承認済みテストの生成・独立実行・T/I/E差し戻し（[手順](docs/agent-guides/test-loop-isolation.md)） | Tのみ上限付き、他は停止 |
 本文は起動時のみ `.claude/skills/<name>/SKILL.md` を読む。詳細は [段階的スキル運用](docs/agent-guides/progressive-skills.md)。AIは起動を提案できるが人間の明示指示なしに起動しない。必読資料の確認は省略せず、既存承認・QAを維持する。
 
