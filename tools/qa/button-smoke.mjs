@@ -1,8 +1,11 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 
 const results = [];
+const captureDir = process.env.QA_CAPTURE_DIR;
+if (captureDir) fs.mkdirSync(captureDir, {recursive:false});
 const browser = await chromium.launch({headless:true});
 try {
   for (const viewport of [{width:1920,height:1080},{width:844,height:390}]) {
@@ -20,6 +23,17 @@ try {
     const screen = async (name) => {
       await page.waitForFunction(n => document.body?.dataset.screen === n && document.getElementById(n)?.classList.contains('active'), name, {timeout:5000});
     };
+    const capture = async name => {
+      if (!captureDir) return;
+      const filename = viewport.width+'x'+viewport.height+'-'+name+'.png';
+      try {
+        await page.evaluate(() => Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,1500))]));
+        await tab.screenshot({path:path.join(captureDir,filename),animations:'disabled',timeout:8000});
+        (result.captures ||= []).push(filename);
+      } catch(e) {
+        (result.captureErrors ||= []).push({screen:name,status:'not_checked'});
+      }
+    };
     const menu = async () => {
       await press('#list-button');
       assert.equal(await page.locator('#list-menu').isVisible(),true);
@@ -35,9 +49,11 @@ try {
         assert.ok(Math.abs(size.width-size.viewport)<=2,JSON.stringify(size));
       }
       await page.locator('#tutorial-overlay').waitFor({state:'hidden',timeout:5000});
+      await capture('home');
       for (const name of ['formation','shop','training','settings']) {
         await press('.main-nav button[data-screen="'+name+'"]');
         await screen(name);
+        await capture(name);
         await press('.main-nav button[data-screen="home"]');
         await screen('home');
       }
@@ -48,6 +64,7 @@ try {
         await menu();
         await press(button);
         await screen(target);
+        await capture(target);
         await press('.main-nav button[data-screen="home"]');
         await screen('home');
       }
