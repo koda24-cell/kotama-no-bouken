@@ -34,8 +34,10 @@ export function normalize(data){
 }
 export async function writeDesignHandoff({tab,page,viewport,name,captureDir}){
   assert.match(name,/^[a-z0-9-]+$/);
-  const u=new URL(tab.url());
-  assert.ok(['127.0.0.1','localhost','[::1]'].includes(u.hostname),'local fixture only');
+  for(const url of [tab.url(),page.url()]){
+    const u=new URL(url);
+    assert.ok(['http:','https:'].includes(u.protocol)&&['127.0.0.1','localhost','[::1]'].includes(u.hostname),'local fixture only');
+  }
   const raw=await page.evaluate(({limit,styles})=>{
     const nodes=[];let truncated=false;
     const root=document.querySelector('.game');
@@ -65,6 +67,7 @@ export async function writeDesignHandoff({tab,page,viewport,name,captureDir}){
     iframe:iframe?rect(iframe):null,...payload};
   const filename=viewport.width+'x'+viewport.height+'-'+name+'.structure.json';
   writeFileSync(path.join(captureDir,filename),JSON.stringify(output,null,2)+'\n',{flag:'wx'});
+  assert.ok(!payload.truncated,'structure limit exceeded; incomplete output');
   return {count:payload.nodes.length,truncated:payload.truncated};
 }
 export function selfTest(){
