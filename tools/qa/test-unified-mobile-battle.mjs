@@ -6,6 +6,7 @@ import { writeDesignHandoff } from './ui-design-handoff.mjs';
 const browser = await chromium.launch({headless:true});
 const base = process.env.KOTAMA_SMOKE_URL || 'http://127.0.0.1:8000';
 const captureDir = process.env.QA_BATTLE_CAPTURE_DIR;
+if(process.env.QA_UI_HANDOFF==='1'&&!captureDir) { await browser.close(); throw Error('QA_BATTLE_CAPTURE_DIR required for design handoff'); }
 if (captureDir) fs.mkdirSync(captureDir, {recursive:false});
 try {
   for (const viewport of [{width:844,height:390},{width:667,height:375}]) {
