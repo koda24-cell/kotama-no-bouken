@@ -115,6 +115,7 @@ try {
       const fieldMetrics = await page.evaluate(async () => {
         state.party = characters.slice(0,5).map(c=>c.id);
         showScreen("field");
+        fieldEnsureExtraDom();
         fieldRenderPartyHud();
         fieldDrawMinimap();
         window.Kotama3DLoading?.hide();
