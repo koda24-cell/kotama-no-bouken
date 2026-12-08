@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "UI-FEEDBACK-DEMONSTRATION",
+  "domain": "ui",
+  "goal": "現行コタマ実画面で、共通UI階層、異常表示検出、修正後再検査の有用性を実証する。",
+  "rationale": "#978の意味あるUI階層・再利用設計を実DOMで照合し、#979の画像比較を同一画像比較から実際の表示変更検出へ拡張。",
+  "non_goals": "ゲームの正式UI変更、Unity実行、PSD変換、AI自動修正実証、公開スクリーンショット、ユーザーPC操作。",
+  "risk": "撮影ノイズ、実端末との差、画像公開。隔離されたテストブラウザ内のみの一時CSS異常、画像はCI一時領域。",
+  "rollback": "本PRの検証コードと文書のみrevert。ゲーム本体は不変。",
+  "scope": [
+    "docs/specs/ui-feedback-demonstration/spec.json",
+    "tools/qa/button-smoke.mjs",
+    "tools/qa/ui_visual_compare.py",
+    ".github/workflows/lightweight-qa.yml",
+    "docs/LIGHTWEIGHT_QA.md"
+  ],
+  "requirements": [
+    {
+      "id": "UI-FEEDBACK-DEMONSTRATION-001",
+      "acceptance": "PC/横スマホのホーム実DOMで編成・ショップ等6画面の共通nav子ボタンと一意な画面IDを照合し、編成ボタンが画面内にあることを確認。既存の実操作QAを維持。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs (visual demo)"
+    },
+    {
+      "id": "UI-FEEDBACK-DEMONSTRATION-002",
+      "acceptance": "実画面の編成ボタンを撮影し、テスト内だけ不透明度を0にして再撮影、元style復元して再撮影。両画面で差分1%以上、復元後1%以下を計測しJSONに残す。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/ui_visual_compare.py --demo"
+    },
+    {
+      "id": "UI-FEEDBACK-DEMONSTRATION-003",
+      "acceptance": "画像はrunner一時領域のみ、既存CIを保持。Unity/PSD・独立AI評価・本番不具合修正を成功扱いしない。",
+      "check": "human-review",
+      "test_ref": "docs/LIGHTWEIGHT_QA.md"
+    }
+  ]
+}
