@@ -30,4 +30,6 @@ node tools/qa/button-smoke.mjs
 - 既存自律ループへ実画像と差分報告を入力として渡し、許可済み範囲で最大3試行。戦闘・探索・回転・実端末・セーフエリアは別の専門QAを維持する。既存の#907参照切れ/triageの残項目はこのPRでは統合しない。
 
 ## 実ゲーム表示異常の検出・復元実証（2026-12-08）
-[仕様](specs/ui-feedback-demonstration/spec.json)。撮影fixtureのPC・横スマホホームで、共通メニューの6つの子ボタンと各一意な画面IDを照合。編成ボタンの画面内矩形を取得し、正常・一時的なopacity 0・元style復元の3状態を同じ矩形で実撮影する。差分率1%以上、復元差分1%以下かつ異常差分より小さいことを検査。JSONのみ報告、画像はrunner一時領域。元ゲームファイルやユーザーセーブは変更しない。UnityのPrefab生成/PSD処理や独立AI修正の実証ではない。CI結果確認までは未検証。
+[仕様](specs/ui-feedback-demonstration/spec.json)。撮影fixtureのPC・横スマホホームで、共通メニューの6つの子ボタンと各一意な画面IDを照合。編成ボタンの画面内矩形を取得し、正常・一時的なopacity 0・元style復元の3状態を同じ矩形で実撮影する。差分率1%以上、復元差分1%以下かつ異常差分より小さいことを検査。JSONのみ報告、画像はrunner一時領域。元ゲームファイルやユーザーセーブは変更しない。UnityのPrefab生成/PSD処理や独立AI修正の実証ではない。実CI検証済み: [run 47970701656](https://github.com/koda24-cell/kotama-no-bouken/actions/runs/47970701656/job/147155748604)、PC差分8.8845%、横スマホ11.7054%、復元後ともに0%。14画面、45操作/戦闘項目、実行時エラー0。#980はdevelopment統合済み。
+
+全開発分野での適用原則・対象別QAは [実成果フィードバック](agent-guides/evidence-feedback.md) を参照。
