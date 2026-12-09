@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "CDX-MANUAL-SAVE-FEEDBACK",
+  "domain": "code",
+  "goal": "手動セーブの書き込み失敗をダイアログ内で通知し、再試行できるようにする。",
+  "rationale": "空き容量の不足などで書き込めない場合、例外が未処理のままになり操作結果が伝わらない。",
+  "non_goals": "保存形式、スロット数、戦闘中の保存位置、ストレージ設定の変更。",
+  "risk": "上書き失敗時の保存済みデータとダイアログの状態。",
+  "rollback": "実装コミットをrevertする。",
+  "scope": ["script.js", "tools/qa/test-manual-save-feedback.mjs"],
+  "requirements": [
+    {
+      "id": "CDX-MANUAL-SAVE-FEEDBACK-001",
+      "acceptance": "上書き保存の書き込み失敗時に旧データを保持してダイアログでエラーを通知し、再試行で保存できる。新しく開いたダイアログでは通常案内を表示する。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-manual-save-feedback.mjs"
+    }
+  ]
+}
