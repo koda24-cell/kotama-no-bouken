@@ -1373,8 +1373,8 @@ function renderSaveSlots(mode){const box=$(mode==="save"?"save-slot-list":"load-
 function saveGame(){openSaveDialog();}
 function loadSaveSlot(n){const raw=localStorage.getItem(`kotamaSaveSlot${n}`);if(!raw)return;let slot;try{slot=JSON.parse(raw);}catch(e){setSystemMessage("セーブデータを読み込めませんでした。");return;}if(!window.confirm(`セーブデータ${n}をロードしますか？現在の進行状況は失われる可能性があります。`))return;try{localStorage.setItem("fantasyRpgSave",JSON.stringify(slot.game));loadGame();if(slot.battle){battleState.hiddenBossMode=!!slot.battle.hiddenBossMode;battleState.maxStage=slot.battle.maxStage||5;battleState.stage=slot.battle.stage;pendingBattleResumeEnemy=slot.battle.enemy;resetTransientBattleState();battleState.adminBossId=slot.battle.adminBossId||null;battleState.encounterMode=!!slot.battle.encounterMode;battleState.fieldEnemyId=slot.battle.fieldEnemyId||null;battleState.fieldFoeKey=slot.battle.fieldFoeKey||null;/* [FIELD] */battleState.bossBgmChoice=slot.battle.bossBgmChoice||null;battleState.unionGauges={...Object.fromEntries(characters.map(c=>[c.id,0])),...(slot.battle.unionGauges||{})};if(typeof window.kotamaBattleImportRows==="function")window.kotamaBattleImportRows(slot.battle.formationRows);beginStage();}else showScreen("home");$("load-dialog").hidden=true;setSystemMessage(`セーブデータ${n}をロードしました。`);}catch(e){setSystemMessage("ロードに失敗しました。");}}
 
-function loadGame(){try{
-  const d=JSON.parse(localStorage.getItem("fantasyRpgSave")||"null");
+function loadGame(data){try{
+  const d=data===undefined?JSON.parse(localStorage.getItem("fantasyRpgSave")||"null"):data;
   let repairedStageProgress=false;
   if(!d||!d.state||!Number.isFinite(d.state.gold)||!Array.isArray(d.state.party)||d.state.party.some(id=>id!==null&&!characters.some(c=>c.id===id))||d.state.party.length>PARTY_LIMIT)throw new Error("invalid save");
   state.gold=Math.max(0,Math.floor(d.state.gold));state.party=d.state.party.map(id=>id===null?null:id);window.kotamaBattleImportRows?.(d.formationRows);state.maxUnlockedStage=Math.max(1,Math.min(5,Number(d.state.maxUnlockedStage)||1));state.firstStageStarted=d.state.firstStageStarted!==false;state.unlockedJobs=Array.isArray(d.state.unlockedJobs)?d.state.unlockedJobs.filter(id=>EXT_NEW_JOB_IDS.includes(id)):[];
@@ -1419,7 +1419,7 @@ function loadGame(){try{
   persistAudioSettings();
   if(typeof levelDeserialize==="function")levelDeserialize(d.levelExp);// [LEVEL]
   if(typeof fieldDeserialize==="function")fieldDeserialize(d.field);// [FIELD] フィールド位置・既読フラグ（旧セーブは初期値で補う）
-  if(repairedStageProgress)persistAutoSave();
+  if(repairedStageProgress&&data===undefined)persistAutoSave();
   if($("bgm-toggle")?.checked)startBgm();else stopBgm();renderAll();setSystemMessage(Number(d.saveVersion)>=2?"ロードしました。":"旧セーブデータを新しい装備形式に変換してロードしました。");sound("select");return true;
 }catch(e){setSystemMessage("セーブデータが不正か、存在しません。");sound("error");return false;}}
 function createEnemy(stage){
@@ -2988,7 +2988,22 @@ function renderFieldSettings(){
 }
 
 function suspendFieldGame(){if(state.screen!=="field"||!confirm("現在の探索を一時中断しますか？"))return;try{localStorage.setItem("kotamaFieldSuspend",JSON.stringify(createSaveData()));}catch(e){alert("中断データを保存できませんでした。");return;}$("field-inventory-dialog").close();fieldState.lock=false;showScreen("home");}
-function resumeFieldGame(){try{const raw=localStorage.getItem("kotamaFieldSuspend");if(!raw)return;const data=JSON.parse(raw);if(!data.field||!data.state)return;if(!confirm("中断した探索を再開しますか？ 中断データは消費されます。"))return;localStorage.setItem("fantasyRpgSave",raw);localStorage.removeItem("kotamaFieldSuspend");loadGame();fieldShow({returning:true});persistAutoSave();}catch(e){alert("中断データを再開できませんでした。");}}
+function resumeFieldGame(){
+  try{
+    const raw=localStorage.getItem("kotamaFieldSuspend");
+    if(!raw)return;
+    const data=JSON.parse(raw);
+    if(!data?.field||!data.state)throw new Error("Invalid exploration save");
+    if(!confirm("中断した探索を再開しますか？ 中断データは消費されます。"))return;
+    if(!loadGame(data))throw new Error("Exploration save failed to load");
+    fieldShow({returning:true});
+    if(!persistAutoSave()){
+      alert("再開しましたが、オートセーブに失敗しました。中断データは保持されています。");
+      return;
+    }
+    localStorage.removeItem("kotamaFieldSuspend");
+  }catch(e){alert("中断データを再開できませんでした。");}
+}
 
 function renderShopSell(box){
  const tabs=$("shop-category-tabs");if(tabs){tabs.innerHTML='<button type="button" id="shop-buy-back">購入に戻る</button><button type="button" class="active">売却</button>';$("shop-buy-back").onclick=()=>{currentCategory="weapon";renderShop();};}

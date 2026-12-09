@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "CDX-EXPLORATION-RESUME",
+  "domain": "code",
+  "goal": "探索再開に失敗しても中断データを保持する。",
+  "rationale": "現在はロード前に通常セーブを上書きし、中断データを削除する。",
+  "non_goals": "セーブ形式・進行条件・価格・素材の変更。",
+  "risk": "既存セーブと通常のゲーム操作への回帰。",
+  "rollback": "実装コミットをrevertする。",
+  "scope": [
+    "script.js",
+    "tools/qa/test-exploration-resume-recovery.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "CDX-EXPLORATION-RESUME-001",
+      "acceptance": "不正な中断データと通常セーブの書込失敗時は中断データと元の通常セーブを保持する。有効なデータはフィールドに復帰し通常セーブを確定した後に中断データを消費する。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-exploration-resume-recovery.mjs"
+    }
+  ]
+}
