@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "CDX-BATTLE-ITEM-RESERVATIONS",
+  "domain": "code",
+  "goal": "戦闘の同一ターン内で所持数を超えて道具を選択できないようにする。",
+  "rationale": "所持数が一つの道具を複数人で選択すると、実行段階で後続の行動が無効になり手番を失う。",
+  "non_goals": "道具の効果・対象・消費タイミング・ターン順の変更。",
+  "risk": "選択取り消し後の道具の再選択と複数個所持時の行動選択。",
+  "rollback": "実装コミットをrevertする。",
+  "scope": ["script.js", "tools/qa/test-battle-item-reservations.mjs"],
+  "requirements": [
+    {
+      "id": "CDX-BATTLE-ITEM-RESERVATIONS-001",
+      "acceptance": "回復薬が一つなら先行者の選択後は後続者が選べず、選択を戻すと再選択できる。二つなら二人が選べ、選択中の所持数は減らない。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-battle-item-reservations.mjs"
+    }
+  ]
+}
