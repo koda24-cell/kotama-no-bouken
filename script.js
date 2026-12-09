@@ -2139,20 +2139,24 @@ function enemyHitTargetNode(target){
 }
 // The supplied GIF is 30 x 100ms. Keep the original asset and reuse the hit overlay.
 const mageFireGifPath="assets/vfx/battle-gifs/Gemini_Generated_Gif_g29171g29171g291.gif";
-let mageFireGifPromise=null;
-function loadMageFireGif(){
-  if(!mageFireGifPromise){
+const mageThunderGifPath="assets/vfx/battle-gifs/Gemini_Generated_Gif_k7z015k7z015k7z0.gif";
+const mageGifPromises=new Map();
+function loadMageGif(path){
+  if(!mageGifPromises.has(path)){
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),2500);
-    mageFireGifPromise=fetch(mageFireGifPath,{signal:controller.signal})
-      .then(response=>{if(!response.ok)throw new Error("Fire GIF unavailable");return response.blob();})
-      .then(blob=>{if(!blob.size)throw new Error("Empty fire GIF");return blob;})
-      .catch(()=>{mageFireGifPromise=null;return null;})
+    const timeout=setTimeout(()=>controller.abort(),12000);
+    const promise=fetch(path,{signal:controller.signal})
+      .then(response=>{if(!response.ok)throw new Error("Magic GIF unavailable");return response.blob();})
+      .then(blob=>{if(!blob.size)throw new Error("Empty magic GIF");return blob;})
+      .catch(()=>{mageGifPromises.delete(path);return null;})
       .finally(()=>clearTimeout(timeout));
+    mageGifPromises.set(path,promise);
   }
-  return mageFireGifPromise;
+  return mageGifPromises.get(path);
 }
-function showHitEffect(kind="slash",targetNode=null,mageFireBlob=null){
+function loadMageFireGif(){return loadMageGif(mageFireGifPath);}
+function loadMageThunderGif(){return loadMageGif(mageThunderGifPath);}
+function showHitEffect(kind="slash",targetNode=null,mageGifBlob=null){
   const display=displayEnemyNode();if(!display)return;
   const arena=display.closest(".battle-arena")||display;
   const safeKind=["slash","samurai","blunt","flame","lightning","ice","magic"].includes(kind)?kind:"magic";
@@ -2174,15 +2178,15 @@ function showHitEffect(kind="slash",targetNode=null,mageFireBlob=null){
   arena.appendChild(fx);
   const animatedAssets={slash:"青白い連続斬撃エフェクトアニメーション-2.gif",samurai:"青白い連続斬撃エフェクトアニメーション-2.gif",blunt:"アニメ風衝撃波エフェクト集-1.gif",flame:"アニメ風の炎爆発アニメーション-1.gif",lightning:"紫電爆発エフェクトアニメーション-2.gif",ice:"青い氷エネルギー爆発アニメーション.gif",magic:"魔法陣エネルギー攻撃アニメーション-3.gif"};
   const assetName=animatedAssets[safeKind];
-  let firePlayback=null;
-  if(mageFireBlob&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  let mageGifPlayback=null;
+  if(mageGifBlob&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
     // Fresh object URL for each cast, even if the browser shares cached animated images.
     const sprite=document.createElement("img");
     sprite.className="hit-animated-sprite";
     sprite.alt="";
-    const source=URL.createObjectURL(mageFireBlob);
-    const duration=battleSpeed===2?1500:3000;
-    firePlayback=new Promise(resolve=>{
+    const source=URL.createObjectURL(mageGifBlob);
+    const duration=3000; // Animated GIF playback rate is not controlled by battleSpeed.
+    mageGifPlayback=new Promise(resolve=>{
       let settled=false;
       const finish=loaded=>{
         if(settled)return;
@@ -2190,7 +2194,7 @@ function showHitEffect(kind="slash",targetNode=null,mageFireBlob=null){
         clearTimeout(timeout);
         sprite.onload=null;sprite.onerror=null;
         if(loaded&&fx.isConnected){
-          fx.classList.add("hit-mage-fire","hit-has-sprite");
+          fx.classList.add(safeKind==="lightning"?"hit-mage-thunder":"hit-mage-fire","hit-has-sprite");
           setTimeout(()=>{fx.remove();URL.revokeObjectURL(source);},duration);
           resolve(duration);
         }else{
@@ -2199,7 +2203,7 @@ function showHitEffect(kind="slash",targetNode=null,mageFireBlob=null){
           resolve(0);
         }
       };
-      const timeout=setTimeout(()=>finish(false),1200);
+      const timeout=setTimeout(()=>finish(false),8000);
       sprite.onload=()=>finish(true);
       sprite.onerror=()=>finish(false);
       fx.appendChild(sprite);
@@ -2225,15 +2229,15 @@ function showHitEffect(kind="slash",targetNode=null,mageFireBlob=null){
     targetNode._vfxTargetTimer=setTimeout(()=>targetNode.classList.remove("vfx-target-impact"),battleDelayMs(420));
   }
   const duration=["slash","samurai"].includes(safeKind)?1100:1050;
-  if(!firePlayback)setTimeout(()=>fx.remove(),battleDelayMs(duration));
-  return firePlayback;
+  if(!mageGifPlayback)setTimeout(()=>fx.remove(),battleDelayMs(duration));
+  return mageGifPlayback;
 }
 // 魔術師の魔法は、対象ごとに演出→ダメージ→HP表示更新の順で処理する。
 async function applySequentialMagicHits(enemy,targets,damage,skill,actor,fastCompression=false){
   // Large compressed chains keep the original fast effect to avoid multi-second repeats.
-  const useMageFire=actor.id==="mage"&&skill.id==="fire"&&!fastCompression&&!(mageCompressionStacks.mage>=3)
+  const useMageGif=actor.id==="mage"&&(skill.id==="fire"||skill.id==="thunder")&&!fastCompression&&!(mageCompressionStacks.mage>=3)
     &&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const fireBlob=useMageFire?await loadMageFireGif():null;
+  const mageGifBlob=useMageGif?await (skill.id==="thunder"?loadMageThunderGif():loadMageFireGif()):null;
   let total=0;
   for(const target of targets){
     if(!target||enemyHpTotal(enemy)<=0)break;
@@ -2242,10 +2246,10 @@ async function applySequentialMagicHits(enemy,targets,damage,skill,actor,fastCom
     const display=displayEnemyNode();
     if(beforeNode){beforeNode.classList.remove("magic-target-hit");void beforeNode.offsetWidth;beforeNode.classList.add("magic-target-hit");}
     else if(display){display.classList.remove("magic-target-active");void display.offsetWidth;display.classList.add("magic-target-active");}
-    const playback=showHitEffect(skill.element==="炎"||skill.type==="level-flare"?"flame":skill.element==="雷"?"lightning":skill.element==="氷"?"ice":"magic",beforeNode,fireBlob);
-    const fireDuration=playback?await playback:0;
+    const playback=showHitEffect(skill.element==="炎"||skill.type==="level-flare"?"flame":skill.element==="雷"?"lightning":skill.element==="氷"?"ice":"magic",beforeNode,mageGifBlob);
+    const mageGifDuration=playback?await playback:0;
     const impactDelay=800; // First large brightness/area increase in the supplied GIF.
-    if(fireDuration)await new Promise(resolve=>setTimeout(resolve,impactDelay));
+    if(mageGifDuration)await new Promise(resolve=>setTimeout(resolve,impactDelay));
     else await wait(fastCompression?70:140);
     const value=applyDamageToEnemyTarget(enemy,target,damage);
     total+=value;
@@ -2261,7 +2265,7 @@ async function applySequentialMagicHits(enemy,targets,damage,skill,actor,fastCom
     }else if(lastEnemyAttackMissed){
       pushLog(`${target.ref.displayName||target.ref.name||enemy.name}は魔法攻撃を回避した！`);
     }
-    if(fireDuration)await new Promise(resolve=>setTimeout(resolve,fireDuration-impactDelay));
+    if(mageGifDuration)await new Promise(resolve=>setTimeout(resolve,mageGifDuration-impactDelay));
     else await wait(fastCompression?130:260);
     if(display)display.classList.remove("magic-target-active");
     renderBattle();
