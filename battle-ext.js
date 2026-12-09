@@ -784,10 +784,17 @@ function extOneShotGif(bytes) {
 }
 function extPrepareEnemyMotion(config) {
   if (!extEnemyMotionCache.has(config.attack)) {
-    extEnemyMotionCache.set(config.attack, fetch(config.attack)
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    const pending = fetch(config.attack, {signal:controller.signal})
       .then(response => { if (!response.ok) throw new Error("Attack clip unavailable"); return response.arrayBuffer(); })
       .then(buffer => new Blob([extOneShotGif(new Uint8Array(buffer))], {type:"image/gif"}))
-      .catch(() => null));
+      .catch(() => {
+        extEnemyMotionCache.delete(config.attack);
+        return null;
+      })
+      .finally(() => clearTimeout(timeout));
+    extEnemyMotionCache.set(config.attack, pending);
   }
   return extEnemyMotionCache.get(config.attack);
 }
@@ -849,9 +856,23 @@ async function extBeginEnemyMotion(unit) {
     URL.revokeObjectURL(url);
   };
   try {
-    img.onerror=null;
-    img.src=url;
-    await Promise.race([img.decode(),extMotionDelay(1500).then(()=>{throw new Error("Decode timeout");})]);
+    // Animated GIFs can render even when decode() rejects.
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => finish(new Error("Attack GIF load timeout")), 1500);
+      function finish(error) {
+        clearTimeout(timeout);
+        img.removeEventListener("load", loaded);
+        img.removeEventListener("error", failed);
+        if (error) reject(error);
+        else resolve();
+      }
+      function loaded() { finish(); }
+      function failed() { finish(new Error("Attack GIF load failed")); }
+      img.addEventListener("load", loaded);
+      img.addEventListener("error", failed);
+      img.onerror = null;
+      img.src = url;
+    });
     if (!img.isConnected || battleState.enemy!==root || state.screen!=="battle") { restore(); return null; }
     const started=performance.now();
     await extMotionDelay(config.impactMs);
