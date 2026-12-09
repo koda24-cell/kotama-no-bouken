@@ -52,6 +52,10 @@ try {
     const button = await first.boundingBox();
     const stage = await page.locator('.landscape-stage').boundingBox();
     assert.ok(button.x>=stage.x-1 && button.y>=stage.y-1 && button.x+button.width<=stage.x+stage.width+1 && button.y+button.height<=stage.y+stage.height+1,JSON.stringify({button,stage}));
+    await frame.locator('#battle-commands [data-action="skill"]').tap();
+    await frame.waitForFunction(()=>battleState.menuMode==="skill");
+    await frame.locator('#battle-commands [data-action="back"]').tap();
+    await frame.waitForFunction(()=>battleState.menuMode==="main");
     assert.equal(await frame.evaluate(()=>window.__unifiedBattleProbe),1);
     await frame.evaluate(()=>showScreen("home"));
     await frame.waitForFunction(()=>document.body?.dataset.screen==='home');
@@ -60,17 +64,38 @@ try {
     console.log(JSON.stringify({viewport,inner:home,metrics,status:'passed'}));
     await page.close();
   }
-  const pc=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1});
-  await pc.goto(base+'/index.html?skipOpening',{waitUntil:'domcontentloaded'});
-  await pc.waitForFunction(()=>document.body?.dataset.screen==='home');
-  await pc.evaluate(()=>{
-    resetTransientBattleState();battleState.enemy=fieldCreateEnemy(["lava-golem"],1);
-    battleState.tutorialMode=false;battleState.busy=false;battleState.stageFinished=false;
-    battleState.turnOrder=getParty().map(c=>c.id);battleState.currentActorIndex=0;battleState.actions=[];
-    getParty().forEach(c=>{c.hp=effectiveStats(c).maxHp;});
-    showScreen("battle");renderBattle();renderActionMenu(true);
-  });
-  await pc.locator('#battle-commands .command-option:visible').first().waitFor({state:'visible'});
-  if(captureDir) await pc.screenshot({path:path.join(captureDir,'1920x1080-battle.png'),animations:'disabled',timeout:8000});
-  await pc.close();
+  const desktopResults=[];
+  for(const viewport of [{width:1920,height:1080},{width:1440,height:900},{width:1280,height:720}]){
+    const pc=await browser.newPage({viewport,deviceScaleFactor:1});
+    await pc.goto(base+'/index.html?skipOpening',{waitUntil:'domcontentloaded'});
+    await pc.waitForFunction(()=>document.body?.dataset.screen==='home');
+    await pc.evaluate(()=>{
+      resetTransientBattleState();battleState.enemy=fieldCreateEnemy(["lava-golem"],1);
+      battleState.tutorialMode=false;battleState.busy=false;battleState.stageFinished=false;
+      battleState.turnOrder=getParty().map(c=>c.id);battleState.currentActorIndex=0;battleState.actions=[];
+      getParty().forEach(c=>{c.hp=effectiveStats(c).maxHp;});
+      showScreen("battle");renderBattle();renderActionMenu(true);
+    });
+    await pc.locator('#battle-commands .command-option:visible').first().waitFor({state:'visible'});
+    const dimensions=await pc.locator('.game').evaluate(el=>{
+      const rect=el.getBoundingClientRect();
+      return {left:rect.left,right:document.documentElement.clientWidth-rect.right,width:rect.width};
+    });
+    const commands=await pc.locator('#battle-commands .command-option:visible').evaluateAll(items=>items.map(el=>{
+      const rect=el.getBoundingClientRect();
+      return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom};
+    }));
+    const fits=commands.length>0&&commands.every(({left,right,top,bottom})=>
+      left>=0&&right<=viewport.width&&top>=0&&bottom<=viewport.height);
+    const status=Math.abs(dimensions.left-16)<=1&&Math.abs(dimensions.right-16)<=1&&fits?'passed':'failed';
+    desktopResults.push({viewport,dimensions,fits,status});
+    console.log(JSON.stringify(desktopResults.at(-1)));
+    if(captureDir) await pc.screenshot({path:path.join(captureDir,`${viewport.width}x${viewport.height}-battle.png`),animations:'disabled',timeout:8000});
+    await pc.locator('#battle-commands [data-action="skill"]').click();
+    await pc.waitForFunction(()=>battleState.menuMode==="skill");
+    await pc.locator('#battle-commands [data-action="back"]').click();
+    await pc.waitForFunction(()=>battleState.menuMode==="main");
+    await pc.close();
+  }
+  assert.ok(desktopResults.every(result=>result.status==='passed'),JSON.stringify(desktopResults));
 } finally { await browser.close(); }

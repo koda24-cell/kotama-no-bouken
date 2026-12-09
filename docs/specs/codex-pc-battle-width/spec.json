@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "CDX-PC-BATTLE-WIDTH",
+  "domain": "ui",
+  "goal": "デスクトップ戦闘を既存の左右余白内で画面幅に合わせる。",
+  "rationale": "CDX-002。1920px幅の実撮影で1600pxの上限により戦闘枠の右側に大きな空きが生じる。#967の幅修正に相当する箇所のみを扱う。",
+  "non_goals": "横スマホの戦闘サイズ、ホーム、敵の前衛・後衛配置、戦闘計算の変更。",
+  "risk": "広い戦闘画面でのコマンドの画面外へのはみ出しや余白の非対称化。",
+  "rollback": "実装コミットをrevertする。",
+  "scope": [
+    "css/15-battle-ui-refresh.css",
+    "tools/qa/test-unified-mobile-battle.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "CDX-PC-BATTLE-WIDTH-001",
+      "acceptance": "PCの1920×1080、1440×900、1280×720で戦闘枠の左右余白と操作範囲を計測し、既存の横スマホfixtureも通過する。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-unified-mobile-battle.mjs"
+    }
+  ]
+}
