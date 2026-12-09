@@ -499,7 +499,7 @@
 /* Full-width desktop battle presentation; scoped to the opt-in active preview. */
 @media (min-width:1100px) {
  body:has(#battle.active.battle-ui-preview) .game {
-   width:min(1600px,calc(100vw - 32px))!important;
+   width:calc(100vw - 32px)!important;
    max-width:none!important;
  }
  #battle.battle-ui-preview .battle-arena {
