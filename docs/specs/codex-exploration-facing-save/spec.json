@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "CDX-FIELD-FACING",
+  "domain": "code",
+  "goal": "探索の保存・再開で向きを保持する。",
+  "rationale": "座標を保存していてもカメラ・操作の向きが欠落している。",
+  "non_goals": "戦闘数値、フロア構造、素材の変更。",
+  "risk": "既存の戦闘・探索・保存の回帰。",
+  "rollback": "実装コミットをrevertする。",
+  "scope": [
+    "field/field-persistence.js",
+    "tools/qa/test-exploration-facing-save.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "CDX-FIELD-FACING-001",
+      "acceptance": "探索を中断して再読込すると同じフロア・座標・向きに復帰する。向きがない旧形式や不正な向きは従来の新規読込と同じ下向きで復帰する。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-exploration-facing-save.mjs"
+    }
+  ]
+}

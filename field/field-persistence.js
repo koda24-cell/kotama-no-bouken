@@ -20,7 +20,7 @@ function fieldSerialize() {
   for (const [name, count] of Object.entries(enemyEncounterCounts)) if (fieldNames.has(name)) enemyEncounters[name] = count;
   const maps = {};
   for (const [key, arr] of Object.entries(fieldState.explored)) if (arr && arr.some(v => v)) maps[key] = fieldEncodeBits(arr);
-  return { manualIcons: fieldState.manualIcons||{}, elapsedMinutes: fieldState.elapsedMinutes||0, area: fieldState.area, floor: fieldState.floor, x: Math.round(fieldState.x), y: Math.round(fieldState.y), positioned: !!fieldState.positioned,
+  return { manualIcons: fieldState.manualIcons||{}, elapsedMinutes: fieldState.elapsedMinutes||0, area: fieldState.area, floor: fieldState.floor, x: Math.round(fieldState.x), y: Math.round(fieldState.y), dir: fieldState.dir, positioned: !!fieldState.positioned,
     checkpoint: fieldState.checkpoint ? { ...fieldState.checkpoint, x: Math.round(fieldState.checkpoint.x), y: Math.round(fieldState.checkpoint.y) } : null,
     flags: Object.fromEntries(Object.entries(fieldState.flags).filter(([k, v]) => v === true && !k.startsWith("__"))), enemyEncounters, maps,
     ...fieldLootSerialize() };   // [LOOT] saveVersion 11：gatherUsed・discovered・expedition
@@ -34,7 +34,7 @@ function fieldDeserialize(d) {
     fieldState.manualIcons[key]=clean;
   }
   fieldState.elapsedMinutes=Math.max(0,Math.floor(Number(d?.elapsedMinutes)||0));
-  fieldState.flags = {}; fieldState.checkpoint = null; fieldState.area = 1; fieldState.floor = 0; fieldState.positioned = false; fieldState.built = "";
+  fieldState.flags = {}; fieldState.checkpoint = null; fieldState.area = 1; fieldState.floor = 0; fieldState.dir = "down"; fieldState.positioned = false; fieldState.built = "";
   fieldState.explored = {}; fieldState.gatherUsed = {}; fieldState.foeDefeated = {}; fieldState.discovered = {}; fieldState.expedition = 0;   // [LOOT]
   if (!d || typeof d !== "object") {
     if (state.firstStageStarted) fieldState.flags["prologue"] = true;
@@ -56,7 +56,12 @@ function fieldDeserialize(d) {
   if (typeof fieldRandomMazeOnLoad === "function") fieldRandomMazeOnLoad();   // [RANDOM-MAZE] 旧セーブの5F・6Fの踏破マップは捨てる
   const a = fieldArea();
   const posOk = typeof fieldRandomMazePosOk !== "function" || fieldRandomMazePosOk(a, Number(d.x), Number(d.y));   // [RANDOM-MAZE] 壁の中・門の奥なら開始位置へ
-  if (d.positioned && d.floor !== undefined && Number.isFinite(Number(d.x)) && !fieldBoxBlocked(a, Number(d.x), Number(d.y)) && posOk) { fieldState.x = Number(d.x); fieldState.y = Number(d.y); fieldState.positioned = true; }
+  if (d.positioned && d.floor !== undefined && Number.isFinite(Number(d.x)) && !fieldBoxBlocked(a, Number(d.x), Number(d.y)) && posOk) {
+    fieldState.x = Number(d.x);
+    fieldState.y = Number(d.y);
+    if (typeof d.dir === "string" && Object.hasOwn(FIELD_DIRS, d.dir)) fieldState.dir = d.dir;
+    fieldState.positioned = true;
+  }
   if (d.enemyEncounters && typeof d.enemyEncounters === "object") {
     for (const [name, count] of Object.entries(d.enemyEncounters)) if (name !== "火トカゲ" && name !== "魔王軍の騎士") enemyEncounterCounts[name] = Math.max(0, Math.floor(Number(count) || 0));
     if (Object.hasOwn(d.enemyEncounters, "火トカゲ")) enemyEncounterCounts["サラマンダー"] = Math.max(0, enemyEncounterCounts["サラマンダー"] || 0, Math.floor(Number(d.enemyEncounters["火トカゲ"]) || 0));
