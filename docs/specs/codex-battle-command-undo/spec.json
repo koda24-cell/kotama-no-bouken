@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "CDX-BATTLE-UNDO",
+  "domain": "code",
+  "goal": "戦闘コマンドを正しく取り消せるようにする。",
+  "rationale": "戦闘不能や連携協力で空いた行動枠があると戻れない。連携取消時に協力者の行動も戻す。",
+  "non_goals": "戦闘数値、フロア構造、素材の変更。",
+  "risk": "既存の戦闘・探索・保存の回帰。",
+  "rollback": "実装コミットをrevertする。",
+  "scope": [
+    "script.js",
+    "tools/qa/test-battle-command-undo.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "CDX-BATTLE-UNDO-001",
+      "acceptance": "戦闘不能者を挟んだ取り消し、未入力の協力者解放、入力済み協力者の行動復元を実操作で確認する。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-battle-command-undo.mjs"
+    }
+  ]
+}
