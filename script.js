@@ -1941,7 +1941,27 @@ function describeSkill(skill){
   return `${skill.name}：SPを消費して発動するスキルです。${cost}`;
 }
 function renderSkillMenu(actor){battleState.menuMode="skill";setCommandDescription("使用するSPスキルを選択してください。スキル名にカーソルを合わせると効果を確認できます。");const box=$("battle-commands");$("command-title").textContent=`${actor.name}のSPスキル`;if(isSkillRestricted(actor)){box.innerHTML=`<p class="empty-note">${esc(actor.name)}は装備適性がないため、SPスキルを使用できません。適性装備に戻すと再び使用できます。</p><button class="command-option back-option" data-action="back">戻る</button>`;box.querySelector("[data-action=back]").onclick=()=>renderActionMenu();return;}box.innerHTML=getCharacterSkills(actor).map(s=>`<button class="command-option" data-skill="${s.id}" data-description="${esc(describeSkill(s))}${unavailableNote(skillUnavailableReason(actor,s))}"${unavailableAttrs(skillUnavailableReason(actor,s))}>${esc(s.name)} <small>${s.treeLevel?`Lv.${s.treeLevel} ／ `:""}SP ${s.cost}${extSkillLabelExtra(actor,s)}${s.disabled?" ／ 再使用待機中":""}${s.hpCost?` / HP ${s.hpCost}`:""}</small></button>`).join("")+`<button class="command-option back-option" data-action="back">戻る</button>`;box.querySelectorAll("[data-skill]").forEach(b=>{b.addEventListener("focus",()=>setCommandDescription(b.dataset.description));b.addEventListener("pointerenter",()=>{setCommandDescription(b.dataset.description);if(battleState.tutorialMode&&tutorialState.phase==="battle-sp-command")tutorialHighlight(".command-info-window");});b.onclick=()=>{setCommandDescription(b.dataset.description);if(battleState.tutorialMode&&tutorialState.phase==="battle-sp-command")tutorialHighlight(".command-info-window");const s=getCharacterSkills(actor).find(x=>x.id===b.dataset.skill);if(!s)return;sound("select");if(s.target==="enemy")targetEnemy({type:"skill",actor:actor.id,skillId:s.id});else if(s.target==="allEnemies")targetEnemy({type:"skill",actor:actor.id,skillId:s.id,all:true});else if(s.type==="line-heal")renderLineHealMenu(actor,s);else if(s.target==="ally"||s.target==="deadAlly")renderAllyMenu(actor,s);else commitAction({type:"skill",actor:actor.id,skillId:s.id});};});box.querySelector("[data-action=back]").onclick=()=>renderActionMenu();tutorialSyncCommandLock();}
-function renderItemMenu(actor){battleState.menuMode="item";const owned=shopItems.filter(i=>i.kind&&(inventory[i.id]||0)>0);const box=$("battle-commands");$("command-title").textContent=`${actor.name}の道具`;if(!owned.length){box.innerHTML='<p class="empty-note">使用できるアイテムがありません。</p><button class="command-option" data-action="back">戻る</button>';box.querySelector("[data-action=back]").onclick=renderActionMenu;return;}box.innerHTML=owned.map(i=>`<button class="command-option" data-item="${i.id}">>${esc(i.name)} <small>×${inventory[i.id]}</small></button>`).join("")+`<button class="command-option" data-action="back">戻る</button>`;box.querySelectorAll("[data-item]").forEach(b=>b.onclick=()=>{const item=itemById(b.dataset.item);renderAllyMenu(actor,item,{item:true});});box.querySelector("[data-action=back]").onclick=renderActionMenu;}
+function battleItemAvailableCount(itemId){
+  const reserved=battleState.actions.slice(0,battleState.currentActorIndex)
+    .filter(action=>action?.type==="item"&&action.itemId===itemId).length;
+  return Math.max(0,(inventory[itemId]||0)-reserved);
+}
+function renderItemMenu(actor){
+  battleState.menuMode="item";
+  const owned=shopItems.filter(item=>item.kind)
+    .map(item=>({item,count:battleItemAvailableCount(item.id)}))
+    .filter(({count})=>count>0);
+  const box=$("battle-commands");
+  $("command-title").textContent=`${actor.name}の道具`;
+  box.innerHTML=(owned.length?owned.map(({item,count})=>
+    `<button class="command-option" data-item="${item.id}">>${esc(item.name)} <small>×${count}</small></button>`
+  ).join(""):'<p class="empty-note">使用できるアイテムがありません。</p>')+
+    '<button class="command-option" data-action="back">戻る</button>';
+  box.querySelectorAll("[data-item]").forEach(button=>button.onclick=()=>{
+    renderAllyMenu(actor,itemById(button.dataset.item),{item:true});
+  });
+  box.querySelector("[data-action=back]").onclick=renderActionMenu;
+}
 function renderLineHealMenu(actor,skill){
   const party=getParty(),box=$("battle-commands");
   const formations=[[0,1,2],[1,2,3]];
@@ -2002,6 +2022,11 @@ function targetEnemy(action){
 }
 function renderPartnerMenu(actor){const candidates=getParty().filter(c=>c.id!==actor.id&&c.hp>0&&unionSkills[c.id]&&(battleState.unionGauges[c.id]||0)>=unionSkills[c.id].requiredHits);const box=$("battle-commands");$("command-title").textContent="クロスブレイク：協力者";if(!candidates.length){box.innerHTML='<p class="empty-note">ユニオンゲージが満タンの協力者がいません。</p><button class="command-option" data-action="back">戻る</button>';box.querySelector("[data-action=back]").onclick=renderActionMenu;return;}box.innerHTML=candidates.map(c=>`<button class="command-option" data-partner="${c.id}">>${esc(c.name)}と連携</button>`).join("")+`<button class="command-option" data-action="back">戻る</button>`;box.querySelectorAll("[data-partner]").forEach(b=>b.onclick=()=>{sound("select",true);commitAction({type:"union",actor:actor.id,partner:b.dataset.partner});});box.querySelector("[data-action=back]").onclick=renderActionMenu;}
 function commitAction(action){if(battleState.busy)return;const actor=getCharacter(action.actor);if(!actor||actor.hp<=0)return;
+  if(action.type==="item"&&!battleItemAvailableCount(action.itemId)){
+    setSystemMessage("この道具はすでに選択済みか、不足しています。");
+    renderItemMenu(actor);
+    return;
+  }
   if(battleState.tutorialMode){
     if(["tutorial-intro","enemy-ui","event-ui","party-ui"].includes(tutorialState.battlePhase)){setSystemMessage("画面の説明を順番に確認してから行動しよう。");return;}
     if(tutorialState.battlePhase==="intro"||tutorialState.battlePhase==="normal-resolved"||tutorialState.battlePhase==="sp"||tutorialState.battlePhase==="guard"||tutorialState.battlePhase==="union"){
