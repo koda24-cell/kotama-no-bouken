@@ -1684,7 +1684,7 @@ function showEnemyOmen(kind="generic"){
 function showMaouOmen(){showEnemyOmen("maou");}
 function displayEnemyNode(){return $("battle-enemy");}
 function combatNumber(target,text,kind="damage"){if(kind==="heal"&&typeof target==="string"){const healed=parseInt(String(text).replace("+",""),10);if(healed>0)battleEmit("heal:applied",{targetId:target,amount:healed});}// [EVT]
-const node=typeof target==="string"?document.querySelector(`[data-party-id="${target}"]`):target;if(!node)return;const n=document.createElement("span");n.className=`combat-number ${kind}`;n.textContent=text;node.appendChild(n);setTimeout(()=>n.remove(),battleDelayMs(1350));}
+const node=typeof target==="string"?document.querySelector(`[data-party-id="${target}"]`):target;if(!node||kotamaSpSuppressLegacy(node,text,kind))return;const n=document.createElement("span");n.className=`combat-number ${kind}`;n.textContent=text;node.appendChild(n);setTimeout(()=>n.remove(),battleDelayMs(1350));}
 function flashEnemyDamage(target=null){
   const damaged=target||$("battle-enemy")?.querySelector(".enemy-image,.enemy-placeholder,.enemy-group-unit");
   if(!damaged)return;
@@ -1768,14 +1768,14 @@ function livingEnemyTargets(enemy){
 }
 // 武士「研ぎ澄ます刃」：同じ個体への連続命中で次の一撃が強くなる。
 function samuraiFocusDamage(target, amount) {
-  if (!battleState?.actingIds?.includes("samurai") || battleState._statusTick || amount <= 0) return amount;
+  if (!battleState?.actingIds?.includes("samurai") || battleState._statusTick || battleState._kotamaSp?.action?.bonus || amount <= 0) return amount;
   const key = String(target?.ref?.id ?? (target?.kind === "main" ? "main" : "enemy"));
   const focus = battleState._samuraiFocus || (battleState._samuraiFocus = { target: null, hits: 0 });
   if (focus.target !== key) { focus.target = key; focus.hits = 0; }
   return Math.floor(amount * (1 + Math.min(20, focus.hits) * .05));
 }
 function samuraiFocusHit(target, dealt) {
-  if (!battleState?.actingIds?.includes("samurai") || battleState._statusTick || dealt <= 0) return;
+  if (!battleState?.actingIds?.includes("samurai") || battleState._statusTick || battleState._kotamaSp?.action?.bonus || dealt <= 0) return;
   const key = String(target?.ref?.id ?? (target?.kind === "main" ? "main" : "enemy"));
   const focus = battleState._samuraiFocus || (battleState._samuraiFocus = { target: key, hits: 0 });
   if (focus.target !== key) { focus.target = key; focus.hits = 0; }
@@ -1784,6 +1784,7 @@ function samuraiFocusHit(target, dealt) {
 function applyDamageToEnemyTarget(enemy,target,amount){
   if(!target||!target.ref)return 0;
   if(window.kotamaAdminBattleSettings?.oneHitKill){const unit=target.ref,dealt=Math.max(0,Number(unit.hp)||0);unit.hp=0;if(target.kind==="member"&&enemy?.members)enemy.hp=enemy.members.reduce((n,m)=>n+Math.max(0,m.hp),0);else if(target.kind==="main"&&enemy)enemy.hp=0;extEmitDamage(unit.id||"enemy","enemy",dealt,{hpAfter:0,ko:true});return dealt;}
+  amount=kotamaSpCritical(amount);
   amount=samuraiFocusDamage(target,amount);
   amount=extEnemyDamageTakenMul(enemy,target,amount);// [EXT] 睡眠中は被ダメージ増
   const value=Math.max(0,Math.floor(amount));

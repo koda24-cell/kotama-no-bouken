@@ -26,6 +26,7 @@
 | 迷宮 | [LABYRINTH_SPEC](field-and-story/LABYRINTH_SPEC.md) | 要照合 |
 | PC・スマホ共通戦闘UI | [UNIFIED-MOBILE-BATTLE](specs/unified-mobile-battle/spec.json) | 実装候補・実ブラウザ確認待ち |
 | 戦闘UI | [IMPLEMENTATION_SPEC](battle-visual-refresh/IMPLEMENTATION_SPEC.md) | 要照合 |
+| SP攻撃・属性連鎖 | [SP-DAMAGE-CHAIN](specs/sp-damage-chain/spec.json) | 試験実装・検証待ち |
 | シナリオ | [最新の参照ルール](agent-guides/story.md) | 確定・提案の区別は参照先 |
 | 3D品質承認 | [ASSET_PROMOTION_POLICY](3d/ASSET_PROMOTION_POLICY.md) | 運用ルール・実行成否は別 |
 | レビュー描画の自動化 | [REVIEW-RENDER-AUTOMATION](specs/review-render-automation/spec.json) | 試験導入。未承認候補のみ |
