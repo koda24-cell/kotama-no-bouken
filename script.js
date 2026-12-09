@@ -999,8 +999,8 @@ function renderProgressionPanel(){
 }
 
 function adminInfiniteResources(){return !!window.kotamaAdminBattleSettings?.infiniteResources;}
-function craftRecipe(id){const r=recipes.find(x=>x.id===id);if(!r||(!adminInfiniteResources()&&state.gold<r.cost)||(!adminInfiniteResources()&&!Object.entries(r.needs).every(([m,n])=>(materials[m]||0)>=n)))return;if(!carriedRoom()&&(adminInfiniteResources()||!Object.values(r.needs).some(n=>n>0))){setSystemMessage("所持品がいっぱいです。");return;}if(!adminInfiniteResources()){state.gold-=r.cost;for(const [m,n] of Object.entries(r.needs))materials[m]-=n;}inventory[r.id]=(inventory[r.id]||0)+1;unlockAchievement("weapon_smith");renderAll();setSystemMessage(`${r.name}を製作しました。`);}
-function enhanceWeapon(id){const item=itemById(id),lv=weaponLevels[id]||0,cost=enhancementCosts[lv+1];const equippedNow=Object.values(equipment[trainingCharacterId]||{}).includes(id);if(!item||item.category!=="weapon"||!equippedNow||lv>=5||(!adminInfiniteResources()&&state.gold<cost))return;const material=enhancementMaterials[id]||"slime_jelly";if(!adminInfiniteResources()&&(materials[material]||0)<lv+1){setSystemMessage(`${materialNames[material]}が不足しています。`);return;}if(!adminInfiniteResources()){state.gold-=cost;materials[material]-=lv+1;}weaponLevels[id]=lv+1;playSe("assets/se/bukikyouka/決定ボタンを押す10");if(lv+1>=5)unlockAchievement("enhancement_master");renderAll();setSystemMessage(`${item.name}を+${lv+1}に強化しました（${materialNames[material]}×${lv+1}消費）。`);}
+function craftRecipe(id){const r=recipes.find(x=>x.id===id);if(!r||(!adminInfiniteResources()&&state.gold<r.cost)||(!adminInfiniteResources()&&!Object.entries(r.needs).every(([m,n])=>(materials[m]||0)>=n)))return;if(!carriedRoom()&&(adminInfiniteResources()||!Object.values(r.needs).some(n=>n>0))){setSystemMessage("所持品がいっぱいです。");return;}if(!adminInfiniteResources()){state.gold-=r.cost;for(const [m,n] of Object.entries(r.needs))materials[m]-=n;}inventory[r.id]=(inventory[r.id]||0)+1;unlockAchievement("weapon_smith");persistAutoSave();renderAll();setSystemMessage(`${r.name}を製作しました。`);}
+function enhanceWeapon(id){const item=itemById(id),lv=weaponLevels[id]||0,cost=enhancementCosts[lv+1];const equippedNow=Object.values(equipment[trainingCharacterId]||{}).includes(id);if(!item||item.category!=="weapon"||!equippedNow||lv>=5||(!adminInfiniteResources()&&state.gold<cost))return;const material=enhancementMaterials[id]||"slime_jelly";if(!adminInfiniteResources()&&(materials[material]||0)<lv+1){setSystemMessage(`${materialNames[material]}が不足しています。`);return;}if(!adminInfiniteResources()){state.gold-=cost;materials[material]-=lv+1;}weaponLevels[id]=lv+1;playSe("assets/se/bukikyouka/決定ボタンを押す10");if(lv+1>=5)unlockAchievement("enhancement_master");persistAutoSave();renderAll();setSystemMessage(`${item.name}を+${lv+1}に強化しました（${materialNames[material]}×${lv+1}消費）。`);}
 // 経験値・必要経験値が決まった際、この関数をレベルアップ処理から呼び出す。
 // 現在レベルより大きい値だけを受け付けるため、同じレベル通知の重複付与を防止する。
 function registerCharacterLevel(characterId,nextLevel){
@@ -1087,7 +1087,7 @@ function buyItem(id,mode="store",quantity=1){
     equipment[shopBuyerId][slot]=id;
     setSystemMessage(`${i.name}を購入して${buyer.name}に装備しました。${old?`以前の装備「${itemById(old)?.name||old}」は所持品に戻りました。`:""}`);
   }else setSystemMessage(`${purchaseName}を購入し、所持品に保管しました。`);
-  renderAll();showPurchasePopup(`${purchaseName}を購入しました。`);playSe("assets/se/shop/決定ボタンを押す14");
+  persistAutoSave();renderAll();showPurchasePopup(`${purchaseName}を購入しました。`);playSe("assets/se/shop/決定ボタンを押す14");
 }
 function showPurchasePopup(message){const p=$("purchase-popup"),m=$("purchase-popup-message");if(!p||!m)return;clearTimeout(purchasePopupTimer);m.textContent=message;p.hidden=false;purchasePopupTimer=setTimeout(()=>p.hidden=true,2200);}
 function setSystemMessage(m){if($("system-message"))$("system-message").textContent=m;}
