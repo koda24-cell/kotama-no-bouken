@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "CDX-TOWN-TRANSACTION-SAVE",
+  "domain": "code",
+  "goal": "購入・武器製作・武器強化の結果を再読み込み後も保持する。",
+  "rationale": "売却とスキル習得は即時保存するが、購入と武具工房の処理は次の保存まで反映されない。",
+  "non_goals": "セーブ形式・進行条件・価格・素材の変更。",
+  "risk": "既存セーブと通常のゲーム操作への回帰。",
+  "rollback": "実装コミットをrevertする。",
+  "scope": [
+    "script.js",
+    "tools/qa/test-town-transaction-save.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "CDX-TOWN-TRANSACTION-SAVE-001",
+      "acceptance": "隔離ブラウザで購入・製作・強化の直後に再読み込みし、所持金、装備、素材、製作品、強化レベルが保持される。失敗した取引では保存データが変わらない。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-town-transaction-save.mjs"
+    }
+  ]
+}
