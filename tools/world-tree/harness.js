@@ -6,6 +6,7 @@ function load(repo) {
   const ctx = {
     console, Math, JSON, Number, String, Object, Array, Set, Map, Uint8Array, Int32Array, Promise, setTimeout, clearTimeout,
     performance: { now: () => ctx.__now },
+    URLSearchParams, location: { search: "", hash: "" },
     __now: 0,
     window: { addEventListener(){}, devicePixelRatio: 1 },
     document: { readyState: "complete", addEventListener(){}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, createElement: el, dispatchEvent: e => events.push(e) },

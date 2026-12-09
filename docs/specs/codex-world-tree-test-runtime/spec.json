@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "CDX-WORLD-TREE-TEST-RUNTIME",
+  "domain": "code",
+  "goal": "迷宮の移動・逃走・仕掛けの既存テストを再び実行可能にする。",
+  "rationale": "現行fieldAreaが参照するURLクエリ環境がNodeの既存DOMスタブに不足している。",
+  "non_goals": "ゲーム本体、既存アサーション、テスト結果判定の変更。",
+  "risk": "スタブが通常ゲームのフラグを意図せず切り替えないこと。",
+  "rollback": "実装コミットをrevertする。",
+  "scope": ["tools/world-tree/harness.js"],
+  "requirements": [
+    {
+      "id": "CDX-WORLD-TREE-TEST-RUNTIME-001",
+      "acceptance": "通常URLのスタブで既存の移動・逃走・仕掛けテストがすべて通過する。",
+      "check": "domain-qa",
+      "test_ref": "tools/world-tree/test_basic.js"
+    }
+  ]
+}
