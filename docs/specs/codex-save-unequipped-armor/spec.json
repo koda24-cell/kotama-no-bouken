@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "CDX-SAVE-UNEQUIPPED-ARMOR",
+  "domain": "code",
+  "goal": "現行セーブに保存された後衛の未装備状態をロードで保持する。",
+  "rationale": "CDX-006。ロード時の後衛防具補完が現行セーブの明示的なnullにも適用され、保存時にはなかったローブを装備してしまう。",
+  "non_goals": "セーブ形式の変更、装備制限や旧データ移行方針の変更、セーブファイルの一括修正。",
+  "risk": "後衛の旧セーブと無効な装備を読み込む既存経路。意図的な空スロットと欠損を区別する。",
+  "rollback": "実装コミットをrevertする。",
+  "scope": [
+    "script.js",
+    "tools/qa/test-save-unequipped-armor.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "CDX-SAVE-UNEQUIPPED-ARMOR-001",
+      "acceptance": "隔離ブラウザで現行の空スロットと装備済み防具を保存・再読込して保持し、旧セーブで後衛の不適合防具を持ち物へ戻してローブを補完する。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-save-unequipped-armor.mjs"
+    }
+  ]
+}
