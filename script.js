@@ -2019,7 +2019,16 @@ function commitAction(action){if(battleState.busy)return;const actor=getCharacte
       battleState.actions=battleState.turnOrder.map(id=>({type:"guard",actor:id}));battleState.currentActorIndex=battleState.turnOrder.length;battleState.busy=true;tutorialState.battlePhase="guard-resolved";renderBattle();setTimeout(executeTurn,battleDelayMs(200));return;
     }
     if(tutorialState.battlePhase==="union"&&action.type==="union"){tutorialState.battlePhase="union-resolved";}
-  }battleState.actions[battleState.currentActorIndex]=action;if(action.type==="union"&&action.partner){battleState.consumedActors.push(action.partner);const pi=battleState.turnOrder.indexOf(action.partner);if(pi>=0)battleState.actions[pi]=null;}$("battle-support").textContent=`${actor.name}は「${actionLabel(action)}」を選択しました。`;battleState.currentActorIndex++;while(battleState.currentActorIndex<battleState.turnOrder.length&&(getCharacter(battleState.turnOrder[battleState.currentActorIndex])?.hp<=0||battleState.consumedActors.includes(battleState.turnOrder[battleState.currentActorIndex])))battleState.currentActorIndex++;if(battleState.currentActorIndex>=battleState.turnOrder.length){battleState.busy=true;renderBattle();$("command-title").textContent="行動を実行中…";$("battle-commands").innerHTML='<p class="command-option">味方全員の行動を開始します。</p>';setTimeout(executeTurn,battleDelayMs(250));}else{renderBattle();renderActionMenu();}}
+  }
+  battleState.actions[battleState.currentActorIndex]=action;
+  if(action.type==="union"&&action.partner){
+    battleState.consumedActors.push(action.partner);
+    const partnerIndex=battleState.turnOrder.indexOf(action.partner);
+    if(partnerIndex>=0&&partnerIndex<battleState.currentActorIndex){
+      action.previousPartnerAction=battleState.actions[partnerIndex]||null;
+      battleState.actions[partnerIndex]=null;
+    }
+  }$("battle-support").textContent=`${actor.name}は「${actionLabel(action)}」を選択しました。`;battleState.currentActorIndex++;while(battleState.currentActorIndex<battleState.turnOrder.length&&(getCharacter(battleState.turnOrder[battleState.currentActorIndex])?.hp<=0||battleState.consumedActors.includes(battleState.turnOrder[battleState.currentActorIndex])))battleState.currentActorIndex++;if(battleState.currentActorIndex>=battleState.turnOrder.length){battleState.busy=true;renderBattle();$("command-title").textContent="行動を実行中…";$("battle-commands").innerHTML='<p class="command-option">味方全員の行動を開始します。</p>';setTimeout(executeTurn,battleDelayMs(250));}else{renderBattle();renderActionMenu();}}
 // [P5-0] 味方カードの行動欄に出す表示専用ラベル。battleState を読むだけで書き換えない。
 // actionLabel は battle-support の文言に使われているため変更せず、ここで対象名を足す。
 function enemyTargetDisplayName(id){const e=battleState.enemy;if(!id||id==="all")return "全体";if(id==="main")return e?.name||"敵";const member=e?.members?.find(m=>m.id===id);if(member){return member.displayName||member.name||id;}if((battleState.wolfClones||[]).some(c=>c.id===id))return "オオカミ";return e?.name||"敵";}
@@ -2045,7 +2054,25 @@ function battleMemberActionStatus(c){if(!c||c.hp<=0)return {text:"戦闘不能",
   if(c.id===currentActor()?.id&&!battleState.busy)return {text:"> 行動選択中",kind:"active"};
   return {text:"",kind:"none"};}
 function actionLabel(a){if(a.type==="attack")return "攻撃";if(a.type==="guard")return "防御";if(a.type==="skill")return getCharacterSkills(getCharacter(a.actor)).find(s=>s.id===a.skillId)?.name||"スキル";if(a.type==="item")return `${itemById(a.itemId)?.name||"道具"} → ${getCharacter(a.target)?.name||"味方"}`;if(a.type==="union")return unionSkills[a.actor].name;return "行動";}
-function undoPrevious(){if(battleState.currentActorIndex<=0)return;const idx=battleState.currentActorIndex-1;const prev=battleState.actions[idx];if(!prev)return;battleState.actions.splice(idx);battleState.currentActorIndex=idx;pushLog(`${getCharacter(prev.actor).name}の行動選択を取り消しました。`);renderBattle();renderActionMenu();sound("back");}
+function undoPrevious(){
+  if(battleState.busy)return;
+  const {actions,turnOrder,currentActorIndex}=battleState;
+  let index=currentActorIndex-1;
+  while(index>=0&&!actions[index])index--;
+  if(index<0)return;
+  const previous=actions[index];
+  actions.splice(index);
+  if(previous.type==="union"&&previous.partner){
+    battleState.consumedActors=battleState.consumedActors.filter(id=>id!==previous.partner);
+    const partnerIndex=turnOrder.indexOf(previous.partner);
+    if(partnerIndex>=0&&partnerIndex<index)actions[partnerIndex]=previous.previousPartnerAction||null;
+  }
+  battleState.currentActorIndex=index;
+  pushLog(`${getCharacter(previous.actor).name}の行動選択を取り消しました。`);
+  renderBattle();
+  renderActionMenu();
+  sound("back");
+}
 async function executeTurn(){
   if(!battleState.enemy){battleState.busy=false;return;}
   if(enemyHpTotal(battleState.enemy)<=0){await finishStage();return;}
