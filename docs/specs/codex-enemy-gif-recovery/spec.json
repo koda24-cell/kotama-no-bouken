@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "CDX-ENEMY-GIF-RECOVERY",
+  "domain": "code",
+  "goal": "溶岩ゴーレムの攻撃GIF取得が一時的に失敗しても、次の要求で再生を回復する。",
+  "rationale": "CDX-003。失敗した結果が現在はセッション中キャッシュに残る。#977の戦闘側の修正を独立させ、現行のターン待ち時間の上限を維持する。",
+  "non_goals": "戦闘計算、素材、試遊フラグ、配信設定の変更。",
+  "risk": "低速・破損GIF、停止した通信、連続ターン、戦闘終了時の画像復帰。",
+  "rollback": "実装コミットをrevertして既存の攻撃演出へ戻す。",
+  "scope": [
+    "battle-ext.js",
+    "tools/qa/test-enemy-animation.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "CDX-ENEMY-GIF-RECOVERY-001",
+      "acceptance": "Chromiumで失敗時は待機画像を保持し、次の攻撃でGIFを再取得して一度再生する。重複要求は共有し、再描画・終了後の復帰・再戦再生が成立する。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-enemy-animation.mjs"
+    }
+  ]
+}
