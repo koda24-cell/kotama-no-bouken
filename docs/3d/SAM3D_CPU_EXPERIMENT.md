@@ -1,0 +1,13 @@
+# SAM 3D Objects CPU pilot — 2026-12-10
+
+## Current verified evidence
+- Isolated spec-first branch spec/sam3d-cpu-20261210 (spec commit 46e58d25d9964ec65c9e1472e21b52ea561b482e).
+- Public standard Linux runner; private studio free quota unknown, no private run or private material transfer.
+- Fixture run https://github.com/koda24-cell/kotama-no-bouken/actions/runs/48494958739 at 72a757a48a0f81671550cb324a079068e3fdf2ff: fixture job success, spec/parser/compile/safety checks, Blender 5.3 cleanup, UV/base-color bake, GLB reimport and four views verified by workflow; artifact uploaded, visual inspection not performed. Build job skipped. This was a procedural rock, not SAM 3D inference.
+- CPU build requested in follow-up branch push. Result pending; no weights acquired. Q4_K/Q8_0 actual inference, benchmark and comparison unverified. Do not call fixture AI output.
+- Upstream source b10bae0f7432bbab25fcfd666fd6b4e9ed99ce0a, Asher-1/sam-3d-objects-ggml; SAM License reviewed for source, individual converted weights and dependencies need provenance/terms and immutable SHA256. No CUDA PBR or noncommercial nvdiffrast enabled. LocalAI alternate needs converted Objects weights and is not a drop-in replacement.
+- Existing private studio production-claim state is not changed; no actual model inference/duplicate production initiated. Future real runs must reserve exact input/settings/revision/variant using the existing protocol, not this fixture run.
+- No commercial clearance, artistic approval, promotion, game changes or public gallery entry. Review manifest adapter targets existing register.py; only use for actual safe inference images and immutable saved source. No private inputs in public artifacts.
+
+## Next execution boundary
+After build evidence and dependency/license review, stage reviewed GGUF weights with SHA256, scan external inputs, run benchmark.py with exact image/mask and local image ID. Actual model inference must fit 12 GiB, two CPU and configured timeout; fail closed otherwise. Render both raw SAMT candidates in existing Blender 5.3 container with SAM3D_RAW_DIR and OUTPUT_DIR; compare.py takes baseline, q4 and q8. Use same fixture image/mask for initial comparison; inspect all views including orientation, UV/texture, topology and GLB performance. Texture bake is procedural material, not image-reconstructed appearance. Actual reference appearance transfer remains a separate gap. Then retain output safely, prepare registration manifest after rights and safety checks, use existing progress registry PR and verify Pages. Never publish fixture as model result or auto-approve.

@@ -10,7 +10,15 @@ out.mkdir(parents=True,exist_ok=True)
 rawdir=os.environ.get("SAM3D_RAW_DIR")
 mode="sam3d_raw" if rawdir else "procedural_fixture_not_sam3d"
 bpy.ops.wm.read_factory_settings(use_empty=True)
+provenance=None
 if rawdir:
+    raw=Path(rawdir)
+    provenance=json.loads((raw/"metrics.json").read_text())
+    if provenance.get("status")!="raw_mesh_generated" or provenance.get("dtype") not in ("q4_k","q8_0"):
+        raise RuntimeError("missing successful inference receipt")
+    for n in ("vertices.samt","faces.samt"):
+        if hashlib.sha256((raw/n).read_bytes()).hexdigest()!=provenance.get("raw_hashes",{}).get(n):
+            raise RuntimeError("raw hash mismatch")
     v,f=read_mesh(Path(rawdir)/"vertices.samt",Path(rawdir)/"faces.samt")
     mesh=bpy.data.meshes.new("raw_samt")
     mesh.from_pydata(v,[],f)
@@ -158,4 +166,4 @@ if not rawdir:
     mask.save()
 bpy.ops.wm.save_as_mainfile(filepath=str(out/"candidate.blend"))
 files={p.name:{"sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"bytes":p.stat().st_size} for p in out.iterdir() if p.is_file()}
-(out/"review.json").write_text(json.dumps({"mode":mode,"approval":"NOT_APPROVED","texture":"procedural color bake, NOT reconstructed image texture","raw_topology":before,"cleaned_topology":after,"normalized_extent":2,"orientation":"not validated for SAM raw","files":files},indent=2))
+(out/"review.json").write_text(json.dumps({"mode":mode,"approval":"NOT_APPROVED","texture":"procedural color bake, NOT reconstructed image texture","raw_topology":before,"cleaned_topology":after,"normalized_extent":2,"orientation":"not validated for SAM raw","inference":provenance,"files":files},indent=2))

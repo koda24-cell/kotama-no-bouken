@@ -644,3 +644,6 @@
 
 ## Figma UI design pilot (2026-12-08)
 - Figma Starter + ChatGPT Figma連携。公式 https://www.figma.com/ / https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/ 。追加課金なしで認証、新規Designファイル作成、編集可能な4画面（戦闘844×390・667×375・1280×720、探索844×390）、ローカル共通コンポーネント2種、40インスタンス、色・寸法変数11個、オートレイアウト、実スクリーンショット取得、修正後再撮影を実証。DotGothic16を読戻し確認。既存CSS色を使用。候補値: コマンド120×44・16px、左右余白24–32px、HP/SPカード120×50。PR #982と競合するゲームコード変更なし。実ゲーム素材・背景・地図・数値は仮表示。実端末safe area、操作遷移、素材出力、コード連携・Unity、他AIの編集権限・無料枠上限は未検証。Figma原本はユーザーアカウントのファイルに保存、非公開リンクと画像は公開repoに掲載しない。商用利用・再配布の個別素材条件は未確認。正式採用は別承認。
+
+## SAM 3D Objects CPU experimental path (2026-12-10)
+- [Asher-1 GGML CPU](https://github.com/Asher-1/sam-3d-objects-ggml/tree/b10bae0f7432bbab25fcfd666fd6b4e9ed99ce0a) / [LocalAI alternative](https://github.com/localai-org/sam3d.cpp). CPU geometry only, Q4_K/Q8_0 unverified, CUDA PBR disabled. Existing Blender 5.3 + ClamAV fixture QA success [run 48494958739](https://github.com/koda24-cell/kotama-no-bouken/actions/runs/48494958739); not AI inference. [Experiment handoff](SAM3D_CPU_EXPERIMENT.md). Model licenses/hash/access and actual benchmark, output quality, site publication pending. No paid service or game integration.

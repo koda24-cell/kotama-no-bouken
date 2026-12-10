@@ -74,7 +74,8 @@ jobs:
           retention-days: 1
           if-no-files-found: error
   build:
-    if: github.event.repository.private == false && github.ref_name == 'spec/sam3d-cpu-20261210' && github.event_name == 'workflow_dispatch' && inputs.build_reviewed_upstream == true
+    needs: fixture
+    if: github.event.repository.private == false && github.ref_name == 'spec/sam3d-cpu-20261210' && (github.event_name == 'push' || inputs.build_reviewed_upstream == true)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -99,7 +100,7 @@ jobs:
           git -C /tmp/sam3d-build/upstream checkout --detach b10bae0f7432bbab25fcfd666fd6b4e9ed99ce0a
           git -C /tmp/sam3d-build/upstream submodule update --init --recursive
           bash tools/security/clamav_scan_gate.sh scan /tmp/sam3d-build qa/security/upstream.log
-      - name: Build CPU container
+      - name: Build CPU container (no model weights or secrets)
         run: |
           docker build --tag sam3d-cpu:experiment /tmp/sam3d-build
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --memory 12g --cpus 2 sam3d-cpu:experiment --help

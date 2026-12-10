@@ -55,7 +55,7 @@ def main():
             finally:
                 subprocess.run(["docker","rm","-f",name],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         m = re.search(r"Maximum resident set size \(kbytes\):\s*(\d+)",(d/"run.log").read_text(errors="replace"))
-        (d/"metrics.json").write_text(json.dumps({**inputs,"dtype":dtype,"status":status,"exit_code":rc,"wall_seconds":round(time.monotonic()-t,3),"peak_rss_kib":int(m.group(1)) if m else None,"approval":"NOT_APPROVED"},indent=2))
+        (d/"metrics.json").write_text(json.dumps({**inputs,"dtype":dtype,"status":status,"exit_code":rc,"wall_seconds":round(time.monotonic()-t,3),"peak_rss_kib":int(m.group(1)) if m else None,"approval":"NOT_APPROVED","raw_hashes":{n:sha(d/n) for n in ("vertices.samt","faces.samt","output.ply","dtype.json") if (d/n).is_file()}},indent=2))
     return 0 if all(json.loads((a.out/d/"metrics.json").read_text())["status"]=="raw_mesh_generated" for d in ("q4_k","q8_0")) else 1
 if __name__ == "__main__":
     raise SystemExit(main())

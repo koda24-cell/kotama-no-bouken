@@ -15,4 +15,6 @@ Public experiment only; no user-private reference or production assets. No paid 
 4. Use Blender 5.3 + ClamAV shared environment and render.py to convert raw SAMT arrays to GLB, preserve original and report topology before/after, create UVs and bake a neutral material (not reconstructed appearance); reimport and inspect real views. Original geometry kept. No official CUDA PBR equivalence claimed. Compare same cameras with procedural reference baseline, and visually review orientation and reference similarity.
 5. Publish only actual safe rendered PNGs after rights/source review using existing progress register.py, stable ID, version, run and commit. Do not post fixture as AI result, publish private reference or auto-approve. Store GLB and PNG as candidate after verification. No new progress site or gameplay integration.
 
-Status: candidate code, no runtime evidence yet.
+Initial fixture job succeeded: [run 48494958739](https://github.com/koda24-cell/kotama-no-bouken/actions/runs/48494958739), no SAM inference. Later changes and actual CPU build/quantization remain unverified.
+
+For actual comparison, render the baseline first, use its front.png and mask.png for both quantizations, then render each raw directory via SAM3D_RAW_DIR and OUTPUT_DIR. Run Blender with --python-exit-code 1 --python tools/sam3d-cpu/compare.py -- --baseline BASE --q4 Q4 --q8 Q8 --out comparison.json. prepare_registration.py prepares the existing registry manifest only after explicit publication and safety clearance; does not upload or publish. See docs/3d/SAM3D_CPU_EXPERIMENT.md.
