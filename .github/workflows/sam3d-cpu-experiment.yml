@@ -1,0 +1,106 @@
+name: SAM3D CPU isolated experiment
+on:
+  push:
+    branches: [spec/sam3d-cpu-20261210]
+    paths:
+      - 'tools/sam3d-cpu/**'
+      - '.github/workflows/sam3d-cpu-experiment.yml'
+  workflow_dispatch:
+    inputs:
+      build_reviewed_upstream:
+        description: 'Build pinned upstream after code and license review (no weights)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: sam3d-cpu-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  fixture:
+    if: github.event.repository.private == false && github.ref_name == 'spec/sam3d-cpu-20261210'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: ghcr.io/koda24-cell/kotama-blender53-clamav@sha256:5ce601f79b1ab09405b3ebc36b1a596be76cb8b105b1524fcbafcb186ebf7e99
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/sam3d-cpu
+            tools/security/clamav_scan_gate.sh
+            tools/spec-harness
+            docs/specs/sam3d-cpu/spec.json
+          sparse-checkout-cone-mode: false
+      - name: Check spec and parser
+        run: |
+          python3 tools/spec-harness/harness.py validate --spec docs/specs/sam3d-cpu/spec.json
+          python3 -m compileall -q tools/sam3d-cpu
+          python3 -m unittest discover -s tools/sam3d-cpu -p 'test_*.py' -v
+      - name: Scan source
+        run: |
+          bash tools/security/clamav_scan_gate.sh update qa/security
+          bash tools/security/clamav_scan_gate.sh scan tools/sam3d-cpu qa/security/source.log
+      - name: Procedural fixture only, not SAM3D inference
+        env:
+          OUTPUT_DIR: render-output/sam3d-cpu-fixture
+        run: |
+          blender --version | head -n 1 | grep -Fx 'Blender 5.3.0'
+          blender -b --disable-autoexec -t 2 --python-exit-code 1 --python tools/sam3d-cpu/render.py
+          python3 - <<'PY'
+          import json, pathlib, hashlib, os, struct
+          d=pathlib.Path(os.environ['OUTPUT_DIR'])
+          m=json.loads((d/'review.json').read_text())
+          assert m['mode']=='procedural_fixture_not_sam3d'
+          assert m['approval']=='NOT_APPROVED'
+          for name in ('raw.glb','candidate.glb','base_color.png','front.png','side.png','back.png','angle.png','mask.png','candidate.blend'):
+              p=d/name
+              data=p.read_bytes()
+              assert len(data)>100
+              assert hashlib.sha256(data).hexdigest()==m['files'][name]['sha256']
+              if p.suffix=='.glb': assert data[:4]==b'glTF' and struct.unpack_from('<I',data,8)[0]==len(data)
+              if p.suffix=='.png': assert data[:8]==bytes.fromhex('89504e470d0a1a0a')
+          PY
+          bash tools/security/clamav_scan_gate.sh scan "$OUTPUT_DIR" qa/security/output.log
+      - uses: actions/upload-artifact@v7
+        with:
+          name: procedural-fixture-NOT-SAM3D-NOT-APPROVED-${{ github.run_id }}
+          path: render-output/sam3d-cpu-fixture/
+          retention-days: 1
+          if-no-files-found: error
+  build:
+    if: github.event.repository.private == false && github.ref_name == 'spec/sam3d-cpu-20261210' && github.event_name == 'workflow_dispatch' && inputs.build_reviewed_upstream == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/sam3d-cpu
+            tools/security/clamav_scan_gate.sh
+          sparse-checkout-cone-mode: false
+      - name: Prepare scanner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo bash tools/security/clamav_scan_gate.sh update qa/security
+      - name: Fetch pinned source
+        run: |
+          mkdir -p /tmp/sam3d-build
+          cp tools/sam3d-cpu/Dockerfile /tmp/sam3d-build/
+          git clone --no-checkout https://github.com/Asher-1/sam-3d-objects-ggml.git /tmp/sam3d-build/upstream
+          git -C /tmp/sam3d-build/upstream checkout --detach b10bae0f7432bbab25fcfd666fd6b4e9ed99ce0a
+          git -C /tmp/sam3d-build/upstream submodule update --init --recursive
+          bash tools/security/clamav_scan_gate.sh scan /tmp/sam3d-build qa/security/upstream.log
+      - name: Build CPU container
+        run: |
+          docker build --tag sam3d-cpu:experiment /tmp/sam3d-build
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --memory 12g --cpus 2 sam3d-cpu:experiment --help
+          docker image inspect sam3d-cpu:experiment --format '{{.Id}}'
