@@ -140,24 +140,24 @@ def install(tree, backups, state):
     edit("index.html", html)
 
     def field(src):
-        src = once(src, 'cacheKey = rnd ? \x60${key}@${rnd.tag}\x60 : key;', 'cacheKey = rnd ? \x60${key}@${rnd.tag}\x60 : (n===3&&window.KotamaF3Normal.use()?key+"@v4":key);')
-        src = once(src, 'window.KotamaRuinsV4Playtest===true&&window.KotamaRuinsV4Layout?.data', 'window.KotamaF3Normal.use()&&window.KotamaRuinsV4Layout?.data')
+        src = once(src, 'cacheKey = rnd ? \x60${key}@${rnd.tag}\x60 : key;', 'cacheKey = rnd ? \x60${key}@${rnd.tag}\x60 : (n===3&&(window.KotamaF3Normal?.use()??(window.KotamaRuinsV4Playtest===true))?key+"@v4":key);')
+        src = once(src, 'window.KotamaRuinsV4Playtest===true&&window.KotamaRuinsV4Layout?.data', '(window.KotamaF3Normal?.use()??(window.KotamaRuinsV4Playtest===true))&&window.KotamaRuinsV4Layout?.data')
         return once(src, 'const a = { n, f, key, def, floor, grid, w, h, start, up, down, objects };', 'const a = { n, f, key, def, floor, grid, w, h, start, up, down, objects }; if(floor.ruinsV4)a.buildKey=cacheKey;')
     # Explicit literals instead of replacing source globally; fail on anchor drift.
     edit("field.js", field)
     edit("field/field-navigation.js", lambda src: once(src,
         '  if (opts.fromHome || opts.afterBoss) { fieldFullHeal();',
-        '  window.KotamaF3Normal.select(n);\n  if (opts.fromHome || opts.afterBoss) { fieldFullHeal();'))
+        '  if(n===3&&!window.KotamaF3Normal&&window.KotamaRuinsV4Playtest!==true&&window.KotamaCityV3Playtest!==true){setSystemMessage("第3階層の読み込みに失敗しました。再読み込みしてください。");return;}\n  window.KotamaF3Normal?.select(n);\n  if (opts.fromHome || opts.afterBoss) { fieldFullHeal();'))
     def loot(src):
         src = once(src, 'function fieldGatherPointRaw(floorKey, tx, ty) { return',
-            'function fieldGatherPointRaw(floorKey, tx, ty) { if(floorKey.startsWith("3-")&&window.KotamaF3Normal.normal())return window.KotamaF3Normal.gatherRaw(floorKey,tx,ty); return')
+            'function fieldGatherPointRaw(floorKey, tx, ty) { if(floorKey.startsWith("3-")&&window.KotamaF3Normal?.normal())return window.KotamaF3Normal.gatherRaw(floorKey,tx,ty); return')
         return once(src, 'const sig = typeof fieldRandomMazeSig === "function" ? fieldRandomMazeSig() : "";',
-            'const sig = (typeof fieldRandomMazeSig === "function" ? fieldRandomMazeSig() : "") + (window.KotamaF3Normal.use()?"|v4":"|legacy");')
+            'const sig = (typeof fieldRandomMazeSig === "function" ? fieldRandomMazeSig() : "") + ((window.KotamaF3Normal?.use()??(window.KotamaRuinsV4Playtest===true))?"|v4":"|legacy");')
     edit("field/field-interactions.js", loot)
 
     def view(src):
         src = once(src, 'if (g.theme?.area === 3) return Promise.resolve(g.theme);',
-            'const wantV4=window.KotamaF3Normal.use();\n  if (g.theme?.area === 3 && !!g.theme.kotamaRuinsV4 === wantV4) return Promise.resolve(g.theme);')
+            'const wantV4=window.KotamaF3Normal?.use()??(window.KotamaRuinsV4Playtest===true);\n  if (g.theme?.area === 3 && !!g.theme.kotamaRuinsV4 === wantV4) return Promise.resolve(g.theme);')
         line = [l for l in src.splitlines() if 'return import(window.KotamaRuinsV4Playtest===true?' in l]
         if len(line) != 1 or not line[0].endswith('}));'):
             raise ValueError("theme import anchor changed")
@@ -165,7 +165,7 @@ def install(tree, backups, state):
         src = once(src, line[0], new)
         if src.count('window.KotamaRuinsV4Playtest===true') != 3:
             raise ValueError("theme height anchors changed")
-        return src.replace('window.KotamaRuinsV4Playtest===true','window.KotamaF3Normal.use()')
+        return src.replace('window.KotamaRuinsV4Playtest===true','(window.KotamaF3Normal?.use()??(window.KotamaRuinsV4Playtest === true))')
     edit("field/field-3d-view.js", view)
 
     # Runtime compatibility guard is also committed to the normal source.
