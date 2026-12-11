@@ -77,7 +77,7 @@ jobs:
     needs: fixture
     if: github.event.repository.private == false && github.ref_name == 'spec/sam3d-cpu-20261210' && (github.event_name == 'push' || inputs.build_reviewed_upstream == true)
     runs-on: ubuntu-24.04
-    timeout-minutes: 100
+    timeout-minutes: 160
     steps:
       - uses: actions/checkout@v7
         with:
@@ -127,6 +127,41 @@ jobs:
             --models /tmp/sam3d-models \
             --report "$RUNNER_TEMP/sam3d-qa/weights" \
             --image-id "$(docker image inspect sam3d-cpu:experiment --format '{{.Id}}')"
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: procedural-fixture-NOT-SAM3D-NOT-APPROVED-${{ github.run_id }}
+          path: ${{ runner.temp }}/sam3d-baseline
+      - name: Verify baseline and scan before inference
+        run: |
+          bash tools/security/clamav_scan_gate.sh scan "$RUNNER_TEMP/sam3d-baseline" "$RUNNER_TEMP/sam3d-qa/security/baseline.log"
+          python3 - <<'PY'
+          import os,json,hashlib,pathlib
+          d=pathlib.Path(os.environ['RUNNER_TEMP'])/'sam3d-baseline'
+          m=json.loads((d/'review.json').read_text())
+          assert m['mode']=='procedural_fixture_not_sam3d' and m['approval']=='NOT_APPROVED'
+          for n in ('front.png','mask.png'):
+              assert hashlib.sha256((d/n).read_bytes()).hexdigest()==m['files'][n]['sha256']
+          PY
+      - name: Real Q4 CPU inference on synthetic rock (8 steps each)
+        timeout-minutes: 65
+        run: |
+          python3 tools/sam3d-cpu/benchmark.py \
+            --variant q4_k --steps 8 --seconds 3600 --license-reviewed \
+            --image "$RUNNER_TEMP/sam3d-baseline/front.png" \
+            --mask "$RUNNER_TEMP/sam3d-baseline/mask.png" \
+            --models /tmp/sam3d-models --hashes tools/sam3d-cpu/q4-weights.json \
+            --acquisition-receipt "$RUNNER_TEMP/sam3d-qa/weights/weights-report.json" \
+            --out "$RUNNER_TEMP/sam3d-raw" \
+            --container "$(docker image inspect sam3d-cpu:experiment --format '{{.Id}}')"
+      - name: Scan generated raw mesh before transfer
+        run: |
+          bash tools/security/clamav_scan_gate.sh scan "$RUNNER_TEMP/sam3d-raw" "$RUNNER_TEMP/sam3d-qa/security/raw.log"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sam3d-q4-raw-NOT-APPROVED-${{ github.run_id }}
+          path: ${{ runner.temp }}/sam3d-raw/q4_k/
+          retention-days: 7
+          if-no-files-found: error
       - name: Upload receipts only; never weights or quarantined files
         if: always()
         uses: actions/upload-artifact@v7
@@ -137,5 +172,66 @@ jobs:
             ${{ runner.temp }}/sam3d-qa/security/definition-status.txt
             ${{ runner.temp }}/sam3d-qa/security/clamav-version.txt
             ${{ runner.temp }}/sam3d-qa/security/upstream.log
+            ${{ runner.temp }}/sam3d-qa/security/baseline.log
+            ${{ runner.temp }}/sam3d-qa/security/raw.log
+            ${{ runner.temp }}/sam3d-raw/q4_k/metrics.json
+            ${{ runner.temp }}/sam3d-raw/q4_k/run.log
           retention-days: 7
           if-no-files-found: warn
+  render-q4:
+    needs: build
+    if: github.event.repository.private == false && github.ref_name == 'spec/sam3d-cpu-20261210'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    container:
+      image: ghcr.io/koda24-cell/kotama-blender53-clamav@sha256:5ce601f79b1ab09405b3ebc36b1a596be76cb8b105b1524fcbafcb186ebf7e99
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tools/sam3d-cpu
+            tools/security/clamav_scan_gate.sh
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: sam3d-q4-raw-NOT-APPROVED-${{ github.run_id }}
+          path: sam3d-input/raw
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: procedural-fixture-NOT-SAM3D-NOT-APPROVED-${{ github.run_id }}
+          path: sam3d-input/baseline
+      - name: Refresh definitions and rescan all inputs
+        run: |
+          bash tools/security/clamav_scan_gate.sh update qa/security
+          bash tools/security/clamav_scan_gate.sh scan sam3d-input qa/security/inputs.log
+          bash tools/security/clamav_scan_gate.sh scan tools/sam3d-cpu qa/security/source.log
+      - name: Real SAM3D mesh repair, bake, GLB reimport, four views
+        env:
+          SAM3D_RAW_DIR: sam3d-input/raw
+          OUTPUT_DIR: render-output/sam3d-q4
+        run: |
+          blender --version | head -n 1 | grep -Fx 'Blender 5.3.0'
+          blender -b --disable-autoexec -t 2 --python-exit-code 1 --python tools/sam3d-cpu/render.py
+          blender -b --disable-autoexec -t 2 --python-exit-code 1 --python tools/sam3d-cpu/compare.py -- --baseline sam3d-input/baseline --q4 "$OUTPUT_DIR" --out "$OUTPUT_DIR/comparison.json"
+          python3 - <<'PY'
+          import os,json,hashlib,pathlib,struct
+          d=pathlib.Path(os.environ['OUTPUT_DIR'])
+          m=json.loads((d/'review.json').read_text())
+          assert m['mode']=='sam3d_raw' and m['approval']=='NOT_APPROVED'
+          for n in ('raw.glb','candidate.glb','base_color.png','front.png','side.png','back.png','angle.png','candidate.blend'):
+              data=(d/n).read_bytes()
+              assert len(data)>100 and hashlib.sha256(data).hexdigest()==m['files'][n]['sha256']
+              if n.endswith('.glb'): assert data[:4]==b'glTF' and struct.unpack_from('<I',data,8)[0]==len(data)
+              if n.endswith('.png'): assert data[:8]==bytes.fromhex('89504e470d0a1a0a')
+          PY
+          bash tools/security/clamav_scan_gate.sh scan "$OUTPUT_DIR" qa/security/output.log
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sam3d-q4-render-NOT-APPROVED-${{ github.run_id }}
+          path: render-output/sam3d-q4/
+          retention-days: 7
+          if-no-files-found: error

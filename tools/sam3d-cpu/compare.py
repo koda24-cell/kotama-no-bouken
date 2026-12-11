@@ -29,15 +29,17 @@ def compare(a,b):
     return {"silhouette_iou":float(shared.sum()/union.sum()),"overlap_rgb_mae":float(np.abs(a[:,:,:3][shared]-b[:,:,:3][shared]).mean()) if shared.any() else None}
 def main():
     p=argparse.ArgumentParser()
-    for n in ("baseline","q4","q8","out"): p.add_argument("--"+n,type=Path,required=True)
+    for n in ("baseline","q4","out"): p.add_argument("--"+n,type=Path,required=True)
+    p.add_argument("--q8",type=Path)
     a=p.parse_args(sys.argv[sys.argv.index("--")+1:])
     base=load_review(a.baseline,"procedural_fixture_not_sam3d")
     variants={}
     for dtype,d in (("q4_k",a.q4),("q8_0",a.q8)):
+        if d is None: continue
         m=load_review(d,"sam3d_raw")
         receipt=m["inference"]
         if receipt["dtype"]!=dtype or receipt["image_sha256"]!=digest(a.baseline/"front.png") or receipt["mask_sha256"]!=digest(a.baseline/"mask.png"):
             raise ValueError("baseline/quantization mismatch")
         variants[dtype]={"topology":m["cleaned_topology"],"glb_bytes":m["files"]["candidate.glb"]["bytes"],"wall_seconds":receipt["wall_seconds"],"peak_rss_kib":receipt["peak_rss_kib"],"views":{n:compare(pixels(a.baseline/n),pixels(d/n)) for n in ("front.png","side.png","back.png","angle.png")}}
-    a.out.write_text(json.dumps({"status":"NOT_APPROVED","baseline_topology":base["cleaned_topology"],"alignment":"normalized bounding box; orientation not corrected","texture":"procedural bake; not neural texture","quality_limit":"no aesthetic or shape correctness claim; human review required","variants":variants},indent=2))
+    a.out.write_text(json.dumps({"status":"NOT_APPROVED","baseline_topology":base["cleaned_topology"],"alignment":"normalized bounding box; orientation not corrected","texture":"procedural bake; not neural texture","quality_limit":"no aesthetic or shape correctness claim; human review required","variants":variants,"q8_status":"not_tested" if a.q8 is None else "compared"},indent=2))
 if __name__=="__main__": main()
