@@ -3,7 +3,7 @@
 ## 初回セットアップ（人間または許可済みCLI）
 1. https://github.com/users/koda24-cell/projects で既存ボードを確認。なければ New project → Board、名前「コタマ制作管理」、非公開。新規作成は既存ボードとの重複がないことを確認してから。CLIなら `gh project list --owner koda24-cell --format json` と `gh project create --owner koda24-cell --title "コタマ制作管理" --format json`。
 2. `gh auth status` で既存認証を確認。Projects権限不足の場合だけユーザーが `gh auth refresh -s project` を承認する。認証情報は共有・記録しない。PC利用は既存許可に従う。
-3. リポジトリルートで読み取りのみ: `python tools/production-projects/sync.py --repo koda24-cell/kotama-no-bouken`。追加repoは --repo を繰り返す。出力はローカルまたは許可された非公開保管先に限定。直近20件のActionsは参照用で、実行中AIの証明ではない。
+3. リポジトリルートで読み取りのみ: `python tools/production-projects/sync.py --repo koda24-cell/kotama-no-bouken`。追加repoは --repo を繰り返す。出力はローカルまたは許可された非公開保管先に限定。各repoのopen PR/Issueは種別ごとに最大1000件を取得し、上限到達時は停止。Projectも1000件未満で完全取得でき、追加後の総数が1000件未満である場合のみ登録する。2026-12-11のRESTページ取得では本体425 PR、関連4 repo合計41 PR、本体6 open Issueを観測。全件は作業中という意味ではない。大量登録前にdry-run結果を確認する。直近20件のActionsは参照用で、実行中AIの証明ではない。
 4. ボード番号を確認し、上記コマンド末尾へ `--project 1`（1は例）を追加して登録候補を確認。実際に登録する場合のみ `--apply` を追加。既存Issue/PRやProjectのStatusは変更しない。複数同期の同時実行は避ける。障害時は既存項目を確認して再試行。
 5. 本体repoはProjectsの標準Auto-addを設定可能（GitHub Freeの上限1）。新規/更新Issue・PRの設定条件を確認する。残りのrepoは手動同期。自動でDoneにする、Issueを閉じる等のworkflowは承認の代替にならないため使わない。
 ## 推奨ボード
