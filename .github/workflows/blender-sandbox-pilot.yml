@@ -1,0 +1,120 @@
+name: Blender sandbox smoke (pilot)
+on:
+  pull_request:
+    branches: [development]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'docs/specs/blender-sandbox/spec.json'
+      - 'tools/spec-harness/blender_sandbox_*.py'
+      - 'tools/spec-harness/test_blender_sandbox_verify.py'
+      - '.github/workflows/blender-sandbox-pilot.yml'
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: blender-sandbox-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  smoke:
+    if: github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'spec/blender-sandbox-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      IMAGE: ghcr.io/koda24-cell/kotama-blender53-clamav@sha256:5ce601f79b1ab09405b3ebc36b1a596be76cb8b105b1524fcbafcb186ebf7e99
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Pull existing pinned image
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY_USER: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$REGISTRY_USER" --password-stdin
+          docker pull "$IMAGE"
+          docker image inspect "$IMAGE" --format '{{.Id}} {{json .RepoDigests}}'
+      - name: Verify output validator
+        run: python -B -m unittest discover -s tools/spec-harness -p test_blender_sandbox_verify.py -v
+      - name: Run isolated Blender and independent security scans
+        run: |
+          set -euo pipefail
+          base="$(mktemp -d "$RUNNER_TEMP/blender-sandbox.XXXXXX")"
+          db="kotama-blender-db-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          render="kotama-blender-render-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          updater="kotama-blender-update-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          scan="kotama-blender-scan-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          cleanup() {
+            for c in "$render" "$updater" "$scan"; do
+              if docker container inspect "$c" >/dev/null 2>&1; then
+                docker rm -f "$c" >/dev/null || return 1
+              fi
+            done
+            if docker volume inspect "$db" >/dev/null 2>&1; then
+              docker volume rm "$db" >/dev/null || return 1
+            fi
+          }
+          trap cleanup EXIT
+          mkdir -m 755 "$base/input"
+          mkdir -m 700 "$base/output" "$base/review"
+          cp tools/spec-harness/blender_sandbox_smoke.py "$base/input/render.py"
+          cp tools/security/clamav_scan_gate.sh "$base/gate.sh"
+          chmod 644 "$base/input/render.py" "$base/gate.sh"
+          docker volume create "$db" >/dev/null
+          # Trusted updater receives no source, outputs, registry credentials or Docker socket.
+          timeout 300 docker run --rm --pull=never --name "$updater" \
+            --mount "type=volume,source=$db,target=/var/lib/clamav" \
+            --mount "type=bind,source=$base/gate.sh,target=/gate.sh,readonly" \
+            --entrypoint bash "$IMAGE" /gate.sh update /tmp/qa
+          scan_target() {
+            local target="$1"
+            timeout 120 docker run --rm --pull=never --name "$scan" --network none \
+              --cap-drop ALL --security-opt no-new-privileges --read-only \
+              --tmpfs /tmp:rw,noexec,nosuid,nodev,size=128m \
+              --memory 2g --pids-limit 128 --cpus 2 \
+              --mount "type=volume,source=$db,target=/var/lib/clamav,readonly" \
+              --mount "type=bind,source=$base/gate.sh,target=/gate.sh,readonly" \
+              --mount "type=bind,source=$target,target=/scan,readonly" \
+              --entrypoint bash "$IMAGE" /gate.sh scan /scan /tmp/scan.log
+          }
+          scan_target "$base/input"
+          # Only the fixed fixture and a new output folder cross into the renderer.
+          docker create --pull=never --name "$render" --network none \
+            --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" --cpus 2 --memory 3g --memory-swap 3g \
+            --pids-limit 256 --ulimit fsize=16777216:16777216 \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=512m,mode=1777 \
+            --env HOME=/tmp --env BLENDER_USER_CONFIG=/tmp/blender-config \
+            --env BLENDER_USER_SCRIPTS=/tmp/blender-scripts \
+            --mount "type=bind,source=$base/input,target=/input,readonly" \
+            --mount "type=bind,source=$base/output,target=/output" \
+            --workdir /input --entrypoint blender "$IMAGE" \
+            -b --factory-startup --disable-autoexec -t 2 --python-exit-code 1 --python /input/render.py
+          docker inspect "$render" --format '{{json .HostConfig}}' > "$base/hostconfig.json"
+          python3 - "$base/hostconfig.json" <<'PY'
+          import json,sys
+          h=json.load(open(sys.argv[1]))
+          expected={"NetworkMode":"none","ReadonlyRootfs":True,"Privileged":False,"NanoCpus":2000000000,"Memory":3221225472,"MemorySwap":3221225472,"PidsLimit":256}
+          assert all(h[k]==v for k,v in expected.items()), "incorrect host boundaries"
+          assert "ALL" in h["CapDrop"]
+          assert any(s.startswith("no-new-privileges") for s in h["SecurityOpt"])
+          print("BLENDER_SANDBOX_HOSTCONFIG_PASS")
+          PY
+          timeout 180 docker start -a "$render"
+          docker rm "$render"
+          python -B tools/spec-harness/blender_sandbox_verify.py "$base/output" "$base/review/manifest.json"
+          scan_target "$base/output"
+          cp "$base/output/"* "$base/review/"
+          cleanup
+          trap - EXIT
+          echo "BLENDER_SANDBOX_CLEANUP_PASS"
+          echo "REVIEW_DIR=$base/review" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: blender-sandbox-NOT-APPROVED
+          path: ${{ env.REVIEW_DIR }}
+          retention-days: 14
+          if-no-files-found: error
