@@ -1,0 +1,62 @@
+"""Run from repo root: python -m unittest discover -s tools/cloudflare-preview -p test_normal_f3_integration.py"""
+import copy
+import json
+import os
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import normal_f3_integration as integration
+import private_overlay
+
+
+class IntegrationTests(unittest.TestCase):
+    def layout(self):
+        rows = ["#######", "#____B#", "#_____#", "#_____#", "#######"]
+        return {"9F": {"rows": rows, "h": [[0]*len(r) for r in rows]}}
+
+    def test_restore_exactly_one_save_lamp(self):
+        data = self.layout()
+        before = copy.deepcopy(data)
+        result = integration.add_missing_save(data)
+        self.assertEqual(sum(r.count("S") for r in result["9F"]["rows"]), 1)
+        differences = [(a,b) for old,new in zip(before["9F"]["rows"],result["9F"]["rows"])
+                       for a,b in zip(old,new) if a!=b]
+        self.assertEqual(differences, [("_","S")])
+        self.assertEqual(before["9F"]["h"], result["9F"]["h"])
+        self.assertEqual(integration.add_missing_save(result), result)
+
+    def test_existing_save_preserved(self):
+        data = self.layout()
+        data["9F"]["rows"][2] = "#S____#"
+        before = copy.deepcopy(data)
+        self.assertEqual(integration.add_missing_save(data), before)
+
+    def test_no_candidate_stops(self):
+        data = {"9F":{"rows":["#####","#_B##","#####"],"h":[[0]*5 for _ in range(3)]}}
+        with self.assertRaises(ValueError):
+            integration.add_missing_save(data)
+
+    def test_duplicate_or_missing_anchor_stops(self):
+        for source in ("abc", "xx"):
+            with self.assertRaises(ValueError):
+                integration.once(source,"x","z")
+        self.assertEqual(integration.once("axb","x","z"),"azb")
+
+    def test_failed_private_overlay_blocks_deployment(self):
+        with tempfile.TemporaryDirectory() as d:
+            state = os.path.join(d,"state.json")
+            with open(state,"w") as f:
+                json.dump({"ok":False,"copied":[]},f)
+            with self.assertRaises(RuntimeError):
+                private_overlay.cmd_finish(d,d,state,os.path.join(d,"report.json"))
+
+    def test_bootstrap_is_generated_not_shipped_as_source(self):
+        data = self.layout()
+        code = integration.bootstrap(data)
+        self.assertIn("f3-layout-v4", code)
+        self.assertIn("setData(data)", code)
+        self.assertIn("legacyProgress()", code)
+
+if __name__ == "__main__":
+    unittest.main()
