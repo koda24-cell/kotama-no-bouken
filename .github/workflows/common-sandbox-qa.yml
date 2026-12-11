@@ -1,0 +1,60 @@
+name: Common sandbox Docker acceptance (pilot)
+on:
+  pull_request:
+    branches: [development]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'tools/spec-harness/sandbox_runner.py'
+      - 'tools/spec-harness/sandbox_integration.py'
+      - 'tools/spec-harness/test_sandbox_runner.py'
+      - 'docs/specs/common-sandbox/spec.json'
+      - '.github/workflows/common-sandbox-qa.yml'
+      - '.devcontainer/test-lab/Dockerfile'
+permissions:
+  contents: read
+concurrency:
+  group: common-sandbox-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  docker-acceptance:
+    if: github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'spec/common-sandbox-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Resolve official test lab base and build local image
+        id: image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull python:3.12-bookworm
+          base="$(docker image inspect python:3.12-bookworm --format '{{index .RepoDigests 0}}')"
+          [[ "$base" =~ ^(python|docker.io/library/python)@sha256:[0-9a-f]{64}$ ]]
+          echo "Official base digest: $base"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf -- "$tmp"' EXIT
+          sed "s|^FROM python:3.12-bookworm$|FROM $base|" .devcontainer/test-lab/Dockerfile > "$tmp/Dockerfile"
+          grep -Fx "FROM $base" "$tmp/Dockerfile"
+          docker build --network none --pull=false -t kotama-sandbox-qa "$tmp"
+          image="$(docker image inspect kotama-sandbox-qa --format '{{.Id}}')"
+          [[ "$image" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "Local image ID: $image"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+      - name: Unit tests
+        run: python -B -m unittest discover -s tools/spec-harness -p test_sandbox_runner.py -v
+      - name: Real Docker acceptance
+        env:
+          IMAGE_ID: ${{ steps.image.outputs.image }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          python -B tools/spec-harness/sandbox_integration.py --image-id "$IMAGE_ID" --commit "$HEAD_SHA"
+      - name: Check no sandbox container remains
+        if: always()
+        run: |
+          set -euo pipefail
+          test -z "$(docker ps -aq --filter name=kotama-sandbox-)"
