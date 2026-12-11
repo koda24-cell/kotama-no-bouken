@@ -37,6 +37,7 @@ jobs:
           printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$REGISTRY_USER" --password-stdin
           docker pull "$IMAGE"
           docker image inspect "$IMAGE" --format '{{.Id}} {{json .RepoDigests}}'
+          test "$(docker image inspect "$IMAGE" --format '{{json .Config.Volumes}}')" = null
       - name: Verify output validator
         run: python -B -m unittest discover -s tools/spec-harness -p test_blender_sandbox_verify.py -v
       - name: Run isolated Blender and independent security scans
@@ -59,7 +60,8 @@ jobs:
           }
           trap cleanup EXIT
           mkdir -m 755 "$base/input"
-          mkdir -m 700 "$base/output" "$base/review"
+          mkdir -m 755 "$base/output"
+          mkdir -m 700 "$base/review"
           cp tools/spec-harness/blender_sandbox_smoke.py "$base/input/render.py"
           cp tools/security/clamav_scan_gate.sh "$base/gate.sh"
           chmod 644 "$base/input/render.py" "$base/gate.sh"
@@ -100,6 +102,8 @@ jobs:
           expected={"NetworkMode":"none","ReadonlyRootfs":True,"Privileged":False,"NanoCpus":2000000000,"Memory":3221225472,"MemorySwap":3221225472,"PidsLimit":256}
           assert all(h[k]==v for k,v in expected.items()), "incorrect host boundaries"
           assert "ALL" in h["CapDrop"]
+          assert not h.get("Binds") and len(h["Mounts"]) == 2
+          assert {m["Target"]:m.get("ReadOnly",False) for m in h["Mounts"]} == {"/input":True,"/output":False}
           assert any(s.startswith("no-new-privileges") for s in h["SecurityOpt"])
           print("BLENDER_SANDBOX_HOSTCONFIG_PASS")
           PY
