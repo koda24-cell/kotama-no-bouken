@@ -172,3 +172,47 @@ def install(tree, backups, state):
     # Modified files are already in the bundle; track them for rollback.
     for rel in ("index.html","field.js","field/field-navigation.js","field/field-interactions.js","field/field-3d-view.js"):
         state["modified"][rel] = True
+    verify_runtime(tree)
+
+def verify_runtime(tree):
+    """Execute a non-browser integration smoke check before any private upload."""
+    import subprocess
+    harness = r"""
+const fs = require('node:fs'), vm = require('node:vm');
+const assert = require('node:assert/strict');
+const files = ['data/field-maps.js','data/field-gathering.js','field/f3-ruins-v4-layout.js','field/f3-v4-normal-bootstrap.js'];
+const run = (explicit) => {
+  const ctx = {URLSearchParams,location:{search:''},console,assert};
+  ctx.window = ctx;
+  if(explicit)ctx[explicit]=true;
+  vm.createContext(ctx);
+  vm.runInContext('let fieldState={area:1,flags:{},explored:{},manualIcons:{},gatherUsed:{},discovered:{}};let stageEntered={},stageCleared={};',ctx);
+  for(const file of files) vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
+  return ctx;
+};
+const ctx = run();
+vm.runInContext('const api=window.KotamaF3Normal;assert.equal(api.available,true);'+
+  'api.select(2);assert.equal(api.use(),false);api.select(3);assert.equal(api.normal(),true);'+
+  'assert.equal(fieldState.flags["f3-layout-v4"],true);'+
+  'for(let i=0;i<3;i++){const f=window.KotamaRuinsV4Layout.create(i,FIELD_AREAS[3].floors[i]).floor;assert.equal(f.ruinsV4,true);assert.equal(f.map.length,29);assert.ok(f.map.every(r=>r.length===33));'+
+  'if(i===2)assert.equal(f.map.join("").split("S").length,2);'+
+  'if(i<2){const old=FIELD_AREAS[3].floors[i].map.flatMap((r,y)=>[...r].flatMap((c,x)=>c==="G"?[x+","+y]:[]));const next=f.map.flatMap((r,y)=>[...r].flatMap((c,x)=>c==="G"?[[x,y]]:[]));'+
+  'old.forEach((p,j)=>assert.deepEqual(api.gatherRaw("3-"+i,...next[j]),FIELD_GATHER_POINTS["3-"+i][p]||null));}}'+
+  'fieldState={area:2,flags:{"floor:3-0":true},explored:{}};api.select(3);assert.equal(api.use(),false);'+
+  'fieldState={area:1,flags:{},explored:{"3-0":[1]}};api.select(3);assert.equal(api.use(),false);'+
+  'fieldState={area:3,flags:{"f3-layout-v4":true},explored:{}};assert.equal(api.use(),true);',ctx);
+assert.equal(run('KotamaCityV3Playtest').KotamaF3Normal.use(),false);
+assert.equal(run('KotamaRuinsV4Playtest').KotamaF3Normal.use(),true);
+"""
+    result = subprocess.run(["node", "-e", harness], cwd=tree, capture_output=True, timeout=30)
+    if result.returncode:
+        raise ValueError("normal integration runtime smoke failed")
+    for rel in ("script.js", BOOT, "field.js", "field/field-navigation.js",
+                "field/field-interactions.js", "field/field-3d-view.js"):
+        with open(os.path.join(tree, rel), "rb") as f:
+            src = f.read()
+        mode = "module" if rel.endswith("field-3d-view.js") else "commonjs"
+        result = subprocess.run(["node", "--input-type="+mode, "--check"], input=src,
+                                capture_output=True, timeout=30)
+        if result.returncode:
+            raise ValueError("normal integration syntax check failed")
