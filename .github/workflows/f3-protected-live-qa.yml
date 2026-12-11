@@ -1,0 +1,33 @@
+name: Protected F3 live browser QA
+on:
+  push:
+    branches: [qa/f3-protected-browser-20261211]
+    paths:
+      - '.github/workflows/f3-protected-live-qa.yml'
+      - 'tools/cloudflare-preview/verify-protected-f3-live.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: f3-protected-live-qa
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'koda24-cell/kotama-no-bouken'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/cloudflare-preview
+      - name: Run dedicated Python regression tests
+        run: python3 -m unittest discover -s tools/cloudflare-preview -p test_normal_f3_integration.py
+      - name: Install browser and pinned Three.js
+        run: |
+          npm install --no-audit --no-fund --no-save --package-lock=false playwright@1.58.2 three@0.180.0
+          npx playwright install --with-deps chromium
+      - name: Verify deployed protected site without uploading private evidence
+        env:
+          PREVIEW_PASSWORD: ${{ secrets.PREVIEW_PASSWORD }}
+          EXPECTED_DEVELOPMENT: '228452001cb7'
+        run: node tools/cloudflare-preview/verify-protected-f3-live.mjs
