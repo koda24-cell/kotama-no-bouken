@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "PROD-PROJECTS-001",
+  "domain": "harness",
+  "goal": "既存GitHub Issue/PR/Actionsを横断して制作管理し、非公開のGitHub Projectsへ重複なく登録するための手動起動pilot。",
+  "rationale": "既存の正本や承認を維持し、Backlogへの二重転記を避ける。標準Projects操作は現接続で不可のため既存gh CLIを利用する。",
+  "non_goals": "新規課金、公開範囲変更、PC無断実行、既存Issue/PRの変更・自動完了・自動マージ、AIの稼働推定、常時監視、全repo強制移行。",
+  "risk": "Projectsへの書込みは明示した非公開ボードのみ。取得失敗・上限到達時は同期せず停止。既存Statusや承認を変更しない。",
+  "rollback": "未マージPRを閉じるか導入コミットをrevert。追加された項目の取消は人間がProjectから取り除き、元Issue/PRは維持。",
+  "scope": [
+    "tools/production-projects/sync.py",
+    "tools/production-projects/test_sync.py",
+    "docs/agent-guides/production-projects.md"
+  ],
+  "requirements": [
+    {
+      "id": "PROD-PROJECTS-001-001",
+      "acceptance": "明示したリポジトリから開いているIssue/PR、直近Actionsを取得し、PRのDraft・CI状態と観測時刻を表示。未確認を成功扱いしない。",
+      "check": "harness-tests",
+      "test_ref": "tools/production-projects/test_sync.py"
+    },
+    {
+      "id": "PROD-PROJECTS-001-002",
+      "acceptance": "既定は書込なし。明示applyと非公開Project確認後のみ既存URLを重複なく追加し、既存Status/承認は変更しない。読み取り失敗・上限は停止。",
+      "check": "harness-tests",
+      "test_ref": "tools/production-projects/test_sync.py"
+    },
+    {
+      "id": "PROD-PROJECTS-001-003",
+      "acceptance": "実Projectの権限・表示・再実行による重複なしを確認し、未実施の場合は保留を明記する。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/production-projects.md"
+    }
+  ]
+}
