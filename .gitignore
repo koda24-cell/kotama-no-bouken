@@ -1,3 +1,5 @@
 # Python bytecode caches (created when scripts run without -B)
 __pycache__/
 *.py[cod]
+# Per-device Claude Code overrides (e.g. strict sandbox at home)
+.claude/settings.local.json
