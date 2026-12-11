@@ -1,1 +1,1 @@
-2026-12-11 13:41 JST: refresh protected development preview after F3 normal integration PR #1000
+2026-12-11 JST: retry protected preview after F3 height-anchor fix PR #1002 (development e93730416dd9)
