@@ -12,7 +12,9 @@
     "tools/spec-harness/test_access_policy.py",
     "docs/agent-guides/common-access-policy.md",
     "tools/spec-harness/access_broker.py",
-    "tools/spec-harness/test_access_broker.py"
+    "tools/spec-harness/test_access_broker.py",
+    "tools/spec-harness/access_audit.py",
+    "tools/spec-harness/test_access_audit.py"
   ],
   "requirements": [
     {
@@ -38,7 +40,13 @@
       "acceptance": "管理者所有の固定Grantと開いた作業ルートから、許可された通常ファイルのみを上限付きで読む。リンク・特殊ファイル・範囲外・未対応操作を拒否。固定判定コードを監査へ渡し、監査失敗時にデータを返さない。合成fixtureで実I/Oを検査。",
       "check": "harness-tests",
       "test_ref": "tools/spec-harness/test_access_broker.py"
+    },
+    {
+      "id": "COMMON-ACCESS-POLICY-005",
+      "acceptance": "信頼済み管理者専用の新規監査ファイルに固定値イベントを連番付きで追記・fsync。読み戻しで連番・形式・容量を確認し、破損/途中行/上限超過は停止。既存記録の自動上書き・削除をしない。合成fixtureで検査。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_access_audit.py"
     }
   ],
-  "revision_reason": "2026-12-11 共通基盤の継続指示に基づき、判定器から信頼済みホストの読み取り実行入口と監査記録への接続を限定追加。元の要求・未検証事項は保持。"
+  "revision_reason": "2026-12-11 継続指示に基づき監査の固定形式・永続保存・再開時検査を追加。前回の未検証要求は維持。"
 }
