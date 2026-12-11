@@ -13,21 +13,27 @@ concurrency:
 jobs:
   verify:
     if: github.repository == 'koda24-cell/kotama-no-bouken'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           sparse-checkout: tools/cloudflare-preview
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: e93730416dd9e4933319099e4d672c643ea922e1
+          path: tested-development
+          persist-credentials: false
+          sparse-checkout: tools/cloudflare-preview
       - name: Run dedicated Python regression tests
-        run: python3 -m unittest discover -s tools/cloudflare-preview -p test_normal_f3_integration.py
+        run: python3 -m unittest discover -s tested-development/tools/cloudflare-preview -p test_normal_f3_integration.py
       - name: Install browser and pinned Three.js
         run: |
-          npm install --no-audit --no-fund --no-save --package-lock=false playwright@1.58.2 three@0.180.0
+          npm install --no-audit --no-fund --no-save --package-lock=false playwright@1.51.1 three@0.180.0
           npx playwright install --with-deps chromium
       - name: Verify deployed protected site without uploading private evidence
         env:
           PREVIEW_PASSWORD: ${{ secrets.PREVIEW_PASSWORD }}
-          EXPECTED_DEVELOPMENT: '228452001cb7'
+          EXPECTED_DEVELOPMENT: 'e93730416dd9'
         run: node tools/cloudflare-preview/verify-protected-f3-live.mjs
