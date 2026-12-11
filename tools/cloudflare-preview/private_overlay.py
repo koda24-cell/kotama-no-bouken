@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Overlay a private, unpublished playtest (stored in a private repository) onto
 the preview working tree. Used only by the protected Cloudflare preview; nothing
-is committed or pushed. Fail-soft: on any problem every change is undone and the
-preview is deployed without the overlay.
+is committed or pushed. On any problem every change is undone; finish stops the deployment
+because a normal-game V4 save must never be served an incompatible layout.
 
   private_overlay.py apply  <tree> <private_dir> <state.json>
   private_overlay.py finish <tree> <site_dir> <state.json> <bundle_report.json>
@@ -18,6 +18,7 @@ and the files it lists. The overlay:
 names from the public bundle report. Public logs only ever show counts.
 """
 import hashlib, json, os, re, shutil, sys
+import normal_f3_integration
 
 RUNTIME_ROOTS = ("field/", "css/", "assets/")
 NEVER_COPY = {"index.html", "field.js", "field/field-3d-view.js"}
@@ -133,6 +134,7 @@ def cmd_apply(tree, private, state_path):
             page = page.replace(a, b)
         open(os.path.join(tree, V4_PAGE), "w", encoding="utf-8").write(page)
         state["copied"].append(V4_PAGE)
+        normal_f3_integration.install(tree, backups, state)
         state["ok"] = True
         summary(f"Private overlay: applied ({len(state['copied'])} files added, {len(state['modified'])} files patched). Names withheld.")
     except Exception as e:  # undo everything; deploy without the overlay
@@ -151,7 +153,7 @@ def cmd_apply(tree, private, state_path):
 def cmd_finish(tree, site, state_path, report_path):
     state = json.load(open(state_path))
     if not state.get("ok"):
-        return
+        raise RuntimeError("Protected normal V4 integration unavailable; deployment stopped to preserve versioned saves")
     for rel in state["copied"]:
         dst = os.path.join(site, rel)
         if not os.path.exists(dst):
