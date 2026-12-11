@@ -1388,10 +1388,12 @@ function renderSaveSlots(mode){const box=$(mode==="save"?"save-slot-list":"load-
       }
       $("save-dialog").hidden=true;setSystemMessage(`セーブデータ${n}に保存しました。${inBattle?"ロードすると現在の戦闘開始地点から再開します。":""}`);sound("select");}else loadSaveSlot(n);});}
 function saveGame(){openSaveDialog();}
-function loadSaveSlot(n){const raw=localStorage.getItem(`kotamaSaveSlot${n}`);if(!raw)return;let slot;try{slot=JSON.parse(raw);}catch(e){setSystemMessage("セーブデータを読み込めませんでした。");return;}if(!window.confirm(`セーブデータ${n}をロードしますか？現在の進行状況は失われる可能性があります。`))return;try{localStorage.setItem("fantasyRpgSave",JSON.stringify(slot.game));loadGame();if(slot.battle){battleState.hiddenBossMode=!!slot.battle.hiddenBossMode;battleState.maxStage=slot.battle.maxStage||5;battleState.stage=slot.battle.stage;pendingBattleResumeEnemy=slot.battle.enemy;resetTransientBattleState();battleState.adminBossId=slot.battle.adminBossId||null;battleState.encounterMode=!!slot.battle.encounterMode;battleState.fieldEnemyId=slot.battle.fieldEnemyId||null;battleState.fieldFoeKey=slot.battle.fieldFoeKey||null;/* [FIELD] */battleState.bossBgmChoice=slot.battle.bossBgmChoice||null;battleState.unionGauges={...Object.fromEntries(characters.map(c=>[c.id,0])),...(slot.battle.unionGauges||{})};if(typeof window.kotamaBattleImportRows==="function")window.kotamaBattleImportRows(slot.battle.formationRows);beginStage();}else showScreen("home");$("load-dialog").hidden=true;setSystemMessage(`セーブデータ${n}をロードしました。`);}catch(e){setSystemMessage("ロードに失敗しました。");}}
+function loadSaveSlot(n){const raw=localStorage.getItem(`kotamaSaveSlot${n}`);if(!raw)return;let slot;try{slot=JSON.parse(raw);}catch(e){setSystemMessage("セーブデータを読み込めませんでした。");return;}if(!canLoadFieldLayout(slot.game)){setSystemMessage("このセーブには第3階層V4対応の開発版が必要です。");return;}if(!window.confirm(`セーブデータ${n}をロードしますか？現在の進行状況は失われる可能性があります。`))return;try{localStorage.setItem("fantasyRpgSave",JSON.stringify(slot.game));loadGame();if(slot.battle){battleState.hiddenBossMode=!!slot.battle.hiddenBossMode;battleState.maxStage=slot.battle.maxStage||5;battleState.stage=slot.battle.stage;pendingBattleResumeEnemy=slot.battle.enemy;resetTransientBattleState();battleState.adminBossId=slot.battle.adminBossId||null;battleState.encounterMode=!!slot.battle.encounterMode;battleState.fieldEnemyId=slot.battle.fieldEnemyId||null;battleState.fieldFoeKey=slot.battle.fieldFoeKey||null;/* [FIELD] */battleState.bossBgmChoice=slot.battle.bossBgmChoice||null;battleState.unionGauges={...Object.fromEntries(characters.map(c=>[c.id,0])),...(slot.battle.unionGauges||{})};if(typeof window.kotamaBattleImportRows==="function")window.kotamaBattleImportRows(slot.battle.formationRows);beginStage();}else showScreen("home");$("load-dialog").hidden=true;setSystemMessage(`セーブデータ${n}をロードしました。`);}catch(e){setSystemMessage("ロードに失敗しました。");}}
 
+function canLoadFieldLayout(game){return game?.field?.flags?.["f3-layout-v4"]!==true || window.KotamaF3Normal?.available===true;}
 function loadGame(data){try{
   const d=data===undefined?JSON.parse(localStorage.getItem("fantasyRpgSave")||"null"):data;
+  if(!canLoadFieldLayout(d))return false;
   let repairedStageProgress=false;
   if(!d||!d.state||!Number.isFinite(d.state.gold)||!Array.isArray(d.state.party)||d.state.party.some(id=>id!==null&&!characters.some(c=>c.id===id))||d.state.party.length>PARTY_LIMIT)throw new Error("invalid save");
   state.gold=Math.max(0,Math.floor(d.state.gold));state.party=d.state.party.map(id=>id===null?null:id);window.kotamaBattleImportRows?.(d.formationRows);state.maxUnlockedStage=Math.max(1,Math.min(5,Number(d.state.maxUnlockedStage)||1));state.firstStageStarted=d.state.firstStageStarted!==false;state.unlockedJobs=Array.isArray(d.state.unlockedJobs)?d.state.unlockedJobs.filter(id=>EXT_NEW_JOB_IDS.includes(id)):[];
@@ -2907,7 +2909,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdminTools();setupNavigati
     inventory.sword=1;inventory["mage-staff"]=1;inventory["leather-armor"]=2;inventory.katana=2;inventory["charm-hp"]=1;
   }else{
     const hasPriorSave=!!(localStorage.getItem("fantasyRpgSave")||localStorage.getItem("kotamaSaveSlot1")||localStorage.getItem("kotamaSaveSlot2"));
-    if(localStorage.getItem("fantasyRpgSave")){loadGame();}
+    if(localStorage.getItem("fantasyRpgSave")){if(!loadGame()){showScreen("opening");setupOpening();return;}}
     else if(hasPriorSave)state.firstStageStarted=true;
     else {ensureStarterGear();inventory.sword=1;inventory["mage-staff"]=1;inventory["leather-armor"]=2;inventory.katana=2;inventory["charm-hp"]=1;}
   }
@@ -2926,6 +2928,7 @@ function setupOpening(){
   list.innerHTML=slots.map(([key,label],i)=>{const d=openingRead(key);return '<button type="button" class="opening-save-card" data-opening-slot="'+i+'" '+(d?"":"disabled")+'><strong>'+label+'</strong><span>'+(d?esc(saveProgressLabel(d)):"データなし")+'</span><small>'+(d?.savedAt?esc(new Date(d.savedAt).toLocaleString("ja-JP")):d?"続きから":"空きスロット")+'</small></button>';}).join("");
   list.querySelectorAll("[data-opening-slot]").forEach(b=>b.onclick=()=>{
    const [key]=slots[Number(b.dataset.openingSlot)],d=openingRead(key);if(!d)return;
+   if(!canLoadFieldLayout(d.game)){status("このセーブには第3階層V4対応の開発版が必要です。");return;}
    try{
     if(key!=="fantasyRpgSave"){
      const previous=localStorage.getItem("fantasyRpgSave");
