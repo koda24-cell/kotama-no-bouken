@@ -71,6 +71,23 @@ class Tests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.invoke(fake, "--apply")
         self.assertEqual(fake.writes, [])
+    def test_large_inventory(self):
+        fake = Fake()
+        def run(*args):
+            if args[:2] == ("pr", "list"):
+                self.assertEqual(args[args.index("--limit") + 1], "1000")
+                row = fake(*args)[0]
+                return [dict(row, number=n, url=f"https://github.com/{REPO}/pull/{n}")
+                        for n in range(1, 426)]
+            return fake(*args)
+        self.assertEqual(len(sync.inventory([REPO], run)["items"]), 425)
+        self.assertEqual(fake.writes, [])
+    def test_capacity_preflight(self):
+        fake = Fake()
+        fake.items = [{"content": {"type": "DraftIssue"}}] * (sync.PROJECT_LIMIT - 1)
+        with self.assertRaises(RuntimeError):
+            self.invoke(fake, "--apply")
+        self.assertEqual(fake.writes, [])
     def test_wrong_repo(self):
         with self.assertRaises(ValueError):
             sync.inventory(["other/repo"], Fake())
