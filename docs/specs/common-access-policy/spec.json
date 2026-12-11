@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "COMMON-ACCESS-POLICY",
+  "domain": "harness",
+  "goal": "全AI・制作領域に共通する最小権限・実行前判定・安全な監査の契約を実装する",
+  "rationale": "ユーザー指定の共通基盤優先へ変更。#999の実行隔離、#1004の作業分離、#947のClaude固有権限を補完し、制作別実装を増やさない。",
+  "non_goals": "実AI設定の変更、OS強制隔離の完成、MCP/コネクタ実操作、GitHub権限設定変更、全repo導入、main・ゲーム・素材・追加課金・PC実行",
+  "risk": "判定は信頼済みホストが保持するtask grantと構造化要求に限定。AI自身がgrantを選べるCLIはセキュリティ境界にならない。symlink/TOCTOU、直接OS/コネクタ操作は別の強制層で防ぐ。askは実行許可ではない。",
+  "rollback": "独立PRをclose/revert。既存CI/設定は保持。",
+  "scope": [
+    "tools/spec-harness/access_policy.py",
+    "tools/spec-harness/test_access_policy.py",
+    "docs/agent-guides/common-access-policy.md"
+  ],
+  "requirements": [
+    {
+      "id": "COMMON-ACCESS-POLICY-001",
+      "acceptance": "4AI共通の固定schema、信頼済みtask grantでrepo/branch/task/agentを固定、読み取り・編集・固定QAを分離、未知操作・範囲外・秘密・保護設定・本番直接変更はdeny、外部通信/MCP/GitHub副作用は明示askまたはdeny。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_access_policy.py"
+    },
+    {
+      "id": "COMMON-ACCESS-POLICY-002",
+      "acceptance": "判定結果はallow/ask/denyと固定理由コードだけ。監査にパス、秘密、任意入力を記録しない。構造不正、パストラバーサル、別AI/別repo/別task、権限自己変更を拒否する回帰テスト。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_access_policy.py"
+    },
+    {
+      "id": "COMMON-ACCESS-POLICY-003",
+      "acceptance": "共通基盤優先の方針、既存PR再利用、信頼境界、実フック/OS/MCP強制への段階展開と検証条件を記録。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/common-access-policy.md"
+    }
+  ]
+}
