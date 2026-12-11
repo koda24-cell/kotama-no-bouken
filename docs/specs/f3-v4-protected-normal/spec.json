@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "F3-V4-NORMAL-001",
+  "domain": "code",
+  "goal": "認証付き開発版の通常ゲームで、第3階層未探索のセーブをV4へ接続する統合候補を作る。",
+  "rationale": "試遊専用の起動処理は通常セーブを書き換えない。マップ変更のため既探索セーブは従来のレイアウトに固定し、初回進入時だけV4の版識別を保存する。公開側に非公開素材やレイアウトの実データを保存しない。",
+  "non_goals": "既探索セーブの座標・報酬の自動移行、main変更、公開範囲変更、未検証候補の自動配信、素材の再造形。",
+  "risk": "マップ・3Dテーマ・報酬インデックス・セーブ整合、旧版へのロールバック。承認前に保護環境で回帰検査。V4セーブを旧版で読み込まない。",
+  "rollback": "配信前はPRを閉じる。配信後はV4セーブ対応を保持した保護版へ戻す。旧配信へ単純に戻さない。既探索セーブの旧地図は削除しない。",
+  "scope": [
+    "tools/cloudflare-preview/private_overlay.py",
+    "tools/cloudflare-preview/normal_f3_integration.py",
+    "tools/cloudflare-preview/test_normal_f3_integration.py",
+    "script.js"
+  ],
+  "requirements": [
+    {
+      "id": "F3-V4-NORMAL-001-001",
+      "acceptance": "非公開マニフェスト検証済み素材だけを認証付き配信時に利用し、未取得時は新規候補の配信を停止する。公開ログ・Gitには実素材を保存しない。",
+      "check": "domain-qa",
+      "test_ref": "tools/cloudflare-preview/test_normal_f3_integration.py; protected deploy gate"
+    },
+    {
+      "id": "F3-V4-NORMAL-001-002",
+      "acceptance": "新規・第3階層未探索セーブは通常の進行から7–9F V4を選択し、探索済みの旧セーブは従来版を維持する。版フラグとキャッシュの切替、旧版読込の拒否を検査。",
+      "check": "domain-qa",
+      "test_ref": "tools/cloudflare-preview/test_normal_f3_integration.py; protected browser save/load QA"
+    },
+    {
+      "id": "F3-V4-NORMAL-001-003",
+      "acceptance": "7–9Fの階段・NPC・仕掛け・宝箱・採集・ボス・戦闘・保存復元、PC/スマホと1–3Fの既存回帰を実ブラウザで検査する。V3および独立V4試遊は維持。",
+      "check": "browser-smoke",
+      "test_ref": "tools/f1-v6/verify-normal-v7.mjs; protected V4 normal progression QA"
+    }
+  ]
+}
