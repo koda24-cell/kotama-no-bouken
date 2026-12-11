@@ -26,6 +26,17 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(before["9F"]["h"], result["9F"]["h"])
         self.assertEqual(integration.add_missing_save(result), result)
 
+    def test_height_anchors_preserve_independent_fallback(self):
+        fallback = "const wantV4=window.KotamaF3Normal?.use()??(window.KotamaRuinsV4Playtest===true);"
+        combined = "window.KotamaCityV3Playtest===true||window.KotamaRuinsV4Playtest===true"
+        source = fallback + "\n" + "\n".join([combined] * 3)
+        result = integration.replace_height_predicates(source)
+        self.assertTrue(result.startswith(fallback + "\n"))
+        self.assertEqual(result.count("window.KotamaF3Normal?.use()"), 4)
+        self.assertNotIn(combined, result)
+        with self.assertRaises(ValueError):
+            integration.replace_height_predicates(source + "\n" + combined)
+
     def test_existing_save_preserved(self):
         data = self.layout()
         data["9F"]["rows"][2] = "#S____#"

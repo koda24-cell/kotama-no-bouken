@@ -113,6 +113,16 @@ def bootstrap(data):
 """
 
 
+def replace_height_predicates(src):
+    # Match only the three combined V3/V4 height predicates, not the
+    # standalone fallback in wantV4.
+    old = 'window.KotamaCityV3Playtest===true||window.KotamaRuinsV4Playtest===true'
+    new = 'window.KotamaCityV3Playtest===true||(window.KotamaF3Normal?.use()??(window.KotamaRuinsV4Playtest === true))'
+    if src.count(old) != 3:
+        raise ValueError("theme height anchors changed")
+    return src.replace(old, new)
+
+
 def install(tree, backups, state):
     def read(rel):
         with open(os.path.join(tree, rel), encoding="utf-8") as f:
@@ -163,9 +173,7 @@ def install(tree, backups, state):
             raise ValueError("theme import anchor changed")
         new = line[0].replace('window.KotamaRuinsV4Playtest===true?', 'wantV4?', 1)[:-1] + '.then(t=>{t.kotamaRuinsV4=wantV4;return t;});'
         src = once(src, line[0], new)
-        if src.count('window.KotamaRuinsV4Playtest===true') != 3:
-            raise ValueError("theme height anchors changed")
-        return src.replace('window.KotamaRuinsV4Playtest===true','(window.KotamaF3Normal?.use()??(window.KotamaRuinsV4Playtest === true))')
+        return replace_height_predicates(src)
     edit("field/field-3d-view.js", view)
 
     # Runtime compatibility guard is also committed to the normal source.
