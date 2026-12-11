@@ -2909,7 +2909,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdminTools();setupNavigati
     inventory.sword=1;inventory["mage-staff"]=1;inventory["leather-armor"]=2;inventory.katana=2;inventory["charm-hp"]=1;
   }else{
     const hasPriorSave=!!(localStorage.getItem("fantasyRpgSave")||localStorage.getItem("kotamaSaveSlot1")||localStorage.getItem("kotamaSaveSlot2"));
-    if(localStorage.getItem("fantasyRpgSave")){loadGame();}
+    if(localStorage.getItem("fantasyRpgSave")){if(!loadGame()){showScreen("opening");setupOpening();return;}}
     else if(hasPriorSave)state.firstStageStarted=true;
     else {ensureStarterGear();inventory.sword=1;inventory["mage-staff"]=1;inventory["leather-armor"]=2;inventory.katana=2;inventory["charm-hp"]=1;}
   }
