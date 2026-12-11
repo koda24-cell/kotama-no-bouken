@@ -1,1 +1,1 @@
-2026-12-08 15:14 JST: refresh protected preview with merged mobile battle and exploration HUD (#982 #983)
+2026-12-11 13:41 JST: refresh protected development preview after F3 normal integration PR #1000
