@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "COMMON-SANDBOX",
+  "domain": "harness",
+  "goal": "既存オフライン検査ラボを再利用し、承認済みローカルDockerイメージで固定QAと隔離境界の実地検査を行う共通入口の試験導入",
+  "rationale": "Gitブランチは実行隔離ではない。#947のAI別権限設定と競合させず、実行環境の制限を別層で追加する。",
+  "non_goals": "main・ゲーム・素材・既存CI/権限の変更、PC実行、追加課金、ランナー自身のイメージ自動取得、隔離コンテナの外部通信、任意コマンド、全制作repo展開。専用検証CIのみ公式test-labベースの取得・digest記録を許可。",
+  "risk": "Dockerは完全なセキュリティ境界ではない。信頼済みLinux Dockerと承認済みイメージIDのみ、実地検査前は試験導入。",
+  "rollback": "独立PRを閉じるか導入コミットをrevert。既存QA維持。",
+  "scope": [
+    "tools/spec-harness/sandbox_runner.py",
+    "tools/spec-harness/test_sandbox_runner.py",
+    "docs/agent-guides/sandbox.md",
+    "docs/agent-guides/test-loop-isolation.md",
+    "tools/spec-harness/sandbox_integration.py",
+    ".github/workflows/common-sandbox-qa.yml"
+  ],
+  "requirements": [
+    {
+      "id": "COMMON-SANDBOX-001",
+      "acceptance": "固定プロファイル、ローカル固定イメージID、非root、通信なし、read-only、cap-drop、no-new-privileges、CPU・メモリ・PID・時間制限を指定。任意コマンドやホスト認証を渡さない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_sandbox_runner.py"
+    },
+    {
+      "id": "COMMON-SANDBOX-002",
+      "acceptance": "実Dockerで書込拒否、非root、通信なし、秘密非転送、制限、正常終了と失敗時cleanupを確認。未実行は未検証。",
+      "check": "domain-qa",
+      "test_ref": "docs/agent-guides/sandbox.md"
+    },
+    {
+      "id": "COMMON-SANDBOX-003",
+      "acceptance": "既存隔離ラボと連携し、各AI・制作領域の段階展開と承認・境界を明記。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/sandbox.md"
+    },
+    {
+      "id": "COMMON-SANDBOX-004",
+      "acceptance": "標準Linux GitHub Actionsで専用実地QAを実行。公式ベースdigestとローカルimage IDを記録し、コンテナ構成、probe、固定SHAの既存テスト、失敗とtimeout後の削除を照合する。既存CIは変更しない。",
+      "check": "domain-qa",
+      "test_ref": "tools/spec-harness/sandbox_integration.py"
+    }
+  ],
+  "revision_reason": "2026-12-11 Phase 2 明示指示: GitHub標準Linuxランナーの隔離実証を追加。既存CI・ゲーム・権限設定を維持。"
+}
