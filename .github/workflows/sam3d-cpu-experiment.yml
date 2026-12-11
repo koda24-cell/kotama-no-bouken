@@ -77,7 +77,7 @@ jobs:
     needs: fixture
     if: github.event.repository.private == false && github.ref_name == 'spec/sam3d-cpu-20261210' && (github.event_name == 'push' || inputs.build_reviewed_upstream == true)
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v7
         with:
@@ -109,3 +109,23 @@ jobs:
           docker build --tag sam3d-cpu:experiment /tmp/sam3d-build
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --memory 12g --cpus 2 sam3d-cpu:experiment --help
           docker image inspect sam3d-cpu:experiment --format '{{.Id}}'
+      - name: Verify and load pinned Q4 models individually (no inference)
+        timeout-minutes: 70
+        run: |
+          python3 tools/sam3d-cpu/acquire_q4.py \
+            --manifest tools/sam3d-cpu/q4-weights.json \
+            --quarantine /tmp/sam3d-quarantine \
+            --models /tmp/sam3d-models \
+            --report qa/weights \
+            --image-id "$(docker image inspect sam3d-cpu:experiment --format '{{.Id}}')"
+      - name: Upload receipts only; never weights or quarantined files
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sam3d-q4-acquisition-receipts-${{ github.run_id }}
+          path: |
+            qa/weights/
+            qa/security/definition-status.txt
+            qa/security/clamav-version.txt
+          retention-days: 7
+          if-no-files-found: warn
