@@ -92,6 +92,10 @@ jobs:
           sudo apt-get install -y clamav
           sudo systemctl stop clamav-freshclam || true
           sudo bash tools/security/clamav_scan_gate.sh update qa/security
+          # Definition refresh needs root; subsequent scan logs belong to the runner.
+          sudo chown -R "$(id -u):$(id -g)" qa/security
+          test -w qa/security
+          test -s qa/security/definition-status.txt
       - name: Fetch pinned source
         run: |
           mkdir -p /tmp/sam3d-build
