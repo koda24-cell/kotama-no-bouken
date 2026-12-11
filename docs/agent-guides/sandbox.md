@@ -36,3 +36,6 @@ Dockerデーモン側の処理やホスト障害まで停止できる保証は�
 7. 各AIの実OS権限・通信制限を実証後に統合。各repoで別途仕様・受入を行う。MCP/コネクタの書込はDockerを通らないので別の権限境界を必要とする。
 
 このpilotでは実Docker、AI別OS隔離、制作処理、通信許可リスト、全repo展開、CI必須化は未検証または未実装。main・ゲーム・素材・既存フック/権限・CI設定を変更しない。
+
+## Phase 2: GitHub標準Linuxランナーでの実地検証候補
+専用 `.github/workflows/common-sandbox-qa.yml` は同一repoの `spec/common-sandbox-*` PR の関連変更のみ対象。contents:read、checkout認証情報を保持しない、8分上限、ubuntu-24.04標準ランナー。今回の実地検証指示に基づき、ホスト側で公式Pythonベースを取得しdigestをログに記録、そのdigestから既存ラボイメージをネットワークなしで構築する。タグのdigestは初回解決時点の値であり、事前固定の真正性検証ではない。隔離ランナー自身はpull禁止のまま。実地検査は synthetic canary と固定SHAの既存4ファイルのみを対象とし、実秘密・外部素材・本番データは使用しない。HostConfigと実cgroup、正常・非ゼロ・timeout時の削除を確認する。実際のrun結果でのみ合格判定する。通常CIを変更しない。未知の外部コードを実行する環境としては未承認。
