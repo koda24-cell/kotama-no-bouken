@@ -108,7 +108,7 @@ def bootstrap(data):
     const p = gatherAliases[key]?.[tx+','+ty];
     return p ? FIELD_GATHER_POINTS[key]?.[p] || null : null;
   };
-  window.KotamaF3Normal = {available, normal, use, select, gatherRaw};
+  window.KotamaF3Normal = {available, normal, use, select, gatherRaw, legacyProgress, layoutData:()=>data};
 })();
 """
 
@@ -141,6 +141,7 @@ def install(tree, backups, state):
     state["copied"].append(BOOT)
     with open(boot_path, "w", encoding="utf-8") as f:
         f.write(bootstrap(data))
+        f.write("\n" + read("tools/cloudflare-preview/f3_save_migration.js"))
 
     def html(src):
         matches = re.findall(r'^.*<script src="\./field/f3-ruins-v4-layout\.js[^"]*" defer></script>.*$', src, re.M)
@@ -158,6 +159,7 @@ def install(tree, backups, state):
     edit("field/field-navigation.js", lambda src: once(src,
         '  if (opts.fromHome || opts.afterBoss) { fieldFullHeal();',
         '  if(n===3&&!window.KotamaF3Normal&&window.KotamaRuinsV4Playtest!==true&&window.KotamaCityV3Playtest!==true){setSystemMessage("第3階層の読み込みに失敗しました。再読み込みしてください。");return;}\n  window.KotamaF3Normal?.select(n);\n  if (opts.fromHome || opts.afterBoss) { fieldFullHeal();'))
+    edit("field/field-navigation.js", lambda src: once(src, '  dlg.hidden = false;', '  window.KotamaF3Normal?.addMigrationControls?.(box);\n  dlg.hidden = false;'))
     def loot(src):
         src = once(src, 'function fieldGatherPointRaw(floorKey, tx, ty) { return',
             'function fieldGatherPointRaw(floorKey, tx, ty) { if(floorKey.startsWith("3-")&&window.KotamaF3Normal?.normal())return window.KotamaF3Normal.gatherRaw(floorKey,tx,ty); return')

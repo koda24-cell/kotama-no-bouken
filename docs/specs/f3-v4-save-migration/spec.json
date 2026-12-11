@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "F3-V4-MIGRATION-001",
+  "domain": "code",
+  "goal": "既探索の第3階層旧セーブから認証付き通常V4へ安全に切り替えられる明示操作を提供する。",
+  "rationale": "新旧の地形が異なり座標移植は不可能。報酬、イベント、進行は維持し旧座標記録をバックアップする。旧セーブを無断で変換しない。",
+  "non_goals": "試遊セーブや戦闘中の変換、旧地形の探索ビットを新地形へ推測で貼り付ける、main変更、非公開素材公開。",
+  "risk": "宝箱二重取得・採集回数・チェックポイントの誤対応を検査し不明な座標キーは停止。変換前に完全なセーブを独立バックアップし、保存失敗時は元の状態へ戻す。",
+  "rollback": "移行前の独立バックアップを明示操作で復元。手動セーブスロットを上書きしない。PRを取り消す際も既存V4版識別対応は保持。",
+  "scope": [
+    "tools/cloudflare-preview/normal_f3_integration.py",
+    "tools/cloudflare-preview/f3_save_migration.js",
+    "tools/cloudflare-preview/test_f3_save_migration.cjs"
+  ],
+  "requirements": [
+    {
+      "id": "F3-V4-MIGRATION-001-001",
+      "acceptance": "既探索旧セーブを明示操作で切り替え、対応する宝箱・採集・発見記録・イベントID・解放済フロアを保つ。不明なキーは失敗する。",
+      "check": "domain-qa",
+      "test_ref": "tools/cloudflare-preview/test_f3_save_migration.cjs"
+    },
+    {
+      "id": "F3-V4-MIGRATION-001-002",
+      "acceptance": "旧探索座標は独立完全バックアップへ保持し、新地形の同じ階の安全地点から開始。バックアップの作成・復元・保存失敗時の保護を実ブラウザで検証。",
+      "check": "browser-smoke",
+      "test_ref": "protected live migration QA"
+    }
+  ]
+}
