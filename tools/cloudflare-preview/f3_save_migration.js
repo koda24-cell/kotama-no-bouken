@@ -98,7 +98,7 @@
   }
   function migrate(){
     if(state.screen!=='home'||!api.available||api.normal()||!api.legacyProgress())return false;
-    if(!root.confirm('第3階層をV4へ切り替えます。移行前の全セーブをバックアップし、宝箱・採集・解放済みの階・イベントは引き継ぎます。地形が異なるため第3階層の踏破地図と手書きマークは新地図では未探索となり、同じ階の開始地点から再開します。続けますか？'))return false;
+    if(!root.confirm('第3階層をV4へ切り替えます。現在のセーブを丸ごとバックアップし、宝箱・採集・解放済みの階・イベントは引き継ぎます。地形が異なるため第3階層の踏破地図と手書きマークは新地図では未探索となり、同じ階の開始地点から再開します。続けますか？'))return false;
     let original,changed=false;
     try{
       original=createSaveData();
@@ -106,7 +106,7 @@
       backup(original,'legacy');
       changed=true;fieldDeserialize(next);
       if(!api.normal()||!fieldArea(3,0).floor.ruinsV4)throw Error('migration state failed');
-      if(next.checkpoint&&JSON.stringify(fieldState.checkpoint)!==JSON.stringify(next.checkpoint))throw Error('migration checkpoint failed');
+      if(next.checkpoint&&["area","floor","x","y"].some(k=>fieldState.checkpoint?.[k]!==next.checkpoint[k]))throw Error('migration checkpoint failed');
       for(const [k,v]of Object.entries(next.flags))if(v===true&&!fieldState.flags[k])throw Error('migration flag lost');
       if(!persistAutoSave())throw Error('migration save failed');
       return true;
@@ -122,7 +122,7 @@
     try{
       const record=JSON.parse(localStorage.getItem(key)||'null');
       if(record?.kind!=='legacy'||!record.game?.field||record.game.field.flags?.[flag])return false;
-      if(!root.confirm('選んだ移行前のバックアップに戻します。現在の全セーブも別途バックアップしてから復元します。続けますか？'))return false;
+      if(!root.confirm('選んだ移行前のバックアップに戻します。現在のセーブも別途バックアップしてから復元します。続けますか？'))return false;
       current=createSaveData();backup(current,'before-restore');
       changed=true;
       if(!loadGame(record.game)||!persistAutoSave())throw Error('restore failed');
