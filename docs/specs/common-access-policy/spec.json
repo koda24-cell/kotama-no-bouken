@@ -14,7 +14,9 @@
     "tools/spec-harness/access_broker.py",
     "tools/spec-harness/test_access_broker.py",
     "tools/spec-harness/access_audit.py",
-    "tools/spec-harness/test_access_audit.py"
+    "tools/spec-harness/test_access_audit.py",
+    "tools/spec-harness/access_session.py",
+    "tools/spec-harness/test_access_session.py"
   ],
   "requirements": [
     {
@@ -46,7 +48,13 @@
       "acceptance": "信頼済み管理者専用の新規監査ファイルに固定値イベントを連番付きで追記・fsync。読み戻しで連番・形式・容量を確認し、破損/途中行/上限超過は停止。既存記録の自動上書き・削除をしない。合成fixtureで検査。",
       "check": "harness-tests",
       "test_ref": "tools/spec-harness/test_access_audit.py"
+    },
+    {
+      "id": "COMMON-ACCESS-POLICY-006",
+      "acceptance": "管理者の固定Grantと互いに独立した専用作業/監査領域を用い、既存ReadBrokerとAuditJournalを一つのセッションで接続。Grant・作業ルート識別に対応する監査ファイルを新規作成または明示再開。読み取り・拒否・監査再開を一連の実I/O試験で確認。未対応操作は実行しない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_access_session.py"
     }
   ],
-  "revision_reason": "2026-12-11 継続指示に基づき監査の固定形式・永続保存・再開時検査を追加。前回の未検証要求は維持。"
+  "revision_reason": "2026-12-11 継続指示: 既存の判定器・読み取りbroker・監査journalを単一管理者セッションに統合。既存要求は維持、実AI/OS強制は対象外。"
 }
