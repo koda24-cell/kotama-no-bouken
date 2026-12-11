@@ -91,11 +91,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y clamav
           sudo systemctl stop clamav-freshclam || true
-          sudo bash tools/security/clamav_scan_gate.sh update qa/security
-          # Definition refresh needs root; subsequent scan logs belong to the runner.
-          sudo chown -R "$(id -u):$(id -g)" qa/security
-          test -w qa/security
-          test -s qa/security/definition-status.txt
+          # Create the entire report tree as the unprivileged runner before sudo.
+          # Keep it outside the checkout; never chmod broadly or chown the workspace.
+          report_root="$RUNNER_TEMP/sam3d-qa"
+          mkdir -p "$report_root/security" "$report_root/weights"
+          sudo bash tools/security/clamav_scan_gate.sh update "$report_root/security"
+          sudo chown -R "$(id -u):$(id -g)" "$report_root/security"
+          test -s "$report_root/security/definition-status.txt"
+          # Exercise actual file creation in every directory, not just test -w.
+          for dir in "$report_root" "$report_root/security" "$report_root/weights"; do
+            probe="$(mktemp "$dir/.write-check.XXXXXX")"
+            printf 'write-ok\n' > "$probe"
+            rm -- "$probe"
+          done
+          echo "SAM3D_REPORT_WRITE_PREFLIGHT_OK"
       - name: Fetch pinned source
         run: |
           mkdir -p /tmp/sam3d-build
@@ -103,7 +112,7 @@ jobs:
           git clone --no-checkout https://github.com/Asher-1/sam-3d-objects-ggml.git /tmp/sam3d-build/upstream
           git -C /tmp/sam3d-build/upstream checkout --detach b10bae0f7432bbab25fcfd666fd6b4e9ed99ce0a
           git -C /tmp/sam3d-build/upstream submodule update --init --recursive
-          bash tools/security/clamav_scan_gate.sh scan /tmp/sam3d-build qa/security/upstream.log
+          bash tools/security/clamav_scan_gate.sh scan /tmp/sam3d-build "$RUNNER_TEMP/sam3d-qa/security/upstream.log"
       - name: Build CPU container (no model weights or secrets)
         run: |
           docker build --tag sam3d-cpu:experiment /tmp/sam3d-build
@@ -116,7 +125,7 @@ jobs:
             --manifest tools/sam3d-cpu/q4-weights.json \
             --quarantine /tmp/sam3d-quarantine \
             --models /tmp/sam3d-models \
-            --report qa/weights \
+            --report "$RUNNER_TEMP/sam3d-qa/weights" \
             --image-id "$(docker image inspect sam3d-cpu:experiment --format '{{.Id}}')"
       - name: Upload receipts only; never weights or quarantined files
         if: always()
@@ -124,8 +133,9 @@ jobs:
         with:
           name: sam3d-q4-acquisition-receipts-${{ github.run_id }}
           path: |
-            qa/weights/
-            qa/security/definition-status.txt
-            qa/security/clamav-version.txt
+            ${{ runner.temp }}/sam3d-qa/weights/
+            ${{ runner.temp }}/sam3d-qa/security/definition-status.txt
+            ${{ runner.temp }}/sam3d-qa/security/clamav-version.txt
+            ${{ runner.temp }}/sam3d-qa/security/upstream.log
           retention-days: 7
           if-no-files-found: warn
