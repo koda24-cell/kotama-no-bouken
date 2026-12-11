@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 OWNER = "koda24-cell"
-LIMIT = 200
+LIMIT = 1000
 PROJECT_LIMIT = 1000
 
 def gh(*args):
@@ -88,7 +88,10 @@ def planned_additions(number, items, run=gh):
             existing.add(content["url"])
         elif content.get("type") != "DraftIssue":
             raise RuntimeError("Project contains inaccessible or unknown item; no writes")
-    return sorted({row["url"] for row in items} - existing)
+    pending = sorted({row["url"] for row in items} - existing)
+    if len(rows) + len(pending) >= PROJECT_LIMIT:
+        raise RuntimeError("Projected board size exceeds safe inventory limit; no writes")
+    return pending
 
 def main(argv=None, run=gh):
     p = argparse.ArgumentParser(description=__doc__)
