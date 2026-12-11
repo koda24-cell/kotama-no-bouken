@@ -10,7 +10,9 @@
   "scope": [
     "tools/spec-harness/access_policy.py",
     "tools/spec-harness/test_access_policy.py",
-    "docs/agent-guides/common-access-policy.md"
+    "docs/agent-guides/common-access-policy.md",
+    "tools/spec-harness/access_broker.py",
+    "tools/spec-harness/test_access_broker.py"
   ],
   "requirements": [
     {
@@ -30,6 +32,13 @@
       "acceptance": "共通基盤優先の方針、既存PR再利用、信頼境界、実フック/OS/MCP強制への段階展開と検証条件を記録。",
       "check": "human-review",
       "test_ref": "docs/agent-guides/common-access-policy.md"
+    },
+    {
+      "id": "COMMON-ACCESS-POLICY-004",
+      "acceptance": "管理者所有の固定Grantと開いた作業ルートから、許可された通常ファイルのみを上限付きで読む。リンク・特殊ファイル・範囲外・未対応操作を拒否。固定判定コードを監査へ渡し、監査失敗時にデータを返さない。合成fixtureで実I/Oを検査。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_access_broker.py"
     }
-  ]
+  ],
+  "revision_reason": "2026-12-11 共通基盤の継続指示に基づき、判定器から信頼済みホストの読み取り実行入口と監査記録への接続を限定追加。元の要求・未検証事項は保持。"
 }
