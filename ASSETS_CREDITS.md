@@ -41,6 +41,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `assets/characters/shopkeeper.png`・`assets/characters/shopkeeper.webp` | 武具店の店主（開発版の仮割当） | Codex | OpenAI ImageGen（テキストから生成） | 第三者素材の入力・転用なし。一般公開・正式採用は未承認 | Codex / OpenAI ImageGen |
 | `assets/ui/shop-*-art-source.png`・`assets/ui/shop-*.webp` | ショップの商品・武器イラスト（開発版の仮割当） | Codex | OpenAI ImageGen（テキストから生成） | 第三者素材の入力・転用なし。一般公開・正式採用は未承認 | Codex / OpenAI ImageGen |
+| `assets/characters/highlander.svg` | ハイランダー立ち絵（槍・腰回り・透過WebP埋め込みSVG 512x640、元画像1408x1760から圧縮） | Muse | Muse画像生成（新規デザイン、第三者素材の入力・転用なし） | 一般公開・正式採用はPRレビューで判断。旧プレースホルダーは `highlander-placeholder-legacy.svg` に保存 | Muse |
 | `assets/characters/*` | キャラクター画像 | 要確認 | 要確認 | 要確認 | 要確認 |
 | `assets/monsters/*` | モンスター画像 | 要確認 | 要確認 | 要確認 | 要確認 |
 | `assets/se/*` | 効果音 | 要確認 | 要確認 | 要確認 | 要確認 |
