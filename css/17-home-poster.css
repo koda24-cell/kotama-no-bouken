@@ -60,7 +60,7 @@ body:not([data-screen="home"]) .main-nav :is(button span, #event-gallery-button)
   background:
     linear-gradient(90deg, #071b2cc4, #102c3a20 47%, #122c4020 80%, #142b45a0),
     linear-gradient(0deg, #0b1a26ed, transparent 36%),
-    url("../assets/8091ad13-a63c-469c-b31a-8c16f3d1d70d.png") center / cover,
+    url("../assets/ui/home-poster.svg") center / cover,
     #243b45;
   pointer-events: none;
 }
