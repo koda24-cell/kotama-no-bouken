@@ -1,5 +1,6 @@
 /* Opt-in F1/3F visual trial. Navigation, water, interactables and saves stay native. */
 import * as THREE from 'three';
+import { PHONE_VIEW, limitPhoneTextures } from './field-3d-phone-budget.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { setFoliageCoverage } from '../preview/f1-foliage-coverage.js';
 
@@ -76,6 +77,7 @@ async function sharedSource(file, hash) {
       // Parsing and all geometry selection happen strictly after source hash verification.
       const gltf = await loader.parseAsync(buffer, new URL('.', url).href);
       inspectSource(gltf.scene);
+      limitPhoneTextures(gltf.scene);
       const foliage = setFoliageCoverage(gltf.scene, true);
       check(foliage.every(r => r.alphaCutoffUnchanged), 'foliage alpha cutoff changed');
       gltf.scene.updateMatrixWorld(true);
@@ -205,9 +207,9 @@ export async function buildSacredForestTrial({ world, layoutUrl, area, renderer 
         'revision ceiling must match an explicit revision source');
       }
     }
-    // Bounded parallel loading verifies every candidate source, even an unused asset.
+    // Verify every source while keeping one GLB decode at a time on phones.
     const queue = [...expected]; let next = 0;
-    await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => {
+    await Promise.all(Array.from({ length: Math.min(PHONE_VIEW ? 1 : 4, queue.length) }, async () => {
       while (next < queue.length) {
         const [file, hash] = queue[next++], { entry, record } = await sharedSource(file, hash);
         if (disposed) return; // Another worker failed; never retain resources after rollback.

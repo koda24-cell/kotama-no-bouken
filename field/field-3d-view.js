@@ -16,6 +16,7 @@
      通常の進行では第2階層は従来の2D表示のまま。第2階層の素材を読めなくても第1階層の3D表示は止めない。
    ============================================================ */
 import * as THREE from 'three';
+import { PHONE_VIEW, limitPhoneTextures } from './field-3d-phone-budget.js';
 import {resolveFirstLayerCameraV6} from './f1-camera-clearance-v6.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -29,7 +30,6 @@ const PREVIEW_KEY = 'kotama.field3d.preview';   // 試験表示する階層（�
 // 第1階層の空気（ensureRenderer で使っている値と同じ。第2階層から戻ったときに戻す）
 const ENV_B1 = { background: 0x070d11, fog: { color: 0x0c1a20, density: 0.042 }, hemi: { sky: 0x7aa8c4, ground: 0x1c241c, high: 1.25, low: 1.7 } };
 // Phone-only view budget. Desktop retains its per-theme far plane.
-const PHONE_VIEW = /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent) || (navigator.maxTouchPoints>0 && matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<=600);
 const PHONE_FAR = 24, PHONE_LIGHT_RANGE = 16;
 const PHONE_FPS = 30, PHONE_MAX_PIXELS = 900000;
 function phonePixelRatio(w,h){return Math.min(1,devicePixelRatio||1,Math.sqrt(PHONE_MAX_PIXELS/Math.max(1,w*h)));}
@@ -192,18 +192,6 @@ function updatePool(center, force) {
 const loader = new GLTFLoader();
 async function retryLoad(job){let last;for(let i=0;i<3;i++){try{return await job(i);}catch(e){last=e;if(i<2)await new Promise(resolve=>setTimeout(resolve,350*(i+1)));}}throw last;}
 async function boundedAsset(file){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);try{const url=new URL(BASE+file,document.baseURI);const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status+' '+file);const data=await response.arrayBuffer();return await loader.parseAsync(data,new URL('.',url).href);}finally{clearTimeout(timer);}}
-// Downscale ordinary shared GLB image textures before GPU upload on phones. Keep original files intact.
-function limitPhoneTextures(scene){
-  if(!PHONE_VIEW)return scene;
-  const seen=new Set();
-  scene.traverse(obj=>{for(const mat of [].concat(obj.material||[]))for(const tex of Object.values(mat)){
-    if(!tex?.isTexture||seen.has(tex)||tex.isCompressedTexture||tex.isDataTexture||tex.isCubeTexture||tex.isVideoTexture)continue;
-    seen.add(tex);const img=tex.image,w=img?.naturalWidth||img?.width,h=img?.naturalHeight||img?.height;
-    const cap=tex===mat.normalMap||tex===mat.roughnessMap||tex===mat.metalnessMap?512:1024;
-    if(!w||!h||Math.max(w,h)<=cap)continue;
-    try{const canvas=document.createElement('canvas'),scale=cap/Math.max(w,h);canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));const ctx=canvas.getContext('2d');if(!ctx)continue;ctx.drawImage(img,0,0,canvas.width,canvas.height);tex.image=canvas;tex.needsUpdate=true;}catch(error){console.warn('[field-3d] texture resize skipped',error);}
-  }});return scene;
-}
 function load(file) {
   if (!g.cache.has(file)) g.cache.set(file, retryLoad(()=>boundedAsset(file)).then(x=>limitPhoneTextures(x.scene)).catch(e=>{g.cache.delete(file);throw e;}));
   return g.cache.get(file);
@@ -376,7 +364,7 @@ async function buildFloor() {
   let sacred = false;
   if (area === 1 && a.f === 2) {
     try {
-      const { buildSacredForestTrial } = await import('./field-3d-b1-sacred-trial.js?v=20261117-1');
+      const { buildSacredForestTrial } = await import('./field-3d-b1-sacred-trial.js');
       const trial = await buildSacredForestTrial({ world: g.world, area: a, renderer:g.renderer,
         layoutUrl: new URL('../assets/3d/dungeons/b1_sacred_forest_candidates/scene/game-layout-v6.json', import.meta.url).href });
       if (token !== g.buildToken || curKey() !== key) { trial.dispose(); if (token === g.buildToken) g.buildingKey = ''; return; }
