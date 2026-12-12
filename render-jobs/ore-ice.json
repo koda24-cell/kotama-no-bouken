@@ -1,0 +1,13 @@
+{
+  "script": "tools/ore/procedural_ore_trio_v3.py",
+  "output_dir": "render-output/ore/ore-ice",
+  "review_dir": "docs/3d/ore-trio/ore-ice",
+  "review": {
+    "id": "ore-ice",
+    "floor": 2,
+    "kind": "asset",
+    "title": "第2層 氷晶鉱床",
+    "design": "docs/3d/PROCEDURAL_ORE_TRIO_20261204.md",
+    "author": "GPT"
+  }
+}
