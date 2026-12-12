@@ -6,7 +6,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="コタマのぼうけん">
-  <link rel="manifest" href="./assets/pwa/manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<link rel="manifest" href="./assets/pwa/manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/pwa/icon-180.png">
   <!-- ゴブリン画像は初回戦闘前に先読みし、遭遇時の表示待ちを抑える -->
 
@@ -58,13 +61,13 @@
   <script src="./battle-ext.js?v=20261202-ui" defer></script>
   <script src="./script.js?v=20261202-reference" defer onerror="document.addEventListener('DOMContentLoaded',function(){var m=document.getElementById('system-message');if(m)m.textContent='JavaScriptを読み込めません。index.html・style.css・script.jsを同じフォルダに置いてください。';});"></script>
   <link rel="stylesheet" href="./css/15-formation-gallery.css?v=20261208-field-compact">
-  <script src="./formation-gallery.js?v=20261202-reference" defer></script>
+  <script src="./formation-gallery.js?v=20261202-reference" defer fetchpriority="low"></script>
   <link rel="stylesheet" href="./css/18-shop-shelf.css?v=20261202-reference">
   <script src="./shop-shelf.js?v=20261202-reference" defer></script>
-  <script src="./shop-preview-art.js?v=20261130-provisional" defer></script>
+  <script src="./shop-preview-art.js?v=20261130-provisional" defer fetchpriority="low"></script>
   <script src="./tutorial.js?v=20261202-ui3" defer></script>
-  <script src="./admin-tools.js?v=20261202-ui2" defer></script>
-  <script src="./analyze-panel.js?v=20261202-ui" defer></script>
+  <script src="./admin-tools.js?v=20261202-ui2" defer fetchpriority="low"></script>
+  <script src="./analyze-panel.js?v=20261202-ui" defer fetchpriority="low"></script>
   <script src="./level.js?v=20261126-party-only" defer></script>
   <script src="./field/field-random-maze.js?v=20261116-01" defer></script>
   <script src="./field/f1-review-layout-v6.js" defer></script>
@@ -78,10 +81,10 @@
   <script src="./field/field-persistence.js?v=20261126-dark-knight" defer></script>
   <script type="module" src="./field/field-3d-view.js?v=20261128-f1-v7-normal"></script>
 
-  <script src="./monster-compendium.js?v=20261202-reference" defer></script>
+  <script src="./monster-compendium.js?v=20261202-reference" defer fetchpriority="low"></script>
   <script src="./battle-formation-ext.js?v=20261202-ui" defer></script>
-  <script src="./battle-formation-move-preview.js?v=20261112-02" defer></script>
-  <script src="./battle-ui-preview.js?v=20261126-asset-organized" defer></script>
+  <script src="./battle-formation-move-preview.js?v=20261112-02" defer fetchpriority="low"></script>
+  <script src="./battle-ui-preview.js?v=20261126-asset-organized" defer fetchpriority="low"></script>
   <link rel="stylesheet" href="./css/09-battle-effects.css?v=20261109-04">
   <style>
     #kotama-3d-loading{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#041522,#0a3040 65%,#06121d);color:#f4f5e9;text-align:center;padding:24px;box-sizing:border-box}
@@ -579,7 +582,7 @@ body[data-screen="field"] #field-inventory-open,body[data-screen="field"] #field
     <main>
       <!-- ホーム -->
       <section id="opening" class="screen active" aria-label="オープニング">
- <div class="opening-panel"><p class="opening-kicker">A LABYRINTH ADVENTURE</p><h1><img class="opening-title-logo" src="./assets/title/kotama-title.png" alt="コタマのぼうけん" fetchpriority="high" decoding="async"></h1><div class="opening-rule"></div><button id="opening-start" type="button">冒険を始める　›</button></div>
+ <div class="opening-panel"><p class="opening-kicker">A LABYRINTH ADVENTURE</p><h1><img class="opening-title-logo" src="./assets/title/kotama-title.svg" alt="コタマのぼうけん" fetchpriority="high" decoding="async"></h1><div class="opening-rule"></div><button id="opening-start" type="button">冒険を始める　›</button></div>
 </section>
 <section id="start-select" class="screen" aria-label="セーブデータ選択">
  <div class="opening-select-panel"><header><h2>セーブデータ</h2><button id="opening-back" type="button">タイトルに戻る</button></header><p>続きから冒険を再開するデータを選択してください。</p><div id="opening-save-list"></div><button id="opening-new" type="button">＋ 新規作成</button><p id="opening-status" role="status"></p></div>
@@ -742,7 +745,7 @@ body[data-screen="field"] #field-inventory-open,body[data-screen="field"] #field
               </section>
             </div>
             <aside class="settings-player" aria-label="サウンドトラック試聴">
-              <img class="settings-player-art" src="./assets/8091ad13-a63c-469c-b31a-8c16f3d1d70d.png" alt="" decoding="async" loading="lazy">
+              <img class="settings-player-art" src="./assets/ui/home-poster.svg" alt="" decoding="async" loading="lazy">
               <div class="settings-player-info" aria-live="polite">
                 <strong id="settings-track-title">ホーム BGM</strong>
                 <small id="settings-track-status">試聴する曲を選べます</small>
