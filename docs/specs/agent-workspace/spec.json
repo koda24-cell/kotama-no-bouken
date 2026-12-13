@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "AGENT-WORKSPACE",
+  "domain": "harness",
+  "goal": "GPT/Claude/Gemini/Codexの作業コピー分離を固定SHAから安全に試験導入",
+  "rationale": "共通サンドボックスPR #999のオフライン実行隔離と補完。共有作業ツリー・index・Git configを避ける。独立したローカルcloneの運用分離でありOS隔離ではない。",
+  "non_goals": "main・ゲーム・素材・既存権限設定・CI変更、PC実行、課金、外部通信、AI自動起動、push、PR自動作成、OS権限強制、秘密を含む履歴の利用",
+  "risk": "信頼済みローカルGitと明示承認済みsource/commitのみ。別cloneでも同じOSユーザーは他領域へアクセスできる。履歴を含むソースは秘密がないことを事前確認。",
+  "rollback": "独立PRを閉じるかrevert。作業コピー削除は管理者が確認して実施、自動削除なし。",
+  "scope": [
+    "tools/spec-harness/agent_workspace.py",
+    "tools/spec-harness/test_agent_workspace.py",
+    "docs/agent-guides/agent-workspace.md"
+  ],
+  "requirements": [
+    {
+      "id": "AGENT-WORKSPACE-001",
+      "acceptance": "4AIの固定ID・一意なタスクID・固定SHAに基づき承認済みローカルGitから外部通信せず個別cloneを新規作成。共有Git objects・remote・元の作業中変更を引き継がず、既存ディレクトリは拒否。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_agent_workspace.py"
+    },
+    {
+      "id": "AGENT-WORKSPACE-002",
+      "acceptance": "実Gitの合成fixtureで4作業領域を作成し変更が互いと元に波及しないこと、remoteなし・固定SHA・重複拒否を検査。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_agent_workspace.py"
+    },
+    {
+      "id": "AGENT-WORKSPACE-003",
+      "acceptance": "実AI/OS/コネクタ権限とGit作業コピーの違い、承認済みPR経路、導入制約を明記。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/agent-workspace.md"
+    }
+  ]
+}
