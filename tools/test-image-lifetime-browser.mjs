@@ -56,8 +56,9 @@ try{
     const image=new Image();image.src=match[1];await image.decode();
     return {url:match[1],width:image.naturalWidth,height:image.naturalHeight,size:style.backgroundSize};
   });
-  assert.ok(townBackground.url.endsWith('/assets/8091ad13-a63c-469c-b31a-8c16f3d1d70d.png'));
+  assert.ok(townBackground.url.endsWith('/assets/ui/home-poster.svg'),'home must use the optimized poster');
   assert.ok(townBackground.width>0&&townBackground.height>0);
+  assert.ok(Math.abs((townBackground.width/townBackground.height)/(1672/941)-1)<0.002,'poster aspect ratio changed');
   assert.ok(townBackground.size.includes('cover'));
   const homePoster=await page.evaluate(()=>{
     const nav=document.querySelector('.main-nav'),stage=document.getElementById('home-party');
