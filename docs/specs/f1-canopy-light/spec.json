@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "F1-CANOPY",
+  "domain": "3d",
+  "goal": "第1階層1・2Fの石壁・床に木漏れ日と湿り気、足元の陰影を加える",
+  "rationale": "既存V7の点光源と装飾を残し、石材シェーダー内で暖色の反射光と青緑の奥行きを分ける。",
+  "non_goals": "形状・素材追加、3F神域、セーブ、UI・移動の変更",
+  "risk": "暗部の視認性と描画負荷。追加描画パスなし。正式採用はレビュー後。",
+  "rollback": "PRをrevertしV7の表示へ戻す",
+  "scope": ["field/f1-layer-progression-v4.js","docs/SPEC_INDEX.md","docs/specs/f1-canopy-light/spec.json"],
+  "requirements": [
+    {"id":"F1-CANOPY-001","acceptance":"1F PC・横画面の同一地点で前後画像を確認。石材に陰影が出てHUDを保ち、描画回数と三角形数を増やさない。","check":"domain-qa","test_ref":"第1階層入口 KotamaField3D.stats() と Playwright"},
+    {"id":"F1-CANOPY-002","acceptance":"1〜3FのV7素材照合、3F水面・マップとセーブ保全の既存検査を通す。","check":"domain-qa","test_ref":"tools/f1-v6/verify-normal-v7.mjs"}
+  ]
+}
