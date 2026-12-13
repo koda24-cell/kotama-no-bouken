@@ -49,6 +49,9 @@ try {
   await page.goto(url.href);
   await page.waitForSelector('body[data-screen="home"]');
   await page.evaluate(() => document.fonts.ready);
+  await page.waitForSelector("#home-party .home-featured-member img");
+  await page.evaluate(() => Promise.all([...document.querySelectorAll("#home-party img")]
+    .map(img => img.decode())));
   const epoch = new Date('2026-01-01T00:00:00Z');
   await page.clock.install({ time: epoch });
   await page.clock.pauseAt(new Date(+epoch + 1000));
