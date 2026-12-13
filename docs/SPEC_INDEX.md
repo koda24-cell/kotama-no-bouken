@@ -19,6 +19,7 @@
 | 設計レビュー・テスト仕様 | [DESIGN-REVIEW-TESTSPEC](specs/design-review-testspec/spec.json) | 試験導入・review_gate判定を確認、testspec-writerの実起動は要確認 |
 | テスト生成・実行・隔離 | [TEST-LOOP-ISOLATION](specs/test-loop-isolation/spec.json) | 試験導入・Claude/Docker実地未確認 |
 | SDD基盤 | [SDD-001](specs/sdd-001/SPEC.md) | 実装指示・PRレビュー待ち |
+| PERIHELION | [cache](specs/perihelion-cache/spec.json) | 試験導入・レビュー待ち |
 | 運用 | [仕様先行ガイド](agent-guides/spec-first.md) | PRレビュー待ち |
 | 共通ゲーム設計 | [MASTER_SPEC](world-tree-recreation/MASTER_SPEC.md) | 要照合：旧5階層記述あり |
 | 探索・フィールド | [FIELD_SPEC](field-and-story/FIELD_SPEC.md) | 要照合：実装時点の仕様 |

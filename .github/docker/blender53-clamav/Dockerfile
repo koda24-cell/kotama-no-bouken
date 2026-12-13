@@ -22,10 +22,11 @@ RUN apt-get update \
     && chown clamav:clamav /var/lib/clamav \
     && chmod 1777 /tmp/blender-home
 WORKDIR /tmp
-RUN set -eux; \
+COPY tools/security/cache_archive.sh /usr/local/lib/cache_archive.sh
+RUN --mount=type=cache,target=/var/cache/blender,sharing=locked set -eux; \
     archive="blender-${BLENDER_VERSION}-linux-x64.tar.xz"; \
     url="https://download.blender.org/release/Blender5.3"; \
-    curl --fail --location --retry 4 --retry-delay 8 --output "$archive" "$url/$archive"; \
+    bash /usr/local/lib/cache_archive.sh /var/cache/blender "$BLENDER_ARCHIVE_SHA256" "$url/$archive" "$archive"; \
     curl --fail --location --retry 4 --retry-delay 8 --output "blender-${BLENDER_VERSION}.sha256" "$url/blender-${BLENDER_VERSION}.sha256"; \
     printf '%s  %s\n' "$BLENDER_ARCHIVE_SHA256" "$archive" | sha256sum --check --status; \
     grep -F "$archive" "blender-${BLENDER_VERSION}.sha256" | sha256sum --check --status; \
