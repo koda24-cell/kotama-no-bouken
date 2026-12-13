@@ -1,0 +1,90 @@
+{
+  "checked_at": "2026-12-14T08:50:01+09:00",
+  "branch": "development",
+  "sha": "d368e032d9fc9c392293ac4fd56bb6187ee7f26b",
+  "previous_snapshot": {
+    "branch": "docs/daily-research-20261207",
+    "path": "docs/daily-research/2026-12-07/progress.json",
+    "sha": "eb6529fa9eebd2c9821d13c6d1a61526d289a92c"
+  },
+  "daily_interval": {
+    "start": "2026-12-13T08:00:00+09:00",
+    "end": "2026-12-14T08:00:00+09:00",
+    "development_reachable_commits": 8,
+    "prs_created_all_bases": 11,
+    "prs_merged_all_bases": 2
+  },
+  "since_previous": {
+    "start": "2026-12-07T08:16:21+09:00",
+    "end": "2026-12-14T08:00:00+09:00",
+    "development_reachable_commits": 96,
+    "prs_created_all_bases": 53,
+    "prs_merged_all_bases": 26,
+    "open_pr_stock_at_collection": 440,
+    "previous_open_pr_stock": 414,
+    "stock_delta": 26
+  },
+  "method": "Fixed development SHA commits API with since/until, daily8 and interval96 (<100, no truncation). PR search/issues created/merged ranges all bases, open stock collected at run time and not attributed entirely to net created-minus-merged. No feature/model count inferred from PR counts.",
+  "origin": {
+    "earliest_verified_github_game_file_commit": "bd9edb22d43bab9555bb867b37208dd3453fa1e9",
+    "time": "2026-11-05T21:17:24+09:00",
+    "parents": 0,
+    "elapsed_days": 38.48098379629629,
+    "concept_start": null,
+    "local_production_start": null,
+    "github_full_scale_start": null
+  },
+  "observations": [
+    {
+      "pr": 1025,
+      "state": "merged",
+      "merged_at": "2026-12-13T12:15:51Z",
+      "scope": "F1 sky restore/daylight standardization; no browser visual validation this run"
+    },
+    {
+      "pr": 1023,
+      "state": "merged",
+      "merged_at": "2026-12-13T12:03:34Z",
+      "scope": "F1 stone wall/floor sunlight and wetness; no final quality claim"
+    },
+    {
+      "pr": 1015,
+      "state": "merged",
+      "scope": "loading/font/title image changes; local performance comparison not performed"
+    },
+    {
+      "pr": 1022,
+      "state": "open",
+      "head": "7992af40b4812166ca6b703784a75a9fcffbb9c6",
+      "scope": "29-feature inventory; all current changes unapproved/unmerged; source status distinguishes partial/untouched. Five-format SHA verification recorded, not auto restoration",
+      "evidence": "https://github.com/koda24-cell/kotama-no-bouken/blob/7992af40b4812166ca6b703784a75a9fcffbb9c6/docs/specs/perihelion-inventory/status.md"
+    },
+    {
+      "pr": 1020,
+      "state": "open",
+      "head": "7bdfc3376b87ccb92bd639618824433ab9760981",
+      "scope": "Home RAF 60 seconds initial reference only; field software GL insufficient samples ended exit1; GPU fps unknown",
+      "failed_field_samples": {
+        "pc": 4,
+        "mobile_emulation": 17
+      },
+      "latest_field_triangles": {
+        "pc": 3432749,
+        "mobile_emulation": 1429219
+      },
+      "evidence": "https://github.com/koda24-cell/kotama-no-bouken/pull/1020"
+    }
+  ],
+  "unaggregated": {
+    "complete_features": null,
+    "complete_floors": null,
+    "model_candidates_total": null,
+    "rendered_models_total": null,
+    "user_approved_models": null,
+    "formally_saved_models": null,
+    "logged_revision_iterations_total": null
+  },
+  "new_rendered_models_this_run": 0,
+  "new_public_posts": 0,
+  "new_game_integrations": 0
+}

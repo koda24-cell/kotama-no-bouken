@@ -1,0 +1,58 @@
+{
+  "checked_at": "2026-12-14T08:50:01+09:00",
+  "mode": "URL_METADATA_ONLY",
+  "downloaded_files": 0,
+  "clamav_scans_this_run": 0,
+  "zip_inspections_this_run": 0,
+  "format_checks": 0,
+  "rendered": 0,
+  "installed": 0,
+  "approved": 0,
+  "gate": "tools/security/safe_asset_download.py unavailable on current development (404) in game, shared3D and music; game PR514/shared PR8/audio PR9 open unmerged",
+  "actions_not_started_for_new_assets": "No new binary assets. No malware certificate claimed.",
+  "rights_safety_quality_approval": "separate",
+  "historical_quarantine": {
+    "repository": "3d-asset-studio",
+    "pr": 42,
+    "run": 44966536635,
+    "state": "failure; do not release quarantined files; no new scan this run"
+  },
+  "development_verified": {
+    "game": "d368e032d9fc9c392293ac4fd56bb6187ee7f26b",
+    "shared3d": "100996d35553d193df0a598012b3d6db84805811",
+    "audio": "1274dd6deb183dc04d545c4cbb80e98cc1a461e9"
+  },
+  "observed_game_audit": {
+    "pr": 1022,
+    "run": 49105262518,
+    "head": "7992af40b4812166ca6b703784a75a9fcffbb9c6",
+    "job": 151052306310,
+    "definition_update": "daily.cvd 28210 updated, database test passed",
+    "engine": "1.5.4",
+    "scan_exit": "0 inferred from successful nonzero-fails shell step; scan-exit.txt content not downloaded",
+    "infected_files": 0,
+    "scanned_files": 6728,
+    "inventoried_files": 6873,
+    "static_flags": 543,
+    "blocking_findings": 0,
+    "limits": "100M filesize / 300M scansize / 12 recursion / 20000 files",
+    "skip_error_review": "tail summary has no ERROR/WARNING; full artifact per-file skip list not retrieved. Count difference not assumed all files scanned.",
+    "artifact": 16673020919,
+    "artifact_expired": false,
+    "artifact_expires": "2026-12-27T11:47:38Z",
+    "artifact_contents_verified": false,
+    "scope": "Existing repository checkout only. Does not certify today's URL candidates or all original asset files."
+  },
+  "tools": [
+    "GitHub connector read/JSON writes",
+    "Web official-page research",
+    "Notion read/write"
+  ],
+  "failures": [
+    "Kenney Sci-Fi individual page unavailable",
+    "Stuffin3D column individual page unavailable",
+    "Soft Arcade SE individual page unavailable",
+    "safe acquisition script missing in merged development"
+  ],
+  "raw_materials_saved": false
+}

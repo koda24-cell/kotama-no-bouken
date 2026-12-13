@@ -645,3 +645,8 @@
 
 ## Figma UI design pilot (2026-12-08)
 - Figma Starter + ChatGPT Figma連携。公式 https://www.figma.com/ / https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/ 。追加課金なしで認証、新規Designファイル作成、編集可能な4画面（戦闘844×390・667×375・1280×720、探索844×390）、ローカル共通コンポーネント2種、40インスタンス、色・寸法変数11個、オートレイアウト、実スクリーンショット取得、修正後再撮影を実証。DotGothic16を読戻し確認。既存CSS色を使用。候補値: コマンド120×44・16px、左右余白24–32px、HP/SPカード120×50。PR #982と競合するゲームコード変更なし。実ゲーム素材・背景・地図・数値は仮表示。実端末safe area、操作遷移、素材出力、コード連携・Unity、他AIの編集権限・無料枠上限は未検証。Figma原本はユーザーアカウントのファイルに保存、非公開リンクと画像は公開repoに掲載しない。商用利用・再配布の個別素材条件は未確認。正式採用は別承認。
+
+
+## 日次素材調査・発信準備 2026-12-14
+- 3D情報: https://github.com/koda24-cell/3d-asset-studio/pull/43 、collection-staging/reports/2026-12-14.md。音声情報: https://github.com/koda24-cell/music-ai-studio/pull/14 、reports/2026-12-14.md。各既存収集ブランチを継続し正式移管なし。
+- [定点観測](../daily-research/2026-12-14/progress.json)、[記事案](../daily-research/2026-12-14/editorial.md)、[画像不足](../daily-research/2026-12-14/image-register.json)。情報共有/下書きのみ。実素材取得・新規実検査・実レンダー・画像加工・導入・公開なし。本人承認は別。

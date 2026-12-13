@@ -1,0 +1,160 @@
+{
+  "checked_at": "2026-12-14T08:50:01+09:00",
+  "publication": "PRIVATE_DRAFT",
+  "topics": [
+    {
+      "id": "short-foliage-01",
+      "priority": 1,
+      "parent": "AIとBlenderで3Dモデルを繰り返し改善する方法",
+      "title": "葉をまとめたら、何が軽くなった？",
+      "question": "メッシュ数が減ればFPSも上がったと言える？",
+      "conclusion": "記録で言えるのはメッシュ数と容量の削減まで。FPSは別計測。",
+      "benefit": "容量・形状・描画速度を分けて説明できる",
+      "outline": [
+        "葉が多いと何が重い？",
+        "9,108→145メッシュの記録",
+        "42,930triは変わらない",
+        "次は同条件PNGと実機測定"
+      ],
+      "example": "旧試作記録:6.49→1.59MB、tri不変。今回再レンダリングなし。",
+      "failure_improvement": "メッシュ数だけを成果のすべてにしない。材質/輪郭を同条件4方向で確認してから改善を判断。",
+      "evidence": [
+        "https://github.com/koda24-cell/kotama-no-bouken/actions/runs/44059729505"
+      ],
+      "image_ids": [
+        "ARTICLE-PROTO01-FOLIAGE"
+      ],
+      "layout": "1枚目:同角度before/after左右、2枚目:輪郭拡大とtri/mesh/bytes表、3枚目:四方向2x2（原本要取得）",
+      "length_target": "600–1200字/1疑問1結論/実画像1–3枚",
+      "publication": "DRAFT_ONLY_USER_APPROVAL_REQUIRED",
+      "validation": "文書/ログ根拠の確認。画像/実行の新規検証なし",
+      "related": [
+        "short-moss-lod-02",
+        "short-artifact-03"
+      ]
+    },
+    {
+      "id": "short-moss-lod-02",
+      "priority": 2,
+      "parent": "AIが作った岩が不自然に見える理由と改善の考え方",
+      "title": "岩を軽くしたら、苔が消えた？",
+      "question": "LODでポリゴンを減らすと見た目も保てる？",
+      "conclusion": "形状削減後の材質と苔の欠落を別に見る。修正版の原画像照合が必要。",
+      "benefit": "削減値の良さだけで素材採用しない判断を学べる",
+      "outline": [
+        "LODは遠くの形を軽くする仕組み",
+        "3,806→2,431→1,459tri",
+        "苔の欠落記録",
+        "同じ角度・同じ光で再比較"
+      ],
+      "example": "過去runに欠落/修正版の記録。今回PNGの目視なし。",
+      "failure_improvement": "初期LOD2で苔欠落の記録。直ったと言い切る前に同角度修正版と欠落原本を照合。",
+      "evidence": [
+        "https://github.com/koda24-cell/kotama-no-bouken/actions/runs/44062318352"
+      ],
+      "image_ids": [
+        "ARTICLE-PROTO02-MOSS"
+      ],
+      "layout": "1枚目:LOD0/1/2横3コマ、2枚目:欠落前後を赤丸と部分拡大、3枚目:三角形数表（原本保持）",
+      "length_target": "600–1200字/1疑問1結論/実画像1–3枚",
+      "publication": "DRAFT_ONLY_USER_APPROVAL_REQUIRED",
+      "validation": "文書/ログ根拠の確認。画像/実行の新規検証なし",
+      "related": [
+        "short-foliage-01",
+        "short-artifact-03"
+      ]
+    },
+    {
+      "id": "short-artifact-03",
+      "priority": 3,
+      "parent": "GitHubで制作記録と素材承認を分離する方法",
+      "title": "Actionsの成果物は、どこへ残す？",
+      "question": "Artifactsに出力されたら正式素材として保存完了？",
+      "conclusion": "一時出力→取得後検査→内容/権利確認→本人承認→正式保存を分ける。",
+      "benefit": "消失と誤採用を避ける確認項目を持ち帰れる",
+      "outline": [
+        "一時保管と正式保存",
+        "ハッシュと原本を残す",
+        "検査成功と採用承認を分ける",
+        "不足画像を再撮影計画へ"
+      ],
+      "example": "12/13 audit artifact16673020919は12/27に失効予定。存在API/ログ確認、ZIP内容は未取得。",
+      "failure_improvement": "過去leaf/mossのartifact API空という記録を現在の状態と誤認しない。固定Git原本/再撮影先を追跡する。",
+      "evidence": [
+        "https://github.com/koda24-cell/kotama-no-bouken/actions/runs/49105262518"
+      ],
+      "image_ids": [
+        "ARTICLE-PROTO03-STORAGE"
+      ],
+      "layout": "1枚目:匿名化したrun/期限画面（要撮影）、2枚目:承認分離の図解。図は説明用で実レンダーと区別",
+      "length_target": "600–1200字/1疑問1結論/実画像1–3枚",
+      "publication": "DRAFT_ONLY_USER_APPROVAL_REQUIRED",
+      "validation": "文書/ログ根拠の確認。画像/実行の新規検証なし",
+      "related": [
+        "short-foliage-01",
+        "short-moss-lod-02"
+      ]
+    },
+    {
+      "id": "short-raf-04",
+      "priority": 4,
+      "parent": "初心者向けGitHub ActionsとBlenderレンダリング入門",
+      "title": "ホームの59fpsで、迷宮も軽いと言える？",
+      "question": "ホームのRAF測定で3DのGPU性能まで分かる？",
+      "conclusion": "ホームの参考値と、標本不足で失敗した迷宮試験を分ける。GPU実機は未測定。",
+      "benefit": "測定対象・条件・失敗を読む方法が分かる",
+      "outline": [
+        "何を測った数字？",
+        "ホーム60秒の参考ログ",
+        "迷宮4/17標本は不採用",
+        "実GPU・同条件で測り直す"
+      ],
+      "example": "PR1020初版ホームPC59.20/横画面56.32RAF/s。PV併走。最新7bdfのfieldはSwiftShader、4/17標本で終了1。",
+      "failure_improvement": "サンプル不足・撮影タイムアウト後に異常記録を残す修正。受入条件passと迷宮FPS未判定を混同しない。",
+      "evidence": [
+        "https://github.com/koda24-cell/kotama-no-bouken/pull/1020"
+      ],
+      "image_ids": [
+        "ARTICLE-PERIHELION-FRAME-PROBE"
+      ],
+      "layout": "1枚目:PC/横画面原PNGの同条件比較、2枚目:RAFとGPUの説明図、3枚目:標本不足ログの必要部分。公開情報マスク",
+      "length_target": "600–1200字/1疑問1結論/実画像1–3枚",
+      "publication": "DRAFT_ONLY_USER_APPROVAL_REQUIRED",
+      "validation": "文書/ログ根拠の確認。画像/実行の新規検証なし",
+      "related": [
+        "short-foliage-01",
+        "short-moss-lod-02"
+      ]
+    },
+    {
+      "id": "short-free-terms-05",
+      "priority": 5,
+      "parent": "無料3D素材・PBRテクスチャの探し方と利用条件",
+      "title": "無料セールの期限が延びたら、台帳はどう直す？",
+      "question": "前回の無料期限をそのまま再利用してよい？",
+      "conclusion": "同じ商品とセールIDを再確認し、旧期限を履歴に残して現行期限を更新する。利用条件は別に確認。",
+      "benefit": "古い無料情報を避け、取得と権利の確認を分けられる",
+      "outline": [
+        "商品ページとセールページを対応させる",
+        "旧期限と現期限を両方残す",
+        "CC0・CC BY・独自条件の違い",
+        "取得/検査/採用は別"
+      ],
+      "example": "音声台帳のCozy同一sale160335:12/15 07:00→12/28 07:00JST。PDF全文未取得。Hero17曲はCC BY4.0でクレジット必須。",
+      "failure_improvement": "価格0だけで商用/改変/原音再配布まで確定しない。キャンペーンと個別商品が読めない場合は要確認。",
+      "evidence": [
+        "https://itch.io/s/160335/100-off",
+        "https://jazz-stewart.itch.io/the-heros-journey"
+      ],
+      "image_ids": [],
+      "layout": "1枚目:配布元・セール対応の説明図、2枚目:取得日時付き新旧期限表。公式ページ転載画像は権利要確認",
+      "length_target": "600–1200字/1疑問1結論/実画像1–3枚",
+      "publication": "DRAFT_ONLY_USER_APPROVAL_REQUIRED",
+      "validation": "文書/ログ根拠の確認。画像/実行の新規検証なし",
+      "related": [
+        "short-foliage-01",
+        "short-moss-lod-02"
+      ]
+    }
+  ]
+}
