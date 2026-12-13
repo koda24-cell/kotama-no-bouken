@@ -1,0 +1,66 @@
+{
+ "route": "local-first: tools/f1-v8/local_shots.py",
+ "iteration": 8,
+ "change": "sky only: pale broadleaf canopy skyline above the real trees + pale overhead canopy; colours compensated for the composer (bloom + ACES OutputPass)",
+ "floors": [
+  {
+   "floor": 1,
+   "errors": [],
+   "saveKeys": [],
+   "poses": {
+    "corridor": {
+     "x": 3,
+     "z": 9,
+     "dir": "up"
+    },
+    "toward_sky": {
+     "x": 18,
+     "z": 1,
+     "dir": "right"
+    },
+    "under_sky": {
+     "x": 19,
+     "z": 1,
+     "dir": "right"
+    },
+    "open_corridor": {
+     "x": 3,
+     "z": 18,
+     "dir": "up"
+    },
+    "forest_window": {
+     "x": 10,
+     "z": 19,
+     "dir": "down"
+    }
+   }
+  },
+  {
+   "floor": 2,
+   "errors": [],
+   "saveKeys": [],
+   "poses": {
+    "corridor": {
+     "x": 18,
+     "z": 9,
+     "dir": "right"
+    },
+    "toward_sky": {
+     "x": 7,
+     "z": 17,
+     "dir": "up"
+    },
+    "under_sky": {
+     "x": 7,
+     "z": 16,
+     "dir": "up"
+    },
+    "forest_window": {
+     "x": 10,
+     "z": 19,
+     "dir": "down"
+    }
+   }
+  }
+ ]
+}

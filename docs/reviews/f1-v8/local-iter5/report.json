@@ -1,0 +1,162 @@
+{
+ "route": "local-first: tools/f1-v8/local_shots.py",
+ "iteration": 5,
+ "floors": [
+  {
+   "floor": 1,
+   "errors": [],
+   "saveKeys": [],
+   "counts": {
+    "wells": 0,
+    "shafts": 0,
+    "pools": 0,
+    "canopyCards": 192,
+    "vines": 0,
+    "flowers": 0,
+    "motes": 996,
+    "pointLights": 0,
+    "windows": 16,
+    "trees": 438,
+    "roots": 51,
+    "ivy": 217,
+    "bushes": 302,
+    "wallFlowers": 267,
+    "props": {
+     "fern": 149,
+     "flowers": 261,
+     "shrub": 292,
+     "vines": 344,
+     "boulder": 17,
+     "log": 16
+    },
+    "roofDecorRemoved": 45,
+    "glowDimmed": 12,
+    "crownCards": 30314,
+    "dappleCards": 301,
+    "ledges": 215,
+    "grass": 4891,
+    "sunShadows": true
+   },
+   "poses": {
+    "corridor": {
+     "x": 3,
+     "z": 9,
+     "dir": "up"
+    },
+    "open_corridor": {
+     "x": 7,
+     "z": 12,
+     "dir": "up"
+    },
+    "forest_window": {
+     "x": 10,
+     "z": 19,
+     "dir": "down"
+    }
+   },
+   "seconds": 143.0
+  },
+  {
+   "floor": 2,
+   "errors": [],
+   "saveKeys": [],
+   "counts": {
+    "wells": 0,
+    "shafts": 0,
+    "pools": 0,
+    "canopyCards": 72,
+    "vines": 0,
+    "flowers": 0,
+    "motes": 376,
+    "pointLights": 0,
+    "windows": 6,
+    "trees": 349,
+    "roots": 33,
+    "ivy": 146,
+    "bushes": 166,
+    "wallFlowers": 215,
+    "props": {
+     "flowers": 156,
+     "vines": 195,
+     "shrub": 149,
+     "fern": 66,
+     "boulder": 9,
+     "log": 6
+    },
+    "roofDecorRemoved": 15,
+    "glowDimmed": 11,
+    "crownCards": 25052,
+    "dappleCards": 95,
+    "ledges": 66,
+    "grass": 1400,
+    "sunShadows": true
+   },
+   "poses": {
+    "corridor": {
+     "x": 18,
+     "z": 9,
+     "dir": "right"
+    },
+    "open_corridor": {
+     "x": 5,
+     "z": 14,
+     "dir": "up"
+    },
+    "forest_window": {
+     "x": 10,
+     "z": 19,
+     "dir": "down"
+    }
+   },
+   "seconds": 133.7
+  },
+  {
+   "floor": 3,
+   "errors": [],
+   "saveKeys": [],
+   "counts": {
+    "wells": 3,
+    "shafts": 0,
+    "pools": 3,
+    "canopyCards": 63,
+    "vines": 9,
+    "flowers": 10,
+    "motes": 108,
+    "pointLights": 0,
+    "windows": 0,
+    "trees": 0,
+    "roots": 0,
+    "ivy": 36,
+    "bushes": 42,
+    "wallFlowers": 96,
+    "props": {
+     "vines": 45,
+     "flowers": 50,
+     "fern": 13,
+     "shrub": 32
+    },
+    "crownCards": 0,
+    "grass": 0
+   },
+   "poses": {
+    "corridor": {
+     "x": 9,
+     "z": 7,
+     "dir": "up"
+    },
+    "toward_sky": {
+     "x": 13,
+     "z": 3,
+     "dir": "left"
+    },
+    "under_sky": {
+     "x": 12,
+     "z": 3,
+     "dir": "left"
+    }
+   },
+   "seconds": 121.8
+  }
+ ],
+ "independentReview": "quality-reviewer on iteration-5 draft: not passed; fixes applied (midground haze, sun:shade >=3:1, dapple canopy shadows, yellow-green sunlit grass, more forest arcades, glow dimmed, crown variety). Final images not re-reviewed."
+}
