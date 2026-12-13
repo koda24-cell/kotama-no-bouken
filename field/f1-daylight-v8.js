@@ -320,6 +320,134 @@ void main(){vec3 p=position;float t=time*.25+seed*6.283;
     fragmentShader: `varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(vec3(1.0,.96,.82),(1.0-d*2.0)*vA*.75);}` });
 }
 
+// Local +Z faces the wall. The base of every cluster is buried in the ground
+// or attached to the masonry. Reuse a few silhouettes at different scales.
+export function forestMargins(area, walkTiles, windows, phone) {
+  const rows = { rosette: [], scree: [], ivy: [] };
+  if (area.f >= 2) return rows;
+  const walk = new Set(walkTiles.map(t => t.join(',')));
+  const reserved = new Set(area.objects.map(o => [o.tx, o.ty].join(',')));
+  const niches = new Set(windows.map(w => [...w.tile, ...w.dir].join(',')));
+  for (const [x, z] of walkTiles) {
+    if (reserved.has([x, z].join(','))) continue;
+    for (const [dx, dz] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
+      if (walk.has([x + dx, z + dz].join(','))) continue;
+      const random = n => hash(x * 7 + dx, z * 7 + dz, 510 + n + 80 * area.f);
+      const along = (random(0) - .5) * 2.2;
+      const place = (kind, t, depth, y, width, height, turn = 0) => {
+        rows[kind].push({
+          p: [x * 4 + depth * dx + t * dz, y, z * 4 + depth * dz - t * dx],
+          ry: Math.atan2(dx, dz) + turn, s: [width, height, width]
+        });
+      };
+      const lush = random(1) < (area.f ? .46 : .68);
+      if (lush) {
+        place('rosette', along, 1.59, -.035, .74 + random(2) * .42, .7 + random(3) * .72, random(4) * 6);
+        if (!phone && random(5) < .65) {
+          place('rosette', along + (along < 0 ? .42 : -.42), 1.38, -.03, .56, .56 + random(6) * .32, random(7) * 6);
+        }
+      }
+      if (random(8) < (lush ? .54 : .86)) {
+        place('scree', along * .82, 1.42, -.012, .55 + random(9) * .49, .55 + random(10), random(11) * 6);
+      }
+      if (!niches.has([x, z, dx, dz].join(',')) && random(12) < .55) {
+        place('ivy', -along, 1.71, 4.05, .87 + random(13) * .28, .8 + random(14) * .53);
+      }
+    }
+  }
+  return rows;
+}
+
+export function marginGeometry(kind, phone) {
+  const points = [], colors = [], indices = [];
+  const random = n => hash(17, 53, n);
+  const vertex = (x, y, z, tint, light) => {
+    points.push(x, y, z);
+    colors.push(tint.r * light, tint.g * light, tint.b * light);
+  };
+  // Folded blades with a bright central ridge and dark, crowded bases.
+  function blade(origin, angle, span, rise, droop, width, tint, steps) {
+    const start = points.length / 3, sin = Math.sin(angle), cos = Math.cos(angle);
+    for (let j = 0; j <= steps; j++) {
+      const t = j / steps, w = width * (.06 + Math.sin(Math.PI * t));
+      const y = origin[1] + t * (rise - droop * t);
+      for (const side of [-1, 0, 1]) {
+        vertex(origin[0] + cos * span * t - sin * side * w,
+          y + (side ? 0 : w * .46), origin[2] + sin * span * t + cos * side * w,
+          tint, (.28 + .74 * t) * (side === 1 ? .76 : 1));
+      }
+      if (!j) continue;
+      const k = start + 3 * j;
+      for (const i of [k, k + 1]) indices.push(i - 3, i, i + 1, i - 3, i + 1, i - 2);
+    }
+  }
+  if (kind === 'rosette') {
+    for (let i = 0; i < (phone ? 9 : 15); i++) {
+      const outer = random(i);
+      blade([0, 0, 0], i * 2.4, .14 + outer * .32, .78 + random(i + 21) * .34,
+        .23 + outer * .41, .04 + random(i + 41) * .055,
+        new THREE.Color().setHSL(.205 + random(i + 72) * .085, .53, .14 + outer * .13), phone ? 4 : 6);
+    }
+    // Smaller paired leaflets follow the arc of each taller frond.
+    for (let j = 0; j < (phone ? 3 : 5); j++) {
+      const angle = j * 2.4 + .5, reach = .31 + .08 * random(j + 90);
+      const height = 1.12 + .26 * random(j + 102);
+      const tint = new THREE.Color(0x74943b);
+      blade([0, 0, 0], angle, reach, height, .76, .013, tint, 8);
+      for (let leaf = 3; leaf <= 8; leaf++) {
+        const t = leaf / 8, r = reach * t;
+        const base = [Math.cos(angle) * r, t * (height - .76 * t), Math.sin(angle) * r];
+        const size = 1.28 - t;
+        for (const side of [-1, 1]) {
+          blade(base, angle + side * 1.06, size * .158, .11 * size, .076 * size,
+            .035 * size, new THREE.Color().setHSL(.197 + j * .009, .58, .18 + t * .17), 2);
+        }
+      }
+    }
+  } else if (kind === 'ivy') {
+    for (let strand = 0; strand < (phone ? 2 : 3); strand++) {
+      const length = [2.4, 1.57, 1.96][strand];
+      // The first segment is embedded in stone, then gravity draws the stem down.
+      const path = t => [
+        (strand - .8) * (.17 + .28 * t) + .09 * Math.sin(t * 9 + strand),
+        -length * t, .41 * Math.exp(-32 * t) - .12 - .07 * Math.sin(t * 7 + strand)
+      ];
+      for (let i = 0; i < 14; i++) {
+        const a = path(i / 14), b = path((i + 1) / 14), k = points.length / 3;
+        for (const p of [a, b]) for (const side of [-1, 1]) {
+          vertex(p[0] + side * .009, p[1], p[2], new THREE.Color(0x526331), 1);
+        }
+        indices.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
+        const size = 1 - .46 * i / 14;
+        blade(b, (i % 2 ? Math.PI : 0) + (i % 2 ? 1 : -1) * (.25 + random(i + strand) * .85),
+          .24 * size, .025, .205 * size, .116 * size,
+          new THREE.Color().setHSL(.2 + random(i + 8) * .09, .56, .15 + random(i) * .14), 3);
+      }
+    }
+  } else {
+    // Chipped, flattened stones with a darker lower ring sunk into the soil.
+    for (let i = 0; i < (phone ? 6 : 11); i++) {
+      const radius = .039 + .154 * (1 - i / 11) ** 3;
+      const x = Math.sin(i * 2.4) * .31, z = Math.cos(i * 2.4) * .22;
+      const k = points.length / 3, tint = new THREE.Color(i % 3 ? 0x8b8269 : 0x67734a);
+      for (let j = 0; j < 6; j++) {
+        const a = j * Math.PI / 3, r = radius * (.74 + .32 * random(i * 6 + j));
+        vertex(x + r * Math.cos(a), -.025, z + r * Math.sin(a), tint, .21);
+        vertex(x + r * .74 * Math.cos(a), r * .48, z + r * .63 * Math.sin(a), tint, .76);
+        const u = k + 2 * j, v = k + 2 * ((j + 1) % 6);
+        indices.push(u, u + 1, v, v, u + 1, v + 1, u + 1, k + 12, v + 1);
+      }
+      vertex(x, radius * .68, z, tint, 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 /* openings: [[tx,tz]] roof wells (1F/2F); for 3F the existing sacred-layout wells are read. */
 export async function buildFirstLayerDaylightV8({ world, area, openings, walkTiles, windows = [], openSky = null, renderer = null, camera, phone = false }) {
   let wells = openSky ? openSky.skylights : openings, wellRadius = openSky ? 1.45 : 1.7, shafts = true;
@@ -417,6 +545,25 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
     mesh.computeBoundingBox(); mesh.computeBoundingSphere(); mesh.name = name; root.add(mesh); return mesh;
   }
 
+  if (area.f < 2) {
+    const margins = forestMargins(area, walkTiles, windows, phone);
+    const mat = own(new THREE.MeshStandardMaterial({
+      vertexColors: true, side: THREE.DoubleSide, roughness: .84
+    }));
+    counts.margins = {};
+    for (const [kind, rows] of Object.entries(margins)) {
+      counts.margins[kind] = rows.length;
+      if (!rows.length) continue;
+      const mesh = instanced(own(marginGeometry(kind, phone)), mat, rows, 'f1-v8:prop:' + kind);
+      const matrices = rows.map((_, i) => {
+        const matrix = new THREE.Matrix4();
+        mesh.getMatrixAt(i, matrix);
+        return matrix;
+      });
+      propBatches.push({mesh, matrices, range: phone ? 9 : 13});
+    }
+  }
+
   const dome = skyDome(time); own(dome.geometry); own(dome.material); root.add(dome);
 
   const leafTex = own(leafTexture()), vineTex = own(vineTexture()), flowerTex = own(flowerTexture()), poolTex = own(poolTexture());
@@ -506,7 +653,20 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
   }
   function addRoot(points, radius) {
     const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
-    treeGeos.push(new THREE.TubeGeometry(curve, 16, radius, 6, false)); counts.roots++;
+    const tube = new THREE.TubeGeometry(curve, 16, radius, 6, false);
+    const point = new THREE.Vector3(), pos = tube.attributes.position;
+    for (let j = 0; j <= 16; j++) {
+      const t = j / 16, center = curve.getPointAt(t);
+      const taper = .09 + 1.45 * (1 - t) ** 1.25;
+      for (let k = 0; k <= 6; k++) {
+        const index = j * 7 + k;
+        point.fromBufferAttribute(pos, index).sub(center).multiplyScalar(taper).add(center);
+        if (points.at(-1)[1] < .1) point.y -= .07 * t * t;
+        pos.setXYZ(index, point.x, point.y, point.z);
+      }
+    }
+    tube.computeVertexNormals();
+    treeGeos.push(tube); counts.roots++;
   }
   const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
   const RATES = [{ ivy: .45, fern: .05, shrub: .12, flower: .17, card: .12, moss: .12 }, { ivy: .3, fern: .035, shrub: .09, flower: .12, card: .1, moss: .1 }, { ivy: .1, fern: .02, shrub: .05, flower: .07, card: .08, moss: .06 }];
@@ -737,8 +897,8 @@ export async function buildFirstLayerDaylightV8({ world, area, openings, walkTil
   // Keep the full batch bounds. Compact only the drawn prefix of small plants.
   // Large trees, the canopy, arcades and collision geometry stay independent.
   function updateNearbyProps(p) {
-    const range = phone ? 12 : 18;
-    for (const {mesh, matrices} of propBatches) {
+    const defaultRange = area.f < 2 ? (phone ? 11 : 16) : (phone ? 12 : 18);
+    for (const {mesh, matrices, range = defaultRange} of propBatches) {
       const bounds = mesh.boundingSphere;
       if (Math.hypot(bounds.center.x - p.x, bounds.center.z - p.z) > range + bounds.radius) {
         mesh.visible = false;
