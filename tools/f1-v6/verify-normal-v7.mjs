@@ -39,7 +39,7 @@ try{
  page.on('pageerror',e=>report.errors.push(e.message));
  page.on('console',m=>{if(m.type()==='error'&&/THREE.WebGLProgram|shader error/i.test(m.text()))report.errors.push(m.text());});
  await page.goto('http://127.0.0.1:8000/index.html?skipOpening'+(legacy?'&f1daylight=0':''),{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>typeof fieldEnterArea==='function'&&window.KotamaField3D?.gameReviewState,null,{timeout:180000});
+ await page.waitForFunction(()=>typeof fieldEnterArea==='function'&&window.KotamaField3D?.gameReviewState,null,{timeout:480000});
  await page.evaluate(()=>{
   // Keep the actual game renderer, avoid redrawing the same static QA pose on SwiftShader.
   const api=KotamaField3D, draw=api.frame;
@@ -78,7 +78,7 @@ try{
    const busy=await page.evaluate(()=>{if(fieldDialogTyping){fieldDialogTyping();return true;}if(fieldDialogAdvance){const next=fieldDialogAdvance;fieldDialogAdvance=null;next();return true;}if(fieldChoiceState){fieldChoiceState.done(fieldChoiceState.count-1);return true;}for(const el of document.querySelectorAll('#story-event'))if(!el.hidden)el.querySelector('button')?.click();return !!fieldState.lock;});
    if(!busy)break;await page.waitForTimeout(80);
   }
-  await page.waitForFunction(f=>{const api=window.KotamaField3D,d=api.gameReviewState();return api.active()&&d.builtKey==='1-'+f&&!d.buildingKey;},f,{timeout:180000});
+  await page.waitForFunction(f=>{const api=window.KotamaField3D,d=api.gameReviewState();return api.active()&&d.builtKey==='1-'+f&&!d.buildingKey;},f,{timeout:480000});
   const d=await page.evaluate(()=>KotamaField3D.gameReviewState());
   console.log('FLOOR',f+1,JSON.stringify({env:d.environment,progression:d.firstLayerProgressionInfo,nature:d.natureV6Info?.counts,trial:d.staticTrialInfo?.presentationRevision,water:d.staticTrialInfo?.water,errors:[d.trialFallback,d.natureV6Error,d.firstLayerProgressionError,d.sacredWaterError]}));
   assert.equal(d.daylightV8Error,null);
@@ -108,14 +108,14 @@ try{
   if(f===2){assert.equal(d.trialFallback,null);assert.equal(d.sacredWaterError,null);assert.equal(d.staticTrialInfo?.presentationRevision,'closed_ruins_v4');assert.ok(d.staticTrialInfo.sourceHashesVerified);assert.equal(d.staticTrialInfo.water?.version,4);assert.equal(d.staticTrialInfo.water.nativeWaterMeshes,11);}
   const pose=await page.evaluate(()=>{const a=fieldArea(),geo=KotamaField3D.natureGeometryReview(),walk=new Set(geo.walkTiles.map(t=>t.join(',')));const poses=geo.walkTiles.map(([x,z])=>({x,z,dir:walk.has(x+','+(z-1))&&walk.has(x+','+(z+1))?'up':walk.has((x-1)+','+z)&&walk.has((x+1)+','+z)?'right':null})).filter(p=>p.dir);return poses[Math.floor(poses.length*.45)];});
   await page.evaluate(({x,z,dir})=>{const p=fieldTileCenter(x,z);fieldState.x=p.x;fieldState.y=p.y;fieldState.dir=dir;fieldState.positioned=true;fieldState.view=null;fieldState.stepUntil=0;fieldState.triggerTile=x+','+z;fieldUpdateVision(true);fieldUpdateNear();KotamaField3D.build();},pose);
-  await page.waitForFunction(({x,z})=>{const p=KotamaField3D.gameReviewState().camera?.position;return p&&Math.hypot(p[0]-x*4,p[2]-z*4)<2;},pose,{timeout:120000});
-  await page.screenshot({path:out+'/'+(f+1)+'f.png',timeout:120000});
+  await page.waitForFunction(({x,z})=>{const p=KotamaField3D.gameReviewState().camera?.position;return p&&Math.hypot(p[0]-x*4,p[2]-z*4)<2;},pose,{timeout:480000});
+  await page.screenshot({path:out+'/'+(f+1)+'f.png',timeout:480000});
   if(f===2){
    const waterPose=await page.evaluate(()=>{const a=fieldArea();for(let z=0;z<a.h;z++)for(let x=0;x<a.w;x++)if(fieldCanEnter(a,x,z,'player'))for(const [dir,dx,dz] of [['up',0,-1],['down',0,1],['left',-1,0],['right',1,0]])if(fieldTileAt(a,x+dx,z+dz)==='~')return{x,z,dir};});
    assert.ok(waterPose);
    await page.evaluate(({x,z,dir})=>{const p=fieldTileCenter(x,z);fieldState.x=p.x;fieldState.y=p.y;fieldState.dir=dir;fieldState.positioned=true;fieldState.view=null;fieldState.stepUntil=0;fieldState.triggerTile=x+','+z;fieldUpdateVision(true);fieldUpdateNear();KotamaField3D.build();},waterPose);
-   await page.waitForFunction(()=>KotamaField3D.gameReviewState().staticTrialInfo?.water?.shaderCompiled===true,null,{timeout:120000});
-   await page.screenshot({path:out+'/3f-water.png',timeout:120000});
+   await page.waitForFunction(()=>KotamaField3D.gameReviewState().staticTrialInfo?.water?.shaderCompiled===true,null,{timeout:480000});
+   await page.screenshot({path:out+'/3f-water.png',timeout:480000});
   }
   report.checks.push({floor:f+1,pose,diagnostic:d});
  }
