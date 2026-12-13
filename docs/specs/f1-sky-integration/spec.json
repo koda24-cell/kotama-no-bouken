@@ -1,15 +1,35 @@
 {
- "version":1,
- "id":"F1-SKY",
- "domain":"3d",
- "goal":"ユーザー指示により #958 最終版の第1階層昼光と天井を通常表示へ統合する",
- "rationale":"V7だけがdevelopmentで読み込まれる差を解消。#958 8df0be5771e28d7311b3730c56ce351d15d9dec3 の表示コードに限定し #1023 の石材を保持。",
- "non_goals":"配信の実行・公開、他階層の統合、地形・セーブ・戦闘の変更",
- "risk":"モバイル負荷、影の残留、更新前のキャッシュ。URL版更新と通常プレイ回帰を確認",
- "rollback":"PRをrevert。比較時は ?f1daylight=0 でV7に戻せる",
- "scope":["field/f1-daylight-v8.js","field/f1-ceiling-seal-v5.js","field/f1-layer-progression-v4.js","field/field-3d-view.js","index.html","tools/f1-v6/verify-normal-v7.mjs","docs/SPEC_INDEX.md","docs/specs/f1-sky-integration/spec.json"],
- "requirements":[
-  {"id":"F1-SKY-001","acceptance":"1・2Fの通常表示で空と吹き抜けを有効化。PCと横画面の実描画を確認する。","check":"domain-qa","test_ref":"tools/f1-v6/verify-normal-v7.mjs、横画面での入口確認"},
-  {"id":"F1-SKY-002","acceptance":"3Fの神域V4と水面、既存のハッシュ、セーブ、報酬、敵配置を維持。V7比較用の既存照明検査も保持する。","check":"domain-qa","test_ref":"tools/f1-v6/verify-normal-v7.mjs"}
- ]
+  "revision_reason": "ユーザーから以前はもっと開放的だったとの指摘。af8a5814 と第6稿を実マップ上で比較し、広い区画を1F159、2F48に復元する。",
+  "version": 1,
+  "id": "F1-SKY",
+  "domain": "3d",
+  "goal": "ユーザー指示により #958 最終版の第1階層昼光と天井を通常表示へ統合する",
+  "rationale": "V7だけがdevelopmentで読み込まれる差を解消。#958 8df0be5771e28d7311b3730c56ce351d15d9dec3 の表示コードに限定し #1023 の石材を保持。 追加指示により第5稿 af8a5814 の開放区画を復元し、第6稿以降の天窓を併用。植生の遠距離負荷を抑える。",
+  "non_goals": "配信の実行・公開、他階層の統合、地形・セーブ・戦闘の変更",
+  "risk": "モバイル負荷、影の残留、更新前のキャッシュ。URL版更新と通常プレイ回帰を確認",
+  "rollback": "PRをrevert。比較時は ?f1daylight=0 でV7に戻せる",
+  "scope": [
+    "field/f1-daylight-v8.js",
+    "field/f1-ceiling-seal-v5.js",
+    "field/f1-layer-progression-v4.js",
+    "field/field-3d-view.js",
+    "index.html",
+    "tools/f1-v6/verify-normal-v7.mjs",
+    "docs/SPEC_INDEX.md",
+    "docs/specs/f1-sky-integration/spec.json"
+  ],
+  "requirements": [
+    {
+      "id": "F1-SKY-001",
+      "acceptance": "1・2Fの通常表示で空と吹き抜けを有効化。PCと横画面の実描画を確認する。 初期状態の屋根なし区画は1F159マス、2F48マス。",
+      "check": "domain-qa",
+      "test_ref": "tools/f1-v6/verify-normal-v7.mjs、横画面での入口確認"
+    },
+    {
+      "id": "F1-SKY-002",
+      "acceptance": "3Fの神域V4と水面、既存のハッシュ、セーブ、報酬、敵配置を維持。V7比較用の既存照明検査も保持する。",
+      "check": "domain-qa",
+      "test_ref": "tools/f1-v6/verify-normal-v7.mjs"
+    }
+  ]
 }
