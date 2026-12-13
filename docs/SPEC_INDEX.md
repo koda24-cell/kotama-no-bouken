@@ -24,6 +24,7 @@
 | 探索・フィールド | [FIELD_SPEC](field-and-story/FIELD_SPEC.md) | 要照合：実装時点の仕様 |
 | 3Dフィールド | [FIELD_3D_SPEC](field-and-story/FIELD_3D_SPEC.md) | 要照合 |
 | 迷宮 | [LABYRINTH_SPEC](field-and-story/LABYRINTH_SPEC.md) | 要照合 |
+| PERIHELION | [inventory](specs/perihelion-inventory/spec.json) | 試験導入・レビュー待ち |
 | PC・スマホ共通戦闘UI | [UNIFIED-MOBILE-BATTLE](specs/unified-mobile-battle/spec.json) | 実装候補・実ブラウザ確認待ち |
 | 戦闘UI | [IMPLEMENTATION_SPEC](battle-visual-refresh/IMPLEMENTATION_SPEC.md) | 要照合 |
 | シナリオ | [最新の参照ルール](agent-guides/story.md) | 確定・提案の区別は参照先 |
