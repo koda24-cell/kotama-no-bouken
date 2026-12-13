@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "SAM3D-CPU-001",
+  "domain": "3d",
+  "goal": "追加課金なしのSAM 3D Objects CPU実験。既存Blender制作を置換しない。",
+  "rationale": "Asher-1 GGML CPU raw mesh/Q4_K/Q8_0 を検証候補とし、CUDA専用PBRは利用しない。LocalAI版は比較候補、変換済みObjects重みの入手・量子化互換性未確認。",
+  "non_goals": "ゲーム組込、正式承認、外部有料GPU、モデルの再配布、非公開素材の公開。",
+  "risk": "上流ライセンス・重みアクセス・CPUメモリ/時間・依存関係未検証。公開標準runnerのみ、合格確認まで推論自動起動なし。",
+  "rollback": "実験ブランチを破棄またはPRを閉じる。既存素材・main/developmentは変更しない。",
+  "scope": [
+    "docs/specs/sam3d-cpu/spec.json",
+    "tools/sam3d-cpu/**",
+    ".github/workflows/sam3d-cpu-experiment.yml",
+    "docs/3d/SAM3D_CPU_EXPERIMENT.md",
+    "docs/3d/SHARED_TOOLING_CATALOG.md"
+  ],
+  "requirements": [
+    {
+      "id": "SAM3D-CPU-001-001",
+      "acceptance": "CPU Docker build pinned to reviewed source, no GPU or paid runner",
+      "check": "domain-qa",
+      "test_ref": "tools/sam3d-cpu/README.md#acceptance"
+    },
+    {
+      "id": "SAM3D-CPU-001-002",
+      "acceptance": "Q4_K and Q8_0 identical inputs and seed; actual raw meshes, no fake fallback",
+      "check": "domain-qa",
+      "test_ref": "tools/sam3d-cpu/README.md#acceptance"
+    },
+    {
+      "id": "SAM3D-CPU-001-003",
+      "acceptance": "Report wall seconds, peak RSS, container memory, timeout and exit status per variant",
+      "check": "domain-qa",
+      "test_ref": "tools/sam3d-cpu/README.md#acceptance"
+    },
+    {
+      "id": "SAM3D-CPU-001-004",
+      "acceptance": "Raw mesh to valid GLB, original retained",
+      "check": "domain-qa",
+      "test_ref": "tools/sam3d-cpu/README.md#acceptance"
+    },
+    {
+      "id": "SAM3D-CPU-001-005",
+      "acceptance": "Non-destructive Blender mesh cleanup and topology metrics",
+      "check": "domain-qa",
+      "test_ref": "tools/sam3d-cpu/README.md#acceptance"
+    },
+    {
+      "id": "SAM3D-CPU-001-006",
+      "acceptance": "UV and baked base color with explicit provenance; no claim of official CUDA PBR",
+      "check": "domain-qa",
+      "test_ref": "tools/sam3d-cpu/README.md#acceptance"
+    },
+    {
+      "id": "SAM3D-CPU-001-007",
+      "acceptance": "Existing Blender 5.3/ClamAV and GLB QA reuse; no gameplay change",
+      "check": "domain-qa",
+      "test_ref": "tools/sam3d-cpu/README.md#acceptance"
+    },
+    {
+      "id": "SAM3D-CPU-001-008",
+      "acceptance": "Front, side, back and angle actual PNG and GLB reimport",
+      "check": "domain-qa",
+      "test_ref": "tools/sam3d-cpu/README.md#acceptance"
+    },
+    {
+      "id": "SAM3D-CPU-001-009",
+      "acceptance": "Same input/camera baseline versus Q4/Q8; separate numeric and human quality",
+      "check": "human-review",
+      "test_ref": "tools/sam3d-cpu/README.md#acceptance"
+    },
+    {
+      "id": "SAM3D-CPU-001-010",
+      "acceptance": "NOT_APPROVED manifest, safe review registration after successful render and license check",
+      "check": "human-review",
+      "test_ref": "tools/sam3d-cpu/README.md#acceptance"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "repo": "Asher-1/SAM_3D_OBJECTS_GGUF",
+  "revision": "4bbba74c0d69705e612c5dabb73fa93281a09a70",
+  "license": "SAM License for SAM 3D derived weights; MoGe upstream MIT; experimental use, no redistribution",
+  "files": {
+    "moge_vitl-f16.gguf": "0286470d5e2ee903d39e37efede072f553b72503bed958b2dd07cd48eed87048",
+    "ss_generator-q4_k.gguf": "b658beeaee87e338761bc9507bd4d090045bd3ba784abf20132749f6e0200990",
+    "ss_decoder-q4_k.gguf": "5de992845dc979067210052b49606a6e321fe300f588041b3be402cc508caad1",
+    "slat_generator-q4_k.gguf": "2ccc9cf41681989a1141a342b837c8fd79898da5057e0abb33e0541a7e0db107",
+    "slat_decoder_gs-q4_k.gguf": "118ac7225383dc4d73201050aa4ac265b9a2021aa217fea03d04e609623b15ed",
+    "slat_decoder_gs_4-q4_k.gguf": "be2260597d7c3a88a029e2526780ef776ac795dbb9f06247d458192cafa87544",
+    "slat_decoder_mesh-q4_k.gguf": "a5b7b3e5691596d0e842bf0bab610a77add27a1cc0e68fb1093fd1137c68d287"
+  },
+  "blocked_q8": {
+    "ss_generator-q8_0.gguf": {
+      "sha256": "0ebb65088076191ccddd075fbaab80ef63de8760386462f1e929daf5b68b00f2",
+      "reason": "Published size ~2.3 GB exceeds ClamAV 2 GiB whole-file scan ceiling; do not download/load for this test."
+    }
+  }
+}
