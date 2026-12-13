@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "PERIHELION-FRAMES",
+  "domain": "code",
+  "goal": "既存Playwright環境でゲームの描画間隔とエラーをPC・横画面で測定",
+  "rationale": "PR #1017 とユーザー指定の再現性・品質検証を既存環境で補強する",
+  "non_goals": "ゲーム・セーブ変更、公開、素材採用、外部課金",
+  "risk": "環境差による失敗を記録し、既存の専門QAと承認を維持する",
+  "rollback": "当該PRをrevertし既存手順に戻す",
+  "scope": [
+    "docs/specs/perihelion-frames/spec.json",
+    "tools/qa/frame_probe.mjs",
+    "tools/qa/frame_probe.test.mjs",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "PERIHELION-FRAMES-001",
+      "acceptance": "RAF間隔のp50・p95・FPS、読込時間、エラー、画面証拠を両サイズで取得。標本不足を成功にしない。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/frame_probe.test.mjs"
+    }
+  ]
+}
