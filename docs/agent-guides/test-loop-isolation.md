@@ -42,3 +42,6 @@ srcは実際の絶対パスに置換。既存承認済み環境でビルド後�
 - 既存CIの harness-tests と以下の固定fixtureで正常、T、I/E混在、上限、未確認、証拠不一致を検査。python -B -m unittest discover -s tools/spec-harness -p test_test_loop_decision.py
 - Claudeで /test-loop の登録、生成役/実行役の別起動、独立ログ、Tのみ差し戻し、I/E停止、再開時上限維持を小さな既存fixtureで検証。親が実行記録を確認する。既存権限・フック・Playwrightは #947/#950 と重複実装しない。
 - Dockerは明示承認済みの環境のみで、非root、mount書込拒否、通信境界、秘密・socketなし、fixture実行を確認。Docker/Claude実機・オンライン通信許可リストは未検証/未実装として記録。追加課金・main・ゲーム変更なし。
+
+## 7. 共通サンドボックス入口（pilot）
+固定プロファイル・ローカルイメージID・リソース制限・cleanupの追加候補は [共通サンドボックス](sandbox.md) を参照。既存の手動ラボやQAを置換せず、実Docker受入前は任意試験のみ。
