@@ -10,6 +10,7 @@
 | 共通ハーネス | [HARNESS-V1](specs/harness-v1/spec.json) | 試験運用・機械可読正本 |
 | 読込計画 | [CONTEXT-PLAN](specs/context-plan/spec.json) | 試験導入・機械可読正本 |
 | コンテキスト・フィードバック | [CONTEXT-FEEDBACK](specs/context-feedback/spec.json) | 試験導入・機械可読正本 |
+| PERIHELION | [video](specs/perihelion-video/spec.json) | 試験導入・レビュー待ち |
 | エージェントループ | [AGENT-LOOP-V1](specs/claude-agent-loop-v1/spec.json) | 試験導入候補・Claude実地未検証 |
 | Claude MCP | [CLAUDE-MCP-PILOT](specs/claude-mcp-pilot/spec.json) | 試験導入候補・実接続未検証 |
 | 自律ループ | [AUTONOMY-LOOP](specs/autonomy-loop/spec.json) | 試験導入・判定器と独立評価を実証、手動スキルの実起動は要確認 |
