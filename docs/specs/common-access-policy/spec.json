@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "COMMON-ACCESS-POLICY",
+  "domain": "harness",
+  "goal": "全AI・制作領域に共通する最小権限・実行前判定・安全な監査の契約を実装する",
+  "rationale": "ユーザー指定の共通基盤優先へ変更。#999の実行隔離、#1004の作業分離、#947のClaude固有権限を補完し、制作別実装を増やさない。",
+  "non_goals": "実AI設定の変更、OS強制隔離の完成、MCP/コネクタ実操作、GitHub権限設定変更、全repo導入、main・ゲーム・素材・追加課金・PC実行",
+  "risk": "判定は信頼済みホストが保持するtask grantと構造化要求に限定。AI自身がgrantを選べるCLIはセキュリティ境界にならない。symlink/TOCTOU、直接OS/コネクタ操作は別の強制層で防ぐ。askは実行許可ではない。",
+  "rollback": "独立PRをclose/revert。既存CI/設定は保持。",
+  "scope": [
+    "tools/spec-harness/access_policy.py",
+    "tools/spec-harness/test_access_policy.py",
+    "docs/agent-guides/common-access-policy.md",
+    "tools/spec-harness/access_broker.py",
+    "tools/spec-harness/test_access_broker.py",
+    "tools/spec-harness/access_audit.py",
+    "tools/spec-harness/test_access_audit.py",
+    "tools/spec-harness/access_session.py",
+    "tools/spec-harness/test_access_session.py"
+  ],
+  "requirements": [
+    {
+      "id": "COMMON-ACCESS-POLICY-001",
+      "acceptance": "4AI共通の固定schema、信頼済みtask grantでrepo/branch/task/agentを固定、読み取り・編集・固定QAを分離、未知操作・範囲外・秘密・保護設定・本番直接変更はdeny、外部通信/MCP/GitHub副作用は明示askまたはdeny。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_access_policy.py"
+    },
+    {
+      "id": "COMMON-ACCESS-POLICY-002",
+      "acceptance": "判定結果はallow/ask/denyと固定理由コードだけ。監査にパス、秘密、任意入力を記録しない。構造不正、パストラバーサル、別AI/別repo/別task、権限自己変更を拒否する回帰テスト。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_access_policy.py"
+    },
+    {
+      "id": "COMMON-ACCESS-POLICY-003",
+      "acceptance": "共通基盤優先の方針、既存PR再利用、信頼境界、実フック/OS/MCP強制への段階展開と検証条件を記録。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/common-access-policy.md"
+    },
+    {
+      "id": "COMMON-ACCESS-POLICY-004",
+      "acceptance": "管理者所有の固定Grantと開いた作業ルートから、許可された通常ファイルのみを上限付きで読む。リンク・特殊ファイル・範囲外・未対応操作を拒否。固定判定コードを監査へ渡し、監査失敗時にデータを返さない。合成fixtureで実I/Oを検査。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_access_broker.py"
+    },
+    {
+      "id": "COMMON-ACCESS-POLICY-005",
+      "acceptance": "信頼済み管理者専用の新規監査ファイルに固定値イベントを連番付きで追記・fsync。読み戻しで連番・形式・容量を確認し、破損/途中行/上限超過は停止。既存記録の自動上書き・削除をしない。合成fixtureで検査。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_access_audit.py"
+    },
+    {
+      "id": "COMMON-ACCESS-POLICY-006",
+      "acceptance": "管理者の固定Grantと互いに独立した専用作業/監査領域を用い、既存ReadBrokerとAuditJournalを一つのセッションで接続。Grant・作業ルート識別に対応する監査ファイルを新規作成または明示再開。読み取り・拒否・監査再開を一連の実I/O試験で確認。未対応操作は実行しない。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_access_session.py"
+    }
+  ],
+  "revision_reason": "2026-12-11 継続指示: 既存の判定器・読み取りbroker・監査journalを単一管理者セッションに統合。既存要求は維持、実AI/OS強制は対象外。"
+}
