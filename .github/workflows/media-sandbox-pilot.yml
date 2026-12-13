@@ -1,0 +1,90 @@
+name: Media sandbox synthetic acceptance
+on:
+  pull_request:
+    branches: [development]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'docs/specs/media-sandbox/spec.json'
+      - 'tools/spec-harness/*media_sandbox*.py'
+      - '.github/workflows/media-sandbox-pilot.yml'
+permissions:
+  contents: read
+concurrency:
+  group: media-sandbox-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  media:
+    if: github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'spec/media-sandbox-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      IMAGE: python@sha256:d1f53c761efb83cc3c238a8ee02e85384c7482f2b282fcbc817e5a38e3d55cd7
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify fixture
+        run: python -B -m unittest discover -s tools/spec-harness -p test_media_sandbox_fixture.py -v
+      - name: Run isolated image and audio profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull "$IMAGE"
+          docker image inspect "$IMAGE" --format '{{.Id}} {{json .RepoDigests}}'
+          test "$(docker image inspect "$IMAGE" --format '{{json .Config.Volumes}}')" = null
+          base="$(mktemp -d "$RUNNER_TEMP/media-sandbox.XXXXXX")"
+          chmod 755 "$base"
+          mkdir "$base/code" "$base/review"
+          cp tools/spec-harness/media_sandbox_fixture.py "$base/code/fixture.py"
+          chmod 755 "$base/code"
+          chmod 644 "$base/code/fixture.py"
+          name="media-sandbox-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          cleanup() {
+            if docker container inspect "$name" >/dev/null 2>&1; then
+              docker rm -f "$name" >/dev/null
+            fi
+          }
+          trap cleanup EXIT
+          for profile in image audio; do
+            input="$base/$profile-input"
+            output="$base/$profile-output"
+            python -B "$base/code/fixture.py" prepare "$profile" "$input"
+            mkdir "$output"
+            before="$(sha256sum "$input/"*)"
+            docker create --pull=never --name "$name" --network none \
+              --read-only --cap-drop ALL --security-opt no-new-privileges \
+              --user "$(id -u):$(id -g)" --cpus 1 --memory 512m --memory-swap 512m \
+              --pids-limit 64 --ulimit fsize=65536:65536 \
+              --tmpfs /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777 \
+              --mount "type=bind,source=$base/code,target=/code,readonly" \
+              --mount "type=bind,source=$input,target=/input,readonly" \
+              --mount "type=bind,source=$output,target=/output" \
+              --entrypoint python "$IMAGE" -B -I /code/fixture.py process "$profile" /input /output
+            docker inspect "$name" --format '{{json .HostConfig}}' > "$base/config.json"
+            python - "$base/config.json" <<'PY'
+          import json,sys
+          h=json.load(open(sys.argv[1]))
+          expected={"NetworkMode":"none","ReadonlyRootfs":True,"Privileged":False,"NanoCpus":1000000000,"Memory":536870912,"MemorySwap":536870912,"PidsLimit":64}
+          assert all(h[k]==v for k,v in expected.items())
+          assert "ALL" in h["CapDrop"]
+          assert any(s.startswith("no-new-privileges") for s in h["SecurityOpt"])
+          assert {m["Target"]:m.get("ReadOnly",False) for m in h["Mounts"]}=={"/code":True,"/input":True,"/output":False}
+          PY
+            timeout 60 docker start -a "$name"
+            docker rm "$name"
+            test "$before" = "$(sha256sum "$input/"*)"
+            python -B "$base/code/fixture.py" verify "$profile" "$input" "$output" > "$base/review/$profile-manifest.json"
+            cat "$base/review/$profile-manifest.json"
+            cp "$output/"* "$base/review/"
+          done
+          cleanup
+          trap - EXIT
+          echo "MEDIA_SANDBOX_PASS"
+          echo "REVIEW_DIR=$base/review" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: media-sandbox-NOT-APPROVED
+          path: ${{ env.REVIEW_DIR }}
+          retention-days: 14
+          if-no-files-found: error

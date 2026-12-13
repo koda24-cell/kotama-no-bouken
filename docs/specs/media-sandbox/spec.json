@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "MEDIA-SANDBOX",
+  "domain": "harness",
+  "goal": "2D画像・音声の固定合成入出力をオフライン隔離で実証し、制作環境展開の前提を整える",
+  "rationale": "#999のPython境界と#1005の制作入出力分離を再利用する。実アニメやBGM生成ではなく、原本保護・候補出力の基礎試験。",
+  "non_goals": "main・ゲーム・正式素材・既存CI・実AniCraft/Muse/ACE-Step・実アニメ制作・実BGM生成・外部サービス・追加課金・PC実行・自動昇格",
+  "risk": "合成素材のみ、信頼済みPython、標準ライブラリ。Docker完全隔離や未知の外部コード安全性は保証しない。",
+  "rollback": "独立PRのclose/revert。",
+  "scope": [
+    "tools/spec-harness/media_sandbox_fixture.py",
+    "tools/spec-harness/test_media_sandbox_fixture.py",
+    ".github/workflows/media-sandbox-pilot.yml",
+    "docs/agent-guides/media-sandbox.md"
+  ],
+  "requirements": [
+    {
+      "id": "MEDIA-SANDBOX-001",
+      "acceptance": "合成PPMとPCM WAVから固定PNG・WAV候補を分離して生成し、入力SHA不変、候補形式・寸法・サンプル・ハッシュを検査。異常入力や出力追加を拒否。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_media_sandbox_fixture.py"
+    },
+    {
+      "id": "MEDIA-SANDBOX-002",
+      "acceptance": "GitHub標準Linuxの非root・network none・capなし・readonly rootfs/入力、CPU/RAM/PID/timeout制限付きDockerで2プロファイル実行、出力以外の書込拒否、cleanupを実証。",
+      "check": "domain-qa",
+      "test_ref": ".github/workflows/media-sandbox-pilot.yml"
+    }
+  ]
+}
