@@ -30,4 +30,5 @@
 | 3D品質承認 | [ASSET_PROMOTION_POLICY](3d/ASSET_PROMOTION_POLICY.md) | 運用ルール・実行成否は別 |
 | レビュー描画の自動化 | [REVIEW-RENDER-AUTOMATION](specs/review-render-automation/spec.json) | 試験導入。未承認候補のみ |
 | ツール | [共有カタログ](3d/SHARED_TOOLING_CATALOG.md) | 実行検証状態は各項目 |
+| PERIHELION技術導入 | [PERIHELION-TECH-ADOPTION](specs/perihelion-tech-adoption/spec.json) | 親計画・個別実装と実検証は未完 |
 | 未解決事項 | [決定・未解決台帳](DECISIONS.md) | 随時更新 |

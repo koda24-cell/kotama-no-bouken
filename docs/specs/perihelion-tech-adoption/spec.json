@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "id": "PERIHELION-TECH-ADOPTION",
+  "domain": "docs",
+  "goal": "PERIHELIONの有用な制作・描画・検証技術をほぼ全てコタマの既存基盤へ段階導入するための親仕様・共有台帳を作成する。今回のPRは設計・実装計画のみ。",
+  "rationale": "ユーザーの2026-12-13導入依頼。研究元 https://github.com/ruminotai/perihelion/tree/2739eb7893b7b4b169a8995f67048f9619703cec 。既存Three.js r180、Blender5.3、QA、音楽・2D制作環境を活用する。",
+  "non_goals": "C++/OpenGL専用エンジン・宇宙戦闘ゲーム仕様の移植、既存原画・3D形状・セーブ・戦闘ルールの置換、外部コードや素材の無断取込、新規有料API、全機能の一括実装、main変更、無断公開。",
+  "risk": "既存LOD・VFX・QAとの重複、性能/描画品質回帰、未統合PRとの競合、モデル/素材権利、GPU・ストレージ費用、実ユーザー状態の変更。小規模fixture/独立PR/実測/人の承認で管理。",
+  "rollback": "本PRの親仕様・索引・台帳差分のみrevert。後続機能はopt-in/独立PR/元素材保持/既存表示へのフォールバックとし各specで復旧手順を定義。",
+  "scope": [
+    "docs/specs/perihelion-tech-adoption/spec.json",
+    "docs/specs/perihelion-tech-adoption/ROADMAP.md",
+    "docs/SPEC_INDEX.md",
+    "docs/3d/SHARED_TOOLING_CATALOG.md"
+  ],
+  "requirements": [
+    {
+      "id": "PERIHELION-TECH-ADOPTION-01",
+      "acceptance": "既存・新規技術の照合と出典: PERIHELION固定SHAのREADME/LICENSE/開発ガイドと対象コードを参照し、既存実装・未統合PR・新規候補・対象外を区別する。コード・素材・モデルのライセンスを分離し、コピーする場合のみ適切な著作権表示を保持。 今回は計画の記録を確認し、機能動作の合格とは区別する。",
+      "check": "human-review",
+      "test_ref": "docs/3d/SHARED_TOOLING_CATALOG.md; docs/specs/perihelion-tech-adoption/ROADMAP.md"
+    },
+    {
+      "id": "PERIHELION-TECH-ADOPTION-02",
+      "acceptance": "手続き造形: 既存形状を保持した装飾レイヤー、固定seed、部品分離、曲線・面取り・彫刻・材質割当、近中遠LODの試作を計画。F3遺跡/F5城を候補とし同視点実PNG/GLBと元形状を比較、承認前は候補のみ。 今回は計画の記録を確認し、機能動作の合格とは区別する。",
+      "check": "human-review",
+      "test_ref": "docs/specs/perihelion-tech-adoption/ROADMAP.md"
+    },
+    {
+      "id": "PERIHELION-TECH-ADOPTION-03",
+      "acceptance": "描画・VFX: Three.js既存レンダラーを保持し、PBR/法線、発光、影、霧・散乱・深度・反射・ノイズ、透明描画の個別A/B、品質設定と低性能端末フォールバックを計画。 今回は計画の記録を確認し、機能動作の合格とは区別する。",
+      "check": "human-review",
+      "test_ref": "docs/specs/perihelion-tech-adoption/ROADMAP.md"
+    },
+    {
+      "id": "PERIHELION-TECH-ADOPTION-04",
+      "acceptance": "性能・ロード: 既存LOD/GLB監査、InstancedMesh、セル単位カリング・先読み・キャッシュ再利用を優先。実GPUタイマーの可用性、CPU/フレーム時間p50/p95、draw calls、triangles、ロード時間、長時間負荷、PC/横スマホ比較を計画。 今回は計画の記録を確認し、機能動作の合格とは区別する。",
+      "check": "human-review",
+      "test_ref": "docs/specs/perihelion-tech-adoption/ROADMAP.md"
+    },
+    {
+      "id": "PERIHELION-TECH-ADOPTION-05",
+      "acceptance": "時刻・補間・カメラ: 戦闘のターン制・探索グリッド・セーブを保ち、視覚アニメだけ固定時刻/補間を検討。カメラ壁交差、遮蔽、移動・旋回連続性の実検査を計画。 今回は計画の記録を確認し、機能動作の合格とは区別する。",
+      "check": "human-review",
+      "test_ref": "docs/specs/perihelion-tech-adoption/ROADMAP.md"
+    },
+    {
+      "id": "PERIHELION-TECH-ADOPTION-06",
+      "acceptance": "フォトモード・図鑑撮影: 開発/試験画面でUI非表示、固定視点・複数構図、解像度指定（4Kは対応端末のみ）、保存、終了時の状態復元を計画。実ユーザーセーブ・公開範囲は変更しない。 今回は計画の記録を確認し、機能動作の合格とは区別する。",
+      "check": "human-review",
+      "test_ref": "docs/specs/perihelion-tech-adoption/ROADMAP.md"
+    },
+    {
+      "id": "PERIHELION-TECH-ADOPTION-07",
+      "acceptance": "PV・収録: ゲーム内カメラ・カット・固定フレーム時刻・シード付き試験入力、フレーム連番と音声同期、FFmpeg/ffprobeでデコード・尺・フレーム数を検査する独立制作経路を計画。CPUエンコードを基準、GPUは任意。 今回は計画の記録を確認し、機能動作の合格とは区別する。",
+      "check": "human-review",
+      "test_ref": "docs/specs/perihelion-tech-adoption/ROADMAP.md"
+    },
+    {
+      "id": "PERIHELION-TECH-ADOPTION-08",
+      "acceptance": "リプレイ: 隔離fixture上のターン/移動/演出イベントと状態のスナップショットを版管理し、シード・状態ハッシュ・再生停止・元状態保全を計画。既存セーブとゲーム進行は改変しない。 今回は計画の記録を確認し、機能動作の合格とは区別する。",
+      "check": "human-review",
+      "test_ref": "docs/specs/perihelion-tech-adoption/ROADMAP.md"
+    },
+    {
+      "id": "PERIHELION-TECH-ADOPTION-09",
+      "acceptance": "音声制作: music-ai-studio既存機能を確認し、プロンプト・シード・尺・モデル版・複数候補・再利用・音量正規化・ループ・クリップ・音源権利記録を計画。Stable Audio 3は利用条件/計算資源/無料経路を確認するまで保留、既存Suno/ACE-Step等は保持。 今回は計画の記録を確認し、機能動作の合格とは区別する。",
+      "check": "human-review",
+      "test_ref": "docs/specs/perihelion-tech-adoption/ROADMAP.md"
+    },
+    {
+      "id": "PERIHELION-TECH-ADOPTION-10",
+      "acceptance": "検証・依存管理: 既存QA・スペックハーネス・隔離環境を再利用し、画面遷移/自動戦闘/多視点/演出/カメラ/性能/連続負荷/映像/素材SHA256の不足を個別PRで補う。依存固定・検証済みキャッシュを使い、未検証を合格にしない。 今回は計画の記録を確認し、機能動作の合格とは区別する。",
+      "check": "human-review",
+      "test_ref": "docs/specs/perihelion-tech-adoption/ROADMAP.md"
+    },
+    {
+      "id": "PERIHELION-TECH-ADOPTION-11",
+      "acceptance": "段階統合・共同開発: 各領域の実装を別spec/PRで管理し、担当AI・受入条件・実成果・証拠・ロールバックを共有。既存PRを再利用し競合を解消、主エンジンの移植・無断課金/公開/素材承認は禁止。 今回は計画の記録を確認し、機能動作の合格とは区別する。",
+      "check": "human-review",
+      "test_ref": "docs/specs/perihelion-tech-adoption/ROADMAP.md; docs/SPEC_INDEX.md"
+    }
+  ]
+}
