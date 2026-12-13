@@ -1,0 +1,15 @@
+{
+  "version":1,
+  "id":"B2-RIME",
+  "domain":"3d",
+  "goal":"第2階層「凍てつく水源」4〜6Fの岩壁と濡れた岩盤に自然な地層、霜、氷の立体感を加える。",
+  "rationale":"4F入口の同じ曲線が反復する青い壁を改善する。B2_V4_FEEDBACK_DESIGNの低コントラストの床、既存の光る水脈、氷岸V11と結晶を維持し、既存の周期ノイズ、壁の高さ関数、区画バッチを再利用する。",
+  "non_goals":"第1階層、通行判定、マップ、階段、橋、水面タイル、セーブ、UI、GLB、追加の依存、配信と正式採用",
+  "risk":"氷の浮き、反復、通路侵入、描画負荷。付け根を岩に埋め、壁面基準の張り出しを0.65m以内に抑える。人の採用判断は別。",
+  "rollback":"このPRをrevertし第2階層の元の描画に戻す。",
+  "scope":["docs/specs/b2-rime/spec.json","docs/SPEC_INDEX.md","field/field-3d-b2-water.js","tools/b2-3d/test-rime.cjs"],
+  "requirements":[
+    {"id":"B2-RIME-001","acceptance":"壁付けの氷は固定シード、壁に接続し、幅4mの通路中央2.7m以上を空ける。階段、操作物、橋、滝を避ける。床境界の高さ・色の連続性を検査する。","check":"domain-qa","test_ref":"tools/b2-3d/test-rime.cjs"},
+    {"id":"B2-RIME-002","acceptance":"PCと横画面で4〜6F実ゲームを同条件撮影。入口と水辺の霜、岩盤、視認性を比較し、各階の描画呼出と三角形増分を各5%以内、新規テクスチャなしとする。","check":"domain-qa","test_ref":"Playwright fieldEnterArea(2) + KotamaField3D.stats(), tools/b2-random-maze/test.cjs"}
+  ]
+}
