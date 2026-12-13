@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "id": "BLENDER-SANDBOX",
+  "domain": "harness",
+  "goal": "既存固定Blender 5.3+ClamAVイメージで3D隔離レンダリングを合成fixtureにより実証する",
+  "rationale": "#999のPython隔離実証を制作領域へ拡張。既存共通ゲートウェイは変更せず、入力・実行・出力検査を分離する。",
+  "non_goals": "ゲーム・正式素材・main・既存制作ワークフロー・PC・追加課金・AI自動起動・任意外部コード・既存素材移行・全制作repo展開",
+  "risk": "信頼済み固定イメージと合成スクリプトのみ。Dockerは完全隔離ではない。出力bindはファイル単位上限と事後総量検査、厳密なディスクquotaではない。ClamAV更新失敗は停止。",
+  "rollback": "独立PRを閉じるかrevert。既存制作経路保持。",
+  "scope": [
+    "tools/spec-harness/blender_sandbox_smoke.py",
+    "tools/spec-harness/blender_sandbox_verify.py",
+    "tools/spec-harness/test_blender_sandbox_verify.py",
+    ".github/workflows/blender-sandbox-pilot.yml",
+    "docs/agent-guides/blender-sandbox.md"
+  ],
+  "requirements": [
+    {
+      "id": "BLENDER-SANDBOX-001",
+      "acceptance": "既存固定Blender5.3イメージを使用、更新/スキャンとレンダリングを分離、非root、readonly入力/rootfs、network none、capなし、権限昇格禁止、CPU/RAM/PID/時間制限。実行時probeで確認。",
+      "check": "domain-qa",
+      "test_ref": ".github/workflows/blender-sandbox-pilot.yml"
+    },
+    {
+      "id": "BLENDER-SANDBOX-002",
+      "acceptance": "合成メッシュGLBと正面・側面・斜めPNGを実生成。厳密なファイル集合、形式・寸法・SHA256を検査、ClamAV後にNOT_APPROVEDのArtifactのみ。",
+      "check": "domain-qa",
+      "test_ref": "tools/spec-harness/blender_sandbox_verify.py"
+    },
+    {
+      "id": "BLENDER-SANDBOX-003",
+      "acceptance": "出力検査が不足・追加ファイル・不正形式・symlinkを拒否する単体テスト。",
+      "check": "harness-tests",
+      "test_ref": "tools/spec-harness/test_blender_sandbox_verify.py"
+    }
+  ]
+}
