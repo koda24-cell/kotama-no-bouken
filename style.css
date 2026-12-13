@@ -553,3 +553,15 @@ body[data-screen="battle"] .gold-display{display:none!important;}
 body:has(#battle.active.battle-execution-view) .tutorial-overlay { background:transparent!important; }
 body:has(#battle.active.battle-execution-view) #tutorial-spotlight { visibility:hidden!important; }
 body:has(#battle.active.battle-execution-view) .tutorial-highlight { box-shadow:none!important; }
+
+
+/* SP hit rain: persistent overlay, independent of enemy group redraws. */
+#battle-enemy .kotama-sp-layer{position:absolute;inset:0;z-index:40;overflow:hidden;pointer-events:none;isolation:isolate}
+#battle-enemy .kotama-sp-hit{position:absolute;display:flex;flex-direction:column;align-items:center;white-space:nowrap;font-family:system-ui,sans-serif;font-weight:1000;font-style:italic;font-variant-numeric:tabular-nums;line-height:.95;color:var(--sp-color,#fff);text-shadow:0 2px 2px #000,0 0 8px #000,1px 1px #000,-1px -1px #000;transform:translate(-50%,-50%);animation:kotama-sp-rise 1.3s ease-out both}
+#battle-enemy .kotama-sp-hit b{font-size:clamp(20px,4vw,46px);font-weight:1000;letter-spacing:-.07em}
+#battle-enemy .kotama-sp-hit small{font-size:clamp(9px,1.4vw,15px);font-weight:900;letter-spacing:.06em}
+#battle-enemy .kotama-sp-hit-strong b{font-size:clamp(27px,5vw,64px);filter:drop-shadow(0 0 9px var(--sp-color))}
+#battle-enemy .kotama-sp-total{position:absolute;right:4%;top:6%;padding:.3em .65em;background:linear-gradient(90deg,transparent,#100e1cdb);color:#fff2bb;border-right:2px solid #e9cc7b;font:900 clamp(12px,2vw,22px)/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 2px 3px #000}
+@keyframes kotama-sp-rise{0%{opacity:0;transform:translate(-50%,-25%) scale(.65)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.23)}27%{transform:translate(-50%,-65%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-130%) scale(.93)}}
+@media(max-width:950px) and (orientation:landscape){#battle-enemy .kotama-sp-hit b{font-size:clamp(17px,3.5vw,33px)}#battle-enemy .kotama-sp-hit-strong b{font-size:clamp(21px,4vw,40px)}#battle-enemy .kotama-sp-total{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#battle-enemy .kotama-sp-hit{animation:none;transform:translate(-50%,-50%)}}

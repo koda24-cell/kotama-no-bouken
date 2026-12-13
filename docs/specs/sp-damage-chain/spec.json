@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "SP-DAMAGE-CHAIN",
+  "domain": "code",
+  "goal": "SP攻撃の実命中を個別に派手に表示し、属性連鎖・追撃などで実追加ダメージを発生させる試験実装。",
+  "rationale": "既存の戦闘ダメージ確定・行動イベント・属性・状態異常・BREAKを再利用。追加効果はSP攻撃の実命中を条件とし、各対象ごと同一ターン内に異属性2〜6種を記録。倍率は初期調整値（2/3/4/5/6属性: 20/35/50/70/100%）、反応は段階につき一回。会心10%・1.5倍、付加15%、職業追撃20%、毒誘発・撃破/崩壊などは上限付き。既存スキルのSP消費・効果・セーブは維持。",
+  "non_goals": "通常攻撃への新規火力、チュートリアル、管理者一撃モード、既存状態異常の全面置換、素材差し替え、配信、main変更。新規の出血・遅延・割合/固定処刑・反撃スキルは既存仕様と別途調整。",
+  "risk": "試験倍率は未承認の最終バランスではない。追加ダメージは同一行動内で上限、再帰禁止、対象死亡・耐性・戦闘終了で停止。DOMは上限付き、スマホとreduce-motionに配慮。",
+  "rollback": "PRを未マージのまま停止、統合後は当PRの変更だけrevert。",
+  "scope": [
+    "script.js",
+    "battle-ext.js",
+    "style.css",
+    "docs/SPEC_INDEX.md",
+    "tools/test-sp-damage-chain.cjs"
+  ],
+  "requirements": [
+    {
+      "id": "SP-DAMAGE-CHAIN-001",
+      "acceptance": "SPの実命中ごとに1つの数値、会心・属性・追撃・合計・HITを表示。旧集計との二重表示なし。",
+      "check": "browser-smoke",
+      "test_ref": "tools/test-sp-damage-chain.cjs; PC/スマホ実ブラウザ検査"
+    },
+    {
+      "id": "SP-DAMAGE-CHAIN-002",
+      "acceptance": "属性連鎖を対象/ターン別に管理し2〜6属性段階ごと一回、追加ダメージが再帰しない。",
+      "check": "domain-qa",
+      "test_ref": "tools/test-sp-damage-chain.cjs"
+    },
+    {
+      "id": "SP-DAMAGE-CHAIN-003",
+      "acceptance": "SPのみ、通常・チュートリアル・一撃モードを保持。HP差と表示値が一致。死亡・耐性を尊重する。",
+      "check": "domain-qa",
+      "test_ref": "tools/test-sp-damage-chain.cjs"
+    },
+    {
+      "id": "SP-DAMAGE-CHAIN-004",
+      "acceptance": "既存コード構文・共通差分QAに合格し、PC/スマホで数値が画面外へ溢れずGIF演出を維持する。",
+      "check": "changed-file-qa",
+      "test_ref": "既存軽量QA、PC/スマホ実ブラウザ検査"
+    }
+  ]
+}
