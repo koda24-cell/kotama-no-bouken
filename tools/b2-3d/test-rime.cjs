@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 
 async function verifyGeometry() {
-  const { makeProcedural, canGrowRime } = await import('./field/field-3d-b2-water.js');
+  const { makeProcedural, canGrowRime, footingY, shallowWater, dressArch } = await import('./field/field-3d-b2-water.js');
   const { Vector3, Mesh, Raycaster, MeshBasicMaterial, DoubleSide } = await import('three');
   const proc = makeProcedural();
   const check = (ok, name) => { if (!ok) throw new Error(name); };
@@ -44,6 +44,77 @@ async function verifyGeometry() {
     }
     for (const piece of [a, b]) for (const part of piece.parts) part.geo.dispose();
   }
+  // Use actual triangles, including the two halves of each plane quad, as the height reference.
+  let samples = 0, maxError = 0;
+  for (const [tx, tz] of [[0,0], [14,9], [9,3], [16,3]]) {
+    const bed = new Mesh(proc.shallowBed(tx * 4, tz * 4).parts[0].geo, material);
+    bed.position.set(tx * 4, 0, tz * 4);
+    bed.updateMatrixWorld();
+    for (let i = 0; i < 100; i++) {
+      const x = tx * 4 + Math.sin(i * 73) * 1.98, z = tz * 4 + Math.cos(i * 11) * 1.98;
+      const hit = new Raycaster(new Vector3(x, 1, z), new Vector3(0,-1,0)).intersectObject(bed)[0];
+      maxError = Math.max(maxError, Math.abs(hit.point.y - footingY(x, z, true)));
+      samples++;
+    }
+    bed.geometry.dispose();
+  }
+  check(maxError < 0.00001, 'bed interpolation');
+  for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    for (let v = 0; v < 3; v++) {
+      const shore = proc.shoreline(12, 8, yaw, v).parts[0].geo;
+      shore.rotateY(yaw).translate(12, 0, 8);
+      const p = shore.attributes.position;
+      for (let i = 0; i < 25; i++) {
+        check(p.getY(i) < footingY(p.getX(i), p.getZ(i), false), 'land edge');
+        const end = i + 150;
+        check(p.getY(end) < footingY(p.getX(end), p.getZ(end), true), 'submerged edge');
+      }
+      shore.dispose();
+    }
+  }
+  for (const piece of proc.frostLedges) for (const part of piece.parts) {
+    part.geo.computeBoundingBox();
+    check(part.geo.boundingBox.min.y * 0.78 - 0.015 < -0.37, 'unsupported ledge');
+  }
+  // Render two times at both quality levels. The fallback water must still be opaque.
+  const { Scene, PerspectiveCamera, WebGLRenderer, MeshStandardMaterial, BoxGeometry } = await import('three');
+  const src = new BoxGeometry(0.72, 3.5, 0.92).translate(0, 1.75, 0).toNonIndexed();
+  const pillar = { tag: 'Ancient_Arch_Pier_0', geo: src };
+  dressArch({ parts: [pillar] });
+  const stone = pillar.geo.attributes.position.array;
+  check(stone.length > src.attributes.position.array.length, 'empty relief');
+  check(src.attributes.position.array.every((v,i) => stone[i] === v), 'lost pier vertices');
+  check(stone.every(Number.isFinite), 'invalid arch');
+  const surface = new MeshStandardMaterial();
+  const time = { value: 0 };
+  check(shallowWater(surface, true, time) === surface && !surface.transparent, 'opaque fallback');
+  surface.transparent = true;
+  const scene = new Scene(), camera = new PerspectiveCamera(50, 2, 0.1, 20);
+  camera.position.set(0, 1.5, 2.3);
+  camera.lookAt(0, 0, 0);
+  const renderer = new WebGLRenderer();
+  renderer.setSize(128, 64);
+  const water = new Mesh(proc.poolFull.parts[0].geo, surface);
+  scene.add(water);
+  const frame = t => {
+    time.value = t;
+    renderer.render(scene, camera);
+    const gl = renderer.getContext(), data = new Uint8Array(128 * 64 * 4);
+    gl.readPixels(0, 0, 128, 64, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    check(gl.getError() === gl.NO_ERROR, 'WebGL error');
+    return data;
+  };
+  const animation = [];
+  for (const high of [false, true]) {
+    water.material = shallowWater(surface, high, time);
+    const a = frame(0), b = frame(1);
+    const changed = a.reduce((n,v,i) => n + (Math.abs(v - b[i]) > 3 ? 1 : 0), 0);
+    check(changed > 500, 'static shallows');
+    animation.push(changed);
+    water.material.dispose();
+  }
+  renderer.dispose();
+  surface.dispose();
   material.dispose();
   const floor = (x,z) => proc.continuousGround(x, z, 4).parts[0].geo;
   const center = floor(0,0), east = floor(4,0), south = floor(0,4);
@@ -56,19 +127,20 @@ async function verifyGeometry() {
       }
     }
   }
-  return { count, maxZ, seamPairs: 22 };
+  return { count, maxZ, seamPairs: 22, samples, maxError, animation };
 }
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
     const page = await browser.newPage({ serviceWorkers: 'block' });
     const errors = [];
     page.on('pageerror', err => errors.push(err.message));
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     await page.goto('http://127.0.0.1:' + Number(process.env.PORT || 8000) + '/index.html?skipOpening', { timeout: 90000 });
     const result = await page.evaluate(verifyGeometry);
     assert.deepEqual(errors, []);
-    console.log('B2-RIME-001 passed', result);
+    console.log('B2-RIME-001/003/004 geometry and shader checks passed', result);
   } finally {
     await browser.close();
   }
