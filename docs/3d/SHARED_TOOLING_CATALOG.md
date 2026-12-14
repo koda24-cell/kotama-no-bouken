@@ -645,3 +645,32 @@
 
 ## Figma UI design pilot (2026-12-08)
 - Figma Starter + ChatGPT Figma連携。公式 https://www.figma.com/ / https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/ 。追加課金なしで認証、新規Designファイル作成、編集可能な4画面（戦闘844×390・667×375・1280×720、探索844×390）、ローカル共通コンポーネント2種、40インスタンス、色・寸法変数11個、オートレイアウト、実スクリーンショット取得、修正後再撮影を実証。DotGothic16を読戻し確認。既存CSS色を使用。候補値: コマンド120×44・16px、左右余白24–32px、HP/SPカード120×50。PR #982と競合するゲームコード変更なし。実ゲーム素材・背景・地図・数値は仮表示。実端末safe area、操作遷移、素材出力、コード連携・Unity、他AIの編集権限・無料枠上限は未検証。Figma原本はユーザーアカウントのファイルに保存、非公開リンクと画像は公開repoに掲載しない。商用利用・再配布の個別素材条件は未確認。正式採用は別承認。
+
+
+## 旧PRの技術記録の統合（2026-12-14）
+以下は当時の記録。旧環境・旧検証状態を示し、現在のインストール・権利・正式採用を意味しない。現行のBlender 5.3、権限、費用、品質承認規定を優先する。
+
+### 元PR #410 の記録
+## Claudeチーム: Actions上のBlender 4.2で植物プロップを生成・自己レビュー (2026-11-16 追加)
+- 担当: Claude。用途: 第2層の花3種（PR #409、未承認）。仕組みは `tools/f2-flowers/common.py` と `.github/workflows/f2-flowers-render.yml`。
+- 環境: GitHub Actions ubuntu-latest、Blender 4.2.3 LTS の公式Linux版をキャッシュ（Dockerは不使用）、Cycles CPU 64 samples、1アセットのレンダーは2〜4分。
+- 技法: 曲面花弁（輪郭関数・椀・反り・ねじれ）、平行移動フレームによる管（茎）、霜の氷晶を実メッシュで縁に配置、頂点色による模様、cave/studioの2照明で計7方向の実レンダー、manifest（tri・bbox・sha256）。
+- Claudeが画像を確認する方法: この環境ではArtifactのzipがHTTP 403で取れないため、ワークフローがPNGを作業ブランチへコミットして返し、git pullしてReadで見る。
+- 検証結果: 3アセット×各6回の反復で、全runがレンダー成功（一時的な403のpush失敗1回はrerunで解消）。独立レビューは霜鈴草6.5、氷晶花5.5、氷水芭蕉4.5（10点満点）。苞のような包む曲面と土台の作り込みが課題。
+- 未検証: Three.js（GLTFLoader）での KHR_materials_transmission と発光の見え方。
+
+### 元PR #464 の記録
+### Karanyi Sounds Brigade FX — voice harmony effect (2026-11-17)
+- Official: https://karanyisounds.com/pages/brigade ; documentation https://docs.karanyisounds.com/install/
+- Purpose: vocals-to-harmonies audio post-processing, not standalone AI BGM generation. Windows/macOS VST3/AU support per official announcement.
+- Free claim: 2026-11-27 12:00 CET for preregistered email recipients; advertised perpetual license. Individual license, activation and automation terms for Brigade itself **not yet confirmed**. Do not redistribute installer or plug-in binary via GitHub.
+- Installation status: **not acquired / not installed**. Integration status: **GitHub Actions read-only preflight prepared; execution and full processing not yet verified**.
+- Implementation/hand-off: https://github.com/koda24-cell/music-ai-studio/pull/8 ; `docs/integrations/KARANYI_BRIGADE_ACTIONS.md`.
+- Required before enablement: official installer and claim, safe per-machine activation, host/DAW supporting unattended VST3 WAV processing, actual input-output test and log review. GitHub-hosted Windows runners are ephemeral; self-hosted runner may be needed for license-binding.
+- Owner: GPT; recorded 2026-11-17; evidence: official product/install/activation documentation, music-ai-studio Draft PR #8. No working render or license claim has been asserted.
+
+### 元PR #1006 の記録
+| 共通サンドボックス（Docker隔離・AI別Gitコピー・Blender隔離） | 制作原本保護・独立作業・安全検査 | **2026-12-11 限定実証成功、正式統合未実施**。Python隔離・cgroup・timeout cleanup、4 AI名の独立Gitコピー合成試験、Blender 5.3合成メッシュGLB/3 PNG・ClamAV前後・SHA照合・実目視。実AI/OS権限・実制作適用未検証。既存Docker/Blender/Gitの再利用、外部配布なし、追加課金なし、担当GPT/Claude/Codex/Gemini | [#999](https://github.com/koda24-cell/kotama-no-bouken/pull/999) / [#1004](https://github.com/koda24-cell/kotama-no-bouken/pull/1004) / [#1005](https://github.com/koda24-cell/kotama-no-bouken/pull/1005) / [Blender実証](https://github.com/koda24-cell/kotama-no-bouken/actions/runs/48720256669)。利用手順・制約は各PRのガイド参照。 |
+
+### Surface Blend
+採用方針と未検証事項: [検証計画](research/SURFACE_BLEND_ADOPTION_20261120.md)（#644）。
