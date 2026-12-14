@@ -284,3 +284,5 @@ try{
  }
 }finally{fs.writeFileSync('browser-image-lifetime-report.json',JSON.stringify(results,null,2));await browser.close();}
 console.log(JSON.stringify(results,null,2));
+
+// Focused evidence pilot: comment-only single-file measurement.
