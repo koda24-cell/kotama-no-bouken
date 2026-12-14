@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "MUSE-NUMERIC-DISPLAY",
+  "domain": "code",
+  "goal": "武具工房と装備効果の未定義表示、編成ステータスの負数符号を修正する。",
+  "rationale": "MuseのP1-6のうち現行script.jsとdata/items.jsで原因が確認できた表示のみ。ゴブリンシールドはdefenseBonus=10でattackBonus/spAttackBonusなし。既存の編成補正は負数にも+を付ける。",
+  "non_goals": "PC・スマホのレイアウト、CSS、DOM構造、画面比率、素材、計算式、装備カテゴリ、価格、セーブ、戦闘ロジックは変更しない。他の観測は再現・仕様照合後に別PR。",
+  "risk": "表示文字のみ変更。既存の正数表記と攻撃/SPの優先順位を維持。",
+  "rollback": "当PRをrevert。データ移行不要。",
+  "scope": [
+    "script.js",
+    "tools/qa/test-muse-numeric-display.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "MUSE-NUMERIC-DISPLAY-001",
+      "acceptance": "盾の工房とアイテム説明は防御 +10を表示し、全レシピにundefined・NaN・+-を出さない。既存攻撃/SP表示を維持。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-muse-numeric-display.mjs"
+    },
+    {
+      "id": "MUSE-NUMERIC-DISPLAY-002",
+      "acceptance": "正数+8、負数-8、0の符号表記を正しく処理し、既存6項目の補正計算とレイアウトを維持。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-muse-numeric-display.mjs"
+    }
+  ]
+}
