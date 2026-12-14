@@ -21,33 +21,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          fetch-depth: 0
+          # Two commits cover ordinary single-commit pushes; missing ancestry fails closed.
+          fetch-depth: 2
       - run: python3 -B -m unittest discover -s tools/qa -p test_ci_focus_plan.py -v
       - name: Advisory incremental plan (not a pass verdict)
         if: github.event_name == 'push'
         env:
           BASE: ${{ github.event.before }}
           HEAD: ${{ github.sha }}
-        run: python3 -B tools/qa/ci_focus_plan.py --base "$BASE" --head "$HEAD"
+        run: |
+          python3 -B tools/qa/ci_focus_plan.py --base "$BASE" --head "$HEAD" | tee "$RUNNER_TEMP/ci-focus-plan.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          result=json.loads((Path(os.environ['RUNNER_TEMP'])/'ci-focus-plan.json').read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+              out.write('### Advisory plan\n\n'+result['plan']+'\n\nBrowser only; all applicable final PR CI remains required.\n')
+          PY
   focused-browser:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci-focus/browser/')
     needs: planner
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: '22'
-      - run: node --check tools/test-image-lifetime-browser.mjs
-      - run: npm install --no-save --package-lock=false playwright@1.51.1
-      - run: npx playwright install --with-deps chromium
-      - name: Existing full browser image lifetime smoke
-        run: |
-          python3 -m http.server 8000 > /tmp/kotama-http.log 2>&1 &
-          node tools/test-image-lifetime-browser.mjs
-      - name: Final PR CI is still required
-        if: always()
-        run: echo 'Advisory focused run only; no final PR acceptance or inherited success.'
+    uses: ./.github/workflows/browser-image-lifetime.yml

@@ -14,6 +14,7 @@ on:
       - tools/test-image-lifetime-browser.mjs
       - .github/workflows/browser-image-lifetime.yml
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -22,20 +23,57 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
+      - run: node --check tools/test-image-lifetime-browser.mjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
-      - run: |
-          python3 -m http.server 8000 > /tmp/kotama-http.log 2>&1 &
+      - name: Existing browser smoke with bounded server readiness
+        id: smoke
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8000 --bind 127.0.0.1 > "$RUNNER_TEMP/kotama-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 20); do
+            kill -0 "$server_pid" || { echo 'HTTP server stopped'; exit 1; }
+            if curl --fail --silent --max-time 1 --output /dev/null http://127.0.0.1:8000/index.html; then ready=true; break; fi
+            sleep 1
+          done
+          test "$ready" = true || { echo 'HTTP server readiness failed'; exit 1; }
           node tools/test-image-lifetime-browser.mjs
+      - name: Record non-sensitive execution evidence
+        if: always()
+        env:
+          SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          p = subprocess.run(['git','rev-parse','HEAD'], capture_output=True, text=True)
+          mode = 'advisory_only' if os.environ['GITHUB_REF'].startswith('refs/heads/ci-focus/browser/') else 'standard_browser'
+          record = {'run_id': os.environ['GITHUB_RUN_ID'], 'run_attempt': os.environ['GITHUB_RUN_ATTEMPT'],
+                    'event_sha': os.environ['GITHUB_SHA'], 'checkout_sha': p.stdout.strip() if p.returncode == 0 else None,
+                    'event': os.environ['GITHUB_EVENT_NAME'], 'mode': mode,
+                    'smoke_outcome': os.environ.get('SMOKE_OUTCOME') or 'not_checked',
+                    'final_pr_ci_required': True}
+          Path('browser-execution-evidence.json').write_text(json.dumps(record, indent=2)+'\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
+              out.write('### Browser image lifetime smoke\n\n')
+              out.write(f"Mode: {mode}; smoke: {record['smoke_outcome']}.\n\n")
+              out.write('This evidence covers browser smoke only. All other applicable final PR checks remain required.\n')
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: browser-image-lifetime
           path: |
             browser-image-lifetime-report.json
+            browser-execution-evidence.json
             image-lifetime-*.png
             status-profile-*.png
             home-poster-*.png

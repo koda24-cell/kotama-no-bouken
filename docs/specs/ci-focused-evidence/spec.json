@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "CI-FOCUSED-EVIDENCE",
+  "domain": "harness",
+  "goal": "専用ブラウザ試行の重複実装を解消し、取得コストと検査証拠の欠落を改善する。",
+  "rationale": "実run 49197749456でplanner checkout 59秒、browser checkout 48秒、Playwright setup 23秒。正式とfocusedのブラウザ手順が重複し、focusedに既存画像証拠保存がない。",
+  "non_goals": "正式PRの検査範囲・トリガー削減、合格流用、権限拡大、キャッシュ導入、他検査の展開、ゲーム・素材・main・配信変更なし。",
+  "risk": "浅い履歴でbeforeが欠ける場合はfull_pr_required。workflow_callで正式検査回帰の可能性、公開artifactへの機密混入を避け既存許可済みファイルと非機密メタデータのみ保存。",
+  "rollback": "本PRをrevertし既存の独立ブラウザ検査とplannerに戻す。",
+  "scope": [
+    ".github/workflows/browser-image-lifetime.yml",
+    ".github/workflows/ci-focused-browser.yml",
+    "docs/agent-guides/ci-focused-iteration.md"
+  ],
+  "requirements": [
+    {
+      "id": "CI-FOCUSED-EVIDENCE-001",
+      "acceptance": "plannerは深さ2のcheckoutと既存の祖先確認を使う。比較元不足・未知はfull_pr_requiredと明記し、試行結果で正式CIを省略しない。",
+      "check": "changed-file-qa",
+      "test_ref": "tools/qa/test_ci_focus_plan.py; .github/workflows/ci-focused-browser.yml"
+    },
+    {
+      "id": "CI-FOCUSED-EVIDENCE-002",
+      "acceptance": "既存正式browserのpush/PR/dispatchと検査内容を維持しworkflow_callで試行から再利用。サーバー起動を最大20回のHTTP確認で検証、失敗時はテスト成功扱いしない。",
+      "check": "browser-smoke",
+      "test_ref": ".github/workflows/browser-image-lifetime.yml; tools/test-image-lifetime-browser.mjs"
+    },
+    {
+      "id": "CI-FOCUSED-EVIDENCE-003",
+      "acceptance": "正式・試行とも既存report/PNGと固定run/head/実checkout/テストoutcomeの非機密JSONを14日間保存、試行はadvisoryと明記。生HTTPログや秘密値は保存しない。",
+      "check": "domain-qa",
+      "test_ref": ".github/workflows/browser-image-lifetime.yml; .github/workflows/ci-focused-browser.yml"
+    },
+    {
+      "id": "CI-FOCUSED-EVIDENCE-004",
+      "acceptance": "旧runと新runのstep時間・全run数・結果を照合。未検証の経路を明記し、キャッシュ・横展開は実績が揃うまで保留。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/ci-focused-iteration.md"
+    }
+  ]
+}
