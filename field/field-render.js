@@ -267,10 +267,14 @@ function fieldToggleFullMap(force) {
   const full = $("field-fullmap"); if (!full) return;
   const open = typeof force === "boolean" ? force : full.hidden;
   if (open && (fieldState.lock && !fieldState.mapOpen)) return;
+  const wasOpen = fieldState.mapOpen;
   full.hidden = !open; fieldState.mapOpen = open;
   fieldInput.keys.clear(); fieldInput.pad.clear();
   if (open) {fieldDrawFullMap();requestAnimationFrame(()=>{if(fieldState.mapOpen)fieldDrawFullMap();});}
   if (typeof sound === "function") sound(open ? "select" : "back");
+  if (wasOpen && !open && !fieldState.lock && fieldState.area === 1 && fieldState.floor === 0 && fieldState.flags["intro-context-enabled"] && !fieldState.flags["intro-map-help"]) {
+    void fieldPlayScene("intro-map-help").then(() => persistAutoSave());
+  }
 }
 
 

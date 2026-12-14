@@ -45,7 +45,7 @@ const STORY_SCENES = {
   ] },
   "a1-woodcutter": {
     lines: [
-      { who: "woodcutter", text: "おう、村の子か。この先は魔物がうろついてるぞ。" },
+      { who: "woodcutter", text: "おう、冒険者か。この先は魔物がうろついてるぞ。" },
       { who: "woodcutter", text: "草むらや森の中を歩いてると、急に飛びかかってきやがる。道の真ん中でも油断するなよ。" },
       { who: "woodcutter", text: "奥に光ってる灯があったろう？　あれに触れりゃ元気が戻る。ありがてえこった。" }
     ],
@@ -65,7 +65,7 @@ const STORY_SCENES = {
     ]
   },
   "a1-sign": {
-    lines: [ { who: "sign", text: "『この先　樹海の奥／大きな魔物の目撃あり　―ふもとの村』" } ]
+    lines: [ { who: "sign", text: "『この先　樹海の奥／大きな魔物の目撃あり』" } ]
   },
   "a1-boss": {
     lines: [

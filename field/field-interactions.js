@@ -464,6 +464,10 @@ function fieldCreateEnemy(id, scale) {
 async function fieldEncounterEffect(id, extra = {}) {
   fieldState.lock = true; fieldState.moving = false; fieldInput.keys.clear(); fieldInput.pad.clear();
   fieldToggleFullMap(false);
+  if (!extra.admin && !extra.foe && fieldState.area === 1 && fieldState.floor === 0 && fieldState.flags["intro-context-enabled"] && !fieldState.flags["intro-encounter-help"]) {
+    await fieldPlayScene("intro-encounter-help");
+    persistAutoSave();
+  }
   const name = FIELD_ENEMIES[id]?.name || "";
   fieldEmit("encounter", { area: fieldState.area, floor: fieldState.floor, enemyId: id, enemyName: name, delay: FIELD_ENCOUNTER_DELAY, foe: !!extra.foe });
   const screen = $("field"), alert = $("field-player-alert"), flash = $("field-encounter-flash");
