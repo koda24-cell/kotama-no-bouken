@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "INTRO-DIALOGUE-PERSONALITY",
+  "domain": "code",
+  "goal": "初回出発前と第1層入口を自然な会話に刷新。20人格・編成・前発言に整合した事前作成台本を採用。",
+  "rationale": "ユーザー承認の改善方針。現developmentはキャラメイク・ギルド登録・衛兵PR未統合。既存編成を保持し、初回出発前に任意のギルド名と人格選択を提供する。肖像差替・依頼内容・新世界観は捏造しない。既存の実入口を案内する。",
+  "non_goals": "新規イラスト、戦闘・職業ID・マップ座標変更、未統合PRのマージ、他階層改稿、外部AI/API、公開配信。正式キャラメイク/衛兵との接続は各PR承認後。",
+  "risk": "旧セーブ、回想、入力持ち越し、短人数・拡張職、ブラウザの会話表示。既存のfieldState.flagsとeventReadを区別し、原文維持。",
+  "rollback": "本PRをrevert。追加の任意セーブ項目を旧版が無視できる設計。既存フラグやマップを消さない。",
+  "scope": [
+    "data/story.js",
+    "field/field-dialog.js",
+    "field/field-navigation.js",
+    "field/field-render.js",
+    "field/field-interactions.js",
+    "script.js",
+    "tools/tests/intro-dialogue.test.cjs",
+    "docs/specs/intro-dialogue-personality/**"
+  ],
+  "requirements": [
+    {
+      "id": "INTRO-DIALOGUE-PERSONALITY-001",
+      "acceptance": "基本5職×4人格、同一話者の一貫性、5欠員パターン×256=1280構成と4人/拡張職/旧セーブで不在話者・空文・未解決プレースホルダなし。返答は発言意図に合う。",
+      "check": "domain-qa",
+      "test_ref": "tools/tests/intro-dialogue.test.cjs"
+    },
+    {
+      "id": "INTRO-DIALOGUE-PERSONALITY-002",
+      "acceptance": "街の出発前に任意人格・ギルド名とプロローグ、初回入口で原文ナレーション後の会話。旧既読を尊重し再訪で自動再生しない。PC/横スマホで操作可。",
+      "check": "browser-smoke",
+      "test_ref": "初回出発/再訪/保存ロード/モバイル操作の実ブラウザ確認"
+    },
+    {
+      "id": "INTRO-DIALOGUE-PERSONALITY-003",
+      "acceptance": "forest-intro開始500msとキーリピートを無視、回想・既読・原文保持。入口手引きは任意、MAPと通常接敵の初回説明は一度だけ、管理者接敵は除外。",
+      "check": "browser-smoke",
+      "test_ref": "スキップ連打、回想、初回MAP閉鎖・通常接敵、セーブロード"
+    },
+    {
+      "id": "INTRO-DIALOGUE-PERSONALITY-004",
+      "acceptance": "難解な説明・未確定依頼や未実装能力を避け、性格と感情の違いが自然。ユーザー原文ナレーションと旧シナリオ範囲外を保持。",
+      "check": "human-review",
+      "test_ref": "data/story.js 台本レビュー"
+    }
+  ]
+}
