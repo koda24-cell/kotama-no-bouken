@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "PREVIEW-FRESHNESS",
+  "domain": "docs",
+  "goal": "最新development・実配信プレビューをSHA照合してから検証し、旧版で現行合否を判定しない。",
+  "rationale": "手動更新の確認サイトとdevelopmentは別の状態。旧配信やrefreshトリガーSHAを最新ゲームの証拠にすると誤判定する。",
+  "non_goals": "配信自動化、今回の配信実行、認証変更、ゲーム・素材・main変更、CI検査削減なし。",
+  "risk": "配信のbase SHAと合成PR head・実表示を混同しない。短縮SHAは一意に照合できる場合のみ、未確認時はblocked。検証中に更新された場合は再確認。",
+  "rollback": "本PRをrevert。既存配信手順は不変。",
+  "scope": [
+    "AGENTS.md",
+    "docs/agent-guides/preview.md",
+    "docs/agent-guides/regression.md"
+  ],
+  "requirements": [
+    {
+      "id": "PREVIEW-FRESHNESS-001",
+      "acceptance": "開始時と終了時にdevelopmentの完全SHA、検証対象の実checkout SHAを記録。PR試験は最新baseと候補headの合成を区別する。",
+      "check": "human-review",
+      "test_ref": "AGENTS.md; docs/agent-guides/regression.md"
+    },
+    {
+      "id": "PREVIEW-FRESHNESS-002",
+      "acceptance": "認証済みpreview-info、配信runと実base、含まれたPR/head、対象素材のハッシュを必要に応じ照合。古い、不明、更新中なら現行の合否はblocked。手動配信ルール維持。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/preview.md"
+    }
+  ]
+}
