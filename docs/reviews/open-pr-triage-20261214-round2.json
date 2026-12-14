@@ -1,0 +1,3919 @@
+{
+  "date": "2026-12-14",
+  "base": "f50e49011712f5ad8a355c0f1b2d976e8d4715ee",
+  "count": 390,
+  "policy": "ARCHIVE=active PR listから保管クローズ候補。統合済みとみなさず、固有成果・原ブランチ・head・元PRを保持。マージやブランチ削除なし。KEEP=現行の実装/承認/固有成果/検査を要するため保留。自動マージ・レビュー中・通常PRは保守的に維持。分類はタイトル・本文・既存仕様と前回確認に基づく、全コードの検証ではない。",
+  "stats": {
+    "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）": 47,
+    "KEEP-現在のゲーム・不具合・回帰検証": 55,
+    "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）": 24,
+    "KEEP-素材系列の独立候補・別用途・固有部品": 122,
+    "KEEP-正式保存・承認確認": 16,
+    "ARCHIVE-旧3D反復（最新または別系列を残す）": 60,
+    "KEEP-現行AI開発基盤・制作環境": 45,
+    "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）": 16,
+    "KEEP-通常PRまたはレビュー中・個別確認": 5
+  },
+  "items": [
+    {
+      "n": 21,
+      "t": "[gpt] フィールド画面・歩行素材・演出の仕上げ",
+      "head": "3385cc8ae7e2bd9518db65893788695aa17b3997",
+      "branch": "feature/ai-gpt-field-visual-v2",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 24,
+      "t": "[GPT] スキル強化の確認ダイアログ・効果プレビュー",
+      "head": "2fe6bfc2a60ed23a3c3b223eaa005db1b46257b5",
+      "branch": "feature/ai-gpt-skill-upgrade-confirm",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 31,
+      "t": "[GPT] ゲーム全体の完成ロードマップ初版",
+      "head": "069c3b4d32d473b89dd4ce7105679c0e98553bb3",
+      "branch": "docs/gpt-whole-game-roadmap",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 32,
+      "t": "[GPT] Claude A/B/C向け機能開発仕様書",
+      "head": "a6ca6bebaf01c5ce7b8687bb5ccf6bc1337e3232",
+      "branch": "docs/claude-development-specs",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 33,
+      "t": "[GPT] 戦闘参加人数を最大5人に拡張",
+      "head": "8e8ecffca2b8391a006285979e6b4793d807c84f",
+      "branch": "feature/gpt-party-five",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 34,
+      "t": "[GPT] 仲間所持・控え管理と控え経験値システムの実装",
+      "head": "ef383ffcc70fbb43a89e47aea6350d556a046bfe",
+      "branch": "feature/gpt-roster-reserve",
+      "base": "feature/gpt-party-five",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 35,
+      "t": "[GPT] 管理者パネルのプレイヤー編集・戦闘データ操作機能",
+      "head": "3ae37c6d8184133cd56da5c51d745fa96cb03095",
+      "branch": "feature/gpt-admin-player-controls",
+      "base": "feature/gpt-roster-reserve",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 37,
+      "t": "[claude] 職業変更システムの骨組み（Issue #28）",
+      "head": "5fe19cfbcf8183132acdd1588561e832f4934aa9",
+      "branch": "feature/ai-claude-job-change",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 38,
+      "t": "[claude] 迷宮サブイベント・探索コンテンツの追加（第1〜第5階層）",
+      "head": "168a9eeecd30c8a0c15eea0f6044a891bd2b0fb9",
+      "branch": "feature/ai-claude-field-side-events",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 42,
+      "t": "[claude] 職業変更後の職業依存処理・戦闘特性の整合（Issue #39）",
+      "head": "905b280b549158829c42505b1164fd160a2a1147",
+      "branch": "feature/ai-claude-job-class-behavior",
+      "base": "feature/ai-claude-job-change",
+      "draft": false,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 43,
+      "t": "[GPT] 管理者パネルの戦闘データ編集機能",
+      "head": "da4e412b9e6d5c9a03adf8e352cd87238505c7e9",
+      "branch": "feature/gpt-admin-battle-controls",
+      "base": "feature/gpt-admin-player-controls",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 44,
+      "t": "[claude] アイテム図鑑（武器・防具・アクセサリー・消耗品・素材・製作レシピ）",
+      "head": "7926c1d07130da07b12ba7d9534bf0f90ce07577",
+      "branch": "feature/ai-claude-item-compendium",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 45,
+      "t": "[claude] 迷宮の仕掛け・謎解きギミックの追加（第1〜第5階層）",
+      "head": "4fdbfd5bc3281bea285f0fc3b7e7c353fa9242b8",
+      "branch": "feature/ai-claude-field-puzzles",
+      "base": "feature/ai-claude-field-side-events",
+      "draft": false,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 47,
+      "t": "[GPT] 迷宮探索・戦闘画面を世界樹風に改善",
+      "head": "55b29675cc68f586693d4a241f395fc9feb4aaf2",
+      "branch": "feature/gpt-etrian-inspired-overhaul",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 48,
+      "t": "[GPT] EO風ゲーム機能・開発者テスト環境の追加",
+      "head": "de766902112439a0da72d2070ab0f3d813faa4b3",
+      "branch": "feature/gpt-complete-gameplay-admin",
+      "base": "feature/gpt-admin-battle-controls",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 49,
+      "t": "[GPT] 世界樹風バランス・探索・素材売却の追加",
+      "head": "239750c39aa3f46b14d4a917782c01d813eb162c",
+      "branch": "feature/gpt-eo-balance-exploration-economy",
+      "base": "feature/gpt-complete-gameplay-admin",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 50,
+      "t": "[GPT] LUC能力値を回避計算へ統合（第1段階）",
+      "head": "376cc09249ec36672241360cbfbc2f729423210e",
+      "branch": "feature/gpt-luck-combat-integration",
+      "base": "feature/gpt-eo-balance-exploration-economy",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 51,
+      "t": "[GPT] VIT能力値を状態異常耐性へ統合",
+      "head": "dcd103b4c27267b7b1a875dcb766352f6edd6f4f",
+      "branch": "feature/gpt-vitality-status-resistance",
+      "base": "feature/gpt-luck-combat-integration",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 52,
+      "t": "[GPT] LUC能力値を状態異常付与率へ統合",
+      "head": "78aa10a3499ad8f243563508e287bf175fbcd7a3",
+      "branch": "feature/gpt-luck-status-application",
+      "base": "feature/gpt-vitality-status-resistance",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 53,
+      "t": "[GPT] AGI能力値を行動順へ正しく反映",
+      "head": "690c52e7bd0878f771c6483eacba3c0bfc1d3c52",
+      "branch": "feature/gpt-agility-turn-order-integration",
+      "base": "feature/gpt-luck-status-application",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 54,
+      "t": "[GPT] 攻撃系ユニオンの回避時ゲージ消費を調整",
+      "head": "c2d0be383f61ffbc6ae2ee12d86275f659dac6a3",
+      "branch": "feature/gpt-union-gauge-miss-refund",
+      "base": "feature/gpt-agility-turn-order-integration",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 55,
+      "t": "[GPT] 素材売却機能を追加",
+      "head": "1e6f9e2ca79228133987856d713e3657646e9ece",
+      "branch": "feature/gpt-material-selling",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 56,
+      "t": "[GPT] FOE専用素材と討伐装備の製作を追加",
+      "head": "1f70f41d0e3bf9a0ad2186f882d05941d62bc4e0",
+      "branch": "feature/gpt-foe-material-crafting",
+      "base": "feature/gpt-eo-balance-exploration-economy",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 57,
+      "t": "[GPT] 探索マップ欄の視認性とレイアウトを改善",
+      "head": "9276db3a54a8485ec4cb8d05444564232339c9a2",
+      "branch": "feature/gpt-exploration-map-layout",
+      "base": "feature/gpt-etrian-inspired-overhaul",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 58,
+      "t": "[GPT] 戦闘画面の5人隊列レイアウトを改善",
+      "head": "0964d62b95a779f1903b61b741efb8e557c2a4c3",
+      "branch": "feature/gpt-battle-party-layout",
+      "base": "feature/gpt-exploration-map-layout",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 59,
+      "t": "[GPT] 戦闘フィールドの奥行きと敵表示を強化",
+      "head": "97f8cef947e8dd90105c80cc9fcea453bae7f17e",
+      "branch": "feature/gpt-battle-arena-depth",
+      "base": "feature/gpt-battle-party-layout",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 60,
+      "t": "[GPT] 戦闘コマンドとログのアニメーションを強化",
+      "head": "6284b24d12d4aac0207cd6e2111854620b95cddd",
+      "branch": "feature/gpt-battle-command-motion",
+      "base": "feature/gpt-battle-arena-depth",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 61,
+      "t": "[GPT] 敵と味方の行動アニメーションを強化",
+      "head": "4691cd6b572c68175830e300a4714a41a789c11e",
+      "branch": "feature/gpt-battle-action-motion",
+      "base": "feature/gpt-battle-command-motion",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 62,
+      "t": "[GPT] 斬撃・魔法・ダメージ表示のヒット演出を強化",
+      "head": "9c43f018d3dcf8c4c11794a24a7ac00a5e6d703e",
+      "branch": "feature/gpt-battle-hit-fx",
+      "base": "feature/gpt-battle-action-motion",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 63,
+      "t": "[GPT] 敵撃破・ボス消滅アニメーションを強化",
+      "head": "e911c6cbd69655f7f80c9aefbcfd7711efd5921c",
+      "branch": "feature/gpt-enemy-defeat-motion",
+      "base": "feature/gpt-battle-hit-fx",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 64,
+      "t": "[GPT] 状態異常の識別表示と戦闘演出を強化",
+      "head": "c2247ce94ceee0be2fc61f76f3737bbc3bb1a7fd",
+      "branch": "feature/gpt-status-ailment-motion",
+      "base": "feature/gpt-enemy-defeat-motion",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 65,
+      "t": "[GPT] 階層名と迷宮フロア見出しを強化",
+      "head": "12f706dc2f7e17bee04870395b6798deb2d1b19f",
+      "branch": "feature/gpt-dungeon-floor-heading",
+      "base": "feature/gpt-status-ailment-motion",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 66,
+      "t": "[GPT] 探索マップに現在視界と踏破記録の差を追加",
+      "head": "33ee1d8d4852190dbd7e72bb53f3cb3d4dd59df3",
+      "branch": "feature/gpt-cartography-vision-layer",
+      "base": "feature/gpt-dungeon-floor-heading",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 67,
+      "t": "[GPT] FOEの巡回・追跡演出を強化",
+      "head": "b1c982770d578941384c392e3148195799fa91f6",
+      "branch": "feature/gpt-foe-threat-presentation",
+      "base": "feature/gpt-cartography-vision-layer",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 68,
+      "t": "[GPT] 迷宮フロアごとの環境演出を強化",
+      "head": "d0a7997cf5a24a6523218d5522b6e27a089d3dfd",
+      "branch": "feature/gpt-field-environment-atmosphere",
+      "base": "feature/gpt-foe-threat-presentation",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 69,
+      "t": "[GPT] 探索HUDとマッピングパネルを冒険者仕様に調整",
+      "head": "3bef079fa7957003f9a4b3cd8adc4e09e996f56e",
+      "branch": "feature/gpt-exploration-hud-design",
+      "base": "feature/gpt-field-environment-atmosphere",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 70,
+      "t": "[GPT] 探索中の危険度とFOE警戒表示を強化",
+      "head": "8b3e787f0f6b7c913572e212d66a9dcd03791003",
+      "branch": "feature/gpt-field-danger-foe-warning",
+      "base": "feature/gpt-exploration-hud-design",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 71,
+      "t": "[GPT] 迷宮タイルの地形表現を強化",
+      "head": "54ca5918898b9a540bdac46ac03aea1373bde598",
+      "branch": "feature/gpt-labyrinth-tile-materials",
+      "base": "feature/gpt-field-danger-foe-warning",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 72,
+      "t": "[GPT] 迷宮オブジェクトの装飾表現を強化",
+      "head": "499ba8bc7315979d89711911699106daad945b97",
+      "branch": "feature/gpt-field-object-art",
+      "base": "feature/gpt-labyrinth-tile-materials",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 73,
+      "t": "[GPT] 迷宮の視界と暗闇の環境演出を強化",
+      "head": "741dd230e4e490928be74cfc575c0af6121b5368",
+      "branch": "feature/gpt-exploration-fog-atmosphere",
+      "base": "feature/gpt-field-object-art",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 74,
+      "t": "[GPT] 迷宮フロアごとの地形表現を差別化",
+      "head": "31ee5994ac2adea99752ab865e8180669d4564ea",
+      "branch": "feature/gpt-floor-terrain-identity",
+      "base": "feature/gpt-exploration-fog-atmosphere",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 75,
+      "t": "[GPT] 迷宮オブジェクトの発見演出を追加",
+      "head": "49ccbffe808a0bb9c34f67202d6b07b7739a8cc4",
+      "branch": "feature/gpt-object-discovery-feedback",
+      "base": "feature/gpt-floor-terrain-identity",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 76,
+      "t": "[GPT] 全体マップに探索記録と座標情報を追加",
+      "head": "307ef055d6d6fea416b34bb44b66154639cafadc",
+      "branch": "feature/gpt-cartography-detail-panel",
+      "base": "feature/gpt-object-discovery-feedback",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 77,
+      "t": "[GPT] 迷宮探索の一歩ごとの移動演出を強化",
+      "head": "e5a48c544de847aa5b1ef80fb5838114413df621",
+      "branch": "feature/gpt-exploration-step-feedback",
+      "base": "feature/gpt-cartography-detail-panel",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 78,
+      "t": "[GPT] 階層ごとの迷宮環境・光の演出を強化",
+      "head": "3e2ce15694176ec77014c86a1ba41d0f9386d919",
+      "branch": "feature/gpt-floor-atmosphere-layers",
+      "base": "feature/gpt-exploration-step-feedback",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 79,
+      "t": "[GPT] 探索危険度の段階的な視覚フィードバックを強化",
+      "head": "2b236eab96e8abc6bd4fa732729a6a8d1ee2eff2",
+      "branch": "feature/gpt-danger-level-visual-feedback",
+      "base": "feature/gpt-floor-atmosphere-layers",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 80,
+      "t": "[GPT] FOEとの距離を探索画面で分かりやすく表示",
+      "head": "c50e9c6dd9269e0691819db655328ee4a70edeee",
+      "branch": "feature/gpt-foe-proximity-readability",
+      "base": "feature/gpt-danger-level-visual-feedback",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 81,
+      "t": "[GPT] 探索オブジェクトの接近時フィードバックを強化",
+      "head": "ee518a22606ca6b798e4499da07de7215732fbae",
+      "branch": "feature/gpt-object-interaction-feedback",
+      "base": "feature/gpt-foe-proximity-readability",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 82,
+      "t": "[GPT] 階層・フロア表示を迷宮テーマに合わせて強化",
+      "head": "dc228afb1cd277c122ce08838284f9e997f62c4a",
+      "branch": "feature/gpt-stratum-hud-identity",
+      "base": "feature/gpt-object-interaction-feedback",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 83,
+      "t": "[GPT] ランダムエンカウント危険度に迷宮の警告演出を追加",
+      "head": "a41aa7261855ffd9f5323a9f9efb88607665fca4",
+      "branch": "feature/gpt-encounter-danger-atmosphere",
+      "base": "feature/gpt-stratum-hud-identity",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 84,
+      "t": "[GPT] ボスの門への接近演出を追加",
+      "head": "66f8bcbc2b8c81d0f5eb0b74effef03b94ad31ac",
+      "branch": "feature/gpt-boss-gate-presence",
+      "base": "feature/gpt-encounter-danger-atmosphere",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 85,
+      "t": "[GPT] ボス戦の開幕演出と階層別の戦闘舞台を強化",
+      "head": "4d32335f43b4f5e17256b39304f75a6e0e0ff410",
+      "branch": "feature/gpt-boss-opening-presentation",
+      "base": "feature/gpt-boss-gate-presence",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 86,
+      "t": "[GPT] ボスの存在感・HPゲージ・危険予兆を強化",
+      "head": "73a1a12a27d7975a5d87d393ccc40fe5d66850ab",
+      "branch": "feature/gpt-boss-presence-motion",
+      "base": "feature/gpt-boss-opening-presentation",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 87,
+      "t": "[GPT] 階層ごとの戦闘舞台と情報表示を強化",
+      "head": "f0874b0b27c155d3948e07d31317f485036cdd58",
+      "branch": "feature/gpt-battle-stratum-identity",
+      "base": "feature/gpt-boss-presence-motion",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 88,
+      "t": "[GPT] 通常戦にも階層の空気感と戦術UIを反映",
+      "head": "93a9c9e6d0c2d230586096bc2619282451607d01",
+      "branch": "feature/gpt-battlefield-interface-pass",
+      "base": "feature/gpt-battle-stratum-identity",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 89,
+      "t": "[GPT] 敵種ごとの存在感とFOE戦の緊張感を強化",
+      "head": "fccc3add77f8e89fc6ca325b26f09ee3caffb6d3",
+      "branch": "feature/gpt-enemy-identity-presentation",
+      "base": "feature/gpt-battlefield-interface-pass",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 90,
+      "t": "[GPT] 迷宮エンカウントとFOE遭遇のカットイン演出を強化",
+      "head": "a4b53d2ddd812784052c9ea54f0dccd3f69f8566",
+      "branch": "feature/gpt-encounter-transition-atmosphere",
+      "base": "feature/gpt-enemy-identity-presentation",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 91,
+      "t": "[GPT] 地図上のFOE巡回・追跡状態と探索情報を明確化",
+      "head": "671322415f299d914317d0f9fc58d71301f6b469",
+      "branch": "feature/gpt-cartography-foe-intelligence",
+      "base": "feature/gpt-encounter-transition-atmosphere",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 94,
+      "t": "[claude] 宝箱・採集の状態管理／採集種別（採取・伐採・採掘）／セーブ形式11（Claude B）",
+      "head": "ef595b214bf548f47d7aab27dcb7df26f561ed44",
+      "branch": "feature/ai-claude-wt-loot-save",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 95,
+      "t": "[claude] 迷宮のグリッド移動・扉/隠し通路・ターン制FOE AI（世界樹再現A）",
+      "head": "7a029d0d8538299409ccaf88d04a8dd643e87f9d",
+      "branch": "feature/ai-claude-wt-labyrinth-foe",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 97,
+      "t": "[claude] 戦闘バランス C1 設計表と、睡眠・混乱・封じ・状態異常耐性の仕組み（C2）",
+      "head": "38a5df8f89a8f16416a17498800377bdc6387955",
+      "branch": "feature/ai-claude-wt-battle-balance",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 101,
+      "t": "[claude] 世界樹の迷宮再現：差分分析と今後の修正計画（A/B/C＋統合版・74件）",
+      "head": "b133955aba71c2e161e3505aa8b4e54a40ec483d",
+      "branch": "docs/ai-claude-world-tree-gap-analysis",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 102,
+      "t": "[GPT] 世界樹準拠UI全面再設計仕様書",
+      "head": "fad47ac32276074caa9a02ee454ea1b5f12a9d52",
+      "branch": "feature/claude-world-tree-ui-overhaul",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 103,
+      "t": "[claude] UI全面改修 Phase 0・1：現状調査と共通UI基盤",
+      "head": "7699307273c28fd9d40cc3e945277304cda65190",
+      "branch": "feature/claude-ui-p1-base",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 104,
+      "t": "[claude] UI全面改修 Phase 2：迷宮探索画面",
+      "head": "d0660f77bd1987a29b98ba78c90cd94e64e029c5",
+      "branch": "feature/claude-ui-p2-field",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 105,
+      "t": "[claude] UI全面改修 Phase 4：ホーム・編成・ショップ・育成・設定・図鑑",
+      "head": "7d61a6546fae0b8cce225eb5671547ab8e6e414e",
+      "branch": "feature/claude-ui-p4-screens",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 106,
+      "t": "[claude] UI全面改修 Phase 3：戦闘画面",
+      "head": "a73aca256f4f70cb3c66f5355a1731a3a504d0a9",
+      "branch": "feature/claude-ui-p3-battle",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 108,
+      "t": "[Claude] 資料・データ整理 Phase 1：棚卸し・監査・整理計画",
+      "head": "a85680091b458dcaf211eed9daba4a26ef0d9ba7",
+      "branch": "feature/ai-claude-data-reorganization-spec",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 110,
+      "t": "戦闘エフェクト強化：斬撃・雷撃・炎撃",
+      "head": "2693293284ea2a0ec9a5d31cd4050ccc31d864ea",
+      "branch": "feature/gpt-battle-vfx",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 122,
+      "t": "[GPT] 5層・奈落の星界／魔王の玉座アセット",
+      "head": "42ec802536f449a26a5a02194a2e1f4de3597051",
+      "branch": "feature/gpt-floor5-abyss-throne-assets",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 124,
+      "t": "Organize B4 dragonfire models and textures with Claude handoff",
+      "head": "4a233f9340c05aebb980e2fa5ed26036e2eede95",
+      "branch": "feature/gpt-floor4-dragonfire-asset-organization",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 129,
+      "t": "balance: 第1階層の通常敵HPを序盤向けに調整",
+      "head": "ca2d904faba95148d4c74e3f41803a43671ac8e9",
+      "branch": "gpt/fix-first-stratum-balance-20261109",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 132,
+      "t": "第2階層を通常プレイでも3D固定表示に変更",
+      "head": "793b87e3c6e6c68390c2bebbb65e8483a79fda6e",
+      "branch": "feature/gpt-b2-3d-default",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 136,
+      "t": "アップロード済みGIF 6種を戦闘演出へ統合",
+      "head": "dc291acdc587304b18555b37a8750732c5e29bdb",
+      "branch": "gpt/integrate-uploaded-gif-vfx-20261109",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 146,
+      "t": "スキル一括習得とコンパクトなツリーレイアウト",
+      "head": "6755273b69eff77f7d13615272b89f624333c7d4",
+      "branch": "gpt/compact-skill-tree-multi-upgrade-20261109",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 160,
+      "t": "第5階層：奈落の星界に星環の壁面装飾を追加",
+      "head": "b9dda193a9047c16502ce6df5e1ad2c108ff6ead",
+      "branch": "gpt/b5-astral-wall-inlays",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 162,
+      "t": "第3階層：霧の森風の3D表示を遺跡都市の石畳・廃柱へ転換",
+      "head": "77ace5e05c8f67871682c5302c051f9b01bb179f",
+      "branch": "gpt/b3-ruined-city-paving-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 164,
+      "t": "第4階層：壁沿いに玄武岩の柱状節理を追加",
+      "head": "190bbcc3ca39900ed0e44996fac202fc1533c57d",
+      "branch": "gpt/b4-basalt-column-clusters",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 165,
+      "t": "第5階層：星界天井の層状岩盤と亀裂表現",
+      "head": "d193e62ec6677eebcc438d4f70b382eede97ab09",
+      "branch": "gpt/b5-astral-ceiling-relief",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 166,
+      "t": "B2洞窟壁面に多面体の氷結岩塊を追加",
+      "head": "753f16dde2ee5e293dc799cca5e0daccd26d01b0",
+      "branch": "gpt/b2-wall-outcrops-20261110",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 167,
+      "t": "第4階層：溶岩と岩盤の境界に冷却玄武岩と赤熱ラインを追加",
+      "head": "9e1031a261ffa2f810970d4c79515c60e7ea4731",
+      "branch": "gpt/b4-lava-shore-glow-20261110",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 168,
+      "t": "第5階層：星界の床に層状岩盤と亀裂の凹凸を追加",
+      "head": "a2b20c50d482f9def80435a2e6d26659812ade26",
+      "branch": "gpt/b5-astral-floor-relief-20261110",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 169,
+      "t": "docs: 第3階層遺跡都市の造形監査と次期改善計画",
+      "head": "5ede1d4591a39a30630ddb06f7d2a5e79ea15e1a",
+      "branch": "docs/b3-ruined-city-audit-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 170,
+      "t": "B2天井と壁の境界に氷結岩庇を追加",
+      "head": "5cec7060cda07e20778b75baa7bd7b555d0aec71",
+      "branch": "gpt/b2-frost-cornice-20261110",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 171,
+      "t": "第5階層：壁際高所に浮遊する古代星片を追加",
+      "head": "de6024d05f829d454d3271402f20f32a328adcfd",
+      "branch": "gpt/b5-suspended-star-fragments-20261110",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 172,
+      "t": "第4階層：火山洞窟の天井に層状岩盤と断層の起伏を追加",
+      "head": "1d046466b7c1ee4c616557a3bafa2b1541ab3b0a",
+      "branch": "gpt/b4-volcanic-ceiling-relief-20261110",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 173,
+      "t": "第5階層：天井に星座状の発光鉱脈を追加",
+      "head": "4aaabc687866d850d9fac2be26b2d8ede955cc82",
+      "branch": "gpt/b5-ceiling-constellation-veins-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 174,
+      "t": "第4階層：溶岩の局所照明と揺らぎを追加",
+      "head": "dcfcfa57442d346c91316a583aac1f986dd52d78",
+      "branch": "gpt/b4-lava-lighting-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 175,
+      "t": "B2洞窟の壁面に埋め込み型の氷脈を追加",
+      "head": "c4e5af1da037a92d5ef7dfb980a49ae044f80520",
+      "branch": "gpt/b2-wall-frost-veins-20261110",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 176,
+      "t": "[B2] 水辺の発光菌群を追加して氷洞窟の植生を強化",
+      "head": "815cf7255df5a7d71bcadf3d09b87023780a2f09",
+      "branch": "gpt/b2-glowing-fungi-20261110",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 177,
+      "t": "docs: 第5階層の奈落・星界表現と既存PRの統合監査",
+      "head": "75a3cfee93f474b878833f14bc8a9b8939df6196",
+      "branch": "docs/b5-abyss-star-visual-audit-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 178,
+      "t": "第4階層：溶岩面に冷却岩盤の浮島ディテールを追加",
+      "head": "bb13663721529b861c9a9003e6d7282ff9a889b3",
+      "branch": "gpt/b4-lava-crust-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 179,
+      "t": "docs(B4): 溶岩城塞の景観目標と競合回避の実装計画",
+      "head": "1f05b55d8fb559c94b2caa1252cb6bf1285c2ab9",
+      "branch": "gpt/b4-fortress-visual-plan-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 181,
+      "t": "docs(b5): 奈落の星界と魔王城のテーマ不整合を監査",
+      "head": "a6889908682bfe03b1490db2391d5288801b589d",
+      "branch": "gpt/b5-theme-consistency-audit-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 184,
+      "t": "B2: keep atrium fish motion bounded during long exploration",
+      "head": "935c2f0192b0fad471b69d7ba77e17aa2babf560",
+      "branch": "gpt/b2-bounded-fish-motion-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 185,
+      "t": "B2: soften artificial atrium opening with irregular rock rim",
+      "head": "0c2c033bc525652c8e0eff34f32e061f5e2e6670",
+      "branch": "gpt/b2-atrium-natural-rim-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 186,
+      "t": "B2: add stratified rock shelves to tall cavern walls",
+      "head": "ae80084f6ad5f5e1b2d912141919102477177631",
+      "branch": "gpt/b2-atrium-stratified-ledge-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 187,
+      "t": "B2: natural rock arches on upper atrium walls",
+      "head": "5fbcf8556a89a1ef43d2dc9595147bb8093de98f",
+      "branch": "gpt/b2-upper-wall-natural-arches-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 190,
+      "t": "第3階層：遺跡都市3D素材12種・神殿と塔の配置",
+      "head": "f8b4ef40ee45f658d33fe903f67673c4ad241ccf",
+      "branch": "gpt/b3-ruins-architecture-kit-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 193,
+      "t": "第5階層：奈落の深度を示す断裂光環の遠景素材",
+      "head": "3c1f2753c3a2a265aff09f62a6c61c005c097cfd",
+      "branch": "gpt/b5-abyss-depth-markers-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 208,
+      "t": "公式サイト：コタマのぼうけん 紹介ページ新設",
+      "head": "6552b88790a6ec7e44850740654e6c47ab2b53e1",
+      "branch": "gpt/official-website-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 210,
+      "t": "第5階層：倒壊した溝彫り石柱を参考画像に合わせて再造形",
+      "head": "6c1de8eb6f47c004c684ce3614e05c7b3fbc0d56",
+      "branch": "gpt/b5-fallen-pillar-reference-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 211,
+      "t": "B5魔王の間：地面から支える崩壊した玉座階段の造形第1案",
+      "head": "51bc9cf308c0e973fba749082a8f1fbed85ed591",
+      "branch": "gpt/b5-throne-stair-grounded-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 212,
+      "t": "B5: 魔王の背後に古代の門を追加（祭壇案を廃止）",
+      "head": "8afd9a53d3604a5edf3b1e2cdbf72f92172796ef",
+      "branch": "gpt/b5-ancient-gate-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 215,
+      "t": "第5階層：壁越しの表示を遮断し、戦争遺跡・大聖堂の描画品質を改善",
+      "head": "e3351232f5291472b2feb74295dfea098f26b7cd",
+      "branch": "feature/ai-gpt-b5-occlusion-quality",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 216,
+      "t": "B5: 魔王の間・最奥の巨大ゴシックステンドグラス",
+      "head": "e25a1154bfbe3f35945b09a6a6d7769a750f20d9",
+      "branch": "gpt/b5-sanctuary-stained-glass-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 217,
+      "t": "B5: curled wrought-iron Gothic chandelier for Demon King's hall",
+      "head": "ab991dee923b30ba11565638747fbff1f1c81a09",
+      "branch": "gpt/b5-scrollwork-chandelier-20261110",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 247,
+      "t": "B5: ruined hooded stone guardian statue",
+      "head": "4b92d7ee0da284099f5acc36756f2574da3a3da4",
+      "branch": "gpt/b5-hooded-ruined-statue-20261111",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 254,
+      "t": "B5 ゴシック門の追加造形・Docker実レンダリング比較",
+      "head": "6a5e3af6875b55617ff5fe56779526766b9586c0",
+      "branch": "feature/b5-gothic-arch-docker-preview-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 255,
+      "t": "B5: 5種類のゴシック天井素材を並列GLB生成・Blender 3方向撮影",
+      "head": "643466de8550c44f4a092a6ae4977abcd1a8d0c5",
+      "branch": "feature/b5-vault-five-parallel-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 256,
+      "t": "[Floor 3] Ruined building prototype and production plan",
+      "head": "72b4bbc2536e2bed3e1abd99ee8e553563b816df",
+      "branch": "feature/floor3-ruined-building-prototype-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 257,
+      "t": "B4: 廃坑レール3種の立体造形とDocker Blenderレンダリング",
+      "head": "ce622b5169552bcefbb42669e7ccff5c8086e1c3",
+      "branch": "feature/b4-cart-rails-quality-v2-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 259,
+      "t": "B4 V4: 曲線レールの軌間と枕木造形改善",
+      "head": "d30bcb4bfb7c26a5e4c313211a3d388ff06b58c1",
+      "branch": "feature/b4-rails-curve-quality-v4-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 260,
+      "t": "B4 V5: 崩落レールの破断形状と枕木の損傷を追加",
+      "head": "9206c4143220f718b359167ba6572ea48e9c2c07",
+      "branch": "feature/b4-rails-breakage-quality-v5-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 261,
+      "t": "B4 V6: 枕木の立体破断・鉄道継ぎ目金具と崩落散乱物",
+      "head": "0cdf9507eecb3b31ee4346d2fb047a1c032055de",
+      "branch": "feature/b4-rail-collapse-v6-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 262,
+      "t": "B4 V7: rail-foot clamps and gauge braces (Docker Blender review)",
+      "head": "8d8489c83ac3374d0cddfd3e593f88af63fb7acc",
+      "branch": "feature/b4-rail-bracing-v7-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 263,
+      "t": "B4 V8: radial cart spokes and axle flange geometry",
+      "head": "6748b153446a733afe162669179c87c3348bbb25",
+      "branch": "feature/b4-cart-wheel-spokes-v8-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 264,
+      "t": "B4 V9: strengthen minecart sideboard silhouette around ore",
+      "head": "af18cb1ac93c264287602fbe7de450972219f3d9",
+      "branch": "feature/b4-cart-silhouette-v9-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 265,
+      "t": "B4: standalone abandoned mine hoist V1 with Docker Blender GLB render",
+      "head": "383308c5aadb14596d8a5e7d584634bec6e995de",
+      "branch": "feature/b4-mine-hoist-v1-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 266,
+      "t": "B5 vault: curved web courses to reduce flat checkerboard roof",
+      "head": "03cd693fc37ca720d5da4ab8f79eb3a01c4c5877",
+      "branch": "feature/b5-vault-webbing-fix-20261112",
+      "base": "feature/b5-vault-five-parallel-20261112",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 267,
+      "t": "B5: structural tapered masonry buttresses for Gothic support",
+      "head": "62ebd81cd521af97abd2c975a46b1769b005b847",
+      "branch": "feature/b5-vault-support-buttress-20261112",
+      "base": "feature/b5-vault-webbing-fix-20261112",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 269,
+      "t": "B4 V10: tangent-aligned bolted rail fishplates and curved tie braces",
+      "head": "e2ea71f1df7c9b8c83cb5cc66ab2502a4d26e383",
+      "branch": "feature/b4-rail-joints-v10-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 270,
+      "t": "WIP: Floor 3 industrial lattice crane 3D asset",
+      "head": "6f04af253c1f927da9d44a2c76cc8a4d474b174b",
+      "branch": "feature/floor3-industrial-truss-crane-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 272,
+      "t": "B5: continuous crossing masonry ribs and automatic five-model render",
+      "head": "ae8129852c7ad37d1d05536da0f5937b719a75c6",
+      "branch": "feature/b5-vault-crossrib-20261112",
+      "base": "feature/b5-vault-support-buttress-20261112",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 273,
+      "t": "B4 V11: rail fracture lips, timber splinters and end anchors",
+      "head": "f67cf9946819ebf6fc8f705a254e9114d92251c3",
+      "branch": "feature/b4-rail-fracture-v11-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 275,
+      "t": "B5: ruined Gothic chandelier standalone 3D model and Docker render",
+      "head": "4bc6669e54bd0a077b2401aafce630ae187efd52",
+      "branch": "feature/b5-ruined-chandelier-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 276,
+      "t": "B4: archive lava rockwall V2 GLB and 3 review PNGs (unapproved candidate)",
+      "head": "73ea874130e7e726a3d4b62f107de0bcd73aced1",
+      "branch": "feature/b4-lava-rockwall-v2-archive-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 277,
+      "t": "B5 承認済みゴシック門 GLB・3方向PNGを正式素材フォルダへ保存",
+      "head": "40bae259c93a7159643a47c1f0be1a437b126fe3",
+      "branch": "feature/b5-gothic-arch-approved-assets-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 279,
+      "t": "B5: promote five user-approved Gothic vault GLBs and 15 Blender PNGs",
+      "head": "e8aa9cdc8e22d908baf629dbc3c38a6cf0e61a69",
+      "branch": "feature/b5-approved-vault-assets-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 281,
+      "t": "B5 ゴシック門：落下した巨大板状石材の縮小と輪郭整理",
+      "head": "d087a785e2e9cb7eb3dec2ea6d43289969e7ba9f",
+      "branch": "feature/b5-gothic-arch-slab-proportions-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 293,
+      "t": "docs: 階層別3D素材ライブラリ索引を追加",
+      "head": "de016b339ebf2afe26a29ed982d3a353337cb98f",
+      "branch": "docs/asset-library-index-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 302,
+      "t": "[Floor 6] Broken gravestone Blender GLB + 3-view render",
+      "head": "fc53d8470e33ef77c93f972a4c9ad7229df6a96e",
+      "branch": "feature/f6-broken-gravestone-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 306,
+      "t": "F6 white flower ground tile — 5000 polygon Blender prototype",
+      "head": "f9e178634624d9701ce7560e698b96371fba484d",
+      "branch": "feature/f6-white-flower-ground-20261112",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 309,
+      "t": "Draft: Assassin head Blender 15k-point prototype and 3-view renders",
+      "head": "e7c033569a1a4a59f3c673c2854706de2ab48c72",
+      "branch": "feature/assassin-head-render-20261113",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 310,
+      "t": "Draft: Rebuild assassin head from original character reference using new quad geometry",
+      "head": "0448623bbc5e6c863402ed07f05cd5ca55faf937",
+      "branch": "feature/assassin-head-rebuild-20261113",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 312,
+      "t": "Stage 5: approved Gothic gate handoff and standalone pillar/rubble companion assets",
+      "head": "1e6d905ebe5605b2ac76d83bd0e0fa42c632d4cd",
+      "branch": "feature/b5-gate-surrounding-pillars-rubble-20261113",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 313,
+      "t": "Draft: Assassin bare head only, 2/3 vertex budget, Eevee solid",
+      "head": "8572e01a0d433247773edf22cf120dca59bea26e",
+      "branch": "feature/assassin-bare-head-20261113",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 314,
+      "t": "Draft: Low-poly full-body from latest Pinterest front/side reference",
+      "head": "a281be04fde4a76291ee3fa0733fd096683771fc",
+      "branch": "feature/lowpoly-body-orthographic-20261113",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 316,
+      "t": "[Floor3] Modular heavy crane hook and Blender render pipeline",
+      "head": "0224c6fda55e19d9fc580c436fe40676a53a9fe4",
+      "branch": "feature/floor3-crane-hook-20261113",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 317,
+      "t": "B4 V8 camera-orbit diagnosis: render 8 angles without modifying geometry",
+      "head": "b03b324615fcced2dd32faa90fcc419f440ddccd",
+      "branch": "feature/b4-rockwall-v8-camera-orbit-20261113",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 325,
+      "t": "B5: stylized Gothic vault scatter props V2 with CC0 license audit",
+      "head": "94a784ba0952f538b35c6b56b252241acc225dcd",
+      "branch": "feature/b5-vault-scatter-props-20261113",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 326,
+      "t": "[3D] Require shared CC0/Pinterest reference guide from AGENTS.md",
+      "head": "f33237984e569777305b2c22d50385de1deeba22",
+      "branch": "docs/3d-model-reference-guidance-20261114",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 327,
+      "t": "[3D] Verify CC0 download connectivity via GitHub Actions",
+      "head": "ef11799a74292f2a015f86f0f51b7cf5c8f6b77e",
+      "branch": "chore/cc0-download-network-probe-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 328,
+      "t": "キャラ制作の共通参照・CC0素体・アニメーション枠を追加",
+      "head": "3774be95196c661d2607a2cd2e65500fd007bf69",
+      "branch": "docs/character-model-resources-20261114",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 329,
+      "t": "WIP: Floor 6 quality-first garden grass V4 Blender renders",
+      "head": "01bc6853c41bf055182f7f2579ee8a9c110c80ad",
+      "branch": "feature/f6-flower-garden-grass-20261113",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 330,
+      "t": "Add CC0 Kenney rock and cliff GLB reference library",
+      "head": "03d2c2e563470a1a849966fc02bc913fb4986577",
+      "branch": "feature/b4-cc0-rock-model-library-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 331,
+      "t": "docs(3d): 第5階層・黒い瘴気VFXのCC0素材と制作リスト",
+      "head": "c69fb0570f13ae3eccc672e6f769884082620648",
+      "branch": "feature/b5-gloom-vfx-resource-catalog-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 332,
+      "t": "Stage 4: import Poly Haven CC0 scanned rock face reference",
+      "head": "cd91663ea1a3cfbfc9f92fa31cba561ed7619501",
+      "branch": "feature/b4-polyhaven-rock-face-reference-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 333,
+      "t": "[3D] Stage CC0 rock model reference and Blender rock-tool workflow",
+      "head": "f1d462e36c5fbad0941c92f389692a1cfdd42898",
+      "branch": "feature/cc0-rock-reference-kit-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 335,
+      "t": "Import CC0 VRoid Shibu girl base for silhouette study",
+      "head": "8ffc955c2af42e491e1d57e11ed5cbbf763374f5",
+      "branch": "feature/vroid-cc0-shibu-base-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 337,
+      "t": "feat(floor3): crane companion assets — reel, counterweight and fallen truss",
+      "head": "b2418ff597a50ce1ad28a8d5b60dd89c41955f3f",
+      "branch": "feature/floor3-crane-surrounding-props-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 339,
+      "t": "B5: 禍々しい侵食岩・赤紫の発光亀裂（Blender試作）",
+      "head": "24962c78b873b930aece0dd58805f6c07b833e80",
+      "branch": "feature/b5-gloom-corruption-prototype-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 343,
+      "t": "docs(3d): stylized game production research and Blender tool library",
+      "head": "191085b9cf7dfa692a99c45bd9f4d5c1d3197537",
+      "branch": "research/stylized-3d-production-library-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 344,
+      "t": "feat(floor3): Blender-native procedural rust, wear and damage V3 comparison",
+      "head": "74f4b1453a7e82fe0dbe29d736b091f7d6e193a6",
+      "branch": "feature/floor3-crane-weathering-v3-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 346,
+      "t": "WIP: Floor 6 wind-animated modular meadow floor",
+      "head": "db93a34a633f5da605ffe8e605fb34a495980291",
+      "branch": "feature/f6-wind-meadow-floor-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 350,
+      "t": "Archive completed GitHub Desktop sync test in _trash",
+      "head": "2fa63e589d285af0c7288fa2a93395dfce7de827",
+      "branch": "feature/cleanup-trash-test-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 354,
+      "t": "B5: reusable fog VFX catalog and animated distant window background prototype",
+      "head": "5993af774718d397718944afea77f4643e0634ad",
+      "branch": "feature/b5-fog-window-background-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 355,
+      "t": "B4 V24: rock-only basalt cliff preview without lava",
+      "head": "3620116e4282ca5604c2bfada443e5663ee9e1b0",
+      "branch": "feature/b4-v24-rock-only-preview-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 356,
+      "t": "B4 V25: rock-only basalt micro-relief and layered surface material",
+      "head": "36b1bcc2484d1f5625283cf0cfcd2785c32d3bd1",
+      "branch": "feature/b4-v25-basalt-surface-material-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 361,
+      "t": "B4 V25: fix basalt material render vertex normal",
+      "head": "fbf6554b5661e58fdeddaeebb7f966e0e62481cc",
+      "branch": "feature/b4-v25-fix-vertex-normal-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 365,
+      "t": "B4 V26: dark fire-cave basalt, angular relief and texture research",
+      "head": "1725f9b2461fb4a4405df28856332c24bb9c7b0c",
+      "branch": "feature/b4-v26-fire-cave-basalt-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 367,
+      "t": "B4 V27: 5x rock coordinates, denser geometry, brighter volcanic shadows",
+      "head": "9ac65b1cfe5aad321dbbca3760a4ed28b5d1f9ca",
+      "branch": "feature/b4-v27-fivefold-scale-subdivide-20261114",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 368,
+      "t": "B4 V28: strengthen surrounding rocks using existing CC0 rock scan",
+      "head": "af1fb0dd11256d5d5cfe791f428a65911680f862",
+      "branch": "feature/b4-v28-scanned-rock-surroundings-20261115",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 373,
+      "t": "feat(b5): V13岩盤に独立した黒紫色の流動瘴気VFXを重ねる",
+      "head": "004675a4f935bbafd2aba4516e6c7ab0acd65d86",
+      "branch": "feature/b5-v13-miasma-vfx-preview-20261115",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 376,
+      "t": "3F: modular ruined stair, ramp and landing connectors",
+      "head": "971ae951fb43e1ae1d8aacecd71c64ef33f4e273",
+      "branch": "feature/floor3-ruined-stair-connector-20261115",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 379,
+      "t": "B4 V33: remove second magma stream, tighten right pair",
+      "head": "269d70add9d39ac0f25c16abfa86b2fa74de096f",
+      "branch": "feature/b4-v33-three-magma-streams-20261115",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 381,
+      "t": "B4 approved V33 magma wall: permanent GLB, PNG and Claude handoff",
+      "head": "e705ed2cad3aec80cc8e0de389d680c8a8c15e8e",
+      "branch": "assets/b4-v33-approved-20261115",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 382,
+      "t": "第1層後半：古樹に呑まれた遺跡門 V1 形状確認",
+      "head": "b5c1033bb727d03dd44f94fd8391fc3c86d30fb1",
+      "branch": "feature/gpt-f1-root-gate-model-20261115",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 383,
+      "t": "feat(b5): 崩壊したゴシック玉座 V1（Blender GLB・3方向レンダ）",
+      "head": "9633a83001ceb77886b979bd1f81645d25179705",
+      "branch": "feature/b5-ruined-throne-v1-20261115",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 385,
+      "t": "敵立ち絵6枚を保存し、戦闘・図鑑の画像に紐づけ",
+      "head": "d5bd39a7931a18cdfcccc728e74aaf5923d3846c",
+      "branch": "feature/gpt-enemy-standing-art-20261115",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 393,
+      "t": "test(3d): Blender 5.3 + 公式MCPをGitHub Actionsで接続準備・検証",
+      "head": "92b44e908805b439158e29fc9ef67f447811842d",
+      "branch": "feature/blender53-mcp-actions-smoke-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 394,
+      "t": "Prototype: bounded Blender QA + non-destructive rock candidate renders",
+      "head": "649b0fc499114c70c513e5e7dd298fa7982b04c3",
+      "branch": "feature/gpt-blender-qa-loop-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 395,
+      "t": "feat(b5): ruined throne V2 plus bounded automatic Blender render QA loop",
+      "head": "5b7107b42caef02bb847908f8fbd2a60fe3d8fbc",
+      "branch": "feature/gpt-b5-ruined-throne-v2-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 397,
+      "t": "B5 throne: verified cross-job Blender resume + opt-in vision-guided additive fixes",
+      "head": "ddc01a81171c638f227a549c22d6a62e156d9487",
+      "branch": "feature/gpt-b5-throne-recovery-vision-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 401,
+      "t": "fix(b2): 崩れた石造アーチV1 Blender 5対応・3方向レンダリング再検証",
+      "head": "086ebad604158f1b09c942d374aa71fbb3ab6763",
+      "branch": "feature/b2-ruined-stone-arch-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 403,
+      "t": "B4: existing mine cart and V11 rails Blender baseline review",
+      "head": "e524f9401601e4c96676d9e959ffe3373001fc80",
+      "branch": "feature/gpt-b4-cart-rail-baseline-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 404,
+      "t": "B5玉座: Work以外の実行設定・画像AI事前検査・支持構造改善（未承認）",
+      "head": "70d9cb0c4198257e2ea9dcbda0f737fa2f5bce60",
+      "branch": "feature/gpt-b5-throne-work-setup-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 408,
+      "t": "fix(b2): 水車・洞窟Pass 8のBlender実レンダリング復旧",
+      "head": "2e6f016c6c259fc7d7502245e8fa6198a183018b",
+      "branch": "feature/gpt-b2-waterwheel-render-recovery-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 409,
+      "t": "F2 花3種（霜鈴草・氷水芭蕉・氷晶花）Claudeチーム試作 [未承認]",
+      "head": "9034aa45931898c15e5562d4f3caae33077657dc",
+      "branch": "feature/ai-claude-f2-flowers-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 410,
+      "t": "docs: Claudeチームの花プロップ生成手法をカタログ登録",
+      "head": "a457bc87a7df92960fd85683346fb8888cff489a",
+      "branch": "docs/ai-claude-f2-flower-tooling-20261116",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 412,
+      "t": "3Dキャラクターモデル比較研究・ライセンス台帳とメッシュ解析ツール",
+      "head": "22e9c3f8c24ef7df141c86b0cf6d7b46ca291638",
+      "branch": "feature/gpt-character-mesh-reference-study-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 413,
+      "t": "B4 cart: two non-destructive quality iterations with real Blender reviews",
+      "head": "0201caf1de958f6e1b80ce128604087b59379a96",
+      "branch": "feature/gpt-b4-cart-refine-v12-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 414,
+      "t": "B5: 照明・敷石・遠景V5統合で暗さを解消（Claude）[Draft]",
+      "head": "de425eeeab84a77f5d28bd0ca61e21c2b39d7f36",
+      "branch": "feature/ai-claude-floor-review-b5-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 415,
+      "t": "B4: 黒い壁・箱型の窪み・溶岩の岸辺を改善（Claude）[Draft]",
+      "head": "0d6353c8529005ebdc2aca83bb84fa2c182a18e0",
+      "branch": "feature/ai-claude-floor-review-b4-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 417,
+      "t": "B3: 空の白飛び・床の白線・平たい壁を改善（Claude）[Draft]",
+      "head": "e09d6cdbc9c78fbce92ca21798a5b1efdfa4960b",
+      "branch": "feature/ai-claude-floor-review-b3-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 419,
+      "t": "B4 鉱山トロッコ V18：長い荷台・正しい車輪ゲージ・PBR検証",
+      "head": "07ede00569ad0884eec3d8ad825e4c6a25e28246",
+      "branch": "feature/gpt-b4-cart-v18-artisan-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 420,
+      "t": "第4層トロッコ V19 — 経年劣化・板の欠け・車輪とレールの品質改善",
+      "head": "37464791b71fa38dde393810a1549368edc645b6",
+      "branch": "feature/gpt-b4-cart-v19-weathering-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 423,
+      "t": "WIP: B4 practical mining cart V20/V21 — proportions, wheelbase, Cycles review",
+      "head": "e1e6475cfbb7c05a5361072dc72a7962564f4f37",
+      "branch": "feature/gpt-b4-cart-structural-v20-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 424,
+      "t": "B5: seven-head weathered knight statue V14 Blender review (NOT APPROVED)",
+      "head": "b177f656903bb7431239e8726ecc4c1638d9fb2a",
+      "branch": "feature/gpt-b5-knight-statues-v1-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 431,
+      "t": "WIP: B4 cart V29–V30 Blender material and axle detail iteration",
+      "head": "50ef60d1f52a5e13f11999ebc73e4af700535940",
+      "branch": "feature/gpt-b4-cart-v29-material-details-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 437,
+      "t": "F6 花園：砂利 gravel_sparse V1（29個・4方向レンダー検証中）",
+      "head": "468694d71bcc79171db3c77563e0d85ddabbd632",
+      "branch": "feature/gpt-f6-gravel-sparse-v1-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 438,
+      "t": "story: 第1層1F〜3Fの全イベント再構成・地点通過シーン・地図試験・共同ボス戦",
+      "head": "91341700d53c115752ed3682fc08c1d6d6109329",
+      "branch": "feature/gpt-f1-story-rebuild-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 440,
+      "t": "3F: 崩壊スロープ V7 — 支持梁・実亀裂・欠けを改良（制作中）",
+      "head": "b3aae6eafb3b2a092733d73c085031a61907188c",
+      "branch": "feature/gpt-f3-ruined-ramp-v7-20261116",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 442,
+      "t": "story: 第2層4F〜6Fの『欲望と死』ストーリー・サブクエスト全面再構成",
+      "head": "4bf136fab03f605a52aeec96dbfcc984a3ebdabd",
+      "branch": "feature/gpt-b2-desire-death-story-20261117",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 449,
+      "t": "3F: 参考画像の苔むした折り返し階段を大型GLBとして再構築（制作中）",
+      "head": "761bdddb3f83a25b91d07b0e766d9e00453314c3",
+      "branch": "feature/gpt-f3-switchback-stairs-reference-20261117",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 450,
+      "t": "B4 灼熱洞窟：マグマ河川・岸・床接続タイルの制作設計",
+      "head": "5279a58de9f34236fd0267832ab992f36eda90cc",
+      "branch": "feature/gpt-b4-magma-river-transition-design-20261117",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 451,
+      "t": "feat(b2): 湿潤シダV01と安全なランダム配置の独立アセット制作",
+      "head": "046a7eb15c6bcc98ac4ffb661cbd5e4d88ec74cf",
+      "branch": "feature/gpt-b2-modular-wet-fern-20261117",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 452,
+      "t": "F6 花園：成木 tree_mature V1 3D制作・4方向Blenderレンダリング",
+      "head": "bb37898646c3ffa3af3f39a1da9433f86a63933b",
+      "branch": "feature/gpt-f6-tree-mature-v1-20261117",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 454,
+      "t": "B4 溶岩単体5種 — 蛇行・合流・溜まり・滝・冷却地帯 GLB/Blender試作",
+      "head": "42282ceeee1a2ddaf31eeeaf2d0439cfc8f5e9bb",
+      "branch": "feature/gpt-b4-lava-modules-v1-20261117",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 458,
+      "t": "B4 岩肌リアリティ V10 — 玄武岩の破断層・埋没岩・崖の地層追加",
+      "head": "069fafb0f460820a96696a90b7b6116fed6a9b34",
+      "branch": "feature/gpt-b4-basalt-geology-v10-20261117",
+      "base": "feature/gpt-b4-magma-river-transition-design-20261117",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 464,
+      "t": "docs: record Karanyi Brigade FX GitHub Actions preparation",
+      "head": "01656065914ff6ea3986560f85f1e0f083d022cc",
+      "branch": "docs/karanyi-brigade-tool-catalog-20261117",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-通常PRまたはレビュー中・個別確認",
+      "archive": false
+    },
+    {
+      "n": 468,
+      "t": "B4 溶岩滝V13：ねじれ解消・岩壁沿いの落下流・発光VFX強化",
+      "head": "5ca6d807809191e054efb44403180b0bade3f0ed",
+      "branch": "feature/gpt-b4-cascade-straight-vfx-v13-20261117",
+      "base": "feature/gpt-b4-basalt-geology-v10-20261117",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 469,
+      "t": "F3: 参考画像を基にした苔むした二段折り返し階段 3D V1",
+      "head": "8446ea7008c89812ebeeae603f65e0673df88fb8",
+      "branch": "feature/gpt-f3-double-flight-stair-reference-v1-20261117",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 470,
+      "t": "B4 溶岩V14：水面感解消・岩壁密着・厚い粘性溶岩と冷却殻",
+      "head": "0f59f9bca1fcddae0f617b78dd622beec58fa968",
+      "branch": "feature/gpt-b4-viscous-lava-v14-20261117",
+      "base": "feature/gpt-b4-cascade-straight-vfx-v13-20261117",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 472,
+      "t": "B4 V14: マグマの水っぽさ・側面浮遊を修正（4方向レンダー確認待ち）",
+      "head": "2d58917bb458bc62cdb7e13198b0d38afaca3371",
+      "branch": "feature/gpt-b4-magma-viscosity-contact-v14-20261117",
+      "base": "feature/gpt-b4-basalt-geology-v10-20261117",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 473,
+      "t": "B4 溶岩V15：岩壁支持体を追加し、滝の視認性と厚みを両立",
+      "head": "b0b5b18bf0f33be4d357054d2ba46056effe3c18",
+      "branch": "feature/gpt-b4-viscous-lava-v15-20261117",
+      "base": "feature/gpt-b4-viscous-lava-v14-20261117",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 474,
+      "t": "B4 溶岩V16：滝の岩段差・下流端の厚い冷却縁で直線感を修正",
+      "head": "cb2c45e2a39fede63d1d6403e405fa5fe494154d",
+      "branch": "feature/gpt-b4-viscous-lava-v16-20261117",
+      "base": "feature/gpt-b4-viscous-lava-v15-20261117",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 475,
+      "t": "B4 溶岩V17：人工的な粒状の縁を一体化した冷却岩肌へ変更",
+      "head": "d998ae814e643a85668faccbd7452ac756479d5e",
+      "branch": "feature/gpt-b4-viscous-lava-v17-20261117",
+      "base": "feature/gpt-b4-viscous-lava-v16-20261117",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 480,
+      "t": "第4層 廃坑レール・枕木 V1：設計と実レンダー準備",
+      "head": "10700cbda10c9df2cefb9cf381fb7968b67aa831",
+      "branch": "feature/gpt-b4-mine-rails-v1-20261117",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 482,
+      "t": "3F 廃ビル跡地 V2 — 既存PR #256を保持して外壁破断・窓枠・鉄筋を強化",
+      "head": "d9be3991fa5f4e7c84d3999b216fd98b538e982c",
+      "branch": "feature/gpt-f3-ruined-building-v2-20261117",
+      "base": "feature/floor3-ruined-building-prototype-20261112",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 483,
+      "t": "第4層 火山石碑 V1 — 玄武岩・古代文字・亀裂発光 Blender実レンダー",
+      "head": "f465d307f6562108acb85521df53207e92ce322a",
+      "branch": "feature/gpt-b4-volcanic-stele-v1-20261117",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 485,
+      "t": "B2: frozen waterwheel core and individual bucket geometry quality plan",
+      "head": "47d6e9f1c1536263128b037e4c2f3db8c53a4a4c",
+      "branch": "feature/gpt-b2-waterwheel-core-upgrade-20261117",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 486,
+      "t": "3F 廃墟壁・1階モジュールV1 — 高さ4.6m、1パーツずつ制作",
+      "head": "8c6f139a30f60b3a6fd14b9c131e065c95acba33",
+      "branch": "feature/gpt-f3-ruined-wall-floor1-v1-20261117",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 496,
+      "t": "docs(b5): 朽ちた騎士像サレット兜V3の造形設計図",
+      "head": "7ecded444475c512e4125e74d8f67f40fd75e8d3",
+      "branch": "docs/b5-knight-sallet-v3-blueprint-20261117",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 497,
+      "t": "feat(floor3): ruined city building additive three-pass Blender render study",
+      "head": "800b1d5c391c580b752fd79fa7b321277b2b173e",
+      "branch": "feature/gpt-b3-building-render-study-20261117",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 498,
+      "t": "B2 waterwheel V07: resume approved-provenance Blender checkpoint and refine CC0 PBR",
+      "head": "8c0a73d32fb710bf6de4df0837ebadd58cee06b3",
+      "branch": "feature/gpt-b2-waterwheel-v07-resume-20261118",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 499,
+      "t": "docs(b2): ブレワイ・原神・Unity研究を第2層水描画の段階導入計画へ整理",
+      "head": "4a1e43e1ecfe009055e4fd787f5125de00983871",
+      "branch": "feature/gpt-b2-water-rendering-research-roadmap-20261118",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 500,
+      "t": "feat(3d): 第2層の水V2・第6層V7実GLBの風アニメ・WebGL自動QA",
+      "head": "f830c45d788b1d31227a1c02fa8e6777fa7b33e8",
+      "branch": "feature/gpt-f6-meadow-wind-field-prototype-20261118",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 501,
+      "t": "F6: CC0葉素材の自動取得・Blender適用・V19/V20の4方向比較",
+      "head": "da2a5eae8d392f35a3a295b02c64ade79b05ad7e",
+      "branch": "feature/gpt-f6-auto-cc0-leaf-render-20261118",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 503,
+      "t": "B2: individual weathered waterwheel rim segment (Blender first pass)",
+      "head": "6d4e3a679fa9438719b9a0058b6800552ac8b038",
+      "branch": "feature/gpt-b2-waterwheel-rim-segment-v01-20261118",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 504,
+      "t": "feat(floor3): wall 01 isolated concrete surface three-iteration render",
+      "head": "84181e8b0291cedd05671df1405a12b95be18fa3",
+      "branch": "feature/gpt-b3-concrete-wall-piece-20261118",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 505,
+      "t": "[B4] Prototype viscous lava shader with cooling crust and glowing cracks",
+      "head": "7eceaf51d44a869dd9f16bd994e421d0d6eba3e6",
+      "branch": "feature/gpt-b4-lava-flow-shader-prototype-20261118",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 507,
+      "t": "Prototype: procedural ore deposits with Blender 4-view QA",
+      "head": "7295ca5dcef652fad6dad37785160ca91c8883db",
+      "branch": "feature/gpt-procedural-ore-generator-20261118",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 508,
+      "t": "Prototype: opt-in CC0 ore asset intake with SHA manifest",
+      "head": "8723e62fbef312940d3a4f9891f2e65793c15e95",
+      "branch": "feature/gpt-ore-free-assets-intake-20261118",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 509,
+      "t": "Shared Blender render run indexing for all floor workflows",
+      "head": "519d06f3d70756d377e0cf8959907adca4b91ac2",
+      "branch": "feature/gpt-shared-render-run-index-20261118",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 510,
+      "t": "Security: inventory all repo assets and perform read-only ClamAV scan",
+      "head": "23c3b56cf500673e3930cccb1f3fff2b5fe83f1d",
+      "branch": "feature/asset-security-audit-20261118",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 513,
+      "t": "Draft: Assassin head six-view topology and silhouette review",
+      "head": "6393f8c3d508637349d5d7590a02f2fb14521cc8",
+      "branch": "feature/assassin-head-geometry-review-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 514,
+      "t": "Add free ClamAV safety scanning for external assets",
+      "head": "6969759fe265f313324f0c011af4a5c093c64294",
+      "branch": "feature/clamav-asset-scan-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 517,
+      "t": "feat(f2): ClamAV検査付き水底PBR・Blender水面3方向レンダリング試験",
+      "head": "458f1614ca0ce60a767d8024d49d061d0dc92055",
+      "branch": "feature/f2-safe-water-render-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 518,
+      "t": "docs: GuardHei描画技術ブログ調査とVFX検証候補の整理",
+      "head": "58b42282641b416c7a523b9c6516ee82af6bbd4d",
+      "branch": "research/guardhei-rendering-notes-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 519,
+      "t": "V10 結晶PBR比較レンダリング（未承認）",
+      "head": "a3884db1d6ef5e66a80dc243b0c97bab1e86d34e",
+      "branch": "feature/gpt-ore-v10-pbr-compare-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 524,
+      "t": "B2: single aged oak waterwheel spoke V01 Blender review",
+      "head": "5b85704b580cb694ad7d4fdb5297e49624da895d",
+      "branch": "feature/gpt-b2-waterwheel-single-spoke-v01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 526,
+      "t": "Draft: Assassin V18 Candidate A posterior quad patch and Blender 6-view QA",
+      "head": "592c4c19979ea90538fb1075bd37ba694c9406f1",
+      "branch": "feature/gpt-assassin-v18-posterior-candidate-a-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 528,
+      "t": "B5: organic corruption overlay prototype with Blender QA and ClamAV",
+      "head": "dd78931c91dbb264a7f208a061bb8aa755b9c299",
+      "branch": "feature/b5-organic-malice-overlay-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 529,
+      "t": "Draft: V18 D anatomical occiput profile and neck opening",
+      "head": "89c0c1d0737eed6f65fd828dbd72e03764e1fdec",
+      "branch": "feature/gpt-assassin-v18-posterior-d-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 531,
+      "t": "B2: one wooden waterwheel hub with real spoke mortises (V01)",
+      "head": "0495c5cf0f3fbffea1371e00d81aad1cbee576af",
+      "branch": "feature/gpt-b2-single-wooden-hub-v01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 532,
+      "t": "feat(f6): 草原V7を保全したV8光・風・3×3タイル比較",
+      "head": "d1f6b237029343819c730b2e4b7b9d7b1e64e138",
+      "branch": "feature/gpt-f6-meadow-v8-light-wind-review-20261119",
+      "base": "feature/gpt-f6-meadow-wind-field-prototype-20261118",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 533,
+      "t": "feat(f6): 草原V7を保持して曲面の草660枚を追加するV9 Blender試作",
+      "head": "abc410804bf3118adb2df5df0f3bd275bda71bbe",
+      "branch": "feature/gpt-f6-meadow-v9-blade-variation-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 536,
+      "t": "feat(floor3): standalone exposed rebar 01 Blender three-iteration review",
+      "head": "70268c0dea652d204b3a51a2653cd5bae2b5147a",
+      "branch": "feature/gpt-f3-exposed-rebar01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 540,
+      "t": "feat(floor3): isolated steel window mullion 01 V1-V3 Blender renders",
+      "head": "b6d6a203bcbacb3fcdc7a7530583f3a373bdebbe",
+      "branch": "feature/gpt-f3-window-mullion01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 541,
+      "t": "Draft: V18 native Shibu Face+Body bilateral ear seam inspection",
+      "head": "040a031fbacb069c45230fe7c0964317d5cae3ad",
+      "branch": "feature/gpt-assassin-v18-native-seam-closeup-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 548,
+      "t": "試験: 第6層葉群の半球法線転写・頂点カラーAOを実Blendで比較",
+      "head": "3cd359a0b1eeda75a72db3a432a07a3b47065cb3",
+      "branch": "feature/f6-foliage-normal-shading-prototype-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 551,
+      "t": "feat(floor3): isolated window horizontal bar 01 V1-V3 and texture QA",
+      "head": "84576cbfd2a554acc69b683a4ffc1b634367d283",
+      "branch": "feature/gpt-f3-window-crossbar01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 552,
+      "t": "Draft: real Shibu Face+Body ear local-normal A/B Blender validation",
+      "head": "aa9db8c193e628b75a4ff4d7ae3c43c62cabed8a",
+      "branch": "feature/gpt-assassin-v18-source-normal-ab-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 559,
+      "t": "feat(floor3): isolated steel window corner joiner 01 V1–V3 render study",
+      "head": "2d8d2ff884638056bc30d6a4eabb236781c562d6",
+      "branch": "feature/gpt-f3-window-joint01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 561,
+      "t": "B2: independent weathered iron axle ferrule V01 4-view Blender",
+      "head": "3874b50d6454a5ac03fdaca22574b45b24a0c226",
+      "branch": "feature/gpt-b2-iron-axle-ferrule-v01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 565,
+      "t": "feat(floor3): standalone broken window glass 01 Blender three-pass render",
+      "head": "85eb143b082e2f330ef1965599816c736c84df8f",
+      "branch": "feature/gpt-f3-broken-window-glass01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 568,
+      "t": "B2: one aged timber lower axle bearing with real concave U-seat V01",
+      "head": "ba6c3ce825618cae7b959170c67b611f4f0da50a",
+      "branch": "feature/gpt-b2-single-timber-axle-bearing-v01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 571,
+      "t": "試験: 第6層の葉裏面の陰影・弱い透過光A/B/C比較",
+      "head": "7e6aec0adf8165101bd7e2761b2b20a061a05e72",
+      "branch": "feature/f6-foliage-backface-lighting-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 580,
+      "t": "B2: one wooden upper axle bearing cap V01 with concave shaft seat",
+      "head": "adceaa68d893e545eeb129e398e3e013351b3a86",
+      "branch": "feature/gpt-b2-upper-timber-bearing-cap-v01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 585,
+      "t": "試験: 葉裏面B案のThree.js再現とGLB材質差分検証",
+      "head": "0d952ac73c134e04cda7b190cc637a3cad91b4fc",
+      "branch": "feature/f6-threejs-foliage-backface-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 593,
+      "t": "試験: 葉群6塊の法線と内側AOを実Blender比較",
+      "head": "c41bf6f4d0acb54db2ac688cb70f9d42940e4f7b",
+      "branch": "feature/f6-foliage-lobe-normal-ao-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 596,
+      "t": "B2: one antique forged square-head bearing bolt V01 Blender + PBR",
+      "head": "0714fbc5db1c1ae7c3b554e1bc37f47971ecfcf4",
+      "branch": "feature/gpt-b2-forged-bearing-bolt-v01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 599,
+      "t": "試験: 第6層成木V29 葉束透過PNG＋CC0樹皮で葉群を再構成",
+      "head": "017fab4bba953d4a882d69d7bbb815f5eee7ad9a",
+      "branch": "feature/f6-painted-foliage-sprays-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 605,
+      "t": "feat: ChatGPT sidebar GitHub Actions status Chrome extension (prototype)",
+      "head": "a27d69241bcf2b59b07067c0fc0fe13852c8d7b7",
+      "branch": "feature/chatgpt-actions-sidebar-monitor-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 621,
+      "t": "[Draft] 5F world-locked 360° skyline and sky dome prototype",
+      "head": "abfe9009b01b3857bde50eaf095e4274a8f915f1",
+      "branch": "feature/f5-worldlocked-360-backdrop-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 623,
+      "t": "B2: one old forged hex nut V01 with actual bore and rust PBR",
+      "head": "56faf667f51c6e8b55543087640583d363982516",
+      "branch": "feature/gpt-b2-forged-bearing-nut-v01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 625,
+      "t": "B2: one aged forged bearing washer V01 Blender 5.3 4-view",
+      "head": "3f643a4bfc33e0ca09c31914c54ac5cc51b41255",
+      "branch": "feature/gpt-b2-handforged-bearing-washer-v01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 627,
+      "t": "B5 knight: independent Gothic rear culet V1 (review only)",
+      "head": "73fb5ae734a4ce47898d4493cab6f959617f19e5",
+      "branch": "feature/b5-knight-culet-v1-20261119",
+      "base": "feature/gpt-b5-knight-statues-v1-20261116",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 628,
+      "t": "B2: single hand-hewn oak waterwheel shaft V01 — Blender 5.3",
+      "head": "f908f1dcc65d3784ea99f7ab19468c9dceccf503",
+      "branch": "feature/gpt-b2-single-aged-timber-axle-v01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 629,
+      "t": "B2 waterwheel: temporary five-asset shaft/hub/bearing fit and BVH review",
+      "head": "e2c2bfb464ee860ec356a4b300d37281f9f6be87",
+      "branch": "feature/gpt-b2-waterwheel-axle-assembly-fit-v01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 630,
+      "t": "B2 waterwheel: design one forged bearing retention strap V01",
+      "head": "e1e8430a216c5e650ee06dbd0045b718fc0b9bd3",
+      "branch": "feature/gpt-b2-waterwheel-bearing-strap-design-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 631,
+      "t": "試作: 6種類の葉束透過PNG・樹皮画像をV25樹冠へ適用するBlenderスクリプト",
+      "head": "f9c3ae5c28620900f3e54caf7c21c79234daf7d9",
+      "branch": "feature/f6-painted-leaf-bunch-texture-v01-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 633,
+      "t": "docs(catalog): Claude B4小物ベイク・ハーネスを共有カタログに登録",
+      "head": "deb682ad4fbb4981d90aa4f7b7b24a22f57ee188",
+      "branch": "docs/ai-claude-b4-bake-harness-catalog-20261119",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 637,
+      "t": "feat(floor3): independent ruined steel glazing retainer clip01",
+      "head": "e8706182eaa72067787fdcd4bc15bb98b3781429",
+      "branch": "feature/gpt-f3-glazing-clip01-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 640,
+      "t": "feat(floor3): independent weathered glazing putty strip 01",
+      "head": "4c97a314a84ec03125228bf40c38cdd8e1f482cb",
+      "branch": "feature/gpt-f3-window-putty01-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 642,
+      "t": "feat(floor3): isolated weathered concrete rubble fragment 01",
+      "head": "258b4dca2a1118229d7da4022959ef5fb28dd64f",
+      "branch": "feature/gpt-f3-concrete-rubble01-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 644,
+      "t": "docs: Surface Blend採用方針と安全なBlender 5.3検証計画",
+      "head": "59f625c7a5f12910a8abdd38f228b1014dc6c565",
+      "branch": "research/surface-blend-adoption-20261120",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-通常PRまたはレビュー中・個別確認",
+      "archive": false
+    },
+    {
+      "n": 646,
+      "t": "B2 waterwheel: one old oak support post V01 Blender 5.3 review",
+      "head": "d6441986059f3491e33ab6de9e4014f01c488f1c",
+      "branch": "feature/gpt-b2-waterwheel-single-timber-support-post-v01-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 648,
+      "t": "docs: 3dnchu技術記事20件の分析と全階層への優先適用方針",
+      "head": "b87576014300b70ef215be1cf1a6b02430c56e2f",
+      "branch": "research/3dnchu-20-techniques-20261120",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-通常PRまたはレビュー中・個別確認",
+      "archive": false
+    },
+    {
+      "n": 650,
+      "t": "B2 waterwheel: one weathered stone support footing V01 Blender QA",
+      "head": "4c2b1e1d8c13e8c00b21d13217a4c925a044a950",
+      "branch": "feature/gpt-b2-waterwheel-single-stone-footing-v01-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 651,
+      "t": "F6成木V08: 葉束の密度に強弱をつけた実GLB・3方向レンダリング記録",
+      "head": "3cbc09e6e1d39898f068ae242c146b31140f7d78",
+      "branch": "feature/f6-tree-foliage-density-v08-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 655,
+      "t": "共通Blender 5.3実レンダリング成功記録と既存制作ジョブ互換性監査",
+      "head": "87bfa150e92138dceb9e0e5d8da2fb51b0b52cb1",
+      "branch": "docs/blender53-verified-rollout-20261120",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 656,
+      "t": "F6成木V09: 重複した枝分かれ141ノードを整理した実GLBレビュー",
+      "head": "bddd2e502f8539e470a6a0bca047e1782e4ba5e7",
+      "branch": "feature/f6-tree-prune-overlapping-forks-v09-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 659,
+      "t": "test: Blender 5.3 star model smoke render (not for game)",
+      "head": "0c327c39d7895c5a97e7f1f4bddaacdb9570cc72",
+      "branch": "feature/blender53-star-smoke-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 669,
+      "t": "F1: Blender 5.3 moss stone lantern four-view render",
+      "head": "7ec5a937465263af55766ba0e2d10e32677a46c9",
+      "branch": "feature/f1-lantern-render-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 674,
+      "t": "B2 waterwheel: single weathered diagonal oak brace V01 review",
+      "head": "34be9d33329ab9bb42a3357f8a2f765b4d055f37",
+      "branch": "feature/gpt-b2-waterwheel-diagonal-oak-brace-v01-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 675,
+      "t": "B2 waterwheel: handmade oak drawbore peg V01 review",
+      "head": "b6d1efefbe40edeed0e311a040e39e57ac25e007",
+      "branch": "feature/gpt-b2-waterwheel-oak-drawbore-peg-v01-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 680,
+      "t": "B2 waterwheel: real GLB non-destructive frame assembly fit check V01",
+      "head": "efa6d613cbc991ec61ba5adaafde728108a47521",
+      "branch": "feature/gpt-b2-waterwheel-frame-assembly-fit-v01-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 681,
+      "t": "feat(3d): reusable PNG-only render preview links for ChatGPT",
+      "head": "37adf28a587fce5686349fcca749625b3f23d5fa",
+      "branch": "feature/shared-render-preview-publish-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 682,
+      "t": "B5: paired Gothic thigh tassets V1 — six-view Blender 5.3 review",
+      "head": "1911be8ae1e02eacaa47e786ea2d726894e02bb7",
+      "branch": "feature/b5-knight-tassets-v1-20261120",
+      "base": "feature/b5-knight-culet-v1-20261119",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 683,
+      "t": "B2 waterwheel: single lower oak crossbeam V01 with Blender 5.3 QA",
+      "head": "790673fd7d7f8c2cf7b813697a0ba5ce35932161",
+      "branch": "feature/gpt-b2-waterwheel-lower-crossbeam-v01-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 685,
+      "t": "B2 waterwheel: four original GLB frame assembly and six-view QA",
+      "head": "ef62a353a00f5424a35af35e75ea9ddbdb0b8a7a",
+      "branch": "feature/gpt-b2-waterwheel-four-part-fit-v01-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 686,
+      "t": "B5: fauld V2 + tassets V1 actual GLB assembly and six-view QA",
+      "head": "fd29942701535cea1367ef10eef4bc3efac2eb72",
+      "branch": "feature/b5-knight-fauld-tassets-assembly-v1-20261120",
+      "base": "feature/b5-knight-tassets-v1-20261120",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 687,
+      "t": "B5: five-part actual GLB torso armor assembly and Blender 5.3 six-view QA",
+      "head": "cd3ac178a45286d3372b31b4a7f8ac5b46995b30",
+      "branch": "feature/b5-knight-full-torso-assembly-v1-20261120",
+      "base": "feature/b5-knight-fauld-tassets-assembly-v1-20261120",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 688,
+      "t": "Research: incorporate Pinterest/3D face references for fully original Assassin head",
+      "head": "4e1f2e311278650cc1c190f05b2bd8bcb17c2ea2",
+      "branch": "research/assassin-original-face-reference-intake-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 690,
+      "t": "feat(floor3): fractured reinforced-concrete beam V01 (Blender 5.3 preview)",
+      "head": "aadff8a7eed593d9dfc0113d1cd163bc68854f80",
+      "branch": "feature/gpt-f3-fractured-concrete-beam-v01-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 691,
+      "t": "Draft: V19 Assassin original head proportions correction, Blender 5.3 ten-view review",
+      "head": "3f4794e9727c7971e7ae64e9fb97eab7f7a0781c",
+      "branch": "feature/gpt-assassin-original-head-v19-proportions-20261120",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 702,
+      "t": "docs(catalog): local headless review + B4 procedural VFX",
+      "head": "53a1c10558e42582ef1456c982830eef1c4fb379",
+      "branch": "docs/ai-claude-catalog-b4-local-review-20261121",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 713,
+      "t": "B5 knight: non-destructive torso seam underlays V2 + real six-angle Blender review",
+      "head": "3030911d328dacb8890e71e4cf38cfe7fb139b93",
+      "branch": "feature/b5-knight-full-torso-assembly-v2-20261122",
+      "base": "feature/b5-knight-full-torso-assembly-v1-20261120",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 715,
+      "t": "B5 armor V3: forged lateral hip junction + real Blender six-view render",
+      "head": "fa1389a0e951e186967f5ccae5581aa03abfe8bd",
+      "branch": "feature/b5-knight-full-torso-assembly-v3-20261122",
+      "base": "feature/b5-knight-full-torso-assembly-v2-20261122",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 717,
+      "t": "Notion画像をGitHub Actionsで取得・検証する基盤（試験）",
+      "head": "0e1aedf04ff8ea6ce6ac5e8026c95506a086ad82",
+      "branch": "feature/notion-image-bridge-20261122",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 718,
+      "t": "B5 knight: fit real Sallet V22 with torso armor; fullbody sentinel comparison",
+      "head": "9b79d1ef0b4de72ff061fab2c08e87774b942166",
+      "branch": "feature/b5-knight-helmet-fullbody-layout-v1-20261123",
+      "base": "feature/b5-knight-full-torso-assembly-v3-20261122",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 719,
+      "t": "test(3d): Blender 5.3 volumetric fog/miasma 128-sample tiled QA",
+      "head": "67f3642a424d7277473663b1f205d2d30fc56e8d",
+      "branch": "feature/blender53-volume-highsample-tile-qa-20261123",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 720,
+      "t": "B5 knight layout V2 — fix sallet facing and sentinel global scale in actual Blender render",
+      "head": "95a05378522962bce9424e1dae04ef78655630a3",
+      "branch": "feature/b5-knight-helmet-fullbody-layout-v2-20261123",
+      "base": "feature/b5-knight-helmet-fullbody-layout-v1-20261123",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 721,
+      "t": "B5 armor V3: unified global transformation of sallet V22 in full body layout",
+      "head": "5b1adaa1ee6c214883c7b2de98e71f39a611b87e",
+      "branch": "feature/b5-knight-helmet-fullbody-layout-v3-20261123",
+      "base": "feature/b5-knight-helmet-fullbody-layout-v2-20261123",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 722,
+      "t": "B5 armor V4: review-only neck gorget and forged hip relief",
+      "head": "82b938e23b3573dc10dc1a61c608149105a3ed6e",
+      "branch": "feature/b5-armor-neck-collar-v4-20261123",
+      "base": "feature/b5-knight-helmet-fullbody-layout-v3-20261123",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 723,
+      "t": "fix(3d): recover B5 V4 QA from saved artifact without rerender",
+      "head": "414f6df373a64036c41a699c2338e77e45d57407",
+      "branch": "feature/b5-v4-artifact-qa-recovery-20261123",
+      "base": "feature/b5-armor-neck-collar-v4-20261123",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 724,
+      "t": "feat(3d): reusable artifact-only QA recovery without Blender rerender",
+      "head": "22d0451452dac04f8694a9f004617bc3a8cb8eb4",
+      "branch": "feature/blender53-post-render-artifact-recovery-20261123",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 725,
+      "t": "B5 armor V5: layered gothic pauldrons, preserved six metal sources",
+      "head": "1a63355bebb9a5586368b1b3d4d97d071264d57b",
+      "branch": "feature/b5-armor-shoulder-pauldrons-v5-20261123",
+      "base": "feature/b5-armor-neck-collar-v4-20261123",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 727,
+      "t": "制作日誌 2026-11-23：進捗定点観測・5記事候補と不足画像",
+      "head": "ad222f88bc7633b72d2ec19f2f7b7ca3c7f210b5",
+      "branch": "docs/daily-research-20261123",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 745,
+      "t": "制作日誌 2026-11-24：前日差分・GitHub履歴起点・5記事候補",
+      "head": "bbd5ce9023f504dcd0db542a142cf68518629482",
+      "branch": "docs/daily-research-20261124",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 770,
+      "t": "Add shared gallery manifest export helper",
+      "head": "e481393fce3ba9a2c442a65ae64e08e9af2f494b",
+      "branch": "feature/gallery-manifest-export-20261124",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 780,
+      "t": "Validate offline CLIP and Blender production integration",
+      "head": "4a2d0a6458b5b03f7feba306c3f943b2d218bcb8",
+      "branch": "feature/advanced-production-quality-20261124",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 781,
+      "t": "Offline CLIP validation on current development",
+      "head": "7a46030afc4972c37d4bf6e62239852f8f58cfef",
+      "branch": "feature/clip-validation-clean-20261124",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 783,
+      "t": "Five-view visual QA and repair fixture",
+      "head": "46647444975f046505c5fa5254c1d451f71f8ace",
+      "branch": "feature/blueprint-visual-qa-20261124",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 793,
+      "t": "Exploration UI and character selection improvements",
+      "head": "23a943f3c63fffc1a496d3c732a7f2e00eacb143",
+      "branch": "feature/exploration-inventory-overhaul",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 819,
+      "t": "魔王魂BGM5曲の出典メモ",
+      "head": "f2a96a9ba75beea4a49258959cc280f03a3ac8ea",
+      "branch": "docs/maou-bgm-source-20261126",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-通常PRまたはレビュー中・個別確認",
+      "archive": false
+    },
+    {
+      "n": 820,
+      "t": "制作ツール追加候補：ArtCraft・FontForge",
+      "head": "4cc33e64ae2c935123abd78ba45b7b991ad72c5a",
+      "branch": "docs/gpt-future-art-tools-20261126",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-通常PRまたはレビュー中・個別確認",
+      "archive": false
+    },
+    {
+      "n": 827,
+      "t": "ホームのタイトルをスタート画面のロゴ画像に統一",
+      "head": "bf05c8faef03995fd40d64219e80cd780bdcdbe2",
+      "branch": "feature/gpt-home-title-logo-20261126",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 833,
+      "t": "スマホのメモリ解放・遅延読み込みとPC/スマホの旋回負荷改善",
+      "head": "fc1eee8b71615e187556a3ae54c9f98acd83b60e",
+      "branch": "feature/gpt-mobile-memory-turn-performance-20261126",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 837,
+      "t": "火トカゲの表示名をサラマンダーに変更",
+      "head": "ff50a9e25b1668a7b89567ce4ebbd5a0d5e590dc",
+      "branch": "feature/gpt-salamander-name-20261126",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 840,
+      "t": "Lighten ten recent enemy illustrations with pixel-identical WebP",
+      "head": "e99a53cb1571f5bb5b32839c7949d8006f91df2f",
+      "branch": "feature/recent-enemy-lossless-20261126",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 841,
+      "t": "Optimize the two latest enemy illustration uploads",
+      "head": "edcab0e440a79f96ff26d6bd8638b8f16f347d1a",
+      "branch": "feature/two-latest-enemy-lossless-20261126",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 842,
+      "t": "ゴブリンシャーマン・アーチャーの専用イラストを割り当て",
+      "head": "a4addec188fa67bd66955b2127fd2b6d3c5a4da5",
+      "branch": "feature/gpt-goblin-shaman-archer-portraits-20261126",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 843,
+      "t": "Optimize game display images without removing originals",
+      "head": "cb0e90b1d10192db0084f72c62586d46e85cd54d",
+      "branch": "feature/gpt-image-optimization-20261126",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 845,
+      "t": "Extend optional FOE wall occlusion trial to strata 2–6",
+      "head": "529c288d117472c41f0d0ec89450849caf276a63",
+      "branch": "feature/gpt-wall-cull-all-strata",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 847,
+      "t": "第一層1F：新人三課題・通行証・冒険者の日常イベント",
+      "head": "dd5df5584f021d9a8bff509dbbdc5377d75a6d4e",
+      "branch": "feature/gpt-f1-adventurer-trial-20261126",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 863,
+      "t": "非公開移行の事前検証と旧ゲームURL台帳を追加",
+      "head": "a7e3848f965fda2462db1a440e94358697884750",
+      "branch": "feature/private-cutover-preflight",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 864,
+      "t": "試作: ArtCraft UI 出発ボタンの任意切り替え",
+      "head": "205faa5f306688bb0b19e2e19b9bcb6a9143cae1",
+      "branch": "gpt/ui-artcraft-pilot-20261128",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 866,
+      "t": "ホーム画面刷新：ArtCraft製UI・カラー立ち絵・冒険者ギルド",
+      "head": "96060f62e0585ecce07afc5e0f0d7cf177cf14fc",
+      "branch": "feature/artcraft-home-redesign-20261129",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧UI・戦闘演出提案（現行レイアウト保護。固有案は必要時に差分回収）",
+      "archive": true
+    },
+    {
+      "n": 869,
+      "t": "制作日誌 11/30：2コミット・UI実証の区別・5記事候補と画像不足",
+      "head": "1480a397a8d29e8ac0b0944584e35929b8e597b8",
+      "branch": "docs/daily-research-20261130",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 873,
+      "t": "Test only: public CC0 audio source acquisition and safety",
+      "head": "f6494a88547650143ae2e72314578ce4480a4ba3",
+      "branch": "feature/public-cc0-audio-safety-smoke-20261130",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 875,
+      "t": "Test: recover CC0 nylon guitar with authenticated rate-limit-aware retrieval",
+      "head": "2080760ad4c85077d911d2b781f99cb373a4a391",
+      "branch": "feature/cc0-audio-rate-limit-retry-20261130",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 877,
+      "t": "第3層V4の制作データ引き継ぎと回帰確認",
+      "head": "2850c61ca43ceebba366692b9392fa4883ca7a91",
+      "branch": "feature/gpt-claude-f3-v4-integration",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 878,
+      "t": "Test: expand public CC0 cello, harp and flute and large WAV transport",
+      "head": "ac50116b5017987b6e82be24502ea04111739084",
+      "branch": "feature/public-cc0-instrument-expansion-20261130",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 880,
+      "t": "Gemini API authentication smoke",
+      "head": "8101f1a761e7e016fff564bd79f0bfed5f0711ea",
+      "branch": "feature/gpt-gemini-connection-smoke-20261130",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 881,
+      "t": "Gemini first 2D motion proof of concept: slime jump attack",
+      "head": "9f17b90ee6129e46ec19cf9b64c9aed17aaa8ba4",
+      "branch": "feature/gemini-slime-motion-poc-20261130",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 882,
+      "t": "Gemini: original mage casting animation",
+      "head": "78b2091ce33d8c5150099e9d304e0a05d05c2e0d",
+      "branch": "feature/gemini-mage-original-animation-20261130",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 885,
+      "t": "Gemini: context-aware animation code candidate proof of concept",
+      "head": "0871c82bada62cae6fc291f8fce25f2fc17d2f48",
+      "branch": "feature/gemini-context-code-poc-20261130",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 886,
+      "t": "魔術師のパーツ別詠唱モーション試作",
+      "head": "3cacbc363e1b72be3f5964f294087b971e370b13",
+      "branch": "feature/gpt-mage-layer-motion-20261130",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 890,
+      "t": "魔術師：PhotoCraft ORA実データ往復検証",
+      "head": "edaeff20b7cb24328af1cc39cd557ebf823d26ab",
+      "branch": "feature/gpt-mage-photocraft-roundtrip",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 891,
+      "t": "魔術師 V2：二重輪郭回避・独立可動領域の2候補",
+      "head": "1731ee55e0c7107e83b03db77a2de5224aa41299",
+      "branch": "feature/gpt-mage-layer-rig-v2",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 892,
+      "t": "魔術師：VectorCraft 属性別魔法陣・VFX 3候補",
+      "head": "426fda147b3d7a45bf10ce2203efc97f993cd83e",
+      "branch": "feature/gpt-mage-vectorcraft-effects",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 893,
+      "t": "リーパー立ち絵をイラスト131.3.pngに変更",
+      "head": "9cad21ca300f743d4179e853e3c8e55c2a8e340b",
+      "branch": "feature/reaper-portrait-131-3-20261201",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 896,
+      "t": "B5 throne same-source Work A/B baseline (unapproved)",
+      "head": "c87e87254790b27a320e2de064ddc5d779a94f26",
+      "branch": "feature/gpt-b5-throne-work-ab-20261201",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧3D反復（最新または別系列を残す）",
+      "archive": true
+    },
+    {
+      "n": 897,
+      "t": "3D shape lab: native sculpt, gothic geometry, PBR and baking verification",
+      "head": "6c096e76154ea1ead5464259539fd77c5daebcfb",
+      "branch": "feature/gpt-blender-shape-lab-20261202",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 898,
+      "t": "Prepare private Gemini code import mirror",
+      "head": "1521a9b810316a3a2a74661eff640574bf8a47de",
+      "branch": "feature/gemini-import-mirror-20261202",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 899,
+      "t": "High-poly Gothic carved backrest sculpture study",
+      "head": "240cf300dd49b56a3ed6ff0259e28261e7d0288a",
+      "branch": "feature/gpt-highpoly-carving-20261202",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧試験・診断（コード/結果を履歴に保持、製品へのマージ対象外）",
+      "archive": true
+    },
+    {
+      "n": 900,
+      "t": "Gemini: reusable independent layer animation bridge",
+      "head": "8ad13da856b9b58407602614cd6af008ea3c8a0a",
+      "branch": "feature/gemini-layer-animation-20261202",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 901,
+      "t": "Design-to-shape: controlled image relief and independent curved sculpt parts",
+      "head": "7acc879191397a2a28302eb8979711a142f7a5d8",
+      "branch": "feature/gpt-design-to-shape-20261202",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 906,
+      "t": "docs: 共通ツール台帳の軽量化・検索・現行Blender手順",
+      "head": "bb4e8533ea8bfee0979f30838710e207d3910333",
+      "branch": "docs/tooling-catalog-slim-20261202",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 907,
+      "t": "共通QA強化：参照切れ差分・UI画像比較・エラー分類",
+      "head": "83f6fccb7093d5bb504ce5380b3e07aae3ca5ab7",
+      "branch": "feature/gpt-qa-high-impact-20261202",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 909,
+      "t": "PWA常時全画面化・拠点の外周余白削減",
+      "head": "f03abed4b9792957a7badd587003794294ed00ff",
+      "branch": "fix/pwa-maximize-viewport-20261203",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 910,
+      "t": "[gpt] スマホの全画面・編成・探索・戦闘UIを修正",
+      "head": "c15ac085782d3d061a68c5ecf9178d487cfaef4c",
+      "branch": "fix/mobile-layout-followup-20261203",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 929,
+      "t": "[gpt] 専門サブエージェント最終受入 — 8役・実機正負テスト・競合解消",
+      "head": "dfaaf7b05d050303d6114ed8f813eb8efbc9e76a",
+      "branch": "spec/subagent-native-final-20261203",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 934,
+      "t": "feat(harness): Claude Code MCP 共通接続の試験導入",
+      "head": "ce4c3f6148bb6881f7e380dc25b24e94c0e3bf27",
+      "branch": "spec/claude-mcp-pilot",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 947,
+      "t": "[spec] Claude権限・フック統合 — 構文修正・最新自律ループ統合後の再検査",
+      "head": "f096f67b36072569f05aef15450397dce8903eb0",
+      "branch": "spec/claude-guardrails-current-base-20261203",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 951,
+      "t": "[spec] 独立テスト生成・T/I/E差し戻しとオフライン隔離ラボ",
+      "head": "b8b3a70d4689eda7e576f9da8b4582d7a1edd7cb",
+      "branch": "spec/test-loop-isolation",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 953,
+      "t": "[spec] AI共同開発環境の実行検査をActionsで検証",
+      "head": "539466a53060e511fcfe920979ad99d03321c798",
+      "branch": "spec/ai-runtime-verification",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 956,
+      "t": "F6 花園: 砂利 gravel_sparse（新方式・NOT_APPROVED）",
+      "head": "91bc47841bc2bedaecfbbf615eefc1a9ffb574e5",
+      "branch": "review/f6-gravel-sparse",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 957,
+      "t": "[spec] イラスト生成とArtCraft編集のActions入口を整備",
+      "head": "91be50c9797e1db2ad8af998fb6ca0bfc802780a",
+      "branch": "spec/illustration-studio-actions-entry",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 958,
+      "t": "第1層 V8: 青空・木漏れ日・自然とのつながり（試験表示）",
+      "head": "8df0be5771e28d7311b3730c56ce351d15d9dec3",
+      "branch": "spec/f1-daylight-v8",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 960,
+      "t": "spec: コタマ向け画像投影・Grease Pencil実証",
+      "head": "74627ef896e118551a607984a5119eec6e1b647b",
+      "branch": "spec/hybrid-image-grease-pencil",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 962,
+      "t": "スマホ全画面：左右に黒い安全余白を確保",
+      "head": "1427ae473e0c02c696598549b391047d8531e785",
+      "branch": "spec/mobile-black-safe-edges-20261204",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 964,
+      "t": "Spec: reusable procedural environment and VFX recipes (7 techniques)",
+      "head": "6654e11f9dfecfd1c5e9168bebeda4ca7714f4ef",
+      "branch": "spec/procedural-environment-vfx-20261204",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 966,
+      "t": "Review: procedural ore trio V1 (F4/F2/F5)",
+      "head": "7a5b3140626152353510cc1d3dc779ef65e3c3b2",
+      "branch": "review/procedural-ore-trio-20261204",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-素材系列の独立候補・別用途・固有部品",
+      "archive": false
+    },
+    {
+      "n": 967,
+      "t": "戦闘の敵編成：前衛・後衛の奥行きと接地感を改善",
+      "head": "a6918c27ba75ec56e75f17a2d21d6421a7c9d10e",
+      "branch": "spec/enemy-formation-depth-20261204",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 969,
+      "t": "魔術師サンダー：提供GIFを共通戦闘演出へ追加",
+      "head": "fb1e75d6aa453b08026a66a908b3b1ed6cdfd303",
+      "branch": "spec/mage-thunder-gif-20261205",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 970,
+      "t": "[GPT] SP攻撃の連続ダメージ・属性連鎖・追撃演出（試験導入）",
+      "head": "9d23bf5618528ba901c768f1967a7287cc0663ff",
+      "branch": "spec/sp-damage-chain-20261205",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 971,
+      "t": "[GPT] SPダメージ演出のみ：太い斜体・黒縁・連続数値・HIT表示",
+      "head": "2ac604c98f3a1ed0812a277dfed345e8970e98f8",
+      "branch": "spec/sp-damage-ui-only-20261205",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 972,
+      "t": "F2 frost V1: 第2階層の天井・水面・花・小物の強化（試験表示）",
+      "head": "6f648af953b1e740bed1a4795262390affa6fbc1",
+      "branch": "spec/f2-frozen-spring-v1",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 973,
+      "t": "探索メニュー（インベントリ）をホームの鋼色デザインにそろえる",
+      "head": "a9d3f798ff62df1058c132eee05ecdd331f52a8d",
+      "branch": "spec/field-menu-steel-ui",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 974,
+      "t": "表示設定の追加・マップ内会話の立ち絵・読み込みゲージの細分化・全層の遠景カリング",
+      "head": "b7058fef14a07b0e151e35c7b64cf122ef1bf9c8",
+      "branch": "spec/field-comfort-settings",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 975,
+      "t": "制作日誌12/7：201コミットの観測差分・鉱石V3証拠・5記事候補",
+      "head": "366bad328af7832a1bb51891cbc6b85acd20bcb0",
+      "branch": "docs/daily-research-20261207",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 977,
+      "t": "試遊配信の第1・2層標準表示、キャッシュ更新、溶岩ゴーレムGIF再生復旧",
+      "head": "ad205f3b661e46106e4867adb19bbb35f72d2e62",
+      "branch": "spec/preview-runtime-recovery-20261207",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 985,
+      "t": "feat: 現行UIの構造取得とFigma・PSD・Unity設計連携基盤",
+      "head": "b9b189603420ca58d7a7d7a3873e6f94ee129423",
+      "branch": "spec/ui-design-handoff-20261208",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 996,
+      "t": "[Draft] SAM 3D Objects CPU実験: Q4/Q8・Blender後処理",
+      "head": "1f9c64ae9eb0d1b51e85f5d75cff5f3d2b198e40",
+      "branch": "spec/sam3d-cpu-20261210",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 997,
+      "t": "スマホの3D迷宮初回読み込みの負荷を抑える",
+      "head": "1603657f40ff78cab43e32ca22dbfcdfc0be492d",
+      "branch": "fix/mobile-dungeon-load",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 999,
+      "t": "[spec] 共通サンドボックス Phase 1–2（隔離QA・実地検証）",
+      "head": "77fd55f77558bb6e3f4f98fd1c050ce4b54f97ad",
+      "branch": "spec/common-sandbox-pilot-20261211",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 1001,
+      "t": "[Draft] 制作管理統合: GitHub Projects 横断同期 pilot",
+      "head": "518c80dd65ddbc9ed5910f9a6d7a6ba8b4b0f82c",
+      "branch": "spec/production-projects-20261211",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 1003,
+      "t": "第3階層V4：既探索セーブの明示移行・復元候補",
+      "head": "8d4fccc1116388f442462c89fe3e9871075718e0",
+      "branch": "spec/f3-v4-save-migration-20261211",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 1004,
+      "t": "[spec] Phase 3 AI別独立Git作業コピー（pilot）",
+      "head": "c8d58a693192d183a1fef18cb1319be642e0908d",
+      "branch": "spec/agent-workspace-pilot-20261211",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 1005,
+      "t": "[spec] Phase 4 Blender 5.3隔離レンダリング実証",
+      "head": "3b7614dcd61d797a710612aeb9fe53b1e39d5f23",
+      "branch": "spec/blender-sandbox-pilot-20261211",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 1006,
+      "t": "docs: サンドボックス実証結果の共有台帳登録",
+      "head": "0eecde2af315f9186fe69bc9b25402b0248e17ea",
+      "branch": "docs/sandbox-tooling-record-20261211",
+      "base": "development",
+      "draft": false,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 1007,
+      "t": "[spec] Phase 4 2D・音声隔離入出力の基礎実証",
+      "head": "b84904085a7922a35ae567cb3e482e321000d89f",
+      "branch": "spec/media-sandbox-pilot-20261211",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 1009,
+      "t": "[spec] 共通AIアクセス制御基盤（判定器pilot・検査未完）",
+      "head": "250c1c6ad74ca8f2484736d338546473612a982a",
+      "branch": "spec/common-access-policy-20261211",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 1014,
+      "t": "[muse] ハイランダー立ち絵を槍キャラに差し替え（クリーン版・3ファイル）",
+      "head": "8b7bcb7df6221b7210b2314edef661cd921dc5a7",
+      "branch": "fix/f3-preview-anchor-20261211",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-正式保存・承認確認",
+      "archive": false
+    },
+    {
+      "n": 1016,
+      "t": "fix: Muse画像軽量化後のホーム背景回帰検査を復旧",
+      "head": "a39deaa108312496804fb109ebb85491086de49d",
+      "branch": "fix/muse-image-layout-regression-20261213",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 1017,
+      "t": "[spec] PERIHELION技術の横断導入計画（造形・描画・PV・QA）",
+      "head": "c5645e11956948947c93ff847ffea6a746d3aa89",
+      "branch": "spec/perihelion-tech-adoption-20261213",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 1018,
+      "t": "[PERIHELION] 28 Blender 5.3 アーカイブの検証付き再利用",
+      "head": "28a51143d2038252103c87fff24683ec4fe2e241",
+      "branch": "spec/perihelion-cache",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 1019,
+      "t": "[PERIHELION] 27 固定FPS動画の時刻・枚数・デコード検査",
+      "head": "c724189a5a6df0b62756b212c3796b8e77f7248d",
+      "branch": "spec/perihelion-video",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 1020,
+      "t": "[PERIHELION] 24・25 Playwright描画間隔・メモリ・エラー計測",
+      "head": "7bdfc3376b87ccb92bd639618824433ab9760981",
+      "branch": "spec/perihelion-frames",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 1021,
+      "t": "[PERIHELION] 16–18 実ゲームの固定フレーム収録とCPU動画化",
+      "head": "1c6806cc1728c5e6c47560220c675ba20e3bbb91",
+      "branch": "spec/perihelion-pv",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 1022,
+      "t": "[PERIHELION] 29 保存済み成果物のSHA256再照合・全29項目の台帳",
+      "head": "7992af40b4812166ca6b703784a75a9fcffbb9c6",
+      "branch": "spec/perihelion-inventory",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現行AI開発基盤・制作環境",
+      "archive": false
+    },
+    {
+      "n": 1026,
+      "t": "第1階層の壁際を自然にする立体シダ・垂れ葉・石片・先細りの根",
+      "head": "8782cac7fb2a613b10914bbb8d5bea9ffadf8b58",
+      "branch": "spec/f1-forest-floor",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 1027,
+      "t": "第2階層「凍てつく水源」4Fの氷晶アーチ新造と4〜6Fの浅瀬・岩肌の改善",
+      "head": "a168819c81c3a09c8816b27e59918b9d268f0643",
+      "branch": "spec/b2-rime",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 1028,
+      "t": "docs: 12/14素材調査・制作定点観測・公開前5テーマ",
+      "head": "3b9fabd8118f4430bacf4098259f4795f4788598",
+      "branch": "docs/daily-research-20261214",
+      "base": "development",
+      "draft": true,
+      "group": "ARCHIVE-旧構想・研究資料（履歴保全、必要なら再開）",
+      "archive": true
+    },
+    {
+      "n": 1032,
+      "t": "Fix verified numeric labels from Muse QA without layout changes",
+      "head": "05e4e32436d1a21f8ebff886a82e5c0fc2c6c489",
+      "branch": "spec/muse-numeric-display-20261214",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    },
+    {
+      "n": 1033,
+      "t": "会話刷新：20人格・編成別の自然な導入・初回操作改善",
+      "head": "8ffac0801b23b749e930d31241eb6469dccfad7b",
+      "branch": "spec/intro-dialogue-personality-20261214",
+      "base": "development",
+      "draft": true,
+      "group": "KEEP-現在のゲーム・不具合・回帰検証",
+      "archive": false
+    }
+  ]
+}
