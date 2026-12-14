@@ -9,15 +9,15 @@ jobs:
   metrics:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: pip install Pillow==11.3.0 numpy==2.2.6 trimesh==4.7.4
       - run: python tools/design-engine/reference_advanced.py advanced-output assets/3d/dungeons/b1_ancient_forest/props/blue_wisp_torch.glb assets/3d/dungeons/b1_ancient_forest/modules/mod_floor_stone_4m.glb
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: advanced-metrics
           path: advanced-output/
@@ -33,7 +33,7 @@ jobs:
           - id: floor
             glb: assets/3d/dungeons/b1_ancient_forest/modules/mod_floor_stone_4m.glb
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Scan and render
@@ -50,7 +50,7 @@ jobs:
             bash tools/security/clamav_scan_gate.sh scan render-output qa/security/render.log
           '
           sudo chown -R "$(id -u):$(id -g)" render-output qa/security
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: material-${{ matrix.id }}-NOT-APPROVED
           path: |

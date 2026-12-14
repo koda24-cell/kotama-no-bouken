@@ -19,7 +19,7 @@ jobs:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Inspect the actual final candidate set
@@ -43,7 +43,7 @@ jobs:
         run: |
           bash tools/security/clamav_scan_gate.sh update v6-audit-output/security
           bash tools/security/clamav_scan_gate.sh scan assets/3d/dungeons/b1_nature_v6_candidates v6-audit-output/security/final-candidates.log
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: f1-v6-final-security
           path: v6-audit-output/
@@ -52,14 +52,14 @@ jobs:
     needs: [performance, security]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: feature/f1-sightline-flora-v6-20261124
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: f1-v6-final-security
           path: downloaded/security
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: shared-3d-glb-performance-audit
           path: downloaded/performance

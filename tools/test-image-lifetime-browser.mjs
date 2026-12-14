@@ -56,7 +56,7 @@ try{
     const image=new Image();image.src=match[1];await image.decode();
     return {url:match[1],width:image.naturalWidth,height:image.naturalHeight,size:style.backgroundSize};
   });
-  assert.ok(townBackground.url.endsWith('/assets/8091ad13-a63c-469c-b31a-8c16f3d1d70d.png'));
+  assert.ok(townBackground.url.endsWith('/assets/ui/home-poster.svg'), 'home must use the compressed town poster');
   assert.ok(townBackground.width>0&&townBackground.height>0);
   assert.ok(townBackground.size.includes('cover'));
   const homePoster=await page.evaluate(()=>{
@@ -240,9 +240,12 @@ try{
         const probe=new Image();probe.src=path;await probe.decode();
         battleState.enemy=unit;renderBattle();
         const art=document.querySelector('#battle-enemy .enemy-image');
-        if(!art||art.dataset.enemyImage!==path)throw Error('Incorrect battle portrait: '+id);
+        // The approved lava-golem motion uses a GIF in battle, but retains its PNG in the compendium.
+        const battlePath=id==='lava-golem'?'assets/monsters/enemy_monster_idle.gif':path;
+        if(!art||art.dataset.enemyImage!==battlePath)throw Error('Incorrect battle portrait: '+id);
         await art.decode();
-        result.push({id,file,width:art.naturalWidth,height:art.naturalHeight});
+        if(art.getAttribute('src')!==battlePath||!art.naturalWidth||!art.naturalHeight)throw Error('Incorrect decoded battle portrait: '+id);
+        result.push({id,file,battleFile:battlePath.split('/').pop(),width:art.naturalWidth,height:art.naturalHeight});
       }
       const path=enemyData[0].image;
       if(path!=='assets/monsters/e16ff5a5-7daf-4a04-a823-3ab68e474647.png')throw Error('Incorrect slime mapping');
