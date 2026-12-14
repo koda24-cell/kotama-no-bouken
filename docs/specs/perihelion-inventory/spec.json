@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "PERIHELION-INVENTORY",
+  "domain": "code",
+  "goal": "既存inventory_scan.pyのCSVで保存・復元後の成果物を再照合",
+  "rationale": "PR #1017 とユーザー指定の再現性・品質検証を既存環境で補強する",
+  "non_goals": "ゲーム・セーブ変更、公開、素材採用、外部課金",
+  "risk": "環境差による失敗を記録し、既存の専門QAと承認を維持する",
+  "rollback": "当該PRをrevertし既存手順に戻す",
+  "scope": [
+    "docs/specs/perihelion-inventory/spec.json",
+    "tools/security/verify_inventory.py",
+    "tools/security/test_verify_inventory.py",
+    "docs/SPEC_INDEX.md",
+    "docs/specs/perihelion-inventory/status.md"
+  ],
+  "requirements": [
+    {
+      "id": "PERIHELION-INVENTORY-001",
+      "acceptance": "全件のサイズとSHA256が一致した場合のみ成功。欠落、改変、空台帳、重複、領域外、リンクを拒否する。",
+      "check": "domain-qa",
+      "test_ref": "tools/security/test_verify_inventory.py"
+    }
+  ]
+}
