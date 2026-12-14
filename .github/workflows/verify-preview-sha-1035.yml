@@ -1,0 +1,87 @@
+name: Protected preview SHA verification (one-time)
+on:
+  push:
+    branches: ['audit/preview-sha-20261214-1035']
+    paths: ['.github/workflows/verify-preview-sha-1035.yml']
+permissions: {}
+jobs:
+  verify:
+    if: github.repository == 'koda24-cell/kotama-no-bouken'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Wait for requested deployment and verify authenticated fixed URL
+        env:
+          PREVIEW_PASSWORD: ${{ secrets.PREVIEW_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, time
+          import urllib.request as u
+          import urllib.parse as p
+          import urllib.error as e
+          EXPECTED = 'f50e49011712f5ad8a355c0f1b2d976e8d4715ee'
+          REFRESH = '7c1586f79914c4e4671cc924bdffe96ed1fcb874'
+          RUN = 49208616864
+          API = 'https://api.github.com/repos/koda24-cell/kotama-no-bouken'
+          ROOT = 'https://kotama-private-probe-20261127.pages.dev'
+          class NoRedirect(u.HTTPRedirectHandler):
+              def redirect_request(self, *a, **k): return None
+          op = u.build_opener(NoRedirect())
+          def req(url, data=None, headers=None):
+              try:
+                  r = op.open(u.Request(url, data=data, headers={'User-Agent':'Kotama-SHA-QA/1.0', **(headers or {})}), timeout=20)
+              except e.HTTPError as x:
+                  r = x
+              with r:
+                  return r.code, r.headers, r.read(200000)
+          def api(path):
+              code, _, raw = req(API+path)
+              if code != 200: raise RuntimeError('GitHub status API unavailable')
+              return json.loads(raw)
+          def dev(): return api('/branches/development')['commit']['sha']
+          try:
+              for i in range(44):
+                  run = api('/actions/runs/'+str(RUN))
+                  if run['head_sha'] != REFRESH: raise RuntimeError('Refresh SHA differs')
+                  if run['status'] == 'completed':
+                      if run['conclusion'] != 'success': raise RuntimeError('Deployment did not succeed')
+                      break
+                  time.sleep(30)
+              else: raise RuntimeError('Deployment not completed within verification window')
+              jobs = api('/actions/runs/'+str(RUN)+'/jobs?per_page=100')['jobs']
+              for name in ('gate-before / gate','deploy','gate-after / gate'):
+                  if not any(j['name']==name and j['conclusion']=='success' for j in jobs): raise RuntimeError('Required deployment job not successful')
+              if dev() != EXPECTED: raise RuntimeError('Development changed; recheck required')
+              pw=os.environ.get('PREVIEW_PASSWORD','')
+              if len(pw)<12: raise RuntimeError('Preview credential unavailable')
+              code, _, raw = req(ROOT+'/preview-info.html', headers={'Cache-Control':'no-cache'})
+              if code != 401 or b'kotama-preview-login' not in raw: raise RuntimeError('Unauthenticated metadata not protected')
+              code, hdr, _ = req(ROOT+'/__login',p.urlencode({'password':pw,'next':'/preview-info.html'}).encode(),{'Content-Type':'application/x-www-form-urlencoded'})
+              cookie=(hdr.get('Set-Cookie') or '').split(';')[0]
+              if code!=303 or not cookie.startswith('kp_session=v1.'): raise RuntimeError('Authenticated login failed')
+              def actual():
+                  url=ROOT+'/preview-info.html?qa='+str(time.time_ns())
+                  headers={'Cookie':cookie,'Cache-Control':'no-cache','Pragma':'no-cache'}
+                  for _ in range(3):
+                      code, hdr, raw=req(url,headers=headers)
+                      if code in (301,302,303,307,308):
+                          url=p.urljoin(url,hdr.get('Location',''))
+                          if not url.startswith(ROOT+'/'): raise RuntimeError('Unexpected redirect')
+                          continue
+                      if code!=200: raise RuntimeError('Authenticated metadata unavailable')
+                      match=re.search(rb'development:\s*<code>([a-f0-9]{12,40})</code>',raw)
+                      if not match: raise RuntimeError('Metadata SHA absent')
+                      return match.group(1).decode()
+                  raise RuntimeError('Too many redirects')
+              shown=actual()
+              if not EXPECTED.startswith(shown): raise RuntimeError('Deployed source SHA differs')
+              if dev()!=EXPECTED or actual()!=shown: raise RuntimeError('Source changed during verification')
+              print('development='+EXPECTED)
+              print('authenticated_preview_source='+shown)
+              print('deployment_run='+str(RUN))
+              print('PASS: fixed URL source prefix matches current development; authentication verified')
+          except Exception:
+              # Never emit exception details, request bodies, cookies or secret values.
+              print('::error::Preview SHA verification failed or could not complete. No current-version acceptance.')
+              raise SystemExit(1)
+          PY
