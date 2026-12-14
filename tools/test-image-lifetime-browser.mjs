@@ -284,3 +284,5 @@ try{
  }
 }finally{fs.writeFileSync('browser-image-lifetime-report.json',JSON.stringify(results,null,2));await browser.close();}
 console.log(JSON.stringify(results,null,2));
+
+// Focused CI pilot: comment-only change to measure a single-file iteration.
