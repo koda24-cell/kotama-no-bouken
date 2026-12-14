@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 
 async function verifyGeometry() {
-  const { makeProcedural, canGrowRime, footingY, shallowWater, dressArch } = await import('./field/field-3d-b2-water.js');
+  const { makeProcedural, canGrowRime, footingY, shallowWater, lightBed, dressArch, makeSpringArch } = await import('./field/field-3d-b2-water.js');
   const { Vector3, Mesh, Raycaster, MeshBasicMaterial, DoubleSide } = await import('three');
   const proc = makeProcedural();
   const check = (ok, name) => { if (!ok) throw new Error(name); };
@@ -76,6 +76,41 @@ async function verifyGeometry() {
     part.geo.computeBoundingBox();
     check(part.geo.boundingBox.min.y * 0.78 - 0.015 < -0.37, 'unsupported ledge');
   }
+  const arches = [];
+  for (const high of [false, true]) {
+    const a = makeSpringArch(high), b = makeSpringArch(high);
+    check(a.transient && a.parts.length === 3, 'arch batch');
+    const footings = new Set(), hits = [];
+    // A line just off the central axis avoids the exact tips of the facets.
+    const ray = new Raycaster(new Vector3(0.002, 4, 0.001), new Vector3(0,-1,0));
+    let clearance = 2, triangles = 0;
+    for (const [i, { geo, mat }] of a.parts.entries()) {
+      for (const [key, attr] of Object.entries(geo.attributes)) {
+        const again = b.parts[i].geo.attributes[key];
+        check(attr.array.every((v,j) => Number.isFinite(v) && v === again.array[j]), mat + ' ' + key);
+      }
+      const p = geo.attributes.position;
+      triangles += p.count / 3;
+      for (let j = 0; j < p.count; j++) {
+        const x = p.getX(j), z = p.getZ(j);
+        // The model is rotated -45 degrees at the junction of four 4m cells.
+        clearance = Math.min(clearance, 2 - (Math.abs(x) + Math.abs(z)) / Math.SQRT2);
+        if (mat === 'spring:stone' && p.getY(j) < -0.4) footings.add(Math.sign(x));
+      }
+      ray.intersectObject(new Mesh(geo, material), false, hits);
+    }
+    check(clearance > 0.8 && footings.has(-1) && footings.has(1), 'arch footings and clearance');
+    // Follow overlapping surfaces from the keystone down through the mount and the drop.
+    let depth = 0;
+    for (const hit of hits) {
+      if (hit.point.y < 1.40) break;
+      depth += hit.face.normal.y > 0 ? 1 : -1;
+      check(depth > 0, 'gap in crystal suspension at ' + hit.point.y);
+    }
+    check(depth > 0 && triangles <= (high ? 5200 : 3600), 'arch geometry budget');
+    arches.push({ high, triangles, clearance });
+    for (const piece of [a, b]) for (const part of piece.parts) part.geo.dispose();
+  }
   // Render two times at both quality levels. The fallback water must still be opaque.
   const { Scene, PerspectiveCamera, WebGLRenderer, MeshStandardMaterial, BoxGeometry } = await import('three');
   const src = new BoxGeometry(0.72, 3.5, 0.92).translate(0, 1.75, 0).toNonIndexed();
@@ -113,6 +148,15 @@ async function verifyGeometry() {
     animation.push(changed);
     water.material.dispose();
   }
+  // Compile the bed separately so broken GLSL cannot be masked by the surface animation.
+  water.geometry = proc.shallowBed(0, 0).parts[0].geo;
+  water.material = new MeshStandardMaterial();
+  lightBed(water.material, time);
+  const bedA = frame(0), bedB = frame(1);
+  const bedChanges = bedA.reduce((n,v,i) => n + (Math.abs(v - bedB[i]) > 3 ? 1 : 0), 0);
+  check(bedChanges > 500, 'static caustics');
+  water.geometry.dispose();
+  water.material.dispose();
   renderer.dispose();
   surface.dispose();
   material.dispose();
@@ -127,7 +171,7 @@ async function verifyGeometry() {
       }
     }
   }
-  return { count, maxZ, seamPairs: 22, samples, maxError, animation };
+  return { count, maxZ, seamPairs: 22, samples, maxError, animation, bedChanges, arches };
 }
 
 (async () => {
@@ -140,7 +184,7 @@ async function verifyGeometry() {
     await page.goto('http://127.0.0.1:' + Number(process.env.PORT || 8000) + '/index.html?skipOpening', { timeout: 90000 });
     const result = await page.evaluate(verifyGeometry);
     assert.deepEqual(errors, []);
-    console.log('B2-RIME-001/003/004 geometry and shader checks passed', result);
+    console.log('B2-RIME-001/003/004/005 geometry and shader checks passed', result);
   } finally {
     await browser.close();
   }

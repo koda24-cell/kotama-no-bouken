@@ -553,7 +553,7 @@ export function shallowWater(base, high, clock) {
         float edge = grazing * grazing * grazing;
         float glint = smoothstep(0.72, 1.35, wave.y + wave.x * 0.55) * fade;
         outgoingLight = outgoingLight / (1. + outgoingLight * 0.62)
-          + vec3(0.045, 0.26, 0.34) * edge + vec3(0.11, 0.42, 0.55) * glint;
+          + vec3(0.045, 0.26, 0.34) * edge + vec3(0.06, 0.21, 0.32) * glint;
         diffuseColor.a = 0.43 + 0.35 * edge;
         #include <opaque_fragment>
       `);
@@ -562,7 +562,7 @@ export function shallowWater(base, high, clock) {
 }
 
 // 岩盤の濃淡を残し、水底にだけ揺れる集光模様を投影する。
-function lightBed(m, clock) {
+export function lightBed(m, clock) {
   m.customProgramCacheKey = () => 'b2-lit-bed';
   m.onBeforeCompile = shader => {
     shader.uniforms.uFlow = clock;
@@ -574,7 +574,8 @@ function lightBed(m, clock) {
         vec2 cell = vBed * vec2(6.8, 7.1) + 1.5 * sin(vBed.yx * 3.1 + uFlow * 0.62);
         vec2 caustic = sin(cell + sin(cell.yx * 0.7 - uFlow * 0.56));
         float focus = 1. - smoothstep(0., 0.24, abs(caustic.x + caustic.y * 0.85));
-        totalEmissiveRadiance += vec3(0.15, 0.76, 0.82) * focus
+        float bedGlow = 0.68 + 0.32 * sin(dot(vBed, vec2(1.8, 2.1)) + cell.x * 0.11);
+        totalEmissiveRadiance += vec3(0.10, 0.63, 0.73) * focus * bedGlow
           * (1. - smoothstep(3., 12., length(vViewPosition)));
       `);
   };
@@ -593,6 +594,160 @@ export function footingY(x, z, wet) {
   const a = bedHeight(x0, z0), b = bedHeight(x0 + step, z0);
   const c = bedHeight(x0, z0 + step), d = bedHeight(x0 + step, z0 + step);
   return u + v <= 1 ? a + u * (b - a) + v * (c - a) : d + (1 - u) * (c - d) + (1 - v) * (b - d);
+}
+
+// 4Fの水源を望む小さな門。水底に届く石積み、迫石、金属の透かしと氷晶を別々に組む。
+// 原点は4マスの角。すべての部材を材質ごとに結合して既存の区画バッチへ渡す。
+export function makeSpringArch(high = true) {
+  const buckets = new Map();
+  const stone = 'spring:stone', metal = 'spring:metal', ice = 'spring:ice';
+  const blue = 0x6799b3, slate = 0x365677, frost = 0xb0e4ed, brass = 0xebba73, tarnish = 0x947754;
+  const sides = high ? 8 : 6, turns = high ? 36 : 20;
+  function add(g, mat, color, facets) {
+    const mesh = g.index ? g.toNonIndexed() : g;
+    if (mesh !== g) g.dispose();
+    mesh.deleteAttribute('uv');
+    mesh.computeVertexNormals();
+    const {position: p, normal: n} = mesh.attributes;
+    const base = new THREE.Color(color), colors = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3);
+    for (let i = 0; i < p.count; i++) {
+      const c = facets ? facets[Math.floor(i / 3)] : base;
+      const up = Math.max(0, n.getY(i));
+      const fade = 0.44 + 0.56 * THREE.MathUtils.smoothstep(p.getY(i), -0.28, 0.39);
+      const wear = mat === metal ? 0.78 + 0.22 * Math.sin(p.getY(i) * 16 + p.getX(i) * 12) : 1;
+      const light = fade * wear * (0.83 + 0.29 * up + 0.12 * rnd(Math.floor(i / 3)));
+      const snow = mat === stone ? up ** 4 * 0.24 : 0;
+      colors.setXYZ(i, c.r * light + snow * 0.65, c.g * light + snow, c.b * light + snow);
+    }
+    mesh.setAttribute('color', colors);
+    if (!buckets.has(mat)) buckets.set(mat, []);
+    buckets.get(mat).push(mesh);
+  }
+  function drum(x, y, top, bottom, height, tint, mat = stone) {
+    add(new THREE.CylinderGeometry(top, bottom, height, sides).rotateY(Math.PI / sides)
+      .translate(x, y, 0), mat, tint);
+  }
+  function rod(a, b, radius, tint, mat = metal) {
+    const dir = b.clone().sub(a), mid = a.clone().lerp(b, 0.5);
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0), dir.clone().normalize());
+    add(new THREE.CylinderGeometry(radius, radius, dir.length() + radius, 5)
+      .applyQuaternion(q).translate(mid.x, mid.y, mid.z), mat, tint);
+  }
+  const v = (x,y,z = 0) => new THREE.Vector3(x,y,z);
+  // 水脈の青を映す中央の雫。腰を上に寄せ、斜めの小面と長い稜線で光を拾う。
+  function drop(cy) {
+    const pos = [], facets = [];
+    const rings = [[0.463, 0, 0], [0.185, 0.151, 0.0], [0.075, 0.193, 0.31],
+      [-0.115, 0.155, 0.04], [-0.463, 0, 0]];
+    const count = high ? 10 : 6;
+    const point = (j, k) => {
+      const [y, r, offset] = rings[j], t = k * 2 * Math.PI / count + offset;
+      return [r * Math.cos(t), cy + y, r * 0.82 * Math.sin(t)];
+    };
+    // 頂点を共有せず、面ごとに隣り合う明部と暗部を作る。
+    const face = (a, b, c, tint) => {
+      pos.push(...a, ...b, ...c);
+      facets.push(new THREE.Color(tint));
+    };
+    for (let j = 0; j < rings.length - 1; j++) for (let k = 0; k < count; k++) {
+      const a = point(j,k), b = point(j,k+1), c = point(j+1,k), d = point(j+1,k+1);
+      const shine = rnd(k * 31 + j * 7);
+      if (j > 0) face(a,b,c, shine < 0.38 ? 0x137cbe : 0x57f5ff);
+      if (j < rings.length - 2) face(c,b,d, shine < 0.48 ? 0x1987bc : 0xd6ffff);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    add(geo, ice, 0xffffff, facets);
+  }
+  // 柱と足元の小さな氷晶。
+  function jewel(x, y, z, w, h, tint) {
+    add(new THREE.OctahedronGeometry(1).scale(w,h,w * 0.74).translate(x,y,z), ice, tint);
+  }
+  const span = 0.86, spring = 2.27;
+  for (const sign of [-1, 1]) {
+    const x = sign * span;
+    drum(x, -0.18, 0.41, 0.46, 0.72, slate);
+    drum(x, 0.205, 0.34, 0.43, 0.13, blue);
+    drum(x, 0.283, 0.34, 0.34, 0.055, tarnish, metal);
+    drum(x, 0.385, 0.26, 0.33, 0.17, blue);
+    drum(x, 1.22, 0.20, 0.25, 1.54, slate);
+    // 倒れずに残った縦溝と、水を伝わせる溝の縁。
+    for (let k = 0; k < sides; k++) {
+      const a = 2 * Math.PI * k / sides, c = Math.cos(a), s = Math.sin(a);
+      rod(v(x + c * 0.211,0.47,s * 0.211), v(x + c * 0.18,1.98,s * 0.18), 0.055, blue, stone);
+    }
+    for (const h of [0.52, 1.90]) drum(x,h,0.28,0.28,0.064,brass,metal);
+    drum(x, 2.02, 0.32, 0.23, 0.19, blue);
+    drum(x, 2.13, 0.34, 0.34, 0.066, slate);
+    drum(x, 2.21, 0.37, 0.33, 0.12, frost);
+    for (const front of [-1,1]) {
+      const z = front * 0.245;
+      const lo = v(x,0.59,z), hi = v(x,1.83,z);
+      for (const side of [-1,1]) {
+        const elbow = v(x + side * 0.143,1.31,z * 0.89);
+        rod(lo,elbow,0.02,brass);
+        rod(elbow,hi,0.02,brass);
+      }
+      jewel(x,1.31,z,0.075,0.29,0x71e9ff);
+    }
+    // 水際に食い込む結晶と砕石。大小を左右で変える。
+    for (let j = 0; j < (high ? 11 : 6); j++) {
+      const t = j * 2.4, size = 0.09 + 0.12 * rnd(j + sign * 61);
+      const bx = x + Math.cos(t) * 0.32, bz = Math.sin(t) * 0.37;
+      add(new THREE.DodecahedronGeometry(size).scale(1,0.82,1.04).rotateY(t)
+        .translate(bx,0.04,bz),stone,j % 3 ? blue : frost);
+      if (j % 3 === 0) jewel(bx,0.14,bz,size * 0.51,0.15 + size * 0.85,0x52cbe8);
+    }
+  }
+  // 個別の迫石。奥行きを面ごとに変え、隣の石との間に細い目地を設ける。
+  const blocks = 13;
+  for (let i = 0; i < blocks; i++) {
+    const a = i * Math.PI / blocks, b = (i + 1) * Math.PI / blocks;
+    const outer = i === 6 ? 1.26 : 1.12 + 0.07 * rnd(i + 710);
+    const d = i === 6 ? 0.34 : 0.24 + 0.035 * rnd(i + 718);
+    const shape = new THREE.Shape();
+    for (const [j,[angle,r]] of [[a,0.655],[a,outer],[b,outer],[b,0.655]].entries()) {
+      const px = r * Math.cos(angle), py = spring + r * Math.sin(angle);
+      if (!j) shape.moveTo(px,py); else shape.lineTo(px,py);
+    }
+    shape.closePath();
+    const block = new THREE.ExtrudeGeometry(shape, { depth: d * 2, bevelEnabled: true,
+      bevelThickness: 0.024, bevelSize: 0.012, bevelSegments: 1 });
+    add(block.translate(0,0,-d), stone, i === 6 ? frost : i % 2 ? blue : 0x5484a6);
+    for (const side of [-1,1]) {
+      const angle = (a + b) / 2;
+      const pin = new THREE.CylinderGeometry(0.042, 0.081, 0.049, 4).rotateX(side * Math.PI / 2).rotateZ(angle)
+        .translate(0.94 * Math.cos(angle),spring + 0.94 * Math.sin(angle),side * (d + 0.029));
+      add(pin,metal,i % 4 === 0 ? tarnish : brass);
+    }
+    if (i !== 6 && high && rnd(i + 21) < 0.8) {
+      const h = 0.12 + 0.27 * rnd(i + 63);
+      add(new THREE.ConeGeometry(0.047,h,5).rotateX(Math.PI)
+        .translate(0.73 * Math.cos(b),spring + 0.73 * Math.sin(b) - h / 2,0.19),ice,0x80cbdc);
+    }
+  }
+  // 双面の水紋。中央の雫は上の要石と外輪の両方から吊る。
+  const cy = 2.04;
+  for (const front of [-1,1]) {
+    add(new THREE.TorusGeometry(0.72,0.037,6,turns,Math.PI)
+      .translate(0,spring,front * 0.265),metal,brass);
+  }
+  rod(v(0,2.44),v(0,3.10),0.052,brass);
+  add(new THREE.TorusGeometry(0.50,0.04,6,turns).translate(0,cy,0),metal,brass);
+  add(new THREE.TorusGeometry(0.414,0.018,5,turns).translate(0,cy,0),metal,tarnish);
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
+    rod(v(0.397*c,cy+0.397*s),v(0.523*c,cy+0.523*s),0.028,brass);
+  }
+  drop(cy);
+  jewel(0,cy-0.57,0,0.071,0.13,0x6bcfe8);
+  const parts = [];
+  for (const [mat,list] of buckets) {
+    const geo = mergeGeometries(list, false);
+    for (const g of list) g.dispose();
+    parts.push({ geo, mat });
+  }
+  return {name:'spring_arch', parts, transient:true};
 }
 
 export function makeProcedural() {
@@ -1213,6 +1368,7 @@ export async function createTheme(api) {
   const { CELL, DIR_VEC, DIR_ORDER, FACE_YAW, hash, g } = api;
   const wt = createB2WaterTiles({ CELL, DIR_VEC, DIR_ORDER, FACE_YAW, hash, M4, proc, mats, CEIL_H, ceilY });   // [B2V4-W]
   const flowClock = { value: 0 };
+  const originalPillars = (() => { try { return localStorage.getItem('kotama.field3d.b2.pillars') === 'original'; } catch (_) { return false; } })();
   mats.shallows = shallowWater(mats['Clear blue water'], g.high, flowClock);
   proc.poolFull.parts[0].mat = 'shallows';
   if (g.high && !opaqueWater) lightBed(mats.shallowBed, flowClock);
@@ -1965,7 +2121,24 @@ export async function createTheme(api) {
       // 開けた場所の角の一部は、追加素材の石柱（古代の石柱・氷結した石柱・崩れた石柱）にする（フロアあたり最大6本）
       // [B2V4-S] 旧：石柱を1本ずつ（最大6本）→ 遺跡群（柱2本＋梁＋倒れた柱＋瓦礫＋石畳）を最大2か所。群れどうし6マス以上離す
       if (pillarCount < 2 && hash(tx, ty, 594) < 0.45 && assets.pillarA && !clusterAt.some(([qx, qy]) => Math.max(Math.abs(qx - tx), Math.abs(qy - ty)) < 6)) {
-        if (sp.pillarCluster(px, pz, 'point', null, assets, EX, tx, ty, tx * 31 + ty * 7)) { clusterAt.push([tx, ty]); for (const [cx, cy] of cells) propCells.add(`${cx},${cy}`); pillarCount++; continue; }
+        const spring = !originalPillars && floorNo === 0 && cells.filter(([cx, cy]) => ch(cx, cy) === '*').length >= 2;
+        if (spring) {
+          if (!mats['spring:stone']) {
+            mats['spring:stone'] = mats['Pale mineral stone'].clone();
+            mats['spring:stone'].color.setHex(0xffffff);
+            mats['spring:metal'] = new THREE.MeshStandardMaterial({vertexColors:true,metalness:0.52, roughness:0.47, emissive:0x47230c, emissiveIntensity:0.32});
+            mats['spring:ice'] = new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.22, emissive:0x1189be, emissiveIntensity:0.38});
+          }
+          B.add('pillars', makeSpringArch(g.high), M4(px, 0, pz, -Math.PI / 4), tx, ty);
+          light(px, 2.04, pz, 0x51e0ff, 0.88, 3.2);
+          placedLog.push({ name:'spring_arch', x:px / CELL, z:pz / CELL });
+        }
+        if (spring || sp.pillarCluster(px, pz, 'point', null, assets, EX, tx, ty, tx * 31 + ty * 7)) {
+          clusterAt.push([tx, ty]);
+          for (const [cx, cy] of cells) propCells.add(`${cx},${cy}`);
+          pillarCount++;
+          continue;
+        }
       }
       B.add('spires', pick(proc.columns, hash(tx, ty, 592)), M4(px, 0, pz, hash(tx, ty, 593) * 6.28, [sc, 1, sc]), tx, ty);
     }
