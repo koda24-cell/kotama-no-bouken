@@ -22,3 +22,11 @@ RawGitHackの過去推奨は撤回済み。下記の公開URL統一規定が優�
 - RawGitHackはゲーム・進捗サイトのいずれでも使用・案内しない。以前の固定コミットraw.githack URL推奨規定を撤回する。
 - 独立制作進捗サイト `koda24-cell/kotama-3d-progress` は一般公開可。GitHub Pagesを使用し、公開確認後は `https://koda24-cell.github.io/kotama-3d-progress/` を案内する。未設定時は未公開と明記する。
 - ゲーム本体の確認は既存の認証付きCloudflareプレビューのみ。ゲームの公開範囲・リポジトリvisibility・手動配信ルールは変更しない。進捗サイトには公開許可済み資料のみ掲載する。
+
+## 検証対象の鮮度確認
+- 最新状態の判定前に GitHub の development ref の完全40桁SHAと確認時刻を取得する。ローカル・CIでは実checkout SHAを確認。PRは最新base・候補head・実merge checkoutを区別し、旧baseの結果で現行統合を承認しない。
+- 認証済みの実ブラウザで固定URLの /preview-info.html を新規コンテキスト（またはキャッシュ無効化）で取得し、表示のdevelopment短縮SHAをGitHubの完全SHAと一意に照合する。時刻・含まれたPR・除外PRを記録し、必要なPRのheadと対象素材のハッシュも照合する。PR番号だけではheadの一致を証明できない。
+- 最新の成功配信runの deploy、gate-before、gate-after、実ソースの Preview source: development 行を照合。refreshブランチのrun headやWranglerのcommit-hashは実配信のdevelopment SHAとは限らない。run成功だけでは現在の固定URLを証明しない。
+- 実配信baseが最新developmentと一致しない、対象PR/headが不明、認証不可、古いキャッシュ、配信中、必要素材の不一致なら現行プレビューの合否は blocked/not_checked。旧版は明示した比較・再現専用。古いURLや過去スクショで現行合否を出さない。
+- 検証終了時にdevelopmentと実配信の識別情報を再確認。途中更新時は該当結果を旧SHAの証拠として残し、最新判定は再検査する。報告に検証時刻、完全SHA、実配信base、PR/head、run URL、確認範囲、未確認を含める。
+- 既存の手動配信ルールを維持する。更新が必要でも無断でrefreshをpushしない。明示的な配信依頼時のみ既存手順で最新配信し、認証・実ソース確認後に検査する。秘密値を記録しない。
