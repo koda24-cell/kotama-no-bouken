@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "CI-FOCUSED-ITERATION",
+  "domain": "harness",
+  "goal": "PRの累積差分による重複CIを減らし、ブラウザ修正の試行を専用ブランチで行う。",
+  "rationale": "PR #1030のテスト1ファイル修正で35 workflow runs再起動。pull_request pathsは直前pushではなくPR全体を対象とする。最終検査の省略ではなく、PRへのpush前の試行を分離する。",
+  "non_goals": "既存workflowのトリガー・権限・必須検査・素材・ゲーム・main変更なし。過去CIの合格流用なし。デプロイ、Secrets、課金追加なし。",
+  "risk": "専用枝の成功を最終PR合格と誤認すること、差分不明時の誤判定、別枝への干渉。専用枝の同名旧runのみ取消、未知差分はfull_pr_required、最終PRの全既存CI維持。",
+  "rollback": "候補PRを閉じるか統合後revert。既存CIに影響しない。",
+  "scope": [
+    ".github/workflows/ci-focused-browser.yml",
+    "tools/qa/ci_focus_plan.py",
+    "tools/qa/test_ci_focus_plan.py",
+    "docs/agent-guides/ci-focused-iteration.md"
+  ],
+  "requirements": [
+    {
+      "id": "CI-FOCUSED-ITERATION-001",
+      "acceptance": "直前差分が既知のブラウザテスト1件だけならfocused_browser、未知・空・削除・リネーム・複数範囲はfull_pr_requiredと判定。合否ではなく計画のみ。",
+      "check": "changed-file-qa",
+      "test_ref": "tools/qa/test_ci_focus_plan.py"
+    },
+    {
+      "id": "CI-FOCUSED-ITERATION-002",
+      "acceptance": "専用ci-focus/browser/** pushで既存ブラウザ検査を同じ依存版で実行し、同一枝の古いfocused runのみ中止。PRでpilot単体検査、他workflowの変更なし。",
+      "check": "browser-smoke",
+      "test_ref": ".github/workflows/ci-focused-browser.yml; tools/test-image-lifetime-browser.mjs"
+    },
+    {
+      "id": "CI-FOCUSED-ITERATION-003",
+      "acceptance": "最新base/headの正式PR検査を維持し、試行検査は統合可否の代替にしない。利用方法・証拠・測定方法を記録。",
+      "check": "human-review",
+      "test_ref": "docs/agent-guides/ci-focused-iteration.md"
+    }
+  ]
+}
