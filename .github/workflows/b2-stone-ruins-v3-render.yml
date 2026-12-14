@@ -24,7 +24,7 @@ jobs:
     steps:
       - name: Assert Blender 5.3.0
         run: blender --version | head -n 1 | grep -Fx 'Blender 5.3.0'
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Refresh ClamAV definitions
         run: bash tools/security/clamav_scan_gate.sh update qa/security
       - name: Scan Blender script before execution
@@ -44,7 +44,7 @@ jobs:
           sha256sum *.glb *.png > SHA256SUMS.txt
       - name: Scan generated GLBs and PNGs
         run: bash tools/security/clamav_scan_gate.sh scan render-output/b2-stone-ruins-v3 qa/security/output.log
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: b2-stone-ruins-v3-bridge-colors

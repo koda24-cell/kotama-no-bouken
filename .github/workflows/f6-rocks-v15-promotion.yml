@@ -13,11 +13,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout promotion branch
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: true
       - name: Checkout immutable V15 generator
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: 5a6bba6bc60f3febb19ca2e59c0e9a2c906486f0
           path: source_f6

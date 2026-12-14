@@ -28,7 +28,7 @@ jobs:
           cd definitions
           sha256sum *.cvd *.cvd.sign > SHA256SUMS
           printf '%s\n' "$image" > official-image.txt
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: f3-official-clamav-seed-${{ github.run_id }}
           path: definitions/
@@ -48,12 +48,12 @@ jobs:
     needs: pack
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: feature/f3-industrial-ruins-20261124
           sparse-checkout: /assets/3d/dungeons/b3_industrial_candidates/
           sparse-checkout-cone-mode: false
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: shared-blender53-NOT-APPROVED-${{ github.run_id }}-portable-blends
           path: verified-package

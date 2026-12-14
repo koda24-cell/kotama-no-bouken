@@ -1,0 +1,13 @@
+# Keep SHA-pinned GitHub Actions current without manual tracking.
+# Grouped weekly PRs only; no auto-merge.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    groups:
+      actions:
+        patterns:
+          - "*"

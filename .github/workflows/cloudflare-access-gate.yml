@@ -16,6 +16,13 @@ on:
         description: Space-separated paths to request on every hostname
         type: string
         default: '/ /index.html /probe.css /probe.js /probe.svg'
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      PREVIEW_PASSWORD:
+        required: true
 
 permissions:
   contents: read

@@ -33,7 +33,10 @@ jobs:
   gate-before:
     needs: enabled
     uses: ./.github/workflows/cloudflare-access-gate.yml
-    secrets: inherit
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      PREVIEW_PASSWORD: ${{ secrets.PREVIEW_PASSWORD }}
     with:
       paths: '/ /index.html /script.js /style.css /data/characters.js /assets/characters/kotama.webp'
 
@@ -94,7 +97,7 @@ jobs:
           PY
       - name: Ship private overlay files (removed from the public bundle report)
         run: python3 tools/cloudflare-preview/private_overlay.py finish . "$RUNNER_TEMP/site" "$RUNNER_TEMP/overlay-state.json" "$RUNNER_TEMP/bundle-report.json"
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: bundle-report
           path: ${{ runner.temp }}/bundle-report.json
@@ -142,7 +145,10 @@ jobs:
   gate-after:
     needs: deploy
     uses: ./.github/workflows/cloudflare-access-gate.yml
-    secrets: inherit
+    secrets:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      PREVIEW_PASSWORD: ${{ secrets.PREVIEW_PASSWORD }}
     with:
       paths: '/ /index.html /script.js /style.css /data/characters.js /assets/characters/kotama.webp'
 
