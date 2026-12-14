@@ -1,6 +1,6 @@
 # 開発中PR整理後の作業キュー（2026-12-14）
 
-最新development: `f50e49011712f5ad8a355c0f1b2d976e8d4715ee`。現在のオープン239件・重複0。元の443件から204件を保管クローズ（前回53、今回151）、マージ0。クローズは完了・統合を意味しない。元ブランチ/固定SHA/PRを残す。現在も必要な機能・素材・研究を保持し、同時に全件を着手しない。既存レイアウト、セーブ、正式素材、main、配信を変更していない。
+最新development: `4adf7c702dd3988f8a4f6351fdbd65901a832c69`。現在のオープン225件・重複0。元443件から218件削減。旧PR217件クローズ、旧PR #644 はマージ、新規統合PR #1036もマージ（純増なし）。クローズは完了・統合を意味しない。元ブランチ/固定SHA/PRを残す。現在も必要な機能・素材・研究を保持し、同時に全件を着手しない。既存レイアウト、セーブ、正式素材、main、配信を変更していない。
 
 ## 優先工程
 
@@ -12,11 +12,10 @@
 
 ## 全件一覧
 
-### 現在のゲーム・不具合・回帰検証（53件）
+### 現在のゲーム・不具合・回帰検証（49件）
 
 |PR|内容|状態|固定head|
 |---|---|---|---|
-|[#24](https://github.com/koda24-cell/kotama-no-bouken/pull/24)|[GPT] スキル強化の確認ダイアログ・効果プレビュー|Draft|`2fe6bfc2a60ed23a3c3b223eaa005db1b46257b5`|
 |[#34](https://github.com/koda24-cell/kotama-no-bouken/pull/34)|[GPT] 仲間所持・控え管理と控え経験値システムの実装|Draft|`ef383ffcc70fbb43a89e47aea6350d556a046bfe`|
 |[#35](https://github.com/koda24-cell/kotama-no-bouken/pull/35)|[GPT] 管理者パネルのプレイヤー編集・戦闘データ操作機能|Draft|`3ae37c6d8184133cd56da5c51d745fa96cb03095`|
 |[#37](https://github.com/koda24-cell/kotama-no-bouken/pull/37)|[claude] 職業変更システムの骨組み（Issue #28）|通常|`5fe19cfbcf8183132acdd1588561e832f4934aa9`|
@@ -37,13 +36,10 @@
 |[#95](https://github.com/koda24-cell/kotama-no-bouken/pull/95)|[claude] 迷宮のグリッド移動・扉/隠し通路・ターン制FOE AI（世界樹再現A）|Draft|`7a029d0d8538299409ccaf88d04a8dd643e87f9d`|
 |[#97](https://github.com/koda24-cell/kotama-no-bouken/pull/97)|[claude] 戦闘バランス C1 設計表と、睡眠・混乱・封じ・状態異常耐性の仕組み（C2）|Draft|`38a5df8f89a8f16416a17498800377bdc6387955`|
 |[#129](https://github.com/koda24-cell/kotama-no-bouken/pull/129)|balance: 第1階層の通常敵HPを序盤向けに調整|Draft|`ca2d904faba95148d4c74e3f41803a43671ac8e9`|
-|[#132](https://github.com/koda24-cell/kotama-no-bouken/pull/132)|第2階層を通常プレイでも3D固定表示に変更|通常|`793b87e3c6e6c68390c2bebbb65e8483a79fda6e`|
 |[#136](https://github.com/koda24-cell/kotama-no-bouken/pull/136)|アップロード済みGIF 6種を戦闘演出へ統合|Draft|`dc291acdc587304b18555b37a8750732c5e29bdb`|
-|[#146](https://github.com/koda24-cell/kotama-no-bouken/pull/146)|スキル一括習得とコンパクトなツリーレイアウト|通常|`6755273b69eff77f7d13615272b89f624333c7d4`|
 |[#438](https://github.com/koda24-cell/kotama-no-bouken/pull/438)|story: 第1層1F〜3Fの全イベント再構成・地点通過シーン・地図試験・共同ボス戦|Draft|`91341700d53c115752ed3682fc08c1d6d6109329`|
 |[#442](https://github.com/koda24-cell/kotama-no-bouken/pull/442)|story: 第2層4F〜6Fの『欲望と死』ストーリー・サブクエスト全面再構成|Draft|`4bf136fab03f605a52aeec96dbfcc984a3ebdabd`|
 |[#833](https://github.com/koda24-cell/kotama-no-bouken/pull/833)|スマホのメモリ解放・遅延読み込みとPC/スマホの旋回負荷改善|Draft|`fc1eee8b71615e187556a3ae54c9f98acd83b60e`|
-|[#837](https://github.com/koda24-cell/kotama-no-bouken/pull/837)|火トカゲの表示名をサラマンダーに変更|Draft|`ff50a9e25b1668a7b89567ce4ebbd5a0d5e590dc`|
 |[#840](https://github.com/koda24-cell/kotama-no-bouken/pull/840)|Lighten ten recent enemy illustrations with pixel-identical WebP|通常|`e99a53cb1571f5bb5b32839c7949d8006f91df2f`|
 |[#841](https://github.com/koda24-cell/kotama-no-bouken/pull/841)|Optimize the two latest enemy illustration uploads|通常|`edcab0e440a79f96ff26d6bd8638b8f16f347d1a`|
 |[#843](https://github.com/koda24-cell/kotama-no-bouken/pull/843)|Optimize game display images without removing originals|Draft|`cb0e90b1d10192db0084f72c62586d46e85cd54d`|
@@ -100,18 +96,15 @@
 |[#687](https://github.com/koda24-cell/kotama-no-bouken/pull/687)|B5: five-part actual GLB torso armor assembly and Blender 5.3 six-view QA|Draft|`cd3ac178a45286d3372b31b4a7f8ac5b46995b30`|
 |[#725](https://github.com/koda24-cell/kotama-no-bouken/pull/725)|B5 armor V5: layered gothic pauldrons, preserved six metal sources|Draft|`1a63355bebb9a5586368b1b3d4d97d071264d57b`|
 
-### 正式保存・承認確認（16件）
+### 正式保存・承認確認（13件）
 
 |PR|内容|状態|固定head|
 |---|---|---|---|
 |[#124](https://github.com/koda24-cell/kotama-no-bouken/pull/124)|Organize B4 dragonfire models and textures with Claude handoff|Draft|`4a233f9340c05aebb980e2fa5ed26036e2eede95`|
-|[#254](https://github.com/koda24-cell/kotama-no-bouken/pull/254)|B5 ゴシック門の追加造形・Docker実レンダリング比較|Draft|`6a5e3af6875b55617ff5fe56779526766b9586c0`|
 |[#255](https://github.com/koda24-cell/kotama-no-bouken/pull/255)|B5: 5種類のゴシック天井素材を並列GLB生成・Blender 3方向撮影|Draft|`643466de8550c44f4a092a6ae4977abcd1a8d0c5`|
-|[#276](https://github.com/koda24-cell/kotama-no-bouken/pull/276)|B4: archive lava rockwall V2 GLB and 3 review PNGs (unapproved candidate)|Draft|`73ea874130e7e726a3d4b62f107de0bcd73aced1`|
 |[#277](https://github.com/koda24-cell/kotama-no-bouken/pull/277)|B5 承認済みゴシック門 GLB・3方向PNGを正式素材フォルダへ保存|Draft|`40bae259c93a7159643a47c1f0be1a437b126fe3`|
 |[#279](https://github.com/koda24-cell/kotama-no-bouken/pull/279)|B5: promote five user-approved Gothic vault GLBs and 15 Blender PNGs|Draft|`e8aa9cdc8e22d908baf629dbc3c38a6cf0e61a69`|
 |[#312](https://github.com/koda24-cell/kotama-no-bouken/pull/312)|Stage 5: approved Gothic gate handoff and standalone pillar/rubble companion assets|Draft|`1e6d905ebe5605b2ac76d83bd0e0fa42c632d4cd`|
-|[#379](https://github.com/koda24-cell/kotama-no-bouken/pull/379)|B4 V33: remove second magma stream, tighten right pair|Draft|`269d70add9d39ac0f25c16abfa86b2fa74de096f`|
 |[#381](https://github.com/koda24-cell/kotama-no-bouken/pull/381)|B4 approved V33 magma wall: permanent GLB, PNG and Claude handoff|Draft|`e705ed2cad3aec80cc8e0de389d680c8a8c15e8e`|
 |[#385](https://github.com/koda24-cell/kotama-no-bouken/pull/385)|敵立ち絵6枚を保存し、戦闘・図鑑の画像に紐づけ|通常|`d5bd39a7931a18cdfcccc728e74aaf5923d3846c`|
 |[#409](https://github.com/koda24-cell/kotama-no-bouken/pull/409)|F2 花3種（霜鈴草・氷水芭蕉・氷晶花）Claudeチーム試作 [未承認]|Draft|`9034aa45931898c15e5562d4f3caae33077657dc`|
@@ -174,7 +167,7 @@
 |[#483](https://github.com/koda24-cell/kotama-no-bouken/pull/483)|第4層 火山石碑 V1 — 玄武岩・古代文字・亀裂発光 Blender実レンダー|Draft|`f465d307f6562108acb85521df53207e92ce322a`|
 |[#505](https://github.com/koda24-cell/kotama-no-bouken/pull/505)|[B4] Prototype viscous lava shader with cooling crust and glowing cracks|Draft|`7eceaf51d44a869dd9f16bd994e421d0d6eba3e6`|
 
-### 素材｜B2水源・水車・植物（32件）
+### 素材｜B2水源・水車・植物（30件）
 
 |PR|内容|状態|固定head|
 |---|---|---|---|
@@ -189,7 +182,6 @@
 |[#401](https://github.com/koda24-cell/kotama-no-bouken/pull/401)|fix(b2): 崩れた石造アーチV1 Blender 5対応・3方向レンダリング再検証|Draft|`086ebad604158f1b09c942d374aa71fbb3ab6763`|
 |[#408](https://github.com/koda24-cell/kotama-no-bouken/pull/408)|fix(b2): 水車・洞窟Pass 8のBlender実レンダリング復旧|Draft|`2e6f016c6c259fc7d7502245e8fa6198a183018b`|
 |[#451](https://github.com/koda24-cell/kotama-no-bouken/pull/451)|feat(b2): 湿潤シダV01と安全なランダム配置の独立アセット制作|Draft|`046a7eb15c6bcc98ac4ffb661cbd5e4d88ec74cf`|
-|[#485](https://github.com/koda24-cell/kotama-no-bouken/pull/485)|B2: frozen waterwheel core and individual bucket geometry quality plan|Draft|`47d6e9f1c1536263128b037e4c2f3db8c53a4a4c`|
 |[#498](https://github.com/koda24-cell/kotama-no-bouken/pull/498)|B2 waterwheel V07: resume approved-provenance Blender checkpoint and refine CC0 PBR|Draft|`8c0a73d32fb710bf6de4df0837ebadd58cee06b3`|
 |[#503](https://github.com/koda24-cell/kotama-no-bouken/pull/503)|B2: individual weathered waterwheel rim segment (Blender first pass)|Draft|`6d4e3a679fa9438719b9a0058b6800552ac8b038`|
 |[#517](https://github.com/koda24-cell/kotama-no-bouken/pull/517)|feat(f2): ClamAV検査付き水底PBR・Blender水面3方向レンダリング試験|Draft|`458f1614ca0ce60a767d8024d49d061d0dc92055`|
@@ -207,7 +199,6 @@
 |[#650](https://github.com/koda24-cell/kotama-no-bouken/pull/650)|B2 waterwheel: one weathered stone support footing V01 Blender QA|Draft|`4c2b1e1d8c13e8c00b21d13217a4c925a044a950`|
 |[#674](https://github.com/koda24-cell/kotama-no-bouken/pull/674)|B2 waterwheel: single weathered diagonal oak brace V01 review|Draft|`34be9d33329ab9bb42a3357f8a2f765b4d055f37`|
 |[#675](https://github.com/koda24-cell/kotama-no-bouken/pull/675)|B2 waterwheel: handmade oak drawbore peg V01 review|Draft|`b6d1efefbe40edeed0e311a040e39e57ac25e007`|
-|[#680](https://github.com/koda24-cell/kotama-no-bouken/pull/680)|B2 waterwheel: real GLB non-destructive frame assembly fit check V01|Draft|`efa6d613cbc991ec61ba5adaafde728108a47521`|
 |[#683](https://github.com/koda24-cell/kotama-no-bouken/pull/683)|B2 waterwheel: single lower oak crossbeam V01 with Blender 5.3 QA|Draft|`790673fd7d7f8c2cf7b813697a0ba5ce35932161`|
 |[#685](https://github.com/koda24-cell/kotama-no-bouken/pull/685)|B2 waterwheel: four original GLB frame assembly and six-view QA|Draft|`ef62a353a00f5424a35af35e75ea9ddbdb0b8a7a`|
 
@@ -235,19 +226,17 @@
 |[#891](https://github.com/koda24-cell/kotama-no-bouken/pull/891)|魔術師 V2：二重輪郭回避・独立可動領域の2候補|Draft|`1731ee55e0c7107e83b03db77a2de5224aa41299`|
 |[#892](https://github.com/koda24-cell/kotama-no-bouken/pull/892)|魔術師：VectorCraft 属性別魔法陣・VFX 3候補|Draft|`426fda147b3d7a45bf10ce2203efc97f993cd83e`|
 
-### 現行AI開発基盤・制作環境（44件）
+### 現行AI開発基盤・制作環境（41件）
 
 |PR|内容|状態|固定head|
 |---|---|---|---|
 |[#326](https://github.com/koda24-cell/kotama-no-bouken/pull/326)|[3D] Require shared CC0/Pinterest reference guide from AGENTS.md|通常|`f33237984e569777305b2c22d50385de1deeba22`|
 |[#328](https://github.com/koda24-cell/kotama-no-bouken/pull/328)|キャラ制作の共通参照・CC0素体・アニメーション枠を追加|通常|`3774be95196c661d2607a2cd2e65500fd007bf69`|
-|[#410](https://github.com/koda24-cell/kotama-no-bouken/pull/410)|docs: Claudeチームの花プロップ生成手法をカタログ登録|通常|`a457bc87a7df92960fd85683346fb8888cff489a`|
 |[#508](https://github.com/koda24-cell/kotama-no-bouken/pull/508)|Prototype: opt-in CC0 ore asset intake with SHA manifest|Draft|`8723e62fbef312940d3a4f9891f2e65793c15e95`|
 |[#509](https://github.com/koda24-cell/kotama-no-bouken/pull/509)|Shared Blender render run indexing for all floor workflows|Draft|`519d06f3d70756d377e0cf8959907adca4b91ac2`|
 |[#510](https://github.com/koda24-cell/kotama-no-bouken/pull/510)|Security: inventory all repo assets and perform read-only ClamAV scan|Draft|`23c3b56cf500673e3930cccb1f3fff2b5fe83f1d`|
 |[#514](https://github.com/koda24-cell/kotama-no-bouken/pull/514)|Add free ClamAV safety scanning for external assets|Draft|`6969759fe265f313324f0c011af4a5c093c64294`|
 |[#605](https://github.com/koda24-cell/kotama-no-bouken/pull/605)|feat: ChatGPT sidebar GitHub Actions status Chrome extension (prototype)|Draft|`a27d69241bcf2b59b07067c0fc0fe13852c8d7b7`|
-|[#655](https://github.com/koda24-cell/kotama-no-bouken/pull/655)|共通Blender 5.3実レンダリング成功記録と既存制作ジョブ互換性監査|通常|`87bfa150e92138dceb9e0e5d8da2fb51b0b52cb1`|
 |[#681](https://github.com/koda24-cell/kotama-no-bouken/pull/681)|feat(3d): reusable PNG-only render preview links for ChatGPT|Draft|`37adf28a587fce5686349fcca749625b3f23d5fa`|
 |[#717](https://github.com/koda24-cell/kotama-no-bouken/pull/717)|Notion画像をGitHub Actionsで取得・検証する基盤（試験）|Draft|`0e1aedf04ff8ea6ce6ac5e8026c95506a086ad82`|
 |[#724](https://github.com/koda24-cell/kotama-no-bouken/pull/724)|feat(3d): reusable artifact-only QA recovery without Blender rerender|Draft|`22d0451452dac04f8694a9f004617bc3a8cb8eb4`|
@@ -274,7 +263,6 @@
 |[#1001](https://github.com/koda24-cell/kotama-no-bouken/pull/1001)|[Draft] 制作管理統合: GitHub Projects 横断同期 pilot|Draft|`518c80dd65ddbc9ed5910f9a6d7a6ba8b4b0f82c`|
 |[#1004](https://github.com/koda24-cell/kotama-no-bouken/pull/1004)|[spec] Phase 3 AI別独立Git作業コピー（pilot）|Draft|`c8d58a693192d183a1fef18cb1319be642e0908d`|
 |[#1005](https://github.com/koda24-cell/kotama-no-bouken/pull/1005)|[spec] Phase 4 Blender 5.3隔離レンダリング実証|Draft|`3b7614dcd61d797a710612aeb9fe53b1e39d5f23`|
-|[#1006](https://github.com/koda24-cell/kotama-no-bouken/pull/1006)|docs: サンドボックス実証結果の共有台帳登録|通常|`0eecde2af315f9186fe69bc9b25402b0248e17ea`|
 |[#1007](https://github.com/koda24-cell/kotama-no-bouken/pull/1007)|[spec] Phase 4 2D・音声隔離入出力の基礎実証|Draft|`b84904085a7922a35ae567cb3e482e321000d89f`|
 |[#1009](https://github.com/koda24-cell/kotama-no-bouken/pull/1009)|[spec] 共通AIアクセス制御基盤（判定器pilot・検査未完）|Draft|`250c1c6ad74ca8f2484736d338546473612a982a`|
 |[#1017](https://github.com/koda24-cell/kotama-no-bouken/pull/1017)|[spec] PERIHELION技術の横断導入計画（造形・描画・PV・QA）|Draft|`c5645e11956948947c93ff847ffea6a746d3aa89`|
@@ -302,12 +290,10 @@
 |[#382](https://github.com/koda24-cell/kotama-no-bouken/pull/382)|第1層後半：古樹に呑まれた遺跡門 V1 形状確認|Draft|`b5c1033bb727d03dd44f94fd8391fc3c86d30fb1`|
 |[#669](https://github.com/koda24-cell/kotama-no-bouken/pull/669)|F1: Blender 5.3 moss stone lantern four-view render|Draft|`7ec5a937465263af55766ba0e2d10e32677a46c9`|
 
-### 通常PRまたはレビュー中・個別確認（4件）
+### 通常PRまたはレビュー中・個別確認（2件）
 
 |PR|内容|状態|固定head|
 |---|---|---|---|
-|[#464](https://github.com/koda24-cell/kotama-no-bouken/pull/464)|docs: record Karanyi Brigade FX GitHub Actions preparation|通常|`01656065914ff6ea3986560f85f1e0f083d022cc`|
-|[#644](https://github.com/koda24-cell/kotama-no-bouken/pull/644)|docs: Surface Blend採用方針と安全なBlender 5.3検証計画|通常|`59f625c7a5f12910a8abdd38f228b1014dc6c565`|
 |[#648](https://github.com/koda24-cell/kotama-no-bouken/pull/648)|docs: 3dnchu技術記事20件の分析と全階層への優先適用方針|通常|`b87576014300b70ef215be1cf1a6b02430c56e2f`|
 |[#819](https://github.com/koda24-cell/kotama-no-bouken/pull/819)|魔王魂BGM5曲の出典メモ|通常|`f2a96a9ba75beea4a49258959cc280f03a3ac8ea`|
 
@@ -321,3 +307,14 @@
 ## 未検証・保留理由
 
 全件のコード差分・CI・実ブラウザ・素材承認は未確認。#819は出典JSONのみ、現行developmentの同フォルダに対象5曲が見つからずマージしない。#410/#464/#1006は現行共有カタログとの差分・競合がある。#644は固有の採用計画で保留。既存PRの一括マージは実行しない。アーカイブ対象147件は全て閉じた状態、残り239件は上記の分類で維持。
+
+
+## 第3回整理実績（2026-12-14）
+
+- 開始239件 → 終了225件。旧PRのクローズ13件、旧PRのマージ1件（#644）、新規統合PR #1036作成・マージ。累計218件削減。main ef0e84a158f0db5ae37ff8020f7029238fd8d5a9 のまま、development 4adf7c702dd3988f8a4f6351fdbd65901a832c69。
+- #644: Surface Blend検証計画のみ、差分は新規Markdown1件。実導入未検証。merge f5c6fa8fa9a6e0ca98d3d2fd257c1001ac75c5b1、ファイルblob確認。
+- #1036: #410/#464/#1006の歴史的資料と#655のBlender実証記録を現行カタログに統合。spec-gate success、merge 4adf7c702dd3988f8a4f6351fdbd65901a832c69、両ファイルのblob一致を読み戻し確認。#410/#464/#655/#1006をクローズ。
+- 現行機能照合: #24/#146 スキル確認と一括習得、#837 サラマンダー名称、#132 1〜5層3D標準と再試行。旧PRを保管クローズ。動作再検証ではない。
+- 素材の整理: #485→#498、#680→#685（4部品）、#254→#277、#379→#381、#276は未承認旧V2として保管。#381のGLB15,093,524 bytesと5PNG、manifestサイズは一致。SHA256再計算、実レンダー再確認、現行baseの検証は未実施。#277/#279/#381正式保存候補は維持。
+- #648は説明と異なり5本のworkflow・6本の実行スクリプト等を含むため文書扱いでマージしない。#842は現行画像参照と実PNG存在確認済みだが旧回帰テストの固有差分が残るためテスト回収待ち。#962は現行黒余白実装を保持し、ノッチ/回転テストの固有差分を検討。#1032の実ブラウザ未検証は保留。
+- 未処理PRの全CI・差分・動作検査は未完了。ブランチ削除・素材削除・ゲームコード/レイアウト変更・配信なし。
