@@ -4,7 +4,7 @@
   "domain": "harness",
   "goal": "既存ワークフローの供給網・最小権限対策を統合する。",
   "rationale": "検証済みの137ファイルパッチを原本SHA256照合の上で使用し、統合済みPR #1029のquality-lint.ymlを除く。対象公式10 Actionsの既存タグ先commitを確認済み。",
-  "non_goals": "ゲームコード、素材、main、既存配信トリガー、管理設定、Secrets実登録値は変更しない。非対象workflowを変更しない。",
+  "non_goals": "ゲームコード、素材、main、既存配信トリガー、管理設定、Secrets実登録値は変更しない。非対象workflowを変更しない。 ブラウザ検査コードの期待値修正のみ例外とし、製品コード・素材・検査の省略は不可。",
   "risk": "権限縮小・reusable workflowの秘密参照変更は実配信検証が別途必要。Dependabotは自動マージなし。重い制作ジョブを検査目的で新規起動しない。",
   "rollback": "PRをrevert。履歴を書き換えない。",
   "scope": [
@@ -143,12 +143,14 @@
     ".github/workflows/spec-first-qa.yml",
     ".github/workflows/spec-harness.yml",
     ".github/workflows/verify-skill-bulk-upgrade.yml",
-    ".github/workflows/verify-zero-damage-fix.yml"
+    ".github/workflows/verify-zero-damage-fix.yml",
+    ".github/workflows/long-production-chain-test.yml",
+    "tools/test-image-lifetime-browser.mjs"
   ],
   "requirements": [
     {
       "id": "WORKFLOW-HARDENING-20261214-001",
-      "acceptance": "元パッチSHA256一致、対象136ファイルの旧blobと適用先整合、適用後blobはパッチ記載と一致、quality-lintは変更なし。",
+      "acceptance": "元パッチSHA256一致、対象136ファイルの旧blobと適用先整合、適用後blobはパッチ記載と一致、quality-lintは変更なし。 初回適用コミット96fe62fの原本一致を保存し、以降の修正は本仕様改訂に限定する。",
       "check": "human-review",
       "test_ref": "git diff / Git blob hashes; PR file list"
     },
@@ -163,6 +165,19 @@
       "acceptance": "Secrets明示渡し・権限縮小の実行経路とDependabot設定をレビュー。未実行の制作や配信は未確認のまま。",
       "check": "human-review",
       "test_ref": ".github/workflows/cloudflare-access-gate.yml; .github/workflows/cloudflare-dev-preview-deploy.yml; .github/dependabot.yml"
+    },
+    {
+      "id": "WORKFLOW-HARDENING-20261214-004",
+      "acceptance": "2種類の復旧CIが同じrun内の実水門生成から検証済みcheckpointを取得し、既存のmanifest検証・ClamAV・Blender復旧・三視点QAを通過する。固定旧runへの依存なし。",
+      "check": "domain-qa",
+      "test_ref": ".github/workflows/long-production-chain-test.yml; .github/workflows/long-production-real-blender-test.yml"
+    },
+    {
+      "id": "WORKFLOW-HARDENING-20261214-005",
+      "acceptance": "正式な圧縮SVG街背景の厳密URL、画像decode、coverと既存PC/スマホ全検査が通過する。",
+      "check": "browser-smoke",
+      "test_ref": "tools/test-image-lifetime-browser.mjs"
     }
-  ]
+  ],
+  "revision_reason": "ユーザー指示により初回CI失敗3件の原因を修正する。期限切れにより取得不能な固定runの代わりに現行runで同じ水門生成・QA・チェックポイント作成を実行し、既存復旧検査を省略しない。画像軽量化コミット539e31eの正規SVG参照にブラウザ検査を追従する。"
 }
