@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "SECURITY-WORKFLOW-PINNING-001",
+  "domain": "harness",
+  "goal": "既存Quality lintの公式Actions参照を現在のタグ先コミットへ固定する小規模な検証。",
+  "rationale": "共同監査の供給網対策を先行実装。大規模な一括差分の原本が取得できていないため独立した1 workflowで確認する。公式タグのGit refとcommitを照合し、バージョンアップはしない。",
+  "non_goals": "既存ジョブ、トリガー、権限、Secrets、ゲームコード、main、他workflowの変更なし。全体の固定・管理設定・全履歴検査は別作業。",
+  "risk": "低リスクの同一コミット参照変更だが、CI互換性は実検査が必要。既存必須検査は維持する。",
+  "rollback": "当PRをrevertし元のタグ参照へ戻す。履歴書換えなし。",
+  "scope": [
+    ".github/workflows/quality-lint.yml"
+  ],
+  "requirements": [
+    {
+      "id": "SECURITY-WORKFLOW-PINNING-001-001",
+      "acceptance": "4つの公式Actions参照が現在v7タグの40桁commit SHAを使用し、版コメントを保持。他の行は変更しない。",
+      "check": "human-review",
+      "test_ref": ".github/workflows/quality-lint.yml の4 usesと公式Git ref照合"
+    },
+    {
+      "id": "SECURITY-WORKFLOW-PINNING-001-002",
+      "acceptance": "既存Quality lintのactionlint、fixture、差分検査が成功し、既存spec-gateを維持する。",
+      "check": "changed-file-qa",
+      "test_ref": ".github/workflows/quality-lint.yml; tools/lint/lint_changed.py"
+    }
+  ]
+}
