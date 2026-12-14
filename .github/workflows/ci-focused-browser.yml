@@ -1,0 +1,53 @@
+name: Focused browser iteration (advisory only)
+on:
+  push:
+    branches: ['ci-focus/browser/**']
+  pull_request:
+    branches: [development]
+    paths:
+      - '.github/workflows/ci-focused-browser.yml'
+      - 'tools/qa/ci_focus_plan.py'
+      - 'tools/qa/test_ci_focus_plan.py'
+permissions:
+  contents: read
+concurrency:
+  group: focused-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  planner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: python3 -B -m unittest discover -s tools/qa -p test_ci_focus_plan.py -v
+      - name: Advisory incremental plan (not a pass verdict)
+        if: github.event_name == 'push'
+        env:
+          BASE: ${{ github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: python3 -B tools/qa/ci_focus_plan.py --base "$BASE" --head "$HEAD"
+  focused-browser:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ci-focus/browser/')
+    needs: planner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+      - run: node --check tools/test-image-lifetime-browser.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Existing full browser image lifetime smoke
+        run: |
+          python3 -m http.server 8000 > /tmp/kotama-http.log 2>&1 &
+          node tools/test-image-lifetime-browser.mjs
+      - name: Final PR CI is still required
+        if: always()
+        run: echo 'Advisory focused run only; no final PR acceptance or inherited success.'
