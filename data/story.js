@@ -29,38 +29,20 @@ const STORY_SCENES = {
   /* ---------- 1F入口で読める迷宮の手引き ---------- */
   "labyrinth-tutorial": {
     lines: [
-      { who: "sign", text: "歩いた場所は地図に記録される。「MAP」または M キーで地図を開こう。入口で「調べる」を選ぶと、この手引きを開き直せる。" },
+      { who: "sign", text: "「MAP」または M キーで地図を開こう。地図のアイコンで気になる場所を記録できる。入口で「調べる」を選ぶと、この手引きを開き直せる。" },
       { who: "sign", text: "気配の表示が赤に近づくほど魔物と遭遇しやすい。迷宮を巡回するFOEは強敵だ。先に進める道があれば、戦闘を避けてもよい。" },
       { who: "sign", text: "採取ポイントから素材を集め、階段で奥へ進もう。拠点では「編成」で装備を変更し、「ショップ」で回復薬などを補充できる。" }
     ]
   },
-  /* ---------- プロローグ（はじめてフィールドに出るとき） ---------- */
-  "prologue": {
-    once: true,
-    lines: [
-      { who: "narration", text: "樹海のふもとにある小さな村。そこには昔から、ひとつの言い伝えがあった。" },
-      { who: "narration", text: "――樹海の奥に眠る『魔法の石像』が、魔物から村を守ってくれている、と。" },
-      { who: "elder", text: "コタマや、よく来てくれた。……実はな、石像の光が消えてしまったのじゃ。" },
-      { who: "elder", text: "それからというもの、森の魔物たちが妙に荒っぽくなってのう。村の者は怖がって樹海に近づけん。" },
-      { who: "kotama", text: "石像の様子を見てくればいいんだね。まかせて！" },
-      { who: "knight", text: "村の守りの要が失われたとあっては、放っておけません。お供します。", ifParty: true },
-      { who: "healer", text: "けが人が出たら、わたしがすぐに治しますね。", ifParty: true },
-      { who: "warrior", text: "魔物が相手なら話は早い。道はおれが切り開く！", ifParty: true },
-      { who: "mage", text: "石像の光……魔力の流れが乱れているのかもしれないわね。調べがいがありそう。", ifParty: true },
-      { who: "samurai", text: "義を見てせざるは勇無きなり。拙者も参ろう。", ifParty: true },
-      { who: "elder", text: "道中には『導きの灯』がともっておる。灯に触れれば、疲れも傷も癒えるはずじゃ。" },
-      { who: "elder", text: "くれぐれも気をつけてな。" }
-    ]
-  },
-
-  /* ---------- エリア1：はじまりの樹海 ---------- */
-  "a1-enter": {
-    once: true,
-    lines: [
-      { who: "kotama", text: "ここが樹海の入り口……。草むらの奥から、何かの気配がする。" },
-      { who: "narration", text: "（矢印キー・WASD、または画面のパッドで移動。Z／Enter、またはAボタンで調べる）" }
-    ]
-  },
+  /* ---------- 初回会話（人格・編成に応じて解決） ---------- */
+  "prologue": { once: true, lines: [] },
+  "a1-enter": { once: true, lines: [] },
+  "intro-map-help": { once: true, lines: [
+    { who: "narration", text: "（MAPでは現在地を確認できる。地図のアイコンを使って、気になる場所を記録しよう。）" }
+  ] },
+  "intro-encounter-help": { once: true, lines: [
+    { who: "narration", text: "（魔物が現れた！ 戦闘では仲間の行動を選び、敵を倒そう。危険なら撤退もできる。）" }
+  ] },
   "a1-woodcutter": {
     lines: [
       { who: "woodcutter", text: "おう、村の子か。この先は魔物がうろついてるぞ。" },
@@ -430,3 +412,350 @@ const STORY_SCENES = {
     ]
   }
 };
+
+/* Opening dialogue: authored, deterministic, no runtime AI. */
+const STORY_VARIANTS = {
+  "knight_m1": {
+    "role": "knight",
+    "label": "寡黙・誠実",
+    "pronoun": "おれ",
+    "tone": "cool",
+    "intro": "……楽しみだ。全員、無事に帰ろう。",
+    "index": 0
+  },
+  "knight_m2": {
+    "role": "knight",
+    "label": "熱血・正統派",
+    "pronoun": "俺",
+    "tone": "casual",
+    "intro": "待ちきれないな！ 俺もできることは何でもやるぞ！",
+    "index": 1
+  },
+  "knight_f1": {
+    "role": "knight",
+    "label": "凛々しい・生真面目",
+    "pronoun": "私",
+    "tone": "polite",
+    "intro": "少し緊張しています。でも、皆さんとなら心強いです。",
+    "index": 2
+  },
+  "knight_f2": {
+    "role": "knight",
+    "label": "おっとり・マイペース",
+    "pronoun": "わたし",
+    "tone": "polite",
+    "intro": "ふふ、楽しみね。帰ったら何かおいしいものを食べたいな。",
+    "index": 3
+  },
+  "warrior_m1": {
+    "role": "warrior",
+    "label": "豪快・前向き",
+    "pronoun": "おれ",
+    "tone": "casual",
+    "intro": "へへっ、やっと出発だな！ どんな場所か楽しみだぜ。",
+    "index": 0
+  },
+  "warrior_m2": {
+    "role": "warrior",
+    "label": "クール・実力主義",
+    "pronoun": "俺",
+    "tone": "cool",
+    "intro": "悪くない気分だ。まずは自分の力を試してみたいな。",
+    "index": 1
+  },
+  "warrior_f1": {
+    "role": "warrior",
+    "label": "元気・姉御肌",
+    "pronoun": "あたし",
+    "tone": "casual",
+    "intro": "待ってました！ みんなでいい思い出作ろうね！",
+    "index": 2
+  },
+  "warrior_f2": {
+    "role": "warrior",
+    "label": "無口・パワーファイター",
+    "pronoun": "わたし",
+    "tone": "cool",
+    "intro": "……楽しみ。みんなと行けるから。",
+    "index": 3
+  },
+  "mage_f1": {
+    "role": "mage",
+    "label": "魔法好き・気さく",
+    "pronoun": "あたし",
+    "tone": "casual",
+    "intro": "楽しみ！ 知らないものがいっぱいありそうじゃない？",
+    "index": 0
+  },
+  "mage_f2": {
+    "role": "mage",
+    "label": "おっとり・不思議系",
+    "pronoun": "わたし",
+    "tone": "polite",
+    "intro": "ふふ、どんな景色が見られるのかな。楽しみだねぇ。",
+    "index": 1
+  },
+  "mage_m1": {
+    "role": "mage",
+    "label": "知識好き・理屈屋",
+    "pronoun": "僕",
+    "tone": "polite",
+    "intro": "知らないことが多いからね。自分の目で確かめたいな。",
+    "index": 2
+  },
+  "mage_m2": {
+    "role": "mage",
+    "label": "皮肉屋・クール",
+    "pronoun": "僕",
+    "tone": "cool",
+    "intro": "まあ、退屈はしなさそうだね。無事に帰れれば上出来さ。",
+    "index": 3
+  },
+  "healer_f1": {
+    "role": "healer",
+    "label": "明るい・ムードメーカー",
+    "pronoun": "わたし",
+    "tone": "casual",
+    "intro": "楽しみだよ！ でも、みんな疲れたらちゃんと言ってね。",
+    "index": 0
+  },
+  "healer_f2": {
+    "role": "healer",
+    "label": "クール・現実主義",
+    "pronoun": "私",
+    "tone": "cool",
+    "intro": "期待はしているわ。だからこそ無理はしないでね。",
+    "index": 1
+  },
+  "healer_m1": {
+    "role": "healer",
+    "label": "優しい・お兄さん系",
+    "pronoun": "ぼく",
+    "tone": "polite",
+    "intro": "ちょっと緊張するけど、みんなと一緒なら楽しめそうだね。",
+    "index": 2
+  },
+  "healer_m2": {
+    "role": "healer",
+    "label": "気弱・慎重派",
+    "pronoun": "ぼく",
+    "tone": "polite",
+    "intro": "ぼ、ぼくは少し怖いかな。でも、一緒に行きたいんだ。",
+    "index": 3
+  },
+  "samurai_m1": {
+    "role": "samurai",
+    "label": "誠実・冷静",
+    "pronoun": "ボク",
+    "tone": "polite",
+    "intro": "ボクも楽しみだよ。焦らず、一歩ずつ進もう。",
+    "index": 0
+  },
+  "samurai_m2": {
+    "role": "samurai",
+    "label": "古風・武人肌",
+    "pronoun": "拙者",
+    "tone": "cool",
+    "intro": "うむ。拙者もこの日を楽しみにしておった。",
+    "index": 1
+  },
+  "samurai_f1": {
+    "role": "samurai",
+    "label": "勝気・剣士タイプ",
+    "pronoun": "あたし",
+    "tone": "casual",
+    "intro": "楽しみだよ！ あたしの腕、どこまで通用するかな？",
+    "index": 2
+  },
+  "samurai_f2": {
+    "role": "samurai",
+    "label": "礼儀正しい・穏やか",
+    "pronoun": "私",
+    "tone": "polite",
+    "intro": "皆さんとご一緒できて嬉しいです。よろしくお願いしますね。",
+    "index": 3
+  }
+};
+const STORY_DEFAULT_VARIANTS = {"knight":"knight_m1","warrior":"warrior_m1","mage":"mage_f1","healer":"healer_f1","samurai":"samurai_m1"};
+const STORY_ENTRY_PATTERNS = [
+  {
+    "missing": "knight",
+    "roles": [
+      "samurai",
+      "mage"
+    ],
+    "opening": "わあ……！ 迷宮の中なのに、こんなに木があるんだね。",
+    "first": [
+      "もっと暗いところだと思っていたよ。不思議だな。",
+      "ふむ、森のような場所なのだな。思っていたのとは違う。",
+      "もっとじめじめしてると思ってた！ なんか意外だね。",
+      "こんなに緑が多いとは思いませんでした。きれいですね。"
+    ],
+    "second": [
+      "ね！ どうしてこんなに木が育つのか、ちょっと調べたくなるよね。",
+      "ほんとだねぇ。ゆっくり眺めていたくなるな。",
+      "外からでは分からないことが多いね。少し観察してみたいな。",
+      "迷宮という名前だけじゃ分からないものだね。なかなか面白い。"
+    ],
+    "third": [
+      "はは、夢中になってはぐれないようにね。",
+      "うむ、足元も忘れずにな。",
+      "いいね！ でも置いてかないでよ？",
+      "そうですね。皆さんで一緒に見て回りましょう。"
+    ],
+    "close": "ふふっ、みんなで見て回ろう！"
+  },
+  {
+    "missing": "warrior",
+    "roles": [
+      "knight",
+      "samurai"
+    ],
+    "opening": "なんだか、外とは空気が違うね。ちょっと緊張するな。",
+    "first": [
+      "……おれもだ。初めての場所だからな。",
+      "俺もさ！ でも、ちょっと楽しみでもあるんだよな。",
+      "私も少し緊張しています。急がず進みましょう。",
+      "ふふっ、わたしも少し。隣にいるからね。"
+    ],
+    "second": [
+      "ボクもだよ。平気な顔をしてるだけさ。",
+      "拙者とて同じだ。気を張りすぎぬようにしよう。",
+      "あはは、あたしも！ なんだか落ち着かないんだよね。",
+      "私もです。皆さんも同じだと思うと、少し安心します。"
+    ],
+    "third": [
+      "……そうか。少し気が楽になった。",
+      "ははっ、みんな同じなんだな！",
+      "そうですね。無理に強がる必要はありませんね。",
+      "ふふ、なんだかほっとした。"
+    ],
+    "close": "なんだ、一緒だね。ゆっくり行こう！"
+  },
+  {
+    "missing": "mage",
+    "roles": [
+      "samurai",
+      "healer"
+    ],
+    "opening": "あれ？ 今、何か動かなかった？",
+    "first": [
+      "どこだ？ ……あの辺かな。",
+      "む、どこでござる？",
+      "えっ、どこどこ！？",
+      "あら、どの辺りですか？"
+    ],
+    "second": [
+      "あ、葉っぱが揺れただけみたい。びっくりしたね！",
+      "葉っぱが揺れただけみたいね。ひとまず大丈夫そうよ。",
+      "どうやら葉っぱみたいだね。よかった。",
+      "ひゃっ……あ、葉っぱかな？ びっくりしたぁ。"
+    ],
+    "third": [
+      "……葉っぱか。少し構えすぎたな。",
+      "うむ、早とちりであったか。",
+      "なーんだ！ びっくりさせないでよ、もう。",
+      "まあ……安心しました。"
+    ],
+    "close": "ふふっ。びっくりしたね。"
+  },
+  {
+    "missing": "healer",
+    "roles": [
+      "knight",
+      "mage"
+    ],
+    "opening": "みんな、準備はいい？",
+    "first": [
+      "ああ。……何かあったら、おれのそばに来てくれ。",
+      "もちろん！ 何かあったら俺が守るからな！",
+      "はい。危険なときは、私のそばにいてくださいね。",
+      "うん。何かあったら、わたしの近くに来てね。"
+    ],
+    "second": [
+      "ありがと。でも、あんたも無茶しないでよ？",
+      "ありがとうねぇ。でも、あなたも無理しちゃだめだよ。",
+      "心強いね。ただ、君一人に任せるつもりはないよ。",
+      "ありがたいけど、君が倒れたら困るんだ。無茶はしないでくれよ。"
+    ],
+    "third": [
+      "……そうだな。ありがとう。",
+      "ははっ、そうだな！ 頼りにしてるぞ！",
+      "ありがとうございます。私も気をつけますね。",
+      "ふふ、ありがとう。じゃあ、お互いにね。"
+    ],
+    "close": "うん！ みんなで助け合って進もう！"
+  },
+  {
+    "missing": "samurai",
+    "roles": [
+      "warrior",
+      "healer"
+    ],
+    "opening": "この先には何があるんだろうね。",
+    "first": [
+      "へへっ、気になるな！ 早く見てみたいぜ。",
+      "気になるな。自分の目で確かめたい。",
+      "楽しみだね！ どんな景色が待ってるんだろ！",
+      "……気になる。もっと先を見てみたい。"
+    ],
+    "second": [
+      "わたしも楽しみ！ でも、ちょっと怖いかも。",
+      "気になるわね。楽しみな分、少し緊張もするけど。",
+      "ぼくもだよ。楽しみ半分、緊張半分かな。",
+      "ぼ、ぼくも見てみたい。でも少し怖いんだ。"
+    ],
+    "third": [
+      "そっか。じゃあ、一緒に行こうぜ。",
+      "そうだな。一人で行くわけじゃない。",
+      "そっか！ じゃあ、あたしのそばにおいでよ。",
+      "……一緒に行こう。"
+    ],
+    "close": "そうだね。みんなで行こう！"
+  }
+];
+function storyNormalizeVariants(value) {
+ const out={};
+ if(value&&typeof value==="object") for(const role of Object.keys(STORY_DEFAULT_VARIANTS)){
+  const id=value[role];if(typeof id==="string"&&Object.hasOwn(STORY_VARIANTS,id)&&STORY_VARIANTS[id].role===role)out[role]=id;
+ }
+ return out;
+}
+
+function storyPartyMembers(party, selections={}){
+ const result=new Map(), chosen=storyNormalizeVariants(selections);
+ for(const member of Array.isArray(party)?party:[]){
+  const role=typeof member==="string"?member:member?.role||member?.id;
+  if(typeof role!=="string"||role==="kotama"||result.has(role))continue;
+  const explicit=typeof member==="object"?member?.variantId:null;
+  const id=typeof explicit==="string"&&Object.hasOwn(STORY_VARIANTS,explicit)&&STORY_VARIANTS[explicit].role===role?explicit:chosen[role]||STORY_DEFAULT_VARIANTS[role];
+  if(Object.hasOwn(STORY_DEFAULT_VARIANTS,role))result.set(role,{role,variantId:id,...STORY_VARIANTS[id]});
+ }
+ return result;
+}
+
+function storyBuildIntro(sceneId,party,selections={},guildName="",hasGuard=false){
+ const members=storyPartyMembers(party,selections), lines=[];
+ const add=(who,text)=>lines.push({who,text});
+ if(sceneId==="prologue"){
+  add("kotama",guildName?`ギルド「${guildName}」だね！ いよいよ出発だ。みんな、どんな気分？`:"いよいよ出発だね！ みんな、どんな気分？");
+  for(const member of members.values())add(member.role,member.intro);
+  add("kotama","うん。みんなで行こう！ どんな冒険になるか楽しみだね。");
+  return lines;
+ }
+ if(sceneId!=="a1-enter")return null;
+ const available=STORY_ENTRY_PATTERNS.filter(p=>p.roles.every(role=>members.has(role)));
+ const pattern=available.find(p=>!members.has(p.missing))||available[0];
+ if(pattern){
+  const [a,b]=pattern.roles, ai=members.get(a).index, bi=members.get(b).index;
+  add("kotama",pattern.opening);add(a,pattern.first[ai]);add(b,pattern.second[bi]);add(a,pattern.third[ai]);add("kotama",pattern.close);
+ }else{
+  add("kotama","ここが迷宮の入り口かぁ……。なんだか、どきどきするね。");
+  add("kotama","よし、周りを見ながら進もう！");
+ }
+ add("kotama",hasGuard?"あっ、あそこに衛兵さんがいるね。まずは話を聞いてみよう！":"よし、まずは近くから少しずつ見て回ろう！");
+ add("narration","（矢印キー・WASD、または画面のパッドで移動。Z／Enter、またはAボタンで調べる）");
+ return lines;
+}
+
+function storyCleanGuildName(value){return typeof value==="string"?Array.from(value.replace(/[\u0000-\u001f\u007f]/g,"").trim()).slice(0,30).join(""):"";}
