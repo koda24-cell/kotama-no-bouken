@@ -548,3 +548,16 @@
 |[#873](https://github.com/koda24-cell/kotama-no-bouken/pull/873)|Test only: public CC0 audio source acquisition and safety|Draft|I その他Draft・必要性/実装確認|未精査|
 |[#875](https://github.com/koda24-cell/kotama-no-bouken/pull/875)|Test: recover CC0 nylon guitar with authenticated rate-limit-aware retrieval|Draft|I その他Draft・必要性/実装確認|未精査|
 |[#878](https://github.com/koda24-cell/kotama-no-bouken/pull/878)|Test: expand public CC0 cello, harp and flute and large WAV transport|Draft|I その他Draft・必要性/実装確認|未精査|
+
+
+## 2026-12-14 第1回整理実績（ユーザーによるマージ・クローズ判断委任後）
+
+- 開始443、クローズ確認53、マージ0、終了時open 390。
+- development開始/終了: f50e49011712f5ad8a355c0f1b2d976e8d4715ee / f50e49011712f5ad8a355c0f1b2d976e8d4715ee。main・配信・素材・既存ブランチを変更/削除していない。
+- 後継/旧仕様整理8件: #939 #945 #921 #927 #976 #867 #1012 #1013。後継 #947 #929 #1014 を保持。固定縮小案を採用しない。
+- B4溶岩岩壁旧試作27件: #271 #274 #280 #301 #307 #308 #311 #315 #318 #319 #320 #321 #322 #334 #336 #338 #341 #342 #345 #348 #349 #351 #352 #372 #375 #377 #378。#379 #381 を保持。岩のみのV24–28系列は別案として維持。
+- アサシン独立頭部旧試作18件: #570 #583 #588 #595 #597 #600 #604 #614 #615 #616 #617 #619 #622 #624 #626 #634 #639 #689。#691 V19（NOT_APPROVED）を保持。
+- 個々のPRに整理理由・固定headをコメント。旧版をマージ済みとみなさない。固有成果がすべて後継へ含まれること、Artifactsの完全性、ブランチ内の実バイナリの全件照合は未確認。必要時は旧PR/ブランチから再開。
+- #1032 CI6/6成功は旧base 626b3a0 に対する結果。最新baseとの差分にCI/検査基盤の更新あり、最新baseの専用実ブラウザ検査は未確認。マージ保留。
+- #277 は作業headにGLB/PNG実ファイルあり、現行developmentの同パスは404。#279 は変更1件（workflowのみ）、5種バイナリ未確認。#381 はPR差分上GLB/5PNG/manifest/文書あり、実ファイル照合未完了。いずれも正式保存確認・最新base検査を保留。
+- 未処理は残390件。全件の精査完了ではない。
