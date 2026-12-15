@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "MUSE-FIELD-PROBE",
+  "domain": "code",
+  "goal": "Issue #1056: GPUなしで会話/移動/DEV/読み込みの回帰を固定3版で比較し、未検査を明示する",
+  "rationale": "Codex使用枠終了。既存F1回帰fixtureは会話省略・位置直接設定のため通常入力を検証しない。実機GPUは別途未検証。",
+  "non_goals": "製品コード・素材・UI・セーブ仕様・画質変更、マージ、配信、課金、実機GPU合格の主張",
+  "risk": "公開repo標準Ubuntu runner限定、read-only、3候補で1回のみ、各job上限12分。既存CIを弱体化せず、試験用独立contextとloopbackのみ。2D対照は明示した検査用ルート置換、通常描画とは別判定。",
+  "rollback": "候補PRを閉じる。製品変更なし。",
+  "scope": [
+    "docs/specs/muse-field-probe-20261215/spec.json",
+    "tools/qa/muse-field-probe.mjs",
+    ".github/workflows/muse-field-probe.yml",
+    "docs/reviews/muse-field-probe-20261215.md"
+  ],
+  "requirements": [
+    {
+      "id": "MUSE-FIELD-PROBE-001",
+      "acceptance": "固定3版を実checkoutし、新規contextのPC/横スマホで通常出発・会話終了・実入力・インベントリ・DEVを検査し、失敗/未検査を明示する。製品状態を強制解除しない。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/muse-field-probe.mjs"
+    },
+    {
+      "id": "MUSE-FIELD-PROBE-002",
+      "acceptance": "ソフトウェア3D描画の初回表示と時刻/lock状態を記録し、実機GPU値と区別。診断だけで製品コード変更なし。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/muse-field-probe.mjs"
+    }
+  ]
+}
