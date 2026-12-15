@@ -338,7 +338,7 @@ function renderCompendium(){if(typeof renderMonsterCompendium==="function"){rend
  const unlock=$("hidden-boss-unlock");if(unlock){unlock.innerHTML=hiddenBossUnlocked()?`<h3>隠しステージ解放！</h3><p>「混沌の幻影」への挑戦条件を達成しました。</p><button id="hidden-boss-start" class="primary-button">隠しボスに挑戦</button>`:'<h3>隠しステージ</h3><p>解放条件：魔王・ドラゴン討伐、通常モンスター図鑑80%以上</p>';$("hidden-boss-start")?.addEventListener("click",startHiddenBoss);}
 }
 function renderEventGallery(){const box=$("event-gallery");if(!box)return;box.innerHTML=stageEvents.filter(e=>{const st=e.hiddenBoss?6:(e.stage||({"forest-intro":1,"goblin-intro":2,"wolf-intro":3,"dragon-intro":4,"maou-intro":5}[e.id]));return st?!!stageEntered[st]:!!stageEntered[1];}).map(e=>`<article><strong>${esc(e.title)}</strong><p>${eventRead[e.id]?"閲覧済み":"未読"}</p><button class="secondary-button" data-event-open="${esc(e.id)}">読む</button></article>`).join("")||"<p>ステージに到達すると、ここに冒険の記録が追加されます。</p>";box.querySelectorAll("[data-event-open]").forEach(b=>b.addEventListener("click",()=>playEventById(b.dataset.eventOpen)));}
-let activeEvent=null,activeEventPage=0,eventAfterAction=null,storyRun=0,storySkip=false,storyWake=null;
+let activeEvent=null,activeEventPage=0,eventAfterAction=null,storyRun=0,storySkip=false,storyWake=null,storySkipAfter=0;
 // ストーリー演出：黒い暗転画面に白い文字が一文字ずつ現れ、ゆっくり消えていく。
 // ボタンやタブは無い。画面をクリック（またはEnter/Space）すると演出を飛ばせる。
 function stopStoryBgm(){
@@ -361,6 +361,7 @@ function openEvent(event,onDone){
   if(activeEvent)closeStoryEvent(false);
   stopBgm();
   activeEvent=event;activeEventPage=0;eventAfterAction=onDone||null;storySkip=false;
+  storySkipAfter=event.id==="forest-intro"?performance.now()+500:0;
   if(event.id==="maou-intro"){maouIntroBgmPersistent=!!(state.screen==="battle"&&battleState.stage===5&&stageIntroStoryPending);stopStoryBgm();startBgm();}else startStoryBgm();
   const run=++storyRun;
   modal.hidden=false;modal.classList.remove("story-visible");void modal.offsetWidth;modal.classList.add("story-visible");
@@ -421,9 +422,9 @@ function playEventById(id){const ev=stageEvents.find(e=>e.id===id);if(ev)openEve
 function playStageEvent(stage,done){const ids={1:"forest-intro",2:"goblin-intro",3:"wolf-intro",4:"dragon-intro",5:"maou-intro"};const ev=stageEvents.find(e=>e.id===ids[stage]&&!e.trigger);if(ev&&!eventRead[ev.id])openEvent(ev,done);else if(done)done();}
 function playStageClearEvent(stage,hiddenBoss,done){const ev=stageEvents.find(e=>e.trigger==="clear"&&(hiddenBoss?e.hiddenBoss===true:e.stage===stage));if(ev&&!eventRead[ev.id])openEvent(ev,done);else if(done)done();}
 function setupStoryEvents(){
-  const skip=()=>{if(!activeEvent)return;storySkip=true;if(storyWake)storyWake();};
+  const skip=()=>{if(!activeEvent||performance.now()<storySkipAfter)return;storySkip=true;if(storyWake)storyWake();};
   $("story-event")?.addEventListener("click",skip);
-  document.addEventListener("keydown",e=>{if(activeEvent&&(e.key==="Enter"||e.key===" "||e.key==="Escape")){e.preventDefault();e.stopImmediatePropagation();skip();}},true);
+  document.addEventListener("keydown",e=>{if(activeEvent&&(e.key==="Enter"||e.key===" "||e.key==="Escape")){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat||activeEvent.id!=="forest-intro")skip();}},true);
 }
 function renderAll(){
   // 画面共通の再描画で一つのパネルが失敗しても、他画面の描画まで巻き込まない。
@@ -1360,7 +1361,7 @@ function buildEquipmentState(savedEquipment,migrateStarterGear=true){
   }
   return clean;
 }
-function createSaveData(){return {saveVersion:12,formationRows:window.kotamaBattleExportRows?.(),/* [FIELD] saveVersion 11: gathering state */levelExp:(typeof levelSerialize==="function"?levelSerialize():undefined),/* [LEVEL] */field:(typeof fieldSerialize==="function"?fieldSerialize():undefined),/* [FIELD] */tutorial:JSON.parse(JSON.stringify(tutorialState)),enemyEncounterCounts:{...enemyEncounterCounts},bgmUnlocks:{...bgmUnlocks},state:{gold:state.gold,party:[...state.party],maxUnlockedStage:state.maxUnlockedStage||1,firstStageStarted:state.firstStageStarted===true,unlockedJobs:[...(state.unlockedJobs||[])]},inventory:{...inventory},equipment:JSON.parse(JSON.stringify(equipment)),materials:{...materials},weaponLevels:{...weaponLevels},growth:JSON.parse(JSON.stringify(growth)),characterLevels:{...characterLevels},unlockedSkills:JSON.parse(JSON.stringify(unlockedSkills)),skillLevels:JSON.parse(JSON.stringify(skillLevels)),legacyTreeBonuses:JSON.parse(JSON.stringify(legacyTreeBonuses)),trainingPoints:{...trainingPoints},stageCleared:{...stageCleared},stageEntered:{...stageEntered},stageSkillPointAwarded:JSON.parse(JSON.stringify(stageSkillPointAwarded)),compendium:JSON.parse(JSON.stringify(compendium)),monsterRecords:(typeof compendiumSerialize==="function"?compendiumSerialize():undefined),adminCompendiumReveal:typeof adminCompendiumReveal!=="undefined"&&adminCompendiumReveal===true,/* [COMPENDIUM] */eventRead:{...eventRead},hiddenBossFirstClear,achievementUnlocked:{...achievementUnlocked},totalEnemyDefeats,bestRanks:{...bestRanks},jobVictoryRoster:[...jobVictoryRoster],battleSpeed,audioSettings:{bgmEnabled:$("bgm-toggle")?.checked??true,seEnabled:$("se-toggle")?.checked??true,bgmVolume,seVolume},combatants:characters.map(c=>({id:c.id,hp:c.hp,sp:c.sp}))};}
+function createSaveData(){return {saveVersion:12,formationRows:window.kotamaBattleExportRows?.(),/* [FIELD] saveVersion 11: gathering state */levelExp:(typeof levelSerialize==="function"?levelSerialize():undefined),/* [LEVEL] */field:(typeof fieldSerialize==="function"?fieldSerialize():undefined),/* [FIELD] */tutorial:JSON.parse(JSON.stringify(tutorialState)),enemyEncounterCounts:{...enemyEncounterCounts},bgmUnlocks:{...bgmUnlocks},state:{gold:state.gold,party:[...state.party],dialogueVariants:storyNormalizeVariants(state.dialogueVariants),guildName:storyCleanGuildName(state.guildName),maxUnlockedStage:state.maxUnlockedStage||1,firstStageStarted:state.firstStageStarted===true,unlockedJobs:[...(state.unlockedJobs||[])]},inventory:{...inventory},equipment:JSON.parse(JSON.stringify(equipment)),materials:{...materials},weaponLevels:{...weaponLevels},growth:JSON.parse(JSON.stringify(growth)),characterLevels:{...characterLevels},unlockedSkills:JSON.parse(JSON.stringify(unlockedSkills)),skillLevels:JSON.parse(JSON.stringify(skillLevels)),legacyTreeBonuses:JSON.parse(JSON.stringify(legacyTreeBonuses)),trainingPoints:{...trainingPoints},stageCleared:{...stageCleared},stageEntered:{...stageEntered},stageSkillPointAwarded:JSON.parse(JSON.stringify(stageSkillPointAwarded)),compendium:JSON.parse(JSON.stringify(compendium)),monsterRecords:(typeof compendiumSerialize==="function"?compendiumSerialize():undefined),adminCompendiumReveal:typeof adminCompendiumReveal!=="undefined"&&adminCompendiumReveal===true,/* [COMPENDIUM] */eventRead:{...eventRead},hiddenBossFirstClear,achievementUnlocked:{...achievementUnlocked},totalEnemyDefeats,bestRanks:{...bestRanks},jobVictoryRoster:[...jobVictoryRoster],battleSpeed,audioSettings:{bgmEnabled:$("bgm-toggle")?.checked??true,seEnabled:$("se-toggle")?.checked??true,bgmVolume,seVolume},combatants:characters.map(c=>({id:c.id,hp:c.hp,sp:c.sp}))};}
 
 function persistAutoSave(){if(tutorialSession)return false;if(state.screen==="opening"||state.screen==="start-select")return false;try{localStorage.setItem("fantasyRpgSave",JSON.stringify(createSaveData()));return true;}catch(error){console.warn("オートセーブに失敗:",error);return false;}}
 function createBattleStartSnapshot(){return {game:createSaveData(),battle:{encounterMode:!!battleState.encounterMode,fieldEnemyId:battleState.fieldEnemyId||null,fieldFoeKey:battleState.fieldFoeKey||null,/* [FIELD] */stage:battleState.stage,hiddenBossMode:!!battleState.hiddenBossMode,adminBossId:battleState.adminBossId||null,maxStage:battleState.maxStage,enemy:JSON.parse(JSON.stringify(battleState.enemy)),bossBgmChoice:battleState.bossBgmChoice,unionGauges:{...battleState.unionGauges},formationRows:(typeof window.kotamaBattleExportRows==="function"?window.kotamaBattleExportRows():undefined)}};}
@@ -1396,7 +1397,7 @@ function loadGame(data){try{
   if(!canLoadFieldLayout(d))return false;
   let repairedStageProgress=false;
   if(!d||!d.state||!Number.isFinite(d.state.gold)||!Array.isArray(d.state.party)||d.state.party.some(id=>id!==null&&!characters.some(c=>c.id===id))||d.state.party.length>PARTY_LIMIT)throw new Error("invalid save");
-  state.gold=Math.max(0,Math.floor(d.state.gold));state.party=d.state.party.map(id=>id===null?null:id);window.kotamaBattleImportRows?.(d.formationRows);state.maxUnlockedStage=Math.max(1,Math.min(5,Number(d.state.maxUnlockedStage)||1));state.firstStageStarted=d.state.firstStageStarted!==false;state.unlockedJobs=Array.isArray(d.state.unlockedJobs)?d.state.unlockedJobs.filter(id=>EXT_NEW_JOB_IDS.includes(id)):[];
+  state.gold=Math.max(0,Math.floor(d.state.gold));state.party=d.state.party.map(id=>id===null?null:id);state.dialogueVariants=storyNormalizeVariants(d.state.dialogueVariants);state.guildName=storyCleanGuildName(d.state.guildName);window.kotamaBattleImportRows?.(d.formationRows);state.maxUnlockedStage=Math.max(1,Math.min(5,Number(d.state.maxUnlockedStage)||1));state.firstStageStarted=d.state.firstStageStarted!==false;state.unlockedJobs=Array.isArray(d.state.unlockedJobs)?d.state.unlockedJobs.filter(id=>EXT_NEW_JOB_IDS.includes(id)):[];
   const savedTutorial=d.tutorial&&typeof d.tutorial==="object"?d.tutorial:{};
   tutorialState={...savedTutorial,started:false,completed:savedTutorial.completed===true,
     phase:savedTutorial.completed===true?"complete":"intro",
@@ -2902,7 +2903,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdminTools();setupNavigati
   }
   if(forceNewGame){
     localStorage.removeItem("kotamaStartNewGameNow");localStorage.removeItem("fantasyRpgSave");
-    state.gold=50;state.party=["kotama","knight","mage","healer"];window.kotamaBattleImportRows?.(null);state.maxUnlockedStage=1;state.firstStageStarted=false;state.unlockedJobs=[];
+    state.gold=50;state.party=["kotama","knight","mage","healer"];state.dialogueVariants={};state.guildName="";window.kotamaBattleImportRows?.(null);state.maxUnlockedStage=1;state.firstStageStarted=false;state.unlockedJobs=[];
     for(const id of Object.keys(equipment))equipment[id]={weapon:null,armor:null,accessory1:null,accessory2:null,katana1:null,katana2:null};
     equipment.kotama.weapon="sword";equipment.kotama.armor="leather-armor";ensureStarterGear();
     for(const id of Object.keys(inventory))delete inventory[id];

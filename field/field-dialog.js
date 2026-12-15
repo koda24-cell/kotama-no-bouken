@@ -15,10 +15,13 @@ function fieldSpeaker(who) {
 function fieldSceneLines(sceneId) {
   const scene = typeof STORY_SCENES !== "undefined" ? STORY_SCENES[sceneId] : null;
   if (!scene) return null;
-  const seen = !!fieldState.flags[sceneId];
+  const seen = !!fieldState.flags[sceneId] || ((sceneId === "prologue" || sceneId === "a1-enter") && !!eventRead[sceneId]);
   let lines = scene.lines || [];
   if (seen && scene.repeat) lines = scene.repeat;
   else if (seen && scene.once) return null;
+  if (sceneId === "prologue" || sceneId === "a1-enter") {
+    return storyBuildIntro(sceneId, state.party, state.dialogueVariants, storyCleanGuildName(state.guildName));
+  }
   return lines.filter(l => !l.ifParty || state.party.includes(l.who));
 }
 function fieldDialogShow(on) {
