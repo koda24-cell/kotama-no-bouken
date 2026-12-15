@@ -96,7 +96,7 @@ function makeMaterials(opaqueWater) {
     'Wet slate stone': std({ color: 0xb6c6c8, map: slate.map, normalMap: slate.normal, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.38, metalness: 0.02, envMapIntensity: 0.9, vertexColors: true }),   // 濡れた暗い石板
     'Ancient inlay': std({ color: 0xc9a45a, roughness: 0.38, metalness: 0.7, emissive: 0x2a1c06, emissiveIntensity: 0.5, envMapIntensity: 1.2 }),
     'Deep cavern rock': std({ color: 0x74a8d4, map: rock.map, normalMap: rock.normal, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 0.78, metalness: 0.0, emissive: 0x041a2e, emissiveIntensity: 1.0, envMapIntensity: 0.6, vertexColors: true }),   // 青い岩（影が黒く沈まないよう少し自発光）
-    caveFloor: std({ color: 0x82bcd8, map: slate.map, normalMap: rock.normal, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.42, metalness: 0.02, emissive: 0x52e2ff, emissiveMap: veins, emissiveIntensity: 1.25, envMapIntensity: 1.0, vertexColors: true }),   // 濡れた岩盤＋光る水脈
+    caveFloor: std({ color: 0x82bcd8, map: slate.map, normalMap: slate.normal, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.42, metalness: 0.02, emissive: 0x52e2ff, emissiveMap: veins, emissiveIntensity: 1.25, envMapIntensity: 1.0, vertexColors: true }),   // 濡れた岩盤＋光る水脈
     puddle: std({ color: 0x7fe2f6, roughness: 0.05, metalness: 0.1, emissive: 0x2ab4e0, emissiveIntensity: 0.6, envMapIntensity: 1.5 }),
     stream: farFade(new THREE.MeshBasicMaterial({ color: 0x6fdcf4, vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.14, depthWrite: false, blending: THREE.AdditiveBlending, fog: true })),   // [統合2] 柔らかい光の帯（頂点色で縁と上をぼかす）
     streamGlow: farFade(new THREE.MeshBasicMaterial({ map: (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c = cv.getContext('2d'), gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(150,230,255,0.55)'); gr.addColorStop(0.45, 'rgba(110,210,245,0.22)'); gr.addColorStop(1, 'rgba(80,190,240,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })(), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, fog: true, polygonOffset: true, polygonOffsetFactor: -2 })),   // [統合2] 光の帯の足もとの、ぼんやりした床の明るみ（円盤に見えない）   // 天井から落ちる光る細い水流（[B2V4-L] F1：霧で遠くほど消える。旧版は霧を無視して遠くから光った。[仕上げ] 近くでも白い線に見えないよう、色を水色に・薄く）
@@ -159,25 +159,43 @@ function veinTexture(n, seed) {
 }
 // 石材の色テクスチャと法線マップを作る。kind: rock（洞窟の岩）/ slate（濡れた石板）/ pale（淡い鉱物）
 function stoneSet(n, seed, kind) {
-  const H = new Float32Array(n * n);
+  const H = new Float32Array(n * n), frost = kind === 'rock' ? new Float32Array(n * n) : null;
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const u = x / n, v = y / n;
     const f1 = periodicNoise(u * 4, v * 4, 4, seed), f2 = periodicNoise(u * 9, v * 9, 9, seed + 7);
     const f3 = periodicNoise(u * 22, v * 22, 22, seed + 13), f4 = periodicNoise(u * 56, v * 56, 56, seed + 19);
-    // 割れ目：ノイズの 0.5 付近を細い溝にする（尾根型ノイズ）
-    const r1 = 1 - Math.abs(periodicNoise(u * 6, v * 6, 6, seed + 31) * 2 - 1), r2 = 1 - Math.abs(periodicNoise(u * 14, v * 14, 14, seed + 37) * 2 - 1);
-    const crack = Math.pow(r1, 28) * 0.8 + Math.pow(r2, 36) * 0.45;   // 細く、まばらな割れ目
+    // 長い層理を小さな破断面でずらす。暗い溝の片側だけを縁取って閉じた輪の反復を避ける。
+    const joint = periodicNoise(u * 6, v * 6, 6, seed + 31);
+    const hair = periodicNoise(u * 14, v * 14, 14, seed + 37);
+    const crack = Math.pow(1 - Math.abs(joint * 2 - 1), 28) * 0.8 + Math.pow(1 - Math.abs(hair * 2 - 1), 36) * 0.45;
     let h = f1 * 0.42 + f2 * 0.26 + f3 * 0.2 + f4 * 0.12;
-    if (kind === 'slate') h = h * 0.55 + 0.45 * (0.5 + 0.5 * Math.sin((v * 7 + f1 * 0.9) * Math.PI * 2)) * 0.6 + f4 * 0.15;   // 層状
-    if (kind === 'pale') h = h * 0.8 + f4 * 0.2;
-    H[y * n + x] = h - crack * (kind === 'pale' ? 0.15 : 0.3);
+    const i = y * n + x;
+    if (kind === 'rock') {
+      const fault = THREE.MathUtils.smoothstep(joint + 0.06 * (f4 - 0.5), 0.46, 0.53);
+      const grain = periodicNoise(u * 112, v * 112, 112, seed + 41);
+      const phase = v * 6 + u + f1 * 1.6 + f2 * 0.54 + f3 * 0.28 + f4 * 0.11 + fault * 0.48;
+      const bed = phase - Math.floor(phase);
+      const lip = THREE.MathUtils.smoothstep(bed, 0.68, 0.98);
+      const seam = 1 - THREE.MathUtils.smoothstep(bed, 0, 0.12);
+      // 凍結した筋はところどころ途切れる。微細な粒と割れ目を同じ高さ場に焼き込む。
+      const band = THREE.MathUtils.smoothstep(f2 + hair * 0.55 + f4 * 0.32, 0.76, 1.25);
+      const fleck = THREE.MathUtils.smoothstep(f3 + f4 * 0.7 + grain * 0.4, 1.06, 1.65);
+      frost[i] = band * (lip * 0.68 + fleck * 0.52) + 0.14 * fleck;
+      h += (0.06 * lip - 0.13 * seam) * (0.12 + band) - crack * f3 * 0.27
+        + (fault - 0.5) * 0.10 + (grain - 0.5) * 0.06;
+    } else {
+      if (kind === 'slate') h = h * 0.55 + 0.45 * (0.5 + 0.5 * Math.sin((v * 7 + f1 * 0.9) * Math.PI * 2)) * 0.6 + f4 * 0.15;
+      if (kind === 'pale') h = h * 0.8 + f4 * 0.2;
+      h -= crack * (kind === 'pale' ? 0.15 : 0.3);
+    }
+    H[i] = h;
   }
   const map = tileTexture(n, (c) => {
     const img = c.createImageData(n, n);
     for (let i = 0; i < n * n; i++) {
       const h = H[i], speck = rnd(i * 1.37 + seed) * 0.08;
       let r, g, b;
-      if (kind === 'rock') { const t = Math.max(0, Math.min(1, h * 1.35 - 0.05)); r = 46 + t * 120; g = 62 + t * 128; b = 72 + t * 128; }
+      if (kind === 'rock') { const t = Math.max(0, Math.min(1, h * 1.35 - 0.05)); r = 40 + t * 120 + frost[i] * 96; g = 56 + t * 128 + frost[i] * 88; b = 72 + t * 128 + frost[i] * 64; }
       else if (kind === 'slate') { const t = Math.max(0, Math.min(1, h * 1.25)); r = 50 + t * 95; g = 70 + t * 105; b = 80 + t * 108; }
       else { const t = Math.max(0, Math.min(1, h * 1.1 + 0.15)); r = 120 + t * 110; g = 138 + t * 106; b = 146 + t * 102; }
       const k = 1 - speck;
@@ -316,6 +334,89 @@ async function parseV8Decorations() {
   return result;
 }
 
+// 元の柱の外側に面取りした石積みと、氷晶を抱く菱形の浮き彫りを重ねる。
+// 頂点色で目地と稜線を塗り分け、柱ごとに元の材質・メッシュにまとめる。
+export function dressArch(arch) {
+  for (const part of arch.parts) {
+    if (!/^Ancient_Arch_Pier_/.test(part.tag)) continue;
+    const src = part.geo;
+    src.computeBoundingBox();
+    const center = src.boundingBox.getCenter(new THREE.Vector3());
+    const size = src.boundingBox.getSize(new THREE.Vector3());
+    const hw = size.x / 2, hd = size.z / 2;
+    const pos = [...src.attributes.position.array], colors = [];
+    const joint = [0.07, 0.14, 0.21], blue = [0.19, 0.36, 0.49], rim = [0.73, 0.97, 1.04];
+    const silver = [1.25, 1.48, 1.44], core = [0.12, 1.65, 2.5];
+    for (let i = 0; i < pos.length; i += 3) colors.push(...joint);
+    const tri = (a, b, c, tint) => {
+      for (const [x, y, z] of [a, b, c]) {
+        pos.push(center.x + x, src.boundingBox.min.y + y, center.z + z);
+        colors.push(...tint);
+      }
+    };
+    const strip = (a, b, tint) => {
+      for (let i = 0; i < a.length; i++) {
+        const j = (i + 1) % a.length;
+        tri(a[i], a[j], b[i], tint);
+        tri(b[i], a[j], b[j], tint);
+      }
+    };
+    const band = (y, h, d, tint) => {
+      const ring = (v, off) => {
+        const w = hw + off, l = hd + off, r = THREE.MathUtils.clamp(off * 1.75, 0.002, 0.075);
+        return [[-w+r,l],[w-r,l],[w,l-r],[w,-l+r],[w-r,-l],[-w+r,-l],[-w,-l+r],[-w,l-r]]
+          .map(([x,z]) => [x, v, z]);
+      };
+      const bevel = Math.min(h * 0.32, 0.052);
+      const lo = ring(y + bevel, d), hi = ring(y + h - bevel, d);
+      strip(ring(y, -0.006), lo, joint);
+      strip(lo, hi, tint);
+      strip(hi, ring(y + h, -0.006), rim);
+    };
+    band(0.40, 0.18, 0.11, blue);
+    band(0.60, 0.10, 0.08, rim);
+    band(0.72, 0.34, 0.04, blue);
+    band(1.08, 1.68, 0.046, blue);
+    band(2.78, 0.10, 0.07, silver);
+    band(2.90, 0.18, 0.10, blue);
+    band(3.09, 0.21, 0.13, rim);
+    for (let k = 0; k < 4; k++) {
+      const cs = Math.cos(k * Math.PI / 2), sn = Math.sin(k * Math.PI / 2);
+      const front = (u, y, relief) => {
+        const v = (k % 2 ? hw : hd) + relief;
+        return [cs * u + sn * v, y, cs * v - sn * u];
+      };
+      const diamond = (w, h, relief) => [[0,h],[-w,0],[0,-h],[w,0]]
+        .map(([x,y]) => front(x, 1.93 + y, relief));
+      // 外枠を二重にし、中央の結晶は面ごとに反射の色を変える。
+      const outline = diamond(0.245, 0.76, 0.044);
+      const ridge = diamond(0.205, 0.67, 0.099);
+      const inset = diamond(0.158, 0.53, 0.054);
+      strip(outline, ridge, rim);
+      strip(ridge, inset, silver);
+      const gem = diamond(0.106, 0.335, 0.079);
+      strip(inset, gem, joint);
+      for (let j = 0; j < 4; j++) tri(gem[j], gem[(j + 1) % 4], front(0, 1.96, 0.152), [silver, core, blue, core][j]);
+      for (const sign of [-1, 1]) {
+        const x = sign * ((k % 2 ? hd : hw) - 0.072);
+        const rail = (u, d) => [front(u, 1.14, d), front(u, 2.70, d)];
+        const [b, t] = rail(x, 0.080);
+        for (const side of [-1, 1]) {
+          const [l, h] = rail(x + 0.039 * side, 0.044);
+          if (side < 0) { tri(l, b, h, rim); tri(b, t, h, rim); }
+          else { tri(b, l, t, joint); tri(l, h, t, joint); }
+        }
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geo.computeVertexNormals();
+    part.geo = geo;
+    src.dispose();
+  }
+}
+
 async function loadKit() {
   const gltf = await new GLTFLoader().loadAsync(B2_GLB);
   const meshes = [];
@@ -344,6 +445,7 @@ async function loadKit() {
   const veins = take(by(/^Mineral_Vein_/)), veinIds = [...new Set(veins.map((m) => idx(m.name, /^Mineral_Vein_(\d+)_/)))];
   kit.veins = veinIds.map((i) => makePiece(`Mineral_Vein_${i}`, asParts(veins.filter((m) => idx(m.name, /^Mineral_Vein_(\d+)_/) === i))));
   kit.arch = makePiece('Ancient_Arch', asParts(take(by(/^(Ancient_Arch_|Arch_Keystone|Arch_Central_Prism)/))));
+  dressArch(kit.arch);
   take(by(/^Water_Gate_/));
   { // 格子は枠と同じ原点で別に持つ（開くときに格子だけ上げる）
     const frame = asParts(by(/^Water_Gate_(Pillar|Rune)/)), bars = asParts(by(/^Water_Gate_Bar/));
@@ -375,25 +477,305 @@ function planarUv(geo) {
 /* ------------------------------------------------------------
    手続き型の部品（GLB に無い「迷宮の壁・天井・水底」。素材は GLB の物を使う）
    ------------------------------------------------------------ */
-function makeProcedural() {
-  const smoothRock = (geo) => { const src = geo.clone(); src.deleteAttribute('normal'); const g = mergeVertices(src, 1e-3); g.computeVertexNormals(); return g; };
-  // 壁面の起伏をワールド座標から求める。隣接する壁でも同じ鉱脈が続く。
-  // 端の変位はゼロに収束させ、直交する壁・天井との裂け目を抑える。
-  const continuousWall = (ex, ez, yaw, cell) => {
-    // 通路側の面1枚。高さは天井（7m）まで。鍾乳石のカーテンのような縦の襞（ひだ）と、
-    // 大きな張り出し・層・割れ目を重ねて「とげとげ」した洞窟の壁にする。通路への張り出しは最大0.2m
+// 階段、仕掛け、橋と橋詰め、滝を避ける。通常の壁の彩色は全域で連続させる。
+export function canGrowRime(tile, role, occupied, bridge, fall) {
+  return (tile === '.' || tile === '*') && !occupied && !bridge && !fall
+    && !['bridge', 'fixed', 'template', 'setpiece-watergate', 'backdrop-slot'].includes(role);
+}
+
+// 壁の格子点から凍ったしずくが連なって垂れる。根元の裏側は必ず岩の中。
+// 別の透明レイヤーは作らず、壁と同じ不透明材・区画に結合する。
+function frozenSeep(wall, seed, count) {
+  const pos = [], colors = [], uv = [], indices = [];
+  const stride = wall.parameters.widthSegments + 1;
+  const row = 8 + Math.floor(rnd(seed) * 4), start = 2 + Math.floor(rnd(seed + 1) * (stride - 3 - count));
+  const point = (x, y, z, light) => {
+    pos.push(x, y, z);
+    colors.push(light * 2.3, light * 1.9, light * 1.55);
+    uv.push(x / 3, y / 3);
+  };
+  for (let j = 0; j < count; j++) {
+    const i = row * stride + start + j, base = pos.length / 3;
+    const p = wall.attributes.position, x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const s = seed + j * 7, r = 0.13 + rnd(s + 2) * 0.09;
+    // 付け根に霜、その直下に氷の影。壁の頂点色だけでなじませる。
+    const tint = wall.attributes.color;
+    tint.setXYZ(i, 1.38, 1.52, 1.57);
+    const below = i + stride;
+    tint.setXYZ(below, tint.getX(below) * 0.48, tint.getY(below) * 0.57, tint.getZ(below) * 0.66);
+    const length = 0.35 + 1.08 * rnd(s + 3) ** 2, tilt = (rnd(s + 4) - 0.5) * 0.13;
+    point(x, y + 0.13, z - 0.09, 0.65);
+    for (let k = 0; k < 6; k++) {
+      const t = Math.PI * k / 3, c = Math.cos(t), d = Math.sin(t);
+      point(x + r * c, y, z + r * (0.48 + d), 1.25 + d * 0.28 + 0.3 * rnd(s + k));
+      point(x + r * c * 0.42 + tilt * 0.5, y - length * 0.32, z + r * (1.12 + d * 0.55), 0.81 + d * 0.26 + 0.5 * rnd(s + 18 + k));
+      const a = base + k * 2 + 1, b = base + ((k + 1) % 6) * 2 + 1;
+      indices.push(base, b, a, a, b, a + 1, a + 1, b, b + 1, a + 1, b + 1, base + 13);
+    }
+    point(x + tilt, y - length, z + r * 1.38, 1.95);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return g;
+}
+
+// 既存の浅瀬だけを調整。滝つぼ・水門・危険水域の退避材は元の表現を共有する。
+export function shallowWater(base, high, clock) {
+  if (!base.transparent) return base;
+  const m = base.clone();
+  m.opacity = 0.54;
+  m.roughness = 0.21;
+  m.metalness = 0.02;
+  m.envMapIntensity = 0.63;
+  m.emissiveIntensity = 0.28;
+  m.customProgramCacheKey = () => high ? 'b2-shallow-full' : 'b2-shallow-lite';
+  m.onBeforeCompile = shader => {
+    shader.uniforms.uFlow = clock;
+    // Batcher がワールド座標へ変換済み。マスの継ぎ目で位相をリセットしない。
+    shader.vertexShader = 'varying vec2 vPool;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPool = position.xz;');
+    shader.fragmentShader = 'varying vec2 vPool; uniform float uFlow;\n' + shader.fragmentShader
+      .replace('#include <normal_fragment_maps>', `
+        #include <normal_fragment_maps>
+        vec2 q = vPool;
+        float fade = 1.0 - smoothstep(5., 18., length(vViewPosition));
+        vec2 drift = sin(q.yx * vec2(2.8, 3.4) + uFlow * vec2(0.67, -0.56));
+        vec2 wave = sin(q * vec2(7.7, 11.2) + drift * 1.8 + uFlow * vec2(1.35, -1.1));
+        ${high ? 'wave += 0.44 * sin(q.yx * 22. + wave.yx * 1.6 + uFlow * 2.);' : ''}
+        normal = normalize(normal + mat3(viewMatrix) * vec3(wave.x, 0., wave.y) * 0.095 * fade);
+      `).replace('#include <opaque_fragment>', `
+        // 視線が水面に沿うほど反射を強める。明るい点光源は白飛びさせない。
+        float grazing = 1. - clamp(dot(normalize(vViewPosition), normal), 0., 1.);
+        float edge = grazing * grazing * grazing;
+        float glint = smoothstep(0.72, 1.35, wave.y + wave.x * 0.55) * fade;
+        outgoingLight = outgoingLight / (1. + outgoingLight * 0.62)
+          + vec3(0.045, 0.26, 0.34) * edge + vec3(0.06, 0.21, 0.32) * glint;
+        diffuseColor.a = 0.43 + 0.35 * edge;
+        #include <opaque_fragment>
+      `);
+  };
+  return m;
+}
+
+// 岩盤の濃淡を残し、水底にだけ揺れる集光模様を投影する。
+export function lightBed(m, clock) {
+  m.customProgramCacheKey = () => 'b2-lit-bed';
+  m.onBeforeCompile = shader => {
+    shader.uniforms.uFlow = clock;
+    shader.vertexShader = 'varying vec2 vBed;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBed = position.xz;');
+    shader.fragmentShader = 'varying vec2 vBed; uniform float uFlow;\n' + shader.fragmentShader
+      .replace('#include <emissivemap_fragment>', `
+        #include <emissivemap_fragment>
+        vec2 cell = vBed * vec2(6.8, 7.1) + 1.5 * sin(vBed.yx * 3.1 + uFlow * 0.62);
+        vec2 caustic = sin(cell + sin(cell.yx * 0.7 - uFlow * 0.56));
+        float focus = 1. - smoothstep(0., 0.24, abs(caustic.x + caustic.y * 0.85));
+        float bedGlow = 0.68 + 0.32 * sin(dot(vBed, vec2(1.8, 2.1)) + cell.x * 0.11);
+        totalEmissiveRadiance += vec3(0.10, 0.63, 0.73) * focus * bedGlow
+          * (1. - smoothstep(3., 12., length(vViewPosition)));
+      `);
+  };
+}
+
+// 4m の浅瀬タイル。配置高さは表示中の三角形と同じ対角線で補間する。
+const BED_STEPS = 8;
+function bedHeight(x, z) {
+  return -0.31 + 0.041 * Math.sin(x * 2.1) * Math.cos(z * 1.7) + 0.016 * Math.cos(z * 4.3 + x * 3.2);
+}
+export function footingY(x, z, wet) {
+  if (!wet) return groundY(x, z);
+  const step = 4 / BED_STEPS;
+  const x0 = Math.floor(x / step) * step, z0 = Math.floor(z / step) * step;
+  const u = (x - x0) / step, v = (z - z0) / step;
+  const a = bedHeight(x0, z0), b = bedHeight(x0 + step, z0);
+  const c = bedHeight(x0, z0 + step), d = bedHeight(x0 + step, z0 + step);
+  return u + v <= 1 ? a + u * (b - a) + v * (c - a) : d + (1 - u) * (c - d) + (1 - v) * (b - d);
+}
+
+// 4Fの水源を望む小さな門。水底に届く石積み、迫石、金属の透かしと氷晶を別々に組む。
+// 原点は4マスの角。すべての部材を材質ごとに結合して既存の区画バッチへ渡す。
+export function makeSpringArch(high = true) {
+  const buckets = new Map();
+  const stone = 'spring:stone', metal = 'spring:metal', ice = 'spring:ice';
+  const blue = 0x6799b3, slate = 0x365677, frost = 0xb0e4ed, brass = 0xebba73, tarnish = 0x947754;
+  const sides = high ? 8 : 6, turns = high ? 36 : 20;
+  function add(g, mat, color, facets) {
+    const mesh = g.index ? g.toNonIndexed() : g;
+    if (mesh !== g) g.dispose();
+    mesh.deleteAttribute('uv');
+    mesh.computeVertexNormals();
+    const {position: p, normal: n} = mesh.attributes;
+    const base = new THREE.Color(color), colors = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3);
+    for (let i = 0; i < p.count; i++) {
+      const c = facets ? facets[Math.floor(i / 3)] : base;
+      const up = Math.max(0, n.getY(i));
+      const fade = 0.44 + 0.56 * THREE.MathUtils.smoothstep(p.getY(i), -0.28, 0.39);
+      const wear = mat === metal ? 0.78 + 0.22 * Math.sin(p.getY(i) * 16 + p.getX(i) * 12) : 1;
+      const light = fade * wear * (0.83 + 0.29 * up + 0.12 * rnd(Math.floor(i / 3)));
+      const snow = mat === stone ? up ** 4 * 0.24 : 0;
+      colors.setXYZ(i, c.r * light + snow * 0.65, c.g * light + snow, c.b * light + snow);
+    }
+    mesh.setAttribute('color', colors);
+    if (!buckets.has(mat)) buckets.set(mat, []);
+    buckets.get(mat).push(mesh);
+  }
+  function drum(x, y, top, bottom, height, tint, mat = stone) {
+    add(new THREE.CylinderGeometry(top, bottom, height, sides).rotateY(Math.PI / sides)
+      .translate(x, y, 0), mat, tint);
+  }
+  function rod(a, b, radius, tint, mat = metal) {
+    const dir = b.clone().sub(a), mid = a.clone().lerp(b, 0.5);
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0), dir.clone().normalize());
+    add(new THREE.CylinderGeometry(radius, radius, dir.length() + radius, 5)
+      .applyQuaternion(q).translate(mid.x, mid.y, mid.z), mat, tint);
+  }
+  const v = (x,y,z = 0) => new THREE.Vector3(x,y,z);
+  // 水脈の青を映す中央の雫。腰を上に寄せ、斜めの小面と長い稜線で光を拾う。
+  function drop(cy) {
+    const pos = [], facets = [];
+    const rings = [[0.463, 0, 0], [0.185, 0.151, 0.0], [0.075, 0.193, 0.31],
+      [-0.115, 0.155, 0.04], [-0.463, 0, 0]];
+    const count = high ? 10 : 6;
+    const point = (j, k) => {
+      const [y, r, offset] = rings[j], t = k * 2 * Math.PI / count + offset;
+      return [r * Math.cos(t), cy + y, r * 0.82 * Math.sin(t)];
+    };
+    // 頂点を共有せず、面ごとに隣り合う明部と暗部を作る。
+    const face = (a, b, c, tint) => {
+      pos.push(...a, ...b, ...c);
+      facets.push(new THREE.Color(tint));
+    };
+    for (let j = 0; j < rings.length - 1; j++) for (let k = 0; k < count; k++) {
+      const a = point(j,k), b = point(j,k+1), c = point(j+1,k), d = point(j+1,k+1);
+      const shine = rnd(k * 31 + j * 7);
+      if (j > 0) face(a,b,c, shine < 0.38 ? 0x137cbe : 0x57f5ff);
+      if (j < rings.length - 2) face(c,b,d, shine < 0.48 ? 0x1987bc : 0xd6ffff);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    add(geo, ice, 0xffffff, facets);
+  }
+  // 柱と足元の小さな氷晶。
+  function jewel(x, y, z, w, h, tint) {
+    add(new THREE.OctahedronGeometry(1).scale(w,h,w * 0.74).translate(x,y,z), ice, tint);
+  }
+  const span = 0.86, spring = 2.27;
+  for (const sign of [-1, 1]) {
+    const x = sign * span;
+    drum(x, -0.18, 0.41, 0.46, 0.72, slate);
+    drum(x, 0.205, 0.34, 0.43, 0.13, blue);
+    drum(x, 0.283, 0.34, 0.34, 0.055, tarnish, metal);
+    drum(x, 0.385, 0.26, 0.33, 0.17, blue);
+    drum(x, 1.22, 0.20, 0.25, 1.54, slate);
+    // 倒れずに残った縦溝と、水を伝わせる溝の縁。
+    for (let k = 0; k < sides; k++) {
+      const a = 2 * Math.PI * k / sides, c = Math.cos(a), s = Math.sin(a);
+      rod(v(x + c * 0.211,0.47,s * 0.211), v(x + c * 0.18,1.98,s * 0.18), 0.055, blue, stone);
+    }
+    for (const h of [0.52, 1.90]) drum(x,h,0.28,0.28,0.064,brass,metal);
+    drum(x, 2.02, 0.32, 0.23, 0.19, blue);
+    drum(x, 2.13, 0.34, 0.34, 0.066, slate);
+    drum(x, 2.21, 0.37, 0.33, 0.12, frost);
+    for (const front of [-1,1]) {
+      const z = front * 0.245;
+      const lo = v(x,0.59,z), hi = v(x,1.83,z);
+      for (const side of [-1,1]) {
+        const elbow = v(x + side * 0.143,1.31,z * 0.89);
+        rod(lo,elbow,0.02,brass);
+        rod(elbow,hi,0.02,brass);
+      }
+      jewel(x,1.31,z,0.075,0.29,0x71e9ff);
+    }
+    // 水際に食い込む結晶と砕石。大小を左右で変える。
+    for (let j = 0; j < (high ? 11 : 6); j++) {
+      const t = j * 2.4, size = 0.09 + 0.12 * rnd(j + sign * 61);
+      const bx = x + Math.cos(t) * 0.32, bz = Math.sin(t) * 0.37;
+      add(new THREE.DodecahedronGeometry(size).scale(1,0.82,1.04).rotateY(t)
+        .translate(bx,0.04,bz),stone,j % 3 ? blue : frost);
+      if (j % 3 === 0) jewel(bx,0.14,bz,size * 0.51,0.15 + size * 0.85,0x52cbe8);
+    }
+  }
+  // 個別の迫石。奥行きを面ごとに変え、隣の石との間に細い目地を設ける。
+  const blocks = 13;
+  for (let i = 0; i < blocks; i++) {
+    const a = i * Math.PI / blocks, b = (i + 1) * Math.PI / blocks;
+    const outer = i === 6 ? 1.26 : 1.12 + 0.07 * rnd(i + 710);
+    const d = i === 6 ? 0.34 : 0.24 + 0.035 * rnd(i + 718);
+    const shape = new THREE.Shape();
+    for (const [j,[angle,r]] of [[a,0.655],[a,outer],[b,outer],[b,0.655]].entries()) {
+      const px = r * Math.cos(angle), py = spring + r * Math.sin(angle);
+      if (!j) shape.moveTo(px,py); else shape.lineTo(px,py);
+    }
+    shape.closePath();
+    const block = new THREE.ExtrudeGeometry(shape, { depth: d * 2, bevelEnabled: true,
+      bevelThickness: 0.024, bevelSize: 0.012, bevelSegments: 1 });
+    add(block.translate(0,0,-d), stone, i === 6 ? frost : i % 2 ? blue : 0x5484a6);
+    for (const side of [-1,1]) {
+      const angle = (a + b) / 2;
+      const pin = new THREE.CylinderGeometry(0.042, 0.081, 0.049, 4).rotateX(side * Math.PI / 2).rotateZ(angle)
+        .translate(0.94 * Math.cos(angle),spring + 0.94 * Math.sin(angle),side * (d + 0.029));
+      add(pin,metal,i % 4 === 0 ? tarnish : brass);
+    }
+    if (i !== 6 && high && rnd(i + 21) < 0.8) {
+      const h = 0.12 + 0.27 * rnd(i + 63);
+      add(new THREE.ConeGeometry(0.047,h,5).rotateX(Math.PI)
+        .translate(0.73 * Math.cos(b),spring + 0.73 * Math.sin(b) - h / 2,0.19),ice,0x80cbdc);
+    }
+  }
+  // 双面の水紋。中央の雫は上の要石と外輪の両方から吊る。
+  const cy = 2.04;
+  for (const front of [-1,1]) {
+    add(new THREE.TorusGeometry(0.72,0.037,6,turns,Math.PI)
+      .translate(0,spring,front * 0.265),metal,brass);
+  }
+  rod(v(0,2.44),v(0,3.10),0.052,brass);
+  add(new THREE.TorusGeometry(0.50,0.04,6,turns).translate(0,cy,0),metal,brass);
+  add(new THREE.TorusGeometry(0.414,0.018,5,turns).translate(0,cy,0),metal,tarnish);
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4, c = Math.cos(a), s = Math.sin(a);
+    rod(v(0.397*c,cy+0.397*s),v(0.523*c,cy+0.523*s),0.028,brass);
+  }
+  drop(cy);
+  jewel(0,cy-0.57,0,0.071,0.13,0x6bcfe8);
+  const parts = [];
+  for (const [mat,list] of buckets) {
+    const geo = mergeGeometries(list, false);
+    for (const g of list) g.dispose();
+    parts.push({ geo, mat });
+  }
+  return {name:'spring_arch', parts, transient:true};
+}
+
+export function makeProcedural() {
+  // 格子を共有する PlaneGeometry のまま法線を計算。壁面の途中で投影軸が切り替わらないようにする。
+  const continuousWall = (ex, ez, yaw, cell, seed = null, high = false) => {
     const H = CEIL_H + 0.6, geo = new THREE.PlaneGeometry(cell + 0.12, H, 16, 18);
     geo.translate(0, H / 2 - 0.4, 0);
-    const p = geo.attributes.position, cs = Math.cos(yaw), sn = Math.sin(yaw);
+    const { position: p, uv } = geo.attributes, cs = Math.cos(yaw), sn = Math.sin(yaw);
+    const col = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3);
     for (let i = 0; i < p.count; i++) {
-      const lx = p.getX(i), y = p.getY(i);
-      p.setZ(i, wallZ(ex + cs * lx, ez - sn * lx, lx, y, cell));
+      const lx = p.getX(i), y = p.getY(i), wx = ex + cs * lx, wz = ez - sn * lx;
+      p.setZ(i, wallZ(wx, wz, lx, y, cell));
+      const u = wx * cs - wz * sn;
+      uv.setXY(i, u / 3.6, (y + 0.18 * Math.sin(u * 1.35 + y * 0.7)) / 3.6);
     }
-    const prepared = prepGeo(geo, false);
-    geo.dispose();
-    const smoothed = smoothRock(prepared);
-    prepared.dispose();
-    return { name: 'continuous_cavern_wall', transient: true, parts: [{ geo: smoothed, mat: 'Deep cavern rock' }] };
+    geo.computeVertexNormals();
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i), u = uv.getX(i), z = p.getZ(i);
+      const flow = periodicNoise(u * 7, y * 0.65, 64, 73);
+      const ledge = THREE.MathUtils.smoothstep(geo.attributes.normal.getY(i), -0.08, 0.58);
+      const frost = (0.16 + ledge) * THREE.MathUtils.smoothstep(flow, 0.28, 0.75);
+      const shade = (0.83 + 0.29 * z) * (0.62 + 0.38 * THREE.MathUtils.smoothstep(y, 0, 2.8));
+      col.setXYZ(i, shade + frost * 1.25, shade + frost * 0.9, shade + frost * 0.62);
+    }
+    geo.setAttribute('color', col);
+    const parts = [{ geo, mat: 'Deep cavern rock' }];
+    if (seed !== null) parts.push({ geo: frozenSeep(geo, seed, high ? 6 : 4), mat: 'Deep cavern rock' });
+    return { name: 'continuous_cavern_wall', transient: true, parts };
   };
   // 旧版は最大1.1m垂れ下がり（天井が2.9mまで下がる）、黒い布のように視界の上を覆っていた。
   // 垂れ下がりは最大0.45mに抑え、氷柱などは ceilDrop() で実際の天井の高さに根元を付ける。
@@ -457,6 +839,15 @@ function makeProcedural() {
       g.scale(1.15 + i * 0.14, 0.20 + variant * 0.035, 0.53 + i * 0.09);
       g.rotateY((i - 1) * 0.24 + variant * 0.17);
       g.translate((i - 1) * 0.68, -0.12 + i * 0.045, (i % 2) * 0.14);
+      // 既存の棚の下面を水底まで伸ばし、白い板が浮かんで見える隙間を埋める。
+      const p = g.attributes.position, col = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3);
+      for (let j = 0; j < p.count; j++) {
+        const up = THREE.MathUtils.smoothstep(p.getY(j) + 0.12 - i * 0.045, -0.08, 0.08);
+        p.setY(j, p.getY(j) - 0.46 * (1 - up));
+        col.setXYZ(j, 0.13 + 0.56 * up, 0.26 + 0.59 * up, 0.44 + 0.58 * up);
+      }
+      g.setAttribute('color', col);
+      g.computeVertexNormals();
       parts.push({ geo: g, mat: i === 1 ? 'Pale mineral stone' : 'Deep cavern rock' });
     }
     return { name: 'b2_frost_ledge_' + variant, parts };
@@ -535,27 +926,43 @@ function makeProcedural() {
     }
     return { name: 'b2_glow_fungi_' + variant, parts };
   });
-  const shoreline = [0, 1, 2].map((variant) => {
-    const g = new THREE.PlaneGeometry(3.92, 0.84, 24, 6).rotateX(-Math.PI / 2);
-    const p = g.attributes.position;
+  // 岸の内側を地面に差し込み、外側は水底まで下ろす。固定高さの薄板を残さない。
+  const shoreline = (wx, wz, yaw, variant) => {
+    const g = new THREE.PlaneGeometry(3.98, 1.10, 24, 6).rotateX(-Math.PI / 2);
+    const p = g.attributes.position, cs = Math.cos(yaw), sn = Math.sin(yaw);
+    const col = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3);
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i);
-      const outer = Math.max(0, 1 - Math.abs(x) / 1.96);
-      const wav = Math.sin(x * 2.7 + variant * 1.7) * 0.055
-        + Math.sin(x * 6.8 + variant * 2.4) * 0.018;
-      p.setY(i, -0.018 + wav * outer);
-      p.setZ(i, z + Math.sin(x * 2.2 + variant) * 0.065 * outer);
+      const x = p.getX(i), t = Math.floor(i / 25) / 6;
+      const noise = Math.sin(x * 3.7 + variant) + 0.45 * Math.sin(x * 8.6 - variant);
+      const z = p.getZ(i) + 0.085 * noise * Math.sin(Math.PI * t);
+      const a = wx + cs * x + sn * z, b = wz - sn * x + cs * z;
+      const crest = groundY(a,b) - 0.044 + (0.10 + noise * 0.032) * Math.sin(Math.PI * t);
+      const depth = THREE.MathUtils.smoothstep(t, 0.63, 1);
+      p.setXYZ(i, x, THREE.MathUtils.lerp(crest, footingY(a,b,true) - 0.04, depth), z);
+      const k = 0.64 + 0.45 * Math.sin(t * Math.PI) - depth * 0.34;
+      col.setXYZ(i, k * 0.75, k, k * 1.2);
     }
+    g.setAttribute('color', col);
     g.computeVertexNormals();
-    return { name: 'b2_shoreline_' + variant, parts: [{ geo: g, mat: 'Wet slate stone' }] };   // 旧版の淡い石は床に置いた白い紙のように見えた
-  });
+    return { name: 'b2_shoreline_' + variant, transient: true, parts: [{ geo: g, mat: 'Wet slate stone' }] };
+  };
   // 隣接する床マスで高さが一致する世界座標ベースの岩盤。
   // マス境界で起伏をゼロに戻さないため、正方形パッチの継ぎ目が目立たない。
   const continuousGround = (worldX, worldZ, cell) => {
     const g = new THREE.PlaneGeometry(cell, cell, 10, 10).rotateX(-Math.PI / 2);
     const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setY(i, groundY(worldX + p.getX(i), worldZ + p.getZ(i)));
-    g.computeVertexNormals();
+    // 岩盤のくぼみに濃い水色、高い縁には霜。隣接マスと同じ高さ・色・法線を使う。
+    const col = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3);
+    const normal = g.attributes.normal, step = cell / 10;
+    for (let i = 0; i < p.count; i++) {
+      const x = worldX + p.getX(i), z = worldZ + p.getZ(i), y = groundY(x, z);
+      p.setY(i, y);
+      const rim = THREE.MathUtils.smoothstep(y, 0.04, 0.15);
+      col.setXYZ(i, 0.64 + 0.76 * rim, 0.82 + 0.52 * rim, 0.94 + 0.31 * rim);
+      normal.setXYZ(i, groundY(x - step, z) - groundY(x + step, z), 2 * step, groundY(x, z - step) - groundY(x, z + step));
+    }
+    g.normalizeNormals();
+    g.setAttribute('color', col);
     return { name: 'continuous_rock_ground', transient: true, parts: [{ geo: g, mat: 'caveFloor' }] };
   };
   // 光る水たまり：楕円の浅い水面（発光）と、ふちの淡い石
@@ -564,11 +971,21 @@ function makeProcedural() {
     const rim = new THREE.RingGeometry(0.6, 0.78, 18).rotateX(-Math.PI / 2); rim.scale(1.25 + v * 0.25, 1, 0.8 + v * 0.1); rim.translate(0, -0.01, 0);
     return { name: 'b2_puddle_' + v, parts: [{ geo: w, mat: 'puddle' }, { geo: rim, mat: 'Pale mineral stone' }] };
   });
-  const shallowBed = (() => {   // 浅瀬の底：明るい小石の起伏（水を通して見える）
-    const g = new THREE.PlaneGeometry(4, 4, 6, 6).rotateX(-Math.PI / 2), q = g.attributes.position;
-    for (let i = 0; i < q.count; i++) q.setY(i, 0.05 * Math.sin(q.getX(i) * 2.1) * Math.cos(q.getZ(i) * 1.7));
-    return { name: 'shallow_bed', parts: [{ geo: prepGeo(g, false), mat: 'shallowBed' }] };
-  })();
+  const shallowBed = (wx, wz) => {
+    const g = new THREE.PlaneGeometry(4, 4, BED_STEPS, BED_STEPS).rotateX(-Math.PI / 2);
+    const { position: p, uv } = g.attributes;
+    const color = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3);
+    for (let i = 0; i < p.count; i++) {
+      const x = wx + p.getX(i), z = wz + p.getZ(i), y = bedHeight(x, z);
+      const mineral = THREE.MathUtils.smoothstep(y, -0.36, -0.26);
+      p.setY(i, y);
+      uv.setXY(i, x / 2.4, -z / 2.4);
+      color.setXYZ(i, 0.13 + 0.39 * mineral, 0.36 + 0.62 * mineral, 0.55 + 0.55 * mineral);
+    }
+    g.setAttribute('color', color);
+    g.computeVertexNormals();
+    return { name: 'shallow_bed', transient: true, parts: [{ geo: g, mat: 'shallowBed' }] };
+  };
   // 鍾乳石・石筍：ゆがんだ細い円錐。高さ1（原点は根元）で作り、置くときに大きさを決める
   const spike = (r, seed, down) => {
     const g = new THREE.ConeGeometry(r, 1, 6, 3); g.translate(0, 0.5, 0);
@@ -950,7 +1367,12 @@ export async function createTheme(api) {
   }
   const { CELL, DIR_VEC, DIR_ORDER, FACE_YAW, hash, g } = api;
   const wt = createB2WaterTiles({ CELL, DIR_VEC, DIR_ORDER, FACE_YAW, hash, M4, proc, mats, CEIL_H, ceilY });   // [B2V4-W]
-  let made = [], anim = { ripples: [], mists: [], fishes: [], caustics: [] }, root = null, last = { falls: [], bridge: null };
+  const flowClock = { value: 0 };
+  const originalPillars = (() => { try { return localStorage.getItem('kotama.field3d.b2.pillars') === 'original'; } catch (_) { return false; } })();
+  mats.shallows = shallowWater(mats['Clear blue water'], g.high, flowClock);
+  proc.poolFull.parts[0].mat = 'shallows';
+  if (g.high && !opaqueWater) lightBed(mats.shallowBed, flowClock);
+  let made = [], anim = { ripples: [], mists: [], fishes: [], caustics: [] }, root = null, last = { rimeCount: 0, falls: [], bridge: null };
   let extraGeos = [], extraMats = [];   // 組み立てごとに作る物（作り直すときに破棄する）
   let floraTick = null;                 // [B2V4-F]
   let ownedDisposed = 0;                // 診断用：作り直しで破棄した形・素材の累計（themeInfo().ownedDisposed）
@@ -1435,6 +1857,9 @@ export async function createTheme(api) {
       return out;
     }
 
+    const mazeBridges = (roles && a.b2Features && a.b2Features.bridges) || [];
+    const bridgeCells = new Set(mazeBridges.flatMap(b => [...b.cells, ...b.ends].map(cell => cell.join(','))));
+    const cavernWalls = [];
     await wt.begin(a, info, roles);   // [B2V4-W]
     for (let ty = 0; ty < a.h; ty++) for (let tx = 0; tx < a.w; tx++) {
       if (wallCell(tx, ty)) continue;
@@ -1442,14 +1867,16 @@ export async function createTheme(api) {
       const fall = falls.get(key);
       if (wt.isHazard(tx, ty)) { wt.addCell(B, tx, ty, { ch, wallCell, ceiling: !openCells.has(key), skipWall: (k) => monumentCells.has(k) }); continue; }   // [B2V4-W] 危険な水面
       // 床：濡れた石板を2×2枚。すき間から暗い水底がのぞく
-      if (c === '*' || (c === '>' && !sp.ownsFloor(tx, ty))) B.add('floor', c === '*' ? proc.shallowBed : proc.bed, M4(x, c === '*' ? -0.34 : -0.3, z), tx, ty);   // [B2V4-S] 下り階段の床は sp が作る
+      if (c === '*') B.add('floor', proc.shallowBed(x, z), M4(x, 0, z), tx, ty);
+      if (c === '>' && !sp.ownsFloor(tx, ty)) B.add('floor', proc.bed, M4(x, -0.3, z), tx, ty);   // [B2V4-S] 下り階段の床は sp が作る
       if (c === '>') { /* 階段の素材が床を兼ねる */ }
       else if (c === '*') {   // 浅瀬：床板の代わりに水面（見た目だけ。通行と歩数の扱いは従来どおり）
         B.add('water', proc.poolFull, M4(x, -0.07, z), tx, ty);
         if (!onBridge(tx, ty)) {
           // 足もとに沈んだ石を1枚
           // 水中の丸い石（四角い石板はタイルに見えるので使わない）
-          B.add('rocks', pick(kit.rocks, hash(tx, ty, 2)), M4(x + (hash(tx, ty, 3) - 0.5) * 1.6, -0.3, z + (hash(tx, ty, 4) - 0.5) * 1.6, hash(tx, ty, 5) * 6, [0.7, 0.35, 0.7]), tx, ty);
+          const px = x + (hash(tx, ty, 3) - 0.5) * 1.6, pz = z + (hash(tx, ty, 4) - 0.5) * 1.6;
+          B.add('rocks', pick(kit.rocks, hash(tx, ty, 2)), M4(px, footingY(px, pz, true) - 0.035, pz, hash(tx, ty, 5) * 6, [0.7, 0.35, 0.7]), tx, ty);
           // 荊（紫のとげ＝危険の目印）を壁ぎわに
           const side = DIR_ORDER.find((d) => wallCell(tx + DIR_VEC[d][0], ty + DIR_VEC[d][1]));
           // 旧：荊（紫のとげの簡易な植物）→ 水の中の氷水芭蕉の候補（位置・向きはそのまま）
@@ -1474,7 +1901,7 @@ export async function createTheme(api) {
           const rx = x + dx * (CELL / 2 - 0.38);
           const rz = z + dz * (CELL / 2 - 0.38);
           const rot = Math.atan2(dx, dz);
-          B.add('shoreline', pick(proc.shoreline, hash(tx, ty, 220 + DIR_ORDER.indexOf(d))),
+          B.add('shoreline', proc.shoreline(rx, rz, rot, Math.floor(hash(tx, ty, 220 + DIR_ORDER.indexOf(d)) * 3)),
             M4(rx, 0, rz, rot), tx, ty);
         }
       }
@@ -1572,10 +1999,14 @@ export async function createTheme(api) {
         if (sp.skipWall(tx, ty, d)) continue;   // [B2V4-S] 階段の口・背景の窓は sp が穴の開いた壁を立てる
         const ex = x + dx * CELL / 2, ez = z + dy * CELL / 2, k = hash(tx * 4 + DIR_ORDER.indexOf(d), ty, 5), ry = FACE_YAW[d] + Math.PI;
         const along = [dy ? 1 : 0, dx ? 1 : 0];   // 壁に沿う向き（x, z）
-        B.add('walls', proc.continuousWall(ex, ez, ry, CELL), M4(ex, 0, ez, ry), tx, ty);
         { // 壁ぎわの石筍（床から）と鍾乳石（天井から）。大きさに幅を持たせて空洞の大きさを感じさせる
           const di = DIR_ORDER.indexOf(d), nn = def(ch(tx + dx, ty + dy));
           const wallThing = (nn && nn.onWall) || objAt.has(key) || zoneCells.has(key) || propCells.has(key);   // [RANDOM-MAZE] 足した大物のマスも（4F は常に空）   // 合図石・立て札の壁と、物（門・宝箱・NPC など）のあるマスはふさがない
+          const eligible = canGrowRime(c, role(tx, ty), wallThing || openCells.has(key),
+            onBridge(tx, ty) || bridgeCells.has(key), fall);
+          const seep = eligible && H(tx, ty, 818 + di) < (c === '*' ? 0.75 : 0.36);
+          const seed = seep ? H(tx, ty, 822 + di) * 10000 : null;
+          cavernWalls.push({ ex, ez, ry, tx, ty, key, seed });
           for (let q = 0; q < 2; q++) {   // 1つの壁に最大2か所ずつ
             const sd = di * 2 + q * 97;
             if (!wallThing && fall !== d && c !== '>' && c !== '<' && hash(tx, ty, 500 + sd) < (q ? 0.45 : 0.75)) {
@@ -1594,7 +2025,7 @@ export async function createTheme(api) {
               const sAcross = Math.max(0.35, Math.min(h * 0.8, (reach - inw) / pe.z)), sAlong = Math.min(h * 0.8, sAcross * 1.25, (1.95 - Math.abs(t)) / pe.x + 0.4);
               const sx = ex + along[0] * t - dx * inw, sz = ez + along[1] * t - dy * inw;
               const yaw = ry + (hash(tx, ty, 520 + sd) < 0.5 ? 0 : Math.PI) + (hash(tx, ty, 521 + sd) - 0.5) * 0.2;
-              B.add('spires', piece, M4(sx, groundY(sx, sz) - 0.05, sz, yaw, [sAlong, h, sAcross]), tx, ty);
+              B.add('spires', piece, M4(sx, footingY(sx, sz, c === '*') - 0.05, sz, yaw, [sAlong, h, sAcross]), tx, ty);
             }
             if (!wallThing && !openCells.has(key) && hash(tx, ty, 524 + sd) < (q ? 0.7 : 0.95)) {
               const t = (hash(tx, ty, 528 + sd) - 0.5) * 3.4, inw = 0.15 + hash(tx, ty, 532 + sd) * 0.8, h = 1.1 + Math.pow(hash(tx, ty, 536 + sd), 1.2) * 2.4;
@@ -1617,8 +2048,9 @@ export async function createTheme(api) {
           const rim = pick(v8?.rocks?.length ? v8.rocks : kit.rocks, hash(tx, ty, 180 + DIR_ORDER.indexOf(d)));
           const offset = (hash(tx, ty, 184 + DIR_ORDER.indexOf(d)) - 0.5) * 2.0;
           const scale = 0.22 + hash(tx, ty, 188 + DIR_ORDER.indexOf(d)) * 0.13;
-          B.add('rock_seams', rim, M4(ex - dx * 0.12 + along[0] * offset, -0.20,
-            ez - dy * 0.12 + along[1] * offset, ry + hash(tx, ty, 192) * 0.8, scale), tx, ty);
+          const rx = ex - dx * 0.12 + along[0] * offset, rz = ez - dy * 0.12 + along[1] * offset;
+          B.add('rock_seams', rim, M4(rx, footingY(rx, rz, c === '*') - rim.size.y * scale * 0.38,
+            rz, ry + hash(tx, ty, 192) * 0.8, scale), tx, ty);
         }
 
         if (!objAt.has(key) && c !== '>' && c !== '<' && fall !== d
@@ -1667,7 +2099,7 @@ export async function createTheme(api) {
         }
       }
     }
-    for (const z of zones) addCrystalZone(z, B);
+    for (const z of zones) addCrystalZone(z, B, ch);
     for (const m of monuments) {
       if (m.name === 'bridge') addAqueduct(m, assets, B, { wallCell, objAt, ch });
       else if (m.name === 'watergate') sp.buildWatergate(m, assets[m.name]);   // [B2V4-S] 水で囲み、氷柱・霜を密集
@@ -1689,11 +2121,28 @@ export async function createTheme(api) {
       // 開けた場所の角の一部は、追加素材の石柱（古代の石柱・氷結した石柱・崩れた石柱）にする（フロアあたり最大6本）
       // [B2V4-S] 旧：石柱を1本ずつ（最大6本）→ 遺跡群（柱2本＋梁＋倒れた柱＋瓦礫＋石畳）を最大2か所。群れどうし6マス以上離す
       if (pillarCount < 2 && hash(tx, ty, 594) < 0.45 && assets.pillarA && !clusterAt.some(([qx, qy]) => Math.max(Math.abs(qx - tx), Math.abs(qy - ty)) < 6)) {
-        if (sp.pillarCluster(px, pz, 'point', null, assets, EX, tx, ty, tx * 31 + ty * 7)) { clusterAt.push([tx, ty]); for (const [cx, cy] of cells) propCells.add(`${cx},${cy}`); pillarCount++; continue; }
+        const spring = !originalPillars && floorNo === 0 && cells.filter(([cx, cy]) => ch(cx, cy) === '*').length >= 2;
+        if (spring) {
+          if (!mats['spring:stone']) {
+            mats['spring:stone'] = mats['Pale mineral stone'].clone();
+            mats['spring:stone'].color.setHex(0xffffff);
+            mats['spring:metal'] = new THREE.MeshStandardMaterial({vertexColors:true,metalness:0.52, roughness:0.47, emissive:0x47230c, emissiveIntensity:0.32});
+            mats['spring:ice'] = new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.22, emissive:0x1189be, emissiveIntensity:0.38});
+          }
+          B.add('pillars', makeSpringArch(g.high), M4(px, 0, pz, -Math.PI / 4), tx, ty);
+          light(px, 2.04, pz, 0x51e0ff, 0.88, 3.2);
+          placedLog.push({ name:'spring_arch', x:px / CELL, z:pz / CELL });
+        }
+        if (spring || sp.pillarCluster(px, pz, 'point', null, assets, EX, tx, ty, tx * 31 + ty * 7)) {
+          clusterAt.push([tx, ty]);
+          for (const [cx, cy] of cells) propCells.add(`${cx},${cy}`);
+          pillarCount++;
+          continue;
+        }
       }
       B.add('spires', pick(proc.columns, hash(tx, ty, 592)), M4(px, 0, pz, hash(tx, ty, 593) * 6.28, [sc, 1, sc]), tx, ty);
     }
-    const mazeBridges = (roles && a.b2Features && a.b2Features.bridges) || [];   // [B2V4-S] ランダム階は迷宮班 M の橋だけに架ける（浅瀬の並びには架けない）
+    // [B2V4-S] ランダム階は迷宮班 M の橋だけに架ける（浅瀬の並びには架けない）
     if (bridge && !mazeBridges.length && !sp.buildBridge(bridge, assets.bridgeLite, EX) && !B2V4W_REMOVE_STEPPING_STONES) {   // [B2V4-S] 古代の氷橋の橋桁と欄干＋たもとの氷岸 / [B2V4-W] 飛び石（四角い石板）は廃止。旧の壊れた橋は読めないとき、かつ飛び石を残す設定のときだけ
       const sx = (CELL * 3 - 0.6) / kit.bridge.size.x;
       B.add('landmarks', kit.bridge, M4(X(bridge.tx), -0.42, Z(bridge.ty), bridge.ry, [sx, 1, 1.15]), bridge.tx, bridge.ty);
@@ -1735,21 +2184,29 @@ export async function createTheme(api) {
       g.entries.push(e);
     }
     placeFlowers();
+    // 水路橋の保護範囲と柱の位置は区画の組み立て後に確定する。
+    let rimeCount = 0;
+    for (const { ex, ez, ry, tx, ty, key, seed } of cavernWalls) {
+      const iceSeed = keepClear.has(key) || propCells.has(key) ? null : seed;
+      const piece = proc.continuousWall(ex, ez, ry, CELL, iceSeed, g.high);
+      B.add('walls', piece, M4(ex, 0, ez, ry), tx, ty);
+      if (iceSeed !== null) rimeCount++;
+    }
     made = B.build(root, mats);
-    last = { falls: [...falls].map(([k, d]) => ({ cell: k, wall: d })), bridge, atrium: sky ? { tx: sky.cx, ty: sky.cy } : null, monuments: monuments.map((m) => ({ name: m.name, x: m.x, y: m.y, w: m.w, h: m.h })), placed: placedLog.slice(), crystalZones: zones.map((z) => ({ tx: z.tx, ty: z.ty, pal: z.pal, deadEnd: z.deadEnd, bx: z.bx, bz: z.bz })), streams: streamLog, buildKey: a.buildKey || a.key, random: !!roles, layout: { ...(layout || {}), ...flora.layout() }, extras: Object.fromEntries(Object.entries(EX).map(([k, v]) => [k, !!v])), ownedDisposed , setpieces: sp.info() };   // [B2V4-S] setpieces
+    last = { rimeCount, falls: [...falls].map(([k, d]) => ({ cell: k, wall: d })), bridge, atrium: sky ? { tx: sky.cx, ty: sky.cy } : null, monuments: monuments.map((m) => ({ name: m.name, x: m.x, y: m.y, w: m.w, h: m.h })), placed: placedLog.slice(), crystalZones: zones.map((z) => ({ tx: z.tx, ty: z.ty, pal: z.pal, deadEnd: z.deadEnd, bx: z.bx, bz: z.bz })), streams: streamLog, buildKey: a.buildKey || a.key, random: !!roles, layout: { ...(layout || {}), ...flora.layout() }, extras: Object.fromEntries(Object.entries(EX).map(([k, v]) => [k, !!v])), ownedDisposed , setpieces: sp.info() };   // [B2V4-S] setpieces
   }
 
   // 大空洞の縦方向の景観。天井を抜いた3×3マスに高い石造壁と冷光を加える。
   // 3D表示の装飾のみ。通路、壁判定、カメラ、マップイベントは変更しない。
   // 結晶の溜まり場：主役の結晶の塊、群晶、小さな群れを固めて置く。色は溜まり場ごとの主色が7割、ほかの色が3割
   // マスの中心から1.4m以内には置かない（カメラが中に入らない）。見た目だけで通行判定は変えない
-  function addCrystalZone(z, B) {
+  function addCrystalZone(z, B, ch) {
     const X0 = z.tx * CELL, Z0 = z.ty * CELL, len = Math.hypot(z.bx, z.bz), bx = z.bx / len, bz = z.bz / len, sx = -bz, sz = bx;
     let n = 0;
     const put = (size, px, pz, sc, tx = z.tx, ty = z.ty) => {
       const r = hash(z.tx * 7 + n, z.ty * 3 + n, 710 + n); n++;
       const pal = r < 0.7 ? z.pal : XTAL_PALS[Math.floor(hash(z.tx + n, z.ty, 720 + n) * XTAL_PALS.length)];
-      B.add('crystal_zone', pick(xtal[pal][size], hash(z.tx, z.ty + n, 730 + n)), M4(px, groundY(px, pz) - 0.06, pz, hash(z.tx + n, z.ty, 740 + n) * 6.28, sc), tx, ty);
+      B.add('crystal_zone', pick(xtal[pal][size], hash(z.tx, z.ty + n, 730 + n)), M4(px, footingY(px, pz, ch(Math.round(px / CELL), Math.round(pz / CELL)) === '*') - 0.06, pz, hash(z.tx + n, z.ty, 740 + n) * 6.28, sc), tx, ty);
     };
     // 主役の塊は奥の壁にめり込ませて大きく置く（カメラは向いている方向の後ろへ下がるので、奥を背にしても中に入らない）
     const ox = X0 + bx * 1.9, oz = Z0 + bz * 1.9;
@@ -2213,6 +2670,7 @@ export async function createTheme(api) {
   let t = 0;
   function tick(dt, now, camPos) {
     t += dt;
+    flowClock.value = t;
     wt.tick(dt);   // [B2V4-W]
     if (floraTick) floraTick(camPos);   // [B2V4-F] 遠い花の区画を描かない
     if (lantern && camPos) lantern.position.set(camPos.x, camPos.y + 0.35, camPos.z);
