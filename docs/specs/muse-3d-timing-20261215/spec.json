@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "MUSE-3D-TIMING-20261215",
+  "domain": "code",
+  "goal": "3D開始の75%停止を処理区間別に計測",
+  "rationale": "MuseのSwiftShaderで42–45秒、75%で38–40秒。GPU実機比較が必要。#974の表示設定・進捗表示変更とは別。",
+  "non_goals": "素材削減、画質、表示設定、進捗UI、ロード順序、セーブ、移動挙動、配信の変更。GPU完了時間の推定を断定しない。",
+  "risk": "計測はURL f3dTiming=1 の明示指定時のみ。直近のbuildに限定したメモリ診断、外部送信なし。初回renderのCPU経過はGPU完了ではない。",
+  "rollback": "当該PRをrevert",
+  "scope": [
+    "docs/specs/muse-3d-timing-20261215/spec.json",
+    "field/field-3d-view.js",
+    "tools/qa/test-muse-3d-timing.mjs",
+    "docs/reviews/muse-3d-timing-20261215.md"
+  ],
+  "requirements": [
+    {
+      "id": "MUSE-3D-TIMING-20261215-001",
+      "acceptance": "明示指定時のみ共通素材の通信・解析・テクスチャ準備、テーマ・マップ・装飾・初回描画区間の経過時間を取得し、無効時は計測しない。失敗・中断を成功扱いしない。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-muse-3d-timing.mjs"
+    },
+    {
+      "id": "MUSE-3D-TIMING-20261215-002",
+      "acceptance": "PC/SwiftShader/実GPUで同一SHAの比較。初回描画・会話後移動を別観測、GPU完了とCPU時間を区別。1〜3F表示回帰を確認。",
+      "check": "browser-smoke",
+      "test_ref": "docs/reviews/muse-3d-timing-20261215.md"
+    }
+  ]
+}
