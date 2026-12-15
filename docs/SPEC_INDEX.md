@@ -14,6 +14,7 @@
 | エージェントループ | [AGENT-LOOP-V1](specs/claude-agent-loop-v1/spec.json) | 試験導入候補・Claude実地未検証 |
 | Claude MCP | [CLAUDE-MCP-PILOT](specs/claude-mcp-pilot/spec.json) | 試験導入候補・実接続未検証 |
 | 自律ループ | [AUTONOMY-LOOP](specs/autonomy-loop/spec.json) | 試験導入・判定器と独立評価を実証、手動スキルの実起動は要確認 |
+| PERIHELION | [pv](specs/perihelion-pv/spec.json) | 試験導入・レビュー待ち |
 | 自律ループ再開 | [AUTONOMY-LOOP-RESUME](specs/autonomy-loop-resume/spec.json) | 試行上限をチェックポイントに固定 |
 | 編集後フック | [CLAUDE-POST-EDIT](specs/claude-post-edit-hook/spec.json) | 試験導入・Claude本体からの自動発火は要確認 |
 | 機能単位V字モデル | [FEATURE-CYCLE](specs/feature-cycle/spec.json) | 試験導入・vplan構造検査、手動スキルの実起動は要確認 |

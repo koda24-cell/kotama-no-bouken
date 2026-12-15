@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "PERIHELION-PV",
+  "domain": "code",
+  "goal": "ローカルゲームの固定時刻PV試作",
+  "rationale": "PR #1017 P2c の実画面・CPU映像化",
+  "non_goals": "公開、正式素材採用、製品コード変更",
+  "risk": "撮影は一時ブラウザ環境、許諾音源限定。異常時に成果を採用しない",
+  "rollback": "PRのrevert",
+  "scope": [
+    "docs/specs/perihelion-pv/spec.json",
+    "tools/qa/capture_pv.mjs",
+    "tools/qa/pv.json",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "PERIHELION-PV-001",
+      "acceptance": "JSONでカットと音声の開始フレームを指定。720p 10秒の実画面をCPUで動画化し、フレーム数とデコードを確認する。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/pv.json + ffprobe / ffmpeg"
+    }
+  ]
+}

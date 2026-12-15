@@ -1,0 +1,11 @@
+{
+  "height": 720,
+  "fps": 24,
+  "frames": 240,
+  "cuts": [
+    { "frame": 0, "screen": "home" },
+    { "frame": 96, "screen": "formation" },
+    { "frame": 168, "screen": "shop" }
+  ],
+  "audio": []
+}
