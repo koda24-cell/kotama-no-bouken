@@ -26,6 +26,7 @@
 | 3Dフィールド | [FIELD_3D_SPEC](field-and-story/FIELD_3D_SPEC.md) | 要照合 |
 | 第1階層 | [石材の陰影](specs/f1-canopy-light/spec.json) | 1・2F、V7素材維持 |
 | 第1階層 | [開放天井と昼光](specs/f1-sky-integration/spec.json) | #958 第5稿の開放部と最新の樹冠・天窓を統合 |
+| 第1階層 | [森の壁際と根](specs/f1-forest-floor/spec.json) | 1・2Fの造形候補 |
 | 迷宮 | [LABYRINTH_SPEC](field-and-story/LABYRINTH_SPEC.md) | 要照合 |
 | PERIHELION | [inventory](specs/perihelion-inventory/spec.json) | 試験導入・レビュー待ち |
 | PC・スマホ共通戦闘UI | [UNIFIED-MOBILE-BATTLE](specs/unified-mobile-battle/spec.json) | 実装候補・実ブラウザ確認待ち |

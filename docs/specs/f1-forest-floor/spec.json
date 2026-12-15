@@ -1,0 +1,15 @@
+{
+  "version":1,
+  "id":"F1-FOREST-FLOOR",
+  "domain":"3d",
+  "goal":"第1層1・2Fの壁際を、石片、立体的な下草、先細りの根、壁から垂れる葉で自然につなぐ",
+  "rationale":"開放天井と承認済み形状を保ち、等間隔の反復と宙に浮いたような接地を抑える。固定シードと既存の近傍インスタンス処理を使用。",
+  "non_goals":"マップ、当たり判定、報酬、セーブ、UI、3F神域、配信、外部素材追加",
+  "risk":"草の張り出しと描画負荷。階段・操作物を避け中央1.8mの空間を保つ。採用はレビュー後。",
+  "rollback":"PRをrevertし開放天井統合版へ戻す",
+  "scope":["field/f1-daylight-v8.js","tools/f1-v8/test-forest-floor.mjs","docs/SPEC_INDEX.md","docs/specs/f1-forest-floor/spec.json"],
+  "requirements":[
+    {"id":"F1-FOREST-FLOOR-001","acceptance":"同じマップで再現、階段と操作物のあるタイルは除外、中央通路を維持、3Fへの追加なし。","check":"domain-qa","test_ref":"tools/f1-v8/test-forest-floor.mjs"},
+    {"id":"F1-FOREST-FLOOR-002","acceptance":"入口をPCと横画面で同じ視点で撮影し、植生の接地・石壁・開放天井・HUDと描画回数、三角形数を比較する。","check":"domain-qa","test_ref":"Playwright fieldEnterArea(1) + KotamaField3D.stats()"}
+  ]
+}
