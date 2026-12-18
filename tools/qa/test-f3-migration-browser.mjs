@@ -34,6 +34,7 @@ try{
   console.log('WebGL2 real clear/readPixels:',JSON.stringify(report.webgl));if(!report.webgl.ok)failures.push('WebGL2');
   await glPage.close();
   for(let f=0;f<3;f++){
+    let phase='setup';
     const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
     try{
       await context.route('**/qa-f3-synthetic-bootstrap.js',r=>r.fulfill({contentType:'application/javascript',body:adapter}));
@@ -45,10 +46,11 @@ try{
       p.on('dialog',async d=>{dialogs.push(d.type());await d.accept()});
       const ready=()=>p.waitForFunction(()=>document.body?.dataset.screen==='home'&&window.KotamaF3Normal?.available===true,{},{timeout:30000});
       await p.goto(base+'/index.html?skipOpening',{waitUntil:'domcontentloaded'});await ready();
+      phase='seed';
       const old=await p.evaluate(f=>{
-        state.maxUnlockedStage=3;state.firstStageStarted=true;state.gold=12345;stageEntered[3]=true;stageCleared[1]=true;stageCleared[2]=true;
+        state.maxUnlockedStage=3;state.firstStageStarted=true;state.gold=12345;stageEntered[3]=true;stageCleared[1]=true;stageCleared[2]=true;extSyncJobUnlocks();
         tutorialState.completed=true;tutorialState.phase='complete';tutorialState.started=false;tutorialSession=false;
-        inventory[shopItems[0].id]=7;eventRead['qa-synthetic']=true;
+        inventory[shopItems[0].id]=7;eventRead[stageEvents[0].id]=true;
         const a=fieldArea(3,f),pos=fieldTileCenter(a.start.tx,a.start.ty),cf=f===2?2:1,ca=fieldArea(3,cf),cp=ca.objects.find(o=>o.kind==='save');
         const near=[[0,1],[-1,0],[1,0],[0,-1]].map(([x,y])=>fieldTileCenter(cp.tx+x,cp.ty+y)).find(p=>!fieldBoxBlocked(ca,p.x,p.y));
         const flags={'floor:3-0':true,'floor:3-1':true,'floor:3-2':true,'puzzle:a3':true,'side:a3':true},gatherUsed={},gatherTimes={},discovered=[];
@@ -59,21 +61,25 @@ try{
         const game=createSaveData();localStorage.setItem('kotamaSaveSlot1',JSON.stringify({game,savedAt:'qa'}));return game;
       },f);
       const snapshot=()=>p.evaluate(()=>({game:createSaveData(),slot:JSON.parse(localStorage.getItem('kotamaSaveSlot1')),backups:Object.keys(localStorage).filter(k=>k.startsWith('kotamaF3MigrationBackup:')).map(k=>JSON.parse(localStorage.getItem(k))),v4:window.KotamaF3Normal.normal()}));
-      const checkPayload=s=>{assert.equal(s.game.state.gold,old.state.gold);assert.deepEqual(s.game.state.party,old.state.party);assert.deepEqual(s.game.inventory,old.inventory);assert.deepEqual(s.game.equipment,old.equipment);assert.equal(s.game.field.floor,f);assert.deepEqual(s.slot.game,old)};
+      const checkPayload=s=>{assert.equal(s.game.state.gold,old.state.gold);assert.deepEqual(s.game.state.party,old.state.party);assert.deepEqual(s.game.inventory,old.inventory);assert.deepEqual(s.game.equipment,old.equipment);assert.deepEqual(s.game.state.unlockedJobs,old.state.unlockedJobs);assert.deepEqual(s.game.eventRead,old.eventRead);assert.deepEqual(s.game.stageCleared,old.stageCleared);assert.deepEqual(s.game.stageEntered,old.stageEntered);assert.equal(s.game.field.floor,f);assert.deepEqual(s.slot.game,old)};
+      phase='normal legacy reload control';
+      await p.reload({waitUntil:'domcontentloaded'});await ready();const control=await snapshot();checkPayload(control);assert.equal(control.v4,false);assert.deepEqual(control.game.field.maps,old.field.maps);assert.equal(control.backups.length,0);
+      console.log('PASS normal legacy reload control '+(7+f)+'F');
+      phase='migrate via DOM';
       await p.evaluate(()=>fieldOpenFloorSelect());
       await p.getByRole('button',{name:/V4へ移行/}).click({timeout:10000});
-      let s=await snapshot();checkPayload(s);assert.equal(s.v4,true);assert.equal(s.backups.length,1);assert.deepEqual(s.backups[0].game,old);
+      let s=await snapshot();checkPayload(s);assert.equal(s.v4,true);assert.equal(s.backups.length,1);assert.deepEqual(s.backups[0].game,control.game);
       assert.equal(Object.keys(s.game.field.flags).filter(k=>k.startsWith('chest:3-')).length,Object.keys(old.field.flags).filter(k=>k.startsWith('chest:3-')).length);
       assert.equal(Object.keys(s.game.field.gatherUsed).filter(k=>k.startsWith('gather:3-')).length,Object.keys(old.field.gatherUsed).filter(k=>k.startsWith('gather:3-')).length);
       assert.ok(!Object.keys(s.game.field.maps).some(k=>k.startsWith('3-')));
       assert.ok(await p.evaluate(()=>!fieldBoxBlocked(fieldArea(3,fieldState.checkpoint.floor),fieldState.checkpoint.x,fieldState.checkpoint.y)));
-      await p.reload({waitUntil:'domcontentloaded'});await ready();s=await snapshot();checkPayload(s);assert.equal(s.v4,true);
-      await p.evaluate(()=>fieldOpenFloorSelect());await p.getByRole('button',{name:/移行前のセーブを復元/}).click({timeout:10000});
+      phase='V4 reload';await p.reload({waitUntil:'domcontentloaded'});await ready();s=await snapshot();checkPayload(s);assert.equal(s.v4,true);
+      phase='restore via DOM';await p.evaluate(()=>fieldOpenFloorSelect());await p.getByRole('button',{name:/移行前のセーブを復元/}).click({timeout:10000});
       s=await snapshot();checkPayload(s);assert.equal(s.v4,false);assert.equal(s.backups.length,2);assert.deepEqual(s.game.field.maps,old.field.maps);assert.deepEqual(s.game.field.manualIcons,old.field.manualIcons);assert.deepEqual(s.game.field.checkpoint,old.field.checkpoint);
-      await p.reload({waitUntil:'domcontentloaded'});await ready();s=await snapshot();checkPayload(s);assert.equal(s.v4,false);assert.deepEqual(s.game.field.maps,old.field.maps);
+      phase='restored legacy reload';await p.reload({waitUntil:'domcontentloaded'});await ready();s=await snapshot();checkPayload(s);assert.equal(s.v4,false);assert.deepEqual(s.game.field.maps,old.field.maps);
       assert.deepEqual(dialogs,['confirm','confirm']);
       report.migrations.push({floor:f+7,status:'pass',migration:true,reload:true,restore:true,restoreReload:true,manualSlotPreserved:true});console.log('PASS synthetic '+(7+f)+'F migrate/reload/restore/reload via real DOM and localStorage');
-    }catch(e){report.migrations.push({floor:f+7,status:'fail',error:String(e.message).slice(0,300)});failures.push('migration '+(f+7)+'F');console.log('FAIL synthetic '+(7+f)+'F:',e.message)}
+    }catch(e){report.migrations.push({floor:f+7,status:'fail',phase,error:String(e.message).slice(0,300)});failures.push('migration '+(f+7)+'F');console.log('FAIL synthetic '+(7+f)+'F phase='+phase+':',e.message)}
     finally{await context.close()}
   }
   // Public V3 trial only: do not claim private V4 equivalence. No captures are uploaded.
