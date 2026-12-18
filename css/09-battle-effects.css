@@ -120,4 +120,12 @@
 /* Mage Fire: the supplied GIF has a dark opaque background. Blend the entire
    overlay against the arena (not just against its isolated CSS effect). */
 .battle-arena .hit-effect-anchored.hit-mage-fire{mix-blend-mode:screen;filter:none}
+.battle-arena .hit-effect-anchored.hit-mage-thunder{mix-blend-mode:screen;filter:none}
 .battle-arena .hit-effect-anchored.hit-mage-fire .hit-animated-sprite{mix-blend-mode:normal;filter:contrast(1.12)}
+.battle-arena .hit-effect-anchored.hit-mage-thunder .hit-animated-sprite{mix-blend-mode:normal;filter:contrast(1.12)}
+
+/* Preserve the supplied clip's 16:9 field and make the central impact visible. */
+.battle-arena .hit-effect-anchored.hit-mage-fire,
+.battle-arena .hit-effect-anchored.hit-mage-thunder{width:clamp(240px,40vw,520px);height:auto;aspect-ratio:16/9;isolation:auto;z-index:36}
+.battle-arena .hit-effect-anchored.hit-mage-fire .hit-animated-sprite,
+.battle-arena .hit-effect-anchored.hit-mage-thunder .hit-animated-sprite{opacity:1;filter:brightness(1.22) contrast(1.12)}
