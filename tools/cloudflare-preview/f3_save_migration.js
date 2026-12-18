@@ -98,7 +98,7 @@
   }
   function migrate(){
     if(state.screen!=='home'||!api.available||api.normal()||!api.legacyProgress())return false;
-    if(!root.confirm('第3階層をV4へ切り替えます。現在のセーブを丸ごとバックアップし、宝箱・採集・解放済みの階・イベントは引き継ぎます。地形が異なるため第3階層の踏破地図と手書きマークは新地図では未探索となり、同じ階の開始地点から再開します。続けますか？'))return false;
+    if(!root.confirm('第3層 霧に沈む遺跡街をV4へ切り替えます。現在のセーブを丸ごとバックアップし、宝箱・採集・解放済みの階・イベントは引き継ぎます。地形が異なるため第3層の踏破地図と手書きマークは新地図では未探索となり、同じ階の開始地点から再開します。続けますか？'))return false;
     let original,changed=false;
     try{
       original=createSaveData();
@@ -139,10 +139,10 @@
     section.className='stage-select-card';
     function button(label,callback){
       const b=document.createElement('button');b.type='button';b.className='secondary-button';b.textContent=label;
-      b.onclick=()=>{if(callback()){fieldOpenFloorSelect();setSystemMessage('第3階層のセーブを切り替えました。');}};
+      b.onclick=()=>{if(callback()){fieldOpenFloorSelect();setSystemMessage('第3層 霧に沈む遺跡街のセーブを切り替えました。');}};
       section.append(b);
     }
-    if(!api.normal()&&api.legacyProgress())button('第3階層をV4へ移行（バックアップ付き）',migrate);
+    if(!api.normal()&&api.legacyProgress())button('第3層 霧に沈む遺跡街をV4へ移行（バックアップ付き）',migrate);
     try{
       for(const record of backups().slice(0,5))button('移行前のセーブを復元 '+new Date(record.savedAt).toLocaleString('ja-JP'),()=>restore(record.key));
     }catch{}

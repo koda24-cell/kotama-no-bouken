@@ -158,7 +158,7 @@ def install(tree, backups, state):
     edit("field.js", field)
     edit("field/field-navigation.js", lambda src: once(src,
         '  if (opts.fromHome || opts.afterBoss) { fieldFullHeal();',
-        '  if(n===3&&!window.KotamaF3Normal&&window.KotamaRuinsV4Playtest!==true&&window.KotamaCityV3Playtest!==true){setSystemMessage("第3階層の読み込みに失敗しました。再読み込みしてください。");return;}\n  window.KotamaF3Normal?.select(n);\n  if (opts.fromHome || opts.afterBoss) { fieldFullHeal();'))
+        '  if(n===3&&!window.KotamaF3Normal&&window.KotamaRuinsV4Playtest!==true&&window.KotamaCityV3Playtest!==true){setSystemMessage("第3層 霧に沈む遺跡街の読み込みに失敗しました。再読み込みしてください。");return;}\n  window.KotamaF3Normal?.select(n);\n  if (opts.fromHome || opts.afterBoss) { fieldFullHeal();'))
     edit("field/field-navigation.js", lambda src: once(src, '  dlg.hidden = false;', '  window.KotamaF3Normal?.addMigrationControls?.(box);\n  dlg.hidden = false;'))
     def loot(src):
         src = once(src, 'function fieldGatherPointRaw(floorKey, tx, ty) { return',
