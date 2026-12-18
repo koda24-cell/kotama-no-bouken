@@ -1,3 +1,4 @@
-2026-12-18 JST — authorized private preview refresh (retain all deployments)
+2026-12-18 JST — authorized protected F3 candidate trial (retain all deployments)
 Development: 29b9210cd8fd62802f033b5259acf55567c57a2d
-Request: protected preview only; retain all deployments; existing PR label selection unchanged; no public publish or main/development merge.
+Additional preview candidate: PR #1003 52d48f40d8aa9555a0dc08dd19dd8f7aa6d18972
+Request: protected preview only; existing PR label selection retained; no main/development merge, public publish, deletion, spend or permissions change.
