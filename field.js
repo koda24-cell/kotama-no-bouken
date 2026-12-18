@@ -61,7 +61,7 @@ function fieldEmit(name, detail) {
 function fieldFloorCount(n) { return FIELD_AREAS[n]?.floors?.length || 1; }
 function fieldFloorNumber(n, f) { let total = 0; for (let i = 1; i < n; i++) total += fieldFloorCount(i); return total + f + 1; }
 function fieldFloorLabel(n = fieldState.area, f = fieldState.floor) { return `${fieldFloorNumber(n, f)}F`; }
-function fieldStratumLabel(n = fieldState.area) { return `第${n}階層`; }
+function fieldStratumLabel(n = fieldState.area) { return Number(n) === 3 ? "第3層" : `第${n}階層`; }
 function fieldFloorKey(n = fieldState.area, f = fieldState.floor) { return `${n}-${f}`; }
 function fieldArea(n = fieldState.area, f = fieldState.floor) {
   n = Number(n) || 1; f = Math.max(0, Math.min(fieldFloorCount(n) - 1, Number(f) || 0));

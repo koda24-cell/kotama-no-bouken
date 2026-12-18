@@ -466,7 +466,7 @@ function renderStageEnvironment(stage){
       :stage===2
         ?{key:"water",name:"凍てつく水源",description:"氷と水が織りなす静かな迷宮。"}
       :stage===3
-        ?{key:"ruins",name:"遺跡都市",description:"かつての都市の面影が残る迷宮。"}
+        ?{key:"ruins",name:"第3層 霧に沈む遺跡街",description:"かつての都市の面影が残る迷宮。"}
       :stage===4
         ?{key:"lava",name:"焦土の溶岩洞窟",description:"地表の割れ目からマグマが吹き出す、熱気と硫黄に満ちた危険な地底通路。"}
         :{key:"castle",name:"魔王城・回廊",description:"冷たく冷え切った石畳の回廊。その先では魔王が待ち構える。"};
