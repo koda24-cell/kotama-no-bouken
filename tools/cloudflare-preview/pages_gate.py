@@ -45,6 +45,8 @@ def password():
 
 
 def api(method, suffix, body=None):
+    if method.upper() == "DELETE" and os.environ.get("KOTAMA_NO_DEPLOYMENT_DELETE") == "1":
+        die("deployment deletion forbidden in this run")
     acct = os.environ.get("CF_ACCOUNT", "")
     if not re.fullmatch(r"[0-9a-fA-F]{32}", acct):
         die("CLOUDFLARE_ACCOUNT_ID missing or malformed")
