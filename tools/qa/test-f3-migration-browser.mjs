@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {execFileSync} from 'node:child_process';
 const base='http://127.0.0.1:8000';
-const candidate='8d4fccc1116388f442462c89fe3e9871075718e0';
+const candidate='52d48f40d8aa9555a0dc08dd19dd8f7aa6d18972';
 execFileSync('git',['fetch','--no-tags','--depth=1','origin','refs/pull/1003/head'],{stdio:'inherit'});
 assert.equal(execFileSync('git',['rev-parse','FETCH_HEAD'],{encoding:'utf8'}).trim(),candidate);
 const source=p=>execFileSync('git',['show',candidate+':'+p],{encoding:'utf8'});
@@ -67,7 +67,7 @@ try{
       console.log('PASS normal legacy reload control '+(7+f)+'F');
       phase='migrate via DOM';
       await p.evaluate(()=>fieldOpenFloorSelect());
-      await p.getByRole('button',{name:/V4へ移行/}).click({timeout:10000});
+      await p.getByRole('button',{name:'第3層 霧に沈む遺跡街をV4へ移行（バックアップ付き）',exact:true}).click({timeout:10000});
       let s=await snapshot();checkPayload(s);assert.equal(s.v4,true);assert.equal(s.backups.length,1);assert.deepEqual(s.backups[0].game,control.game);
       assert.equal(Object.keys(s.game.field.flags).filter(k=>k.startsWith('chest:3-')).length,Object.keys(old.field.flags).filter(k=>k.startsWith('chest:3-')).length);
       assert.equal(Object.keys(s.game.field.gatherUsed).filter(k=>k.startsWith('gather:3-')).length,Object.keys(old.field.gatherUsed).filter(k=>k.startsWith('gather:3-')).length);
