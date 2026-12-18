@@ -64,6 +64,35 @@ try {
     console.log(JSON.stringify({viewport,inner:home,metrics,status:'passed'}));
     await page.close();
   }
+  // Fine-pointer narrow viewport: the game can be hosted in an iframe or
+  // split pane. Scroll vertically if needed; every command must be clickable.
+  const narrow = await browser.newPage({viewport:{width:685,height:570},deviceScaleFactor:1});
+  await narrow.goto(base+'/index.html?skipOpening',{waitUntil:'domcontentloaded'});
+  await narrow.waitForFunction(()=>document.body?.dataset.screen==='home');
+  await narrow.evaluate(()=>{
+    resetTransientBattleState();battleState.enemy=fieldCreateEnemy(["lava-golem"],1);
+    battleState.tutorialMode=false;battleState.busy=false;battleState.stageFinished=false;
+    battleState.turnOrder=getParty().map(c=>c.id);battleState.currentActorIndex=0;battleState.actions=[];
+    getParty().forEach(c=>{c.hp=effectiveStats(c).maxHp;});
+    showScreen("battle");renderBattle();renderActionMenu(true);
+  });
+  const narrowSkill=narrow.locator('#battle-commands [data-action="skill"]');
+  const narrowAttack=narrow.locator('#battle-commands [data-action="attack"]');
+  await narrowSkill.waitFor({state:'visible'});
+  const layout=await narrow.evaluate(()=>{
+    const rect=s=>document.querySelector(s).getBoundingClientRect();
+    const overlap=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+    const hud=rect('.battle-preview-top-hud'), enemy=rect('#battle-enemy'), controls=rect('.battle-preview-arena-command');
+    return {hudOverlap:overlap(hud,controls),enemyOverlap:overlap(enemy,controls),fits:controls.left>=0&&controls.right<=innerWidth+1};
+  });
+  assert.deepEqual(layout,{hudOverlap:false,enemyOverlap:false,fits:true});
+  await narrowAttack.click({trial:true}); // real pointer actionability, not a synthetic dispatch
+  await narrowSkill.click();
+  await narrow.waitForFunction(()=>battleState.menuMode==="skill");
+  await narrow.locator('#battle-commands [data-action="back"]').click();
+  await narrow.waitForFunction(()=>battleState.menuMode==="main");
+  await narrow.close();
+  console.log('PASS: narrow fine-pointer battle HUD and command actionability');
   const desktopResults=[];
   for(const viewport of [{width:1920,height:1080},{width:1440,height:900},{width:1280,height:720}]){
     const pc=await browser.newPage({viewport,deviceScaleFactor:1});
