@@ -11,7 +11,7 @@ name: Cloudflare private dev preview (development + selected PRs -> fixed URL)
 #   3. only files selected by tools/cloudflare-preview/build_runtime_bundle.py ship,
 #      always together with the password worker (_worker.js)
 #   4. the new deployment is verified; on failure the fixed URL is rolled back
-#      and the new deployment deleted
+#      without deleting any deployment; retention is verified before and after upload
 on:
   push:
     branches: [preview/refresh]
@@ -23,6 +23,8 @@ permissions:
 concurrency:
   group: cloudflare-probe-deploy
   cancel-in-progress: false
+env:
+  KOTAMA_NO_DEPLOYMENT_DELETE: "1"
 jobs:
   enabled:
     if: github.repository == 'koda24-cell/kotama-no-bouken' && vars.KOTAMA_GAME_PREVIEW_ENABLED == 'true'
@@ -38,7 +40,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       PREVIEW_PASSWORD: ${{ secrets.PREVIEW_PASSWORD }}
     with:
-      paths: '/ /index.html /script.js /style.css /data/characters.js /assets/characters/kotama.webp'
+      paths: '/ /preview-info.html /index.html /script.js /style.css /data/characters.js /assets/characters/kotama.webp'
 
   deploy:
     needs: gate-before
@@ -46,7 +48,7 @@ jobs:
     timeout-minutes: 25
     outputs:
       before: ${{ steps.up.outputs.before }}
-      after: ${{ steps.up.outputs.after }}
+      source: ${{ steps.source.outputs.source }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,14 +56,25 @@ jobs:
           lfs: false
           fetch-depth: 0
           filter: blob:none
+      - name: Fix exact development source and retain trusted deployment helpers
+        id: source
+        run: |
+          set -euo pipefail
+          expected="$(sed -n 's/^Development: \([0-9a-f]\{40\}\)$/\1/p' tools/cloudflare-preview/refresh-stamp.txt)"
+          [[ "$expected" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags --filter=blob:none origin development
+          [[ "$(git rev-parse origin/development)" == "$expected" ]]
+          cp tools/cloudflare-preview/{pages_gate.py,retention_guard.py} "$RUNNER_TEMP/"
+          git show "$expected:tools/cloudflare-preview/worker/_worker.js" > "$RUNNER_TEMP/protected-worker.js"
+          echo "source=$expected" >> "$GITHUB_OUTPUT"
       - name: Merge selected open PRs onto development (preview only, not pushed)
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git config user.name "kotama-preview-bot"; git config user.email "preview@invalid"
-          git fetch --no-tags --filter=blob:none origin development
-          git checkout -q --detach origin/development
+          git checkout -q --detach "${{ steps.source.outputs.source }}"
+          [[ "$(git rev-parse HEAD)" == "${{ steps.source.outputs.source }}" ]]
           cp tools/cloudflare-preview/integrate_prs.py tools/cloudflare-preview/preview-sources.json "$RUNNER_TEMP/"
           python3 "$RUNNER_TEMP/integrate_prs.py" "$RUNNER_TEMP/preview-sources-report.json"
       - name: Private overlay (unpublished playtest from private repository; names not logged)
@@ -105,7 +118,9 @@ jobs:
       - name: Add password worker and preview-info page
         run: |
           set -euo pipefail
-          cp tools/cloudflare-preview/worker/_worker.js "$RUNNER_TEMP/site/_worker.js"
+          cp "$RUNNER_TEMP/protected-worker.js" "$RUNNER_TEMP/site/_worker.js"
+          cmp "$RUNNER_TEMP/protected-worker.js" "$RUNNER_TEMP/site/_worker.js"
+          [[ "$(jq -r .development "$RUNNER_TEMP/preview-sources-report.json")" == "${{ steps.source.outputs.source }}" ]]
           python3 tools/cloudflare-preview/preview_info.py \
             "$RUNNER_TEMP/preview-sources-report.json" "$RUNNER_TEMP/bundle-report.json" \
             "$RUNNER_TEMP/overlay-state.json" "$RUNNER_TEMP/site"
@@ -119,17 +134,17 @@ jobs:
           CLOUDFLARE_SEND_METRICS: 'false'
         run: |
           set -euo pipefail
-          gate="python3 $GITHUB_WORKSPACE/tools/cloudflare-preview/pages_gate.py"
-          before="$($gate canonical)"
+          [[ "$(git ls-remote origin refs/heads/development | cut -f1)" == "${{ steps.source.outputs.source }}" ]]
           cd "$RUNNER_TEMP" && npm install --no-audit --no-fund --save-exact wrangler@4.168.0 >/dev/null
+          before="$(python3 retention_guard.py snapshot "$RUNNER_TEMP/retention-before.json")"
+          echo "before=$before" >> "$GITHUB_OUTPUT"
+          src="${{ steps.source.outputs.source }}"
+          message="[protected] preview $(jq -r '.development[0:12] + " +PRs " + ([.included[].number|tostring]|join(","))' "$RUNNER_TEMP/preview-sources-report.json") run=$GITHUB_RUN_ID"
           ./node_modules/.bin/wrangler pages deploy site --project-name=kotama-private-probe-20261127 \
-            --branch=probe-20261127 --commit-hash="$GITHUB_SHA" \
-            --commit-message="[protected] preview $(jq -r '.development[0:12] + " +PRs " + ([.included[].number|tostring]|join(","))' "$RUNNER_TEMP/preview-sources-report.json")"
+            --branch=probe-20261127 --commit-hash="$src" --commit-message="$message"
           sleep 15
-          after="$($gate canonical)"
-          [[ "$after" != "$before" ]]
-          echo "before=$before" >> "$GITHUB_OUTPUT"; echo "after=$after" >> "$GITHUB_OUTPUT"
-          echo "Deployed development ${GITHUB_SHA:0:12} -> deployment ${after:0:8}" >> "$GITHUB_STEP_SUMMARY"
+          python3 retention_guard.py verify "$RUNNER_TEMP/retention-before.json" --sha "$src" --run "$GITHUB_RUN_ID"
+          echo "Deployed development $src without deleting prior deployments." >> "$GITHUB_STEP_SUMMARY"
 
   gate-after:
     needs: deploy
@@ -139,38 +154,25 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       PREVIEW_PASSWORD: ${{ secrets.PREVIEW_PASSWORD }}
     with:
-      paths: '/ /index.html /script.js /style.css /data/characters.js /assets/characters/kotama.webp'
+      paths: '/ /preview-info.html /index.html /script.js /style.css /data/characters.js /assets/characters/kotama.webp'
 
   rollback-on-failure:
     needs: [deploy, gate-after]
-    if: always() && needs.deploy.result == 'success' && needs.gate-after.result != 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Roll fixed URL back to the previous deployment
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          BEFORE: ${{ needs.deploy.outputs.before }}
-          AFTER: ${{ needs.deploy.outputs.after }}
-        run: |
-          set -euo pipefail
-          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/kotama-private-probe-20261127"
-          curl --fail --silent --show-error --proto '=https' --max-time 30 --request POST --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/deployments/$BEFORE/rollback" >/dev/null
-          sleep 15
-          curl --fail --silent --show-error --proto '=https' --max-time 30 --request DELETE --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/deployments/$AFTER?force=true" >/dev/null
-          echo "::error::Post-deploy gate failed; fixed URL rolled back and the new deployment deleted. Set KOTAMA_GAME_PREVIEW_ENABLED=false until investigated."
-          exit 1
-
-  prune:
-    needs: gate-after
+    if: always() && needs.deploy.outputs.before != '' && (needs.deploy.result != 'success' || needs.gate-after.result != 'success')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           sparse-checkout: tools/cloudflare-preview
-      - name: Keep only the newest protected deployments
+      - name: Roll back the fixed URL without deleting any deployment
         env:
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: python3 tools/cloudflare-preview/pages_gate.py prune --keep 5
+          BEFORE: ${{ needs.deploy.outputs.before }}
+          SOURCE: ${{ needs.deploy.outputs.source }}
+        run: |
+          set -euo pipefail
+          python3 tools/cloudflare-preview/retention_guard.py rollback "$BEFORE" --sha "$SOURCE" --run "$GITHUB_RUN_ID"
+          echo "::error::Preview verification failed. Previous fixed URL restored; no deployment deleted. Investigate auth failure before another refresh."
+          exit 1
