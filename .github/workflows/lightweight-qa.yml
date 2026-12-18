@@ -63,6 +63,7 @@ jobs:
           names=subprocess.check_output(["git","diff","--name-only","-z",base,"HEAD"]).decode().split("\0")
           run=any(n.startswith("tools/qa/") or n==".github/workflows/lightweight-qa.yml" or (n.endswith((".js",".mjs",".html",".css")) and not n.startswith(("tools/","docs/"))) for n in names)
           print("browser="+str(run).lower())
+          print("f3_synthetic="+str("tools/qa/test-f3-migration-browser.mjs" in names).lower())
           visual=any(n in ("tools/qa/button-smoke.mjs","tools/qa/ui_visual_compare.py",".github/workflows/lightweight-qa.yml") for n in names)
           print("visual_fixture="+str(visual).lower())
           mobile_battle=any(n in ("index.html","mobile-landscape.html","script.js","battle-ext.js","battle-ui-preview.js","tools/qa/test-unified-mobile-battle.mjs",".github/workflows/lightweight-qa.yml") or (n.startswith("css/") and ("battle" in n or "mobile" in n or "responsive" in n)) for n in names)
@@ -75,6 +76,14 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.51.1
           npx playwright install --with-deps chromium
+      - name: F3 synthetic browser migration and public V3 rendering (QA only)
+        if: steps.scope.outputs.f3_synthetic == 'true'
+        run: |
+          python -m http.server 8000 --bind 127.0.0.1 >/tmp/kotama-f3-qa-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/index.html >/dev/null && break; sleep 1; done
+          node tools/qa/test-f3-migration-browser.mjs
       - name: Real desktop click and mobile tap smoke
         if: steps.scope.outputs.browser == 'true'
         run: |
