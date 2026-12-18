@@ -1,0 +1,202 @@
+{
+ "floors": [
+  {
+   "floor": 3,
+   "poses": {
+    "long": {
+     "x": 1,
+     "z": 5,
+     "dir": "right",
+     "n": 24
+    },
+    "long2": {
+     "x": 15,
+     "z": 1,
+     "dir": "down",
+     "n": 10
+    },
+    "water": {
+     "x": 19,
+     "z": 7,
+     "dir": "left",
+     "n": 4
+    },
+    "feature2": {
+     "x": 13,
+     "z": 4,
+     "dir": "up",
+     "c": "~"
+    },
+    "niche": {
+     "x": 25,
+     "z": 5,
+     "dir": "right"
+    },
+    "lantern": {
+     "x": 20,
+     "z": 5,
+     "dir": "right"
+    }
+   },
+   "current": {
+    "frost": null,
+    "error": null,
+    "render": {
+     "calls": 39,
+     "triangles": 111168,
+     "memory": {
+      "geometries": 25,
+      "textures": 27
+     }
+    }
+   },
+   "frost": {
+    "frost": {
+     "version": 1,
+     "counts": {
+      "shafts": 7,
+      "snow": 420,
+      "lantern_glass": 5,
+      "lantern_metal": 5,
+      "lantern_icicles": 20,
+      "lanterns": 5,
+      "waterCells": 31,
+      "puddles": 24,
+      "niche_frame": 8,
+      "niche_back": 8,
+      "niche_shelf": 8,
+      "candles": 33,
+      "flames": 33,
+      "flame_halo": 33,
+      "niches": 8,
+      "snowflake_emblems": 9,
+      "icicles": 5145,
+      "lilies": 595,
+      "frost_bells": 533,
+      "ice_grass": 697,
+      "frost_ferns": 369,
+      "snow_drifts": 127,
+      "crystal_clusters": 51,
+      "glow_moss": 99,
+      "urns": 8,
+      "urn_snow": 8,
+      "light_pools": 15
+     },
+     "buildMs": 60,
+     "lights": 8,
+     "mapUnchanged": true,
+     "niches": [
+      [
+       25,
+       5,
+       1
+      ],
+      [
+       4,
+       1,
+       0
+      ],
+      [
+       21,
+       8,
+       1
+      ],
+      [
+       14,
+       13,
+       2
+      ],
+      [
+       11,
+       6,
+       3
+      ],
+      [
+       24,
+       16,
+       2
+      ],
+      [
+       5,
+       10,
+       3
+      ],
+      [
+       21,
+       1,
+       2
+      ]
+     ],
+     "lanterns": [
+      [
+       22,
+       5
+      ],
+      [
+       4,
+       15
+      ],
+      [
+       7,
+       9
+      ],
+      [
+       13,
+       3
+      ],
+      [
+       20,
+       12
+      ]
+     ],
+     "shafts": [
+      [
+       14,
+       5
+      ],
+      [
+       11,
+       11
+      ],
+      [
+       16,
+       10
+      ],
+      [
+       8,
+       4
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       22,
+       11
+      ],
+      [
+       25,
+       6
+      ]
+     ]
+    },
+    "error": null,
+    "render": {
+     "calls": 131,
+     "triangles": 731137,
+     "memory": {
+      "geometries": 124,
+      "textures": 34
+     }
+    }
+   },
+   "seconds": 166.1
+  }
+ ],
+ "errors": [],
+ "timing": {
+  "boot_s": 1.1,
+  "total_s": 167.8
+ },
+ "saveKeys": []
+}

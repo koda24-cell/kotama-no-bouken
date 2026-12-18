@@ -1,0 +1,98 @@
+{
+ "floors": [
+  {
+   "floor": 1,
+   "poses": {
+    "entrance": {
+     "x": 2,
+     "z": 19,
+     "dir": "left"
+    },
+    "atrium": {
+     "x": 3,
+     "z": 19,
+     "dir": "up"
+    },
+    "meadow": {
+     "x": 1,
+     "z": 14,
+     "dir": "down"
+    },
+    "waterfall": {
+     "x": 6,
+     "z": 19,
+     "dir": "left"
+    },
+    "corridor": {
+     "x": 12,
+     "z": 19,
+     "dir": "right"
+    },
+    "meadow2": {
+     "x": 3,
+     "z": 14,
+     "dir": "up"
+    }
+   },
+   "current": {
+    "frost": null,
+    "error": null,
+    "render": {
+     "calls": 171,
+     "triangles": 713777,
+     "memory": {
+      "geometries": 154,
+      "textures": 32
+     }
+    }
+   },
+   "frost": {
+    "frost": {
+     "version": 2,
+     "counts": {
+      "atriumShaft": 1,
+      "falls": 2,
+      "gate_columns": 12,
+      "gates": 4,
+      "waterCells": 11,
+      "tufts": 4886,
+      "meadowTiles": 10,
+      "lilies": 45,
+      "niches": 0,
+      "icicles": 1288,
+      "icicles_small": 2246,
+      "ice_mass": 326
+     },
+     "buildMs": 43,
+     "tris": 201916,
+     "chunks": 105,
+     "lights": 0,
+     "mapUnchanged": true,
+     "envUnchanged": true,
+     "replaced": {
+      "falls": 2,
+      "gates": 4,
+      "atrium": true
+     },
+     "niches": []
+    },
+    "error": null,
+    "render": {
+     "calls": 197,
+     "triangles": 785060,
+     "memory": {
+      "geometries": 186,
+      "textures": 33
+     }
+    }
+   },
+   "seconds": 94.1
+  }
+ ],
+ "errors": [],
+ "timing": {
+  "boot_s": 0.9,
+  "total_s": 96.3
+ },
+ "saveKeys": []
+}

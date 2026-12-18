@@ -24,6 +24,8 @@ import { createB2Kit } from './b2-kit.js?v=20261122-n2';   // 2層専用の配�
 
 export const B2_BASE = './assets/3d/dungeons/b2_water_source/';
 export const B2_GLB = B2_BASE + 'models/floor2-water-source-quality-v3.glb';
+// [F2-FROST-V1] 強化V1のフラグ（既定はオフ。通常の表示は変えない）
+const f2FrostOn = () => { try { if (window.KotamaF2Frost === true) return true; if (window.KotamaF2Frost === false) return false; } catch (_) {} try { if (new URLSearchParams(location.search).get('f2frost') === '1') return true; } catch (_) {} try { return localStorage.getItem('kotama.f2.frost') === '1'; } catch (_) { return false; } };
 const CHUNK = 8;                                       // まとめる区画（マス数）
 const WATER_KEY = 'kotama.field3d.b2.water';           // 'opaque' で水を不透明にする（半透明が崩れる環境向けの退避）
 
@@ -951,6 +953,8 @@ export async function createTheme(api) {
   const { CELL, DIR_VEC, DIR_ORDER, FACE_YAW, hash, g } = api;
   const wt = createB2WaterTiles({ CELL, DIR_VEC, DIR_ORDER, FACE_YAW, hash, M4, proc, mats, CEIL_H, ceilY });   // [B2V4-W]
   let made = [], anim = { ripples: [], mists: [], fishes: [], caustics: [] }, root = null, last = { falls: [], bridge: null };
+  let frost = null, frostError = null;   // [F2-FROST-V1] 強化（フラグ時のみ。field/f2-frost-v1.js）
+  let frostOn = false, frostHooks = { falls: [], gates: [], atrium: null };   // [F2-FROST-V2] 強化版で置き換える既存物（滝の帯・吹き抜けの縦穴）の位置。入口の氷柱はユーザー指示で元のまま
   let extraGeos = [], extraMats = [];   // 組み立てごとに作る物（作り直すときに破棄する）
   let floraTick = null;                 // [B2V4-F]
   let ownedDisposed = 0;                // 診断用：作り直しで破棄した形・素材の累計（themeInfo().ownedDisposed）
@@ -1056,6 +1060,7 @@ export async function createTheme(api) {
   const SP = createSetpieces({ THREE, CELL, CEIL_H, DIR_VEC, DIR_ORDER, FACE_YAW, hash, rnd, mats, proc, kit, M4, groundY, ceilY, mergeGeometries });   // [B2V4-S]
 
   function dispose(opts) {
+    if (frost) { frost.dispose(); frost = null; }   // [F2-FROST-V1]
     ownedDisposed += made.length + extraGeos.length + extraMats.length;
     for (const geo of made) geo.dispose(); made = [];
     for (const r of anim.ripples) r.mesh.material.dispose();
@@ -1097,6 +1102,7 @@ export async function createTheme(api) {
     const objAt = new Map(a.objects.map((o) => [`${o.tx},${o.ty}`, o]));
     const B = new Batcher();
     root = new THREE.Group(); root.name = 'b2_water_source'; g.world.add(root);
+    frostOn = f2FrostOn(); frostHooks = { falls: [], gates: [], atrium: null };   // [F2-FROST-V2]
     placedLog = [];
     ensureEnv(); if (envTex) g.scene.environment = envTex;
     if (g.renderer) { if (prevExposure === null) prevExposure = g.renderer.toneMappingExposure; g.renderer.toneMappingExposure = EXPOSURE; }
@@ -1163,7 +1169,8 @@ export async function createTheme(api) {
     const sky = skylightCandidates.length ? skylightCandidates[0] : null;
     if (sky) {
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) openCells.add(`${sky.cx + dx},${sky.cy + dz}`);
-      addAtrium(sky.cx * CELL, sky.cy * CELL, B, sky.cx, sky.cy);
+      if (frostOn) frostHooks.atrium = { x: sky.cx * CELL, z: sky.cy * CELL, tx: sky.cx, ty: sky.cy };   // [F2-FROST-V2] 縦穴は強化版が作る
+      else addAtrium(sky.cx * CELL, sky.cy * CELL, B, sky.cx, sky.cy);
     }
 
     // 結晶の溜まり場：行き止まり（優先）と部屋の角から、各フロア最大3か所（互いに7マス以上離す）
@@ -1737,6 +1744,14 @@ export async function createTheme(api) {
     placeFlowers();
     made = B.build(root, mats);
     last = { falls: [...falls].map(([k, d]) => ({ cell: k, wall: d })), bridge, atrium: sky ? { tx: sky.cx, ty: sky.cy } : null, monuments: monuments.map((m) => ({ name: m.name, x: m.x, y: m.y, w: m.w, h: m.h })), placed: placedLog.slice(), crystalZones: zones.map((z) => ({ tx: z.tx, ty: z.ty, pal: z.pal, deadEnd: z.deadEnd, bx: z.bx, bz: z.bz })), streams: streamLog, buildKey: a.buildKey || a.key, random: !!roles, layout: { ...(layout || {}), ...flora.layout() }, extras: Object.fromEntries(Object.entries(EX).map(([k, v]) => [k, !!v])), ownedDisposed , setpieces: sp.info() };   // [B2V4-S] setpieces
+    // [F2-FROST-V1] 強化V1（試験表示）：window.KotamaF2Frost / ?f2frost=1 / localStorage kotama.f2.frost="1" のときだけ読む。見た目だけで通行は変えない
+    frostError = null;
+    if (f2FrostOn()) {
+      try {
+        const fm = await import('./f2-frost-v1.js?v=20261205-3');
+        frost = fm.buildFrostV1({ g, root, a, ch, wallCell, objAt: (tx, ty) => objAt.has(`${tx},${ty}`), CELL, ceilY, groundY, rootY, wallZ, hash, atrium: sky ? { tx: sky.cx, ty: sky.cy } : null, phone: !g.high, themeMats: mats, hooks: frostHooks });
+      } catch (err) { frost = null; frostError = String((err && err.message) || err); console.warn('[B2] frost V1 unavailable', err); }
+    }
   }
 
   // 大空洞の縦方向の景観。天井を抜いた3×3マスに高い石造壁と冷光を加える。
@@ -2184,7 +2199,8 @@ export async function createTheme(api) {
     // 滝の帯（高さ4.8m）を天井4mに収める。滝つぼ（奥の半分）は水面、手前に泡
     const sy = (CEIL_H - 0.3) / kit.waterfall.size.y, sx = 2.6 / kit.waterfall.size.x;   // 天井から落ちる高い滝
     const fwd = [Math.sin(ry), Math.cos(ry)];   // 壁から通路へ向かう向き
-    B.add('water', kit.waterfall, M4(ex + fwd[0] * 0.3, 0, ez + fwd[1] * 0.3, ry, [sx, sy, 1]), tx, ty);   // 壁の張り出し（最大0.15m）より手前
+    if (frostOn) frostHooks.falls.push({ x: ex, z: ez, ry, tx, ty });   // [F2-FROST-V2] 滝の帯は強化版が作る
+    else B.add('water', kit.waterfall, M4(ex + fwd[0] * 0.3, 0, ez + fwd[1] * 0.3, ry, [sx, sy, 1]), tx, ty);   // 壁の張り出し（最大0.15m）より手前
     B.add('water', proc.poolHalf, M4(ex + fwd[0] * 0.95, 0.07, ez + fwd[1] * 0.95, ry), tx, ty);   // 岩盤の床より少し上
     // 落水点の泡を複数の薄い輪で表現。水面より少し上に配置。
     for (let i = 0; i < 3; i++) {
@@ -2213,6 +2229,7 @@ export async function createTheme(api) {
   let t = 0;
   function tick(dt, now, camPos) {
     t += dt;
+    if (frost) frost.update(t, camPos);   // [F2-FROST-V1]
     wt.tick(dt);   // [B2V4-W]
     if (floraTick) floraTick(camPos);   // [B2V4-F] 遠い花の区画を描かない
     if (lantern && camPos) lantern.position.set(camPos.x, camPos.y + 0.35, camPos.z);
@@ -2311,5 +2328,5 @@ export async function createTheme(api) {
     return false;
   }
 
-  return { area: 2, env: ENV, build, sync, tick, dispose, kit, info: () => ({ meshCount: kit.meshCount, v8Decorations: v8 ? { rocks: v8.rocks.length, crystals: v8.crystals.length, stalagmites: v8.stalagmites.length, ceilingIce: v8.ceilingIce.length, erosion: v8.erosion.length } : null, omitted: kit.omitted, drawGroups: root ? root.children.map((c) => `${c.name}:${c.children.length}`) : [], ripples: anim.ripples.length, mists: anim.mists.length, ...last }) };
+  return { area: 2, env: ENV, build, sync, tick, dispose, kit, info: () => ({ frostV1: frost ? frost.info() : null, frostV1Error: frostError, meshCount: kit.meshCount, v8Decorations: v8 ? { rocks: v8.rocks.length, crystals: v8.crystals.length, stalagmites: v8.stalagmites.length, ceilingIce: v8.ceilingIce.length, erosion: v8.erosion.length } : null, omitted: kit.omitted, drawGroups: root ? root.children.map((c) => `${c.name}:${c.children.length}`) : [], ripples: anim.ripples.length, mists: anim.mists.length, ...last }) };
 }
