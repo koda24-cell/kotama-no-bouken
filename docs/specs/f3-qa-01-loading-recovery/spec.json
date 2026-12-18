@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "F3-QA-01",
+  "domain": "code",
+  "goal": "第3層の素材読込失敗の識別とGPU復旧",
+  "rationale": "ピーク並列数を抑制し、NPC素材工程とGPU復旧を切り分ける。",
+  "non_goals": "素材・マップ・セーブ・戦闘ルールの変更、公開、正式統合、課金、削除、権限拡大。",
+  "risk": "実機・保護試遊での回帰、他候補との組み合わせ。実ブラウザ確認完了までDraft保持。",
+  "rollback": "当候補を次の試験配信対象から外す。既存配信・履歴・素材・セーブは保持する。",
+  "scope": [
+    "field/field-3d-view.js"
+  ],
+  "requirements": [
+    {
+      "id": "F3-QA-01-001",
+      "acceptance": "同じ階でGPU復旧後に再試行可能。3D取得・初回描画の工程が区別される。9F連続起動とGPUロスト/復旧は保護環境で検証。",
+      "check": "browser-smoke",
+      "test_ref": "docs/agent-guides/regression.md"
+    }
+  ]
+}
