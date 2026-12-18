@@ -1,5 +1,301 @@
 {
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "disableBypassPermissionsMode": "disable",
+    "disableAutoMode": "disable",
+    "deny": [
+      "Read(//**/.env)",
+      "Edit(//**/.env)",
+      "Read(//**/.env.*)",
+      "Edit(//**/.env.*)",
+      "Read(//**/secrets/**)",
+      "Edit(//**/secrets/**)",
+      "Read(//**/*.pem)",
+      "Edit(//**/*.pem)",
+      "Read(//**/*.key)",
+      "Edit(//**/*.key)",
+      "Read(//**/*.p12)",
+      "Edit(//**/*.p12)",
+      "Read(//**/*.pfx)",
+      "Edit(//**/*.pfx)",
+      "Read(~/.ssh/**)",
+      "Edit(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Edit(~/.aws/**)",
+      "Read(~/.config/gh/**)",
+      "Edit(~/.config/gh/**)",
+      "Read(~/.git-credentials)",
+      "Edit(~/.git-credentials)",
+      "Read(~/.netrc)",
+      "Edit(~/.netrc)",
+      "Read(~/.npmrc)",
+      "Edit(~/.npmrc)",
+      "Read(~/.claude/.credentials.json)",
+      "Edit(~/.claude/.credentials.json)",
+      "Bash(rm *-rf*)",
+      "Bash(rm *-fr*)",
+      "Bash(rm *--recursive*)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push *+*)",
+      "Bash(git push *--delete*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(git push * main)",
+      "Bash(git push *:main*)",
+      "Bash(git push * refs/heads/main*)",
+      "Bash(dangerouslyDisableSandbox:true)",
+      "Read(~/.gnupg/**)",
+      "Edit(~/.gnupg/**)",
+      "Read(~/.config/gcloud/**)",
+      "Edit(~/.config/gcloud/**)",
+      "Read(~/.azure/**)",
+      "Edit(~/.azure/**)",
+      "Read(~/.kube/**)",
+      "Edit(~/.kube/**)",
+      "Read(~/.docker/**)",
+      "Edit(~/.docker/**)"
+    ],
+    "ask": [
+      "Edit(/.claude/**)",
+      "Edit(/.mcp.json)",
+      "Edit(/.github/workflows/**)",
+      "Edit(/AGENTS.md)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/tools/permissions/**)",
+      "Edit(/tools/spec-harness/test_claude_permissions.py)",
+      "Edit(/docs/specs/claude-permissions-must/**)",
+      "Edit(/docs/agent-guides/claude-permissions.md)",
+      "Bash(git push *)",
+      "Bash(git config *)",
+      "Bash(git remote *)",
+      "Bash(rm *)",
+      "Bash(npm install *)",
+      "Bash(npm ci *)",
+      "Bash(npx *)",
+      "Bash(pip install *)",
+      "Bash(python -m pip install *)",
+      "Bash(python3 -m pip install *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(gh *)",
+      "Bash(docker *)",
+      "WebSearch",
+      "mcp__kotama-playwright",
+      "Edit(/tools/hooks/**)",
+      "Edit(/tools/spec-harness/test_post_edit_hook.py)",
+      "Edit(/tools/spec-harness/test_mcp_config.py)",
+      "Edit(/docs/specs/claude-post-edit-hook/**)",
+      "Edit(/docs/agent-guides/claude-hooks.md)",
+      "Edit(/docs/agent-guides/mcp.md)"
+    ],
+    "allow": [
+      "Bash(git status)",
+      "Bash(git status --short)",
+      "Bash(git diff --no-ext-diff)",
+      "Bash(git diff --no-ext-diff --stat)",
+      "Bash(git diff --no-ext-diff --cached)",
+      "Bash(git log --oneline -10)",
+      "Bash(python3 -B -m unittest discover -s tools/spec-harness)",
+      "Bash(python3 -B tools/spec-harness/test_claude_permissions.py)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:docs.github.com)",
+      "WebFetch(domain:code.claude.com)",
+      "WebFetch(domain:docs.anthropic.com)",
+      "WebFetch(domain:developer.mozilla.org)",
+      "WebFetch(domain:threejs.org)",
+      "mcp__kotama-github-readonly__get_file_contents",
+      "mcp__kotama-github-readonly__search_repositories",
+      "mcp__kotama-github-readonly__search_code",
+      "mcp__kotama-github-readonly__list_commits",
+      "mcp__kotama-github-readonly__list_pull_requests",
+      "mcp__kotama-github-readonly__pull_request_read",
+      "mcp__kotama-github-readonly__list_issues",
+      "mcp__kotama-github-readonly__issue_read"
+    ]
+  },
+  "enableAllProjectMcpServers": false,
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": false,
+    "allowUnsandboxedCommands": false,
+    "autoAllowBashIfSandboxed": false,
+    "excludedCommands": [],
+    "filesystem": {
+      "denyRead": [
+        "./.env",
+        "./.env.*",
+        "./**/.env",
+        "./**/.env.*",
+        "./secrets",
+        "./**/secrets",
+        "./**/*.pem",
+        "./**/*.key",
+        "./**/*.p12",
+        "./**/*.pfx",
+        "~/.ssh",
+        "~/.aws",
+        "~/.config/gh",
+        "~/.git-credentials",
+        "~/.netrc",
+        "~/.npmrc",
+        "~/.claude/.credentials.json",
+        "~/.gnupg",
+        "~/.config/gcloud",
+        "~/.azure",
+        "~/.kube",
+        "~/.docker"
+      ],
+      "denyWrite": [
+        "./.claude",
+        "./.mcp.json",
+        "./.github/workflows",
+        "./AGENTS.md",
+        "./CLAUDE.md",
+        "./tools/permissions",
+        "./tools/spec-harness/test_claude_permissions.py",
+        "./docs/specs/claude-permissions-must",
+        "./docs/agent-guides/claude-permissions.md",
+        "./tools/hooks",
+        "./tools/spec-harness/test_post_edit_hook.py",
+        "./tools/spec-harness/test_mcp_config.py",
+        "./docs/specs/claude-post-edit-hook",
+        "./docs/agent-guides/claude-hooks.md",
+        "./docs/agent-guides/mcp.md"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "docs.github.com",
+        "code.claude.com",
+        "docs.anthropic.com",
+        "developer.mozilla.org",
+        "threejs.org",
+        "api.github.com",
+        "registry.npmjs.org",
+        "pypi.org",
+        "files.pythonhosted.org"
+      ],
+      "allowAllUnixSockets": false
+    },
+    "credentials": {
+      "envVars": [
+        {
+          "name": "GITHUB_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "GH_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "KOTAMA_GITHUB_MCP_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "GEMINI_API_KEY",
+          "mode": "deny"
+        },
+        {
+          "name": "OPENAI_API_KEY",
+          "mode": "deny"
+        },
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "mode": "deny"
+        },
+        {
+          "name": "NPM_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "AWS_ACCESS_KEY_ID",
+          "mode": "deny"
+        },
+        {
+          "name": "AWS_SECRET_ACCESS_KEY",
+          "mode": "deny"
+        },
+        {
+          "name": "AWS_SESSION_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "NOTION_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "NOTION_API_KEY",
+          "mode": "deny"
+        }
+      ],
+      "files": [
+        {
+          "path": "~/.ssh",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.aws",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.config/gh",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.git-credentials",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.netrc",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.npmrc",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.claude/.credentials.json",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.gnupg",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.config/gcloud",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.azure",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.kube",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.docker",
+          "mode": "deny"
+        }
+      ]
+    }
+  },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B \"${CLAUDE_PROJECT_DIR}/tools/permissions/web_gate.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
