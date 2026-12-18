@@ -1,0 +1,107 @@
+name: AI runtime verification
+on:
+  pull_request:
+    branches: [development]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '.github/workflows/ai-runtime-verification.yml'
+      - 'tools/ai-runtime/**'
+      - 'tools/hooks/**'
+      - '.claude/settings.json'
+      - '.mcp.json'
+      - '.devcontainer/test-lab/**'
+      - 'tools/permissions/**'
+permissions:
+  contents: read
+concurrency:
+  group: ai-runtime-verification-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      AUDIT_BASE: ${{ github.event.pull_request.base.sha }}
+      AUDIT_HEAD: ${{ github.event.pull_request.head.sha }}
+      AUDIT_CANDIDATE: f096f67b36072569f05aef15450397dce8903eb0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.claude/settings.json
+            /.mcp.json
+            /.devcontainer/test-lab/
+            /tools/ai-runtime/
+            /tools/hooks/
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.AUDIT_CANDIDATE }}
+          path: candidate-947
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.claude/settings.json
+            /.mcp.json
+            /tools/permissions/
+            /tools/spec-harness/test_claude_permissions.py
+            /tools/spec-harness/test_mcp_config.py
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Prepare existing fixed dependencies
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/kotama-runtime-browsers
+        run: |
+          npm install --prefix tools/hooks --no-package-lock --no-audit --no-fund
+          install_dir="$HOME/.local/share/kotama-mcp"
+          npm install --prefix "$install_dir" --save-exact --no-audit --no-fund \
+            @anthropic-ai/sandbox-runtime@0.0.83 @playwright/mcp@0.0.86
+          "$install_dir/node_modules/.bin/playwright-mcp" install-browser chromium
+          sudo apt-get install -y bubblewrap socat ripgrep
+          ln -s "$PLAYWRIGHT_BROWSERS_PATH" "$install_dir/browsers"
+      - name: Run fixture checks and record outcomes
+        run: python3 -B tools/ai-runtime/verify.py --candidate candidate-947 --report "$RUNNER_TEMP/kotama-runtime-results"
+      - name: Publish runtime results in job summary
+        if: always()
+        run: |
+          python3 -B - <<'PY'
+          import html
+          import json
+          import os
+          from pathlib import Path
+
+          report = Path(os.environ["RUNNER_TEMP"]) / "kotama-runtime-results"
+          evidence = report / "results.json"
+          lines = ["## AI runtime verification", ""]
+          if evidence.is_file():
+              results = json.loads(evidence.read_text(encoding="utf-8"))["results"]
+              statuses = ("passed", "failed", "blocked", "not_checked")
+              counts = {status: sum(row["status"] == status for row in results.values())
+                        for status in statuses}
+              lines += [" · ".join(f"**{status}: {count}**" for status, count in counts.items()), "",
+                        "| Check | Status | Evidence or reason |", "| --- | --- | --- |"]
+              for name, row in results.items():
+                  detail = html.escape(" ".join(row["detail"].split())[:400])
+                  detail = detail.replace("|", "&#124;").replace("`", "&#96;")
+                  lines.append(f"| {name} | {row['status']} | {detail} |")
+              if counts["blocked"] or counts["not_checked"]:
+                  lines += ["", "Blocked and unchecked items still require evidence before acceptance."]
+          else:
+              lines.append("No fixture results were produced. Check the setup and verification steps for the cause.")
+          summary = "\n".join(lines) + "\n"
+          report.mkdir(parents=True, exist_ok=True)
+          (report / "summary.md").write_text(summary, encoding="utf-8")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+              stream.write(summary)
+          PY
+      - name: Save execution evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-runtime-evidence
+          path: ${{ runner.temp }}/kotama-runtime-results/
+          retention-days: 7
+          if-no-files-found: warn

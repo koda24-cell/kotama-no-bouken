@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { run, loadParser } = require('./post-edit.cjs');
+const { run, clean, loadParser } = require('./post-edit.cjs');
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kotama-hook-'));
 const file = path.join(root, 'test file.js');
 const event = {hook_event_name:'PostToolUse',tool_name:'Edit',tool_input:{file_path:file}};
@@ -68,6 +68,26 @@ try {
       write(source);
       assert.equal(run(event,root).removed,0);
       assert.equal(read(),source);
+      const shadowedConsoleSource = [
+        'let total = 1;',
+        'console.log("diagnostic"); // @debug',
+        'function applyPoints(console) {',
+        '  console.log("5"); // @debug',
+        '}',
+        'applyPoints({ log(points) { total += Number(points); } });',
+        '{',
+        '  const console = { log() {} };',
+        '  console.log("local"); // @debug',
+        '}',
+        'total;',
+      ].join('\n');
+      const { runInNewContext } = require('node:vm');
+      const shadowed = clean(shadowedConsoleSource, loadParser());
+      assert.equal(shadowed.removed, 1);
+      assert.equal(shadowed.output, shadowedConsoleSource.replace('console.log("diagnostic"); // @debug', ';'));
+      const context = { console: { log() {} } };
+      assert.equal(runInNewContext(shadowedConsoleSource, { ...context }), 6);
+      assert.equal(runInNewContext(shadowed.output, { ...context }), 6);
     });
     test('directive boundary retained', () => {
       write('console.log("x"); // @debug\n"use strict";\n');

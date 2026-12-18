@@ -29,11 +29,24 @@ function loadParser() {
 function clean(source, ts) {
   const ast = ts.createSourceFile('edited.js', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   if (ast.parseDiagnostics.length) throw new Error('debug-parser-rejected-source');
+  let checker;
+  function isGlobalConsole(identifier) {
+    // Resolve local bindings in this file without loading libraries or imports.
+    if (!checker) {
+      const options = { allowJs: true, noLib: true, noResolve: true, types: [] };
+      const host = ts.createCompilerHost(options);
+      host.getSourceFile = name => name === ast.fileName ? ast : undefined;
+      checker = ts.createProgram([ast.fileName], options, host).getTypeChecker();
+    }
+    return !checker.getSymbolAtLocation(identifier);
+  }
+
   const edits = [];
   const literal = arg => ts.isStringLiteral(arg) || ts.isNumericLiteral(arg) ||
     ts.isNoSubstitutionTemplateLiteral(arg) ||
     [ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NullKeyword].includes(arg.kind);
   function visit(node) {
+    if (ts.isWithStatement(node)) return; // A dynamic scope can shadow console.
     if (ts.isExpressionStatement(node) && (ts.isSourceFile(node.parent) || ts.isBlock(node.parent))) {
       const call = node.expression;
       if (ts.isCallExpression(call) && !call.questionDotToken && ts.isPropertyAccessExpression(call.expression) &&
@@ -48,7 +61,7 @@ function clean(source, ts) {
         const prefix = source.slice(left, start);
         const suffix = source.slice(end, right);
         if (/^[ \t]*$/.test(prefix) && !/[\r\n]/.test(source.slice(start, end)) &&
-            /^[ \t]*\/\/[ \t]*@debug[ \t]*\r?$/.test(suffix)) {
+            /^[ \t]*\/\/[ \t]*@debug[ \t]*\r?$/.test(suffix) && isGlobalConsole(call.expression.expression)) {
           // Empty statement preserves ASI and directive-prologue boundaries.
           edits.push([left, right, prefix + ';' + (suffix.endsWith('\r') ? '\r' : '')]);
         }
