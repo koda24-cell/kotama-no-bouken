@@ -95,6 +95,9 @@ def cmd_apply(tree, private, state_path):
     backups = {}
     try:
         man = json.load(open(os.path.join(private, "MANIFEST.json")))
+        revision = man.get("revision")
+        if not isinstance(revision, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,64}", revision):
+            raise ValueError("private map revision missing or invalid")
         files = man["files"]
         for f in files:
             p = os.path.join(private, f["path"])
@@ -126,7 +129,7 @@ def cmd_apply(tree, private, state_path):
             raise ValueError("V3 playtest page (template) not present in preview tree")
         page = open(v3, encoding="utf-8").read()
         reps = [("field/f3-city-v3-playtest-entry.js", "field/f3-ruins-v4-playtest-entry.js"),
-                ("立体迷宮 V3 改修試験版", "V4 試験版（正式採用前）"),
+                ("立体迷宮 V3 改修試験版", f"V4 試験版（正式採用前・{revision}）"),
                 ("info?.industrialAssets?.sourceHashesVerified&&info?.placed", "w.KotamaRuinsV4Ready===true")]
         for a, b in reps:
             if a not in page:
@@ -135,6 +138,7 @@ def cmd_apply(tree, private, state_path):
         open(os.path.join(tree, V4_PAGE), "w", encoding="utf-8").write(page)
         state["copied"].append(V4_PAGE)
         normal_f3_integration.install(tree, backups, state)
+        state["map_revision"] = revision
         state["ok"] = True
         summary(f"Private overlay: applied ({len(state['copied'])} files added, {len(state['modified'])} files patched). Names withheld.")
     except Exception as e:  # undo everything; deploy without the overlay
