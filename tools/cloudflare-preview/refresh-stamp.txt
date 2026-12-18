@@ -1,0 +1,3 @@
+2026-12-18 JST — authorized private preview refresh (retain all deployments)
+Development: 588d573c9ec0af1065dfa4b87ed98b240e39bc4a
+Request: protected preview only; retain all deployments; existing PR label selection unchanged; no public publish or main/development merge.
