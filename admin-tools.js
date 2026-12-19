@@ -105,7 +105,7 @@ function adminStartBoss(id){
  $("kotama-admin-close")?.click();
  if(state.screen==="field"){fieldInput.keys.clear();fieldInput.pad.clear();}
  if(id==="hidden-boss")startHiddenBoss({admin:true});
- else startBattle(id==="variant:snowdrift-boss"?1:id==="variant:crystalia-boss"?2:Number(id.slice(5)),{adminBossId:id});
+ else startBattle((id==="variant:snowdrift-boss"||id==="variant:verdilia-boss")?1:id==="variant:crystalia-boss"?2:Number(id.slice(5)),{adminBossId:id});
  return true;
 }
 function adminRenderEncounter(){
