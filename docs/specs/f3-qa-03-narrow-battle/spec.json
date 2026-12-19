@@ -9,12 +9,13 @@
   "rollback": "当候補を次の試験配信対象から外す。既存配信・履歴・素材・セーブは保持する。",
   "scope": [
     "css/16-mobile-landscape.css",
-    "tools/qa/test-unified-mobile-battle.mjs"
+    "tools/qa/test-unified-mobile-battle.mjs",
+    "battle-water-map.js"
   ],
   "requirements": [
     {
       "id": "F3-QA-03-001",
-      "acceptance": "685pxでEVENT・敵・操作・MAPを独立表示し、攻撃/SP/戻るをクリックして確認。広幅・スマホ既存操作回帰。",
+      "acceptance": "685pxでEVENT・敵・操作・MAPを独立表示し、攻撃/SP/戻るをクリックして確認。広幅・スマホ既存操作回帰。 探索戦闘ではMAPボタン・開いたパネルも通常フローに置き、実クリックで開閉する。公開第1層の合成戦闘で検査し、非公開V4は別途実機検査。",
       "check": "browser-smoke",
       "test_ref": "tools/qa/test-unified-mobile-battle.mjs"
     }
