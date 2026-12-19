@@ -33,11 +33,29 @@ try {
       await click('[data-settings-section="sound"]');
     };
     const volume=async(p,v)=>frame.locator('#'+p+'-volume').fill(String(v));
+    const terms=async(screen)=>{
+      const selector='#'+screen+' [data-audio-terms]';
+      await click(selector);
+      const data=await frame.evaluate(()=>{
+        const d=$('audio-terms-dialog'),r=d.getBoundingClientRect(),t=d.textContent;
+        return {open:d.open,within:r.x>=-1&&r.y>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,prohibited:t.includes('抽出・保存')&&t.includes('別の作品や用途'),request:t.includes('本規約を守って'),response:t.includes('取り下げを要請'),credit:t.includes('Sunny day shopping')&&t.includes('Yuli Audio Craft')&&t.includes('照合中'),source:!!d.querySelector('a[href="https://dova-s.jp/bgm/detail/22156"]')};
+      });
+      await click('#audio-terms-dialog form button');
+      const closed=await frame.evaluate(()=>!$('audio-terms-dialog').open);
+      return {status:Object.values(data).every(Boolean)&&closed?'passed':'failed',data:{...data,closed}};
+    };
     try {
+      await check('title-audio-terms',async()=>{
+        await tab.goto(base+'/index.html',{waitUntil:'domcontentloaded',timeout:30000});
+        frame=tab.mainFrame();
+        if(mobile){await tab.locator('#kotama-mobile-game').waitFor({state:'attached'});frame=await (await tab.locator('#kotama-mobile-game').elementHandle()).contentFrame();}
+        await frame.locator('#opening.active').waitFor({state:'visible',timeout:10000});
+        return terms('opening');
+      });
       await load(); await settings();
       await check('default-and-lock',async()=>{
         const data=await frame.evaluate(()=>({bgm:+$('bgm-volume').value,se:+$('se-volume').value,tracks:document.querySelectorAll('.track-preview').length,locked:document.querySelectorAll('.track-preview:disabled').length}));
-        return {status:data.bgm===15&&data.se===20&&data.tracks===16&&data.locked===14?'passed':'failed',data};
+        return {status:data.bgm===15&&data.se===20&&data.tracks===17&&data.locked===14?'passed':'failed',data};
       });
       await click('#settings-track-play');
       await check('synth-levels-real-web-audio',async()=>{
@@ -119,13 +137,34 @@ try {
         await click('.main-nav button[data-screen="home"]');
         const home=await frame.evaluate(()=>({key:currentBgmKey,preview:!!previewPlayback}));
         await click('.main-nav button[data-screen="shop"]');
-        const shop=await frame.evaluate(()=>({key:currentBgmKey,preview:!!previewPlayback}));
+        await frame.waitForFunction(()=>bgmPlayback?.audio?.readyState>=2&&bgmPlayback.audio.currentTime>0,{},{timeout:15000});
+        const shop=await frame.evaluate(()=>({key:currentBgmKey,preview:!!previewPlayback,path:decodeURI(bgmPlayback.audio.currentSrc),loop:bgmPlayback.audio.loop,paused:bgmPlayback.audio.paused,duration:bgmPlayback.audio.duration,gain:bgmPlayback.gain?.gain.value??bgmPlayback.audio.volume}));
+        await check('shop-audio-terms',()=>terms('shop'));
         await settings();
         const s=await frame.evaluate(()=>({key:currentBgmKey,preview:!!previewPlayback}));
-        return {status:home.key==='home'&&!home.preview&&shop.key==='normal'&&!shop.preview&&s.key==='normal'&&!s.preview?'passed':'failed',data:{home,shop,settings:s}};
+        return {status:home.key==='home'&&!home.preview&&shop.key==='shop'&&!shop.preview&&shop.path.endsWith('Sunny_day_shopping.mp3')&&shop.loop&&!shop.paused&&shop.duration>120&&closeEnough(shop.gain,.01)&&s.key==='normal'&&!s.preview?'passed':'failed',data:{home,shop,settings:s}};
+      });
+      await check('settings-audio-terms',()=>terms('settings'));
+      await check('shop-track-preview-levels-loop',async()=>{
+        await frame.locator('.track-preview[data-track="shop"]').check({timeout:5000});
+        await frame.waitForFunction(()=>previewPlayback?.audio?.readyState>=2&&previewPlayback.audio.currentTime>0,{},{timeout:15000});
+        const data=[];
+        for(const p of [0,5,15,50,100]){
+          await volume('bgm',p);
+          data.push(await frame.evaluate(p=>({p,gain:previewPlayback.gain?.gain.value??previewPlayback.audio.volume,paused:previewPlayback.audio.paused,seconds:previewPlayback.audio.currentTime}),p));
+        }
+        const media=await frame.evaluate(async()=>{
+          const a=previewPlayback.audio,d=a.duration;
+          a.currentTime=d-.20;let wrapped=false;const deadline=performance.now()+3500;
+          while(performance.now()<deadline){await new Promise(r=>setTimeout(r,60));if(a.currentTime<2&&!a.seeking){wrapped=true;break;}}
+          return {path:decodeURI(a.currentSrc),duration:d,loop:a.loop,wrapped,paused:a.paused};
+        });
+        await click('#settings-track-play');
+        const stopped=await frame.evaluate(()=>!previewPlayback&&currentBgmKey==='normal');
+        return {status:media.path.endsWith('Sunny_day_shopping.mp3')&&media.loop&&media.wrapped&&!media.paused&&stopped&&data.every(x=>closeEnough(x.gain,.2*x.p/100)&&!x.paused&&x.seconds>0)?'passed':'failed',data:{levels:data,media,stopped}};
       });
       if(!mobile){
-        await check('mp3-soundtrack-all-14-loop',async()=>{
+        await check('mp3-soundtrack-all-15-loop',async()=>{
           // Unlock ONLY in this throwaway local browser; this is playback coverage, not unlock-progression proof.
           const keys=await frame.evaluate(()=>{for(const k of BGM_TRACK_KEYS)bgmUnlocks[k]=true;renderBgmUnlocks();return BGM_TRACK_KEYS.filter(k=>!['home','normal'].includes(k));});
           await volume('bgm',100);const data=[];
@@ -143,7 +182,7 @@ try {
               },key); data.push(item);
             }catch(e){data.push({key,blocked:String(e.message||e).slice(0,120)});}
           }
-          return {status:data.length===14&&data.every(x=>x.loaded&&x.loop&&x.wrapped&&!x.paused&&x.gain>0)?'passed':'failed',data};
+          return {status:data.length===15&&data.every(x=>x.loaded&&x.loop&&x.wrapped&&!x.paused&&x.gain>0)?'passed':'failed',data};
         });
         await check('all-18-source-se-playback',async()=>{
           await volume('se',100);
