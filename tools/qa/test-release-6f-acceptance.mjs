@@ -15,9 +15,10 @@ try{
       state.maxUnlockedStage=2;state.firstStageStarted=true;stageCleared[1]=true;delete stageCleared[2];
       battleState.adminBossId=null;battleState.hiddenBossMode=false;
       const a=fieldArea(2,2), e=createEnemy(2);
+      const observedNames=[...new Set(Array.from({length:20},()=>createEnemy(2).name))];
       fieldState.flags['floor:2-2']=true;fieldOpenFloorSelect();
       const enabled=[...document.querySelectorAll('.field-floor-button:not(:disabled)')].map(b=>b.textContent.trim());
-      const before={enabled,boss:e.name,memberCount:e.members?.length||1,floor:fieldFloorLabel(2,2),hasGate:a.grid.some(row=>row.includes('B'))};
+      const before={enabled,boss:e.name,observedNames,memberCount:e.members?.length||1,floor:fieldFloorLabel(2,2),hasGate:a.grid.some(row=>row.includes('B'))};
       // Isolated, deliberately advanced save fixture, not a battle completion claim.
       state.maxUnlockedStage=3;stageCleared[2]=true;fieldOpenFloorSelect();
       const after={enabled:[...document.querySelectorAll('.field-floor-button:not(:disabled)')].map(b=>b.textContent.trim()),sevenEnabled:!document.querySelector('[data-area="3"][data-floor="0"]').disabled};
@@ -44,8 +45,22 @@ try{
     await page.reload({waitUntil:'domcontentloaded'});await ready();
     const data=await page.evaluate(()=>({game:createSaveData(),slot:localStorage.getItem('kotamaSaveSlot1')}));
     const f=fixture.game, g=data.game;
-    const preserved={slot:data.slot===fixture.slot,gold:g.state.gold===f.state.gold,party:JSON.stringify(g.state.party)===JSON.stringify(f.state.party),progress:g.state.maxUnlockedStage===f.state.maxUnlockedStage&&g.stageCleared[2]===true,area:g.field.area===3&&g.field.floor===1,flags:JSON.stringify(g.field.flags)===JSON.stringify(f.field.flags),map:g.field.maps['3-1']===f.field.maps['3-1'],event:g.eventRead['wolf-intro']===true,saveVersion:g.saveVersion};
-    return {status:Object.entries(preserved).every(([k,v])=>k==='saveVersion'?v===12:v===true)?'passed':'failed',data:preserved};
+    const beforeFlags=f.field.flags,afterFlags=g.field.flags;
+    const flagDelta={lost:Object.keys(beforeFlags).filter(k=>afterFlags[k]!==beforeFlags[k]),added:Object.keys(afterFlags).filter(k=>!Object.hasOwn(beforeFlags,k))};
+    const preserved={slot:data.slot===fixture.slot,gold:g.state.gold===f.state.gold,party:JSON.stringify(g.state.party)===JSON.stringify(f.state.party),progress:g.state.maxUnlockedStage===f.state.maxUnlockedStage&&g.stageCleared[2]===true,area:g.field.area===3&&g.field.floor===1,position:g.field.x===f.field.x&&g.field.y===f.field.y&&g.field.positioned===f.field.positioned,flags:flagDelta.lost.length===0,map:g.field.maps['3-1']===f.field.maps['3-1'],event:g.eventRead['wolf-intro']===true,saveVersion:g.saveVersion};
+    return {status:Object.entries(preserved).every(([k,v])=>k==='saveVersion'?v===12:v===true)?'passed':'failed',data:{...preserved,flagDelta}};
+  });
+  await check('legacy-v11-manual-slot-compatibility',async()=>{
+    const data=await page.evaluate(()=>{
+      const game=createSaveData();game.saveVersion=11;game.state.gold=679;
+      const slot=JSON.stringify({game,savedAt:'2026-12-19T00:00:00.000Z',battle:null});
+      const slot1=localStorage.getItem('kotamaSaveSlot1');
+      localStorage.setItem('kotamaSaveSlot2',slot);
+      loadSaveSlot(2);
+      const loaded=createSaveData();
+      return {version12:loaded.saveVersion===12,gold:loaded.state.gold===679,progress:loaded.state.maxUnlockedStage===game.state.maxUnlockedStage,slot2Unchanged:localStorage.getItem('kotamaSaveSlot2')===slot,slot1Unchanged:slot1!==null&&localStorage.getItem('kotamaSaveSlot1')===slot1};
+    });
+    return {status:Object.values(data).every(Boolean)?'passed':'failed',data};
   });
   await check('v4-unavailable-do-not-overwrite',async()=>{
     const data=await page.evaluate(()=>{
@@ -68,4 +83,4 @@ try{
   fs.writeFileSync('qa-output/release-6f-acceptance.json',JSON.stringify({scope:'isolated synthetic save; no live user data or protected assets',results},null,2));
   console.log(JSON.stringify(results,null,2));
 }
-assert.ok(results.length===4&&results.every(r=>r.status!=='blocked'),'QA execution incomplete');
+assert.ok(results.length===5&&results.every(r=>r.status!=='blocked'),'QA execution incomplete');
