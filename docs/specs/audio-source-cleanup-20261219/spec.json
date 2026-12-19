@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "AUDIO-SOURCE-CLEANUP-20261219",
+  "domain": "audio",
+  "goal": "樹神承認に基づき未参照SEのみ現行配布対象から除外し、現存音源の再取得経路を台帳化する。",
+  "rationale": "development実行時159ファイルの参照照合、既存原本MP3のGit blob一致、2026-12-19承認。",
+  "non_goals": "既存音源の音量・割当・形式変更、原本や履歴の破棄、旧配信削除、外部サービス契約、main公開、未確認出典の確定。",
+  "risk": "動的参照と同名異曲、公開リポジトリの音源単体取得。未確認は公開前の別審査に残す。",
+  "rollback": "旧コミットから該当SEの同一blobを新規コミットで復元し、既存方式で保護プレビューを再検査。",
+  "scope": [
+    "assets/se/レトロアクション.mp3",
+    "docs/reviews/audio-source-ledger-20261219.md",
+    "ASSETS_CREDITS.md",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "AUDIO-SOURCE-CLEANUP-20261219-001",
+      "acceptance": "現行参照されないレトロアクションのみ削除し、旧blob・全既存使用音源を保持。",
+      "check": "domain-qa",
+      "test_ref": "docs/reviews/audio-source-ledger-20261219.md#未使用se"
+    },
+    {
+      "id": "AUDIO-SOURCE-CLEANUP-20261219-002",
+      "acceptance": "20 BGM・17 SE全点をパス・blob・出典証拠状態で記録、既存規約と試聴を保持。",
+      "check": "human-review",
+      "test_ref": "docs/reviews/audio-source-ledger-20261219.md"
+    }
+  ]
+}
