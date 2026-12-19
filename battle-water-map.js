@@ -87,6 +87,17 @@
     const battle=$("battle"), party=$("battle-party"), panel=$("battle-field-map"), toggle=$("battle-field-map-toggle");
     function positionBattleMap(){
       if(!battle||!party||!panel||!toggle)return;
+      // F3-QA-03: inline !important positions otherwise override the narrow
+      // battle grid CSS. The existing elements stay in battle's normal flow.
+      // Preserve the existing absolute placement for wide and coarse landscape.
+      if(matchMedia("(max-width:740px) and (pointer:fine), (max-width:740px) and (orientation:portrait)").matches && battle.classList.contains("battle-ui-preview")){
+        for(const el of [toggle,panel]){
+          for(const [name,value] of Object.entries({position:"relative",top:"auto",right:"auto",left:"auto",bottom:"auto",transform:"none","z-index":"auto"}))
+            el.style.setProperty(name,value,"important");
+        }
+        panel.style.setProperty("max-width","100%","important");
+        return;
+      }
       const root=battle.getBoundingClientRect(), partyRect=party.getBoundingClientRect();
       const gauge=battle.querySelector(".battle-preview-union-gauge, .battle-union-gauge, #union-gauge, .union-gauge");
       const gaugeRect=gauge?.getBoundingClientRect();
