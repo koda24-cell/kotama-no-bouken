@@ -17,7 +17,9 @@
     "tools/qa/test-muse-ui-20261215.mjs",
     "index.html",
     ".github/workflows/preview-overlay-compat-qa.yml",
-    "docs/SPEC_INDEX.md"
+    "docs/SPEC_INDEX.md",
+    "battle-formation-ext.js",
+    "tools/qa/test-release-6f-boundary.mjs"
   ],
   "requirements": [
     {
@@ -43,6 +45,13 @@
       "acceptance": "認証済みプレビュー・SHA・全旧配信保持は実行ログと実画面で確認。",
       "check": "human-review",
       "test_ref": "docs/specs/preview-6f-compat-20261219/spec.json"
+    },
+    {
+      "id": "PREVIEW-6F-COMPAT-20261219-005",
+      "acceptance": "通常ゲームからDEVは使えないまま、隔離試遊の既存ボス選択からクリスタリア（仮画像）戦闘を開始できる。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-release-6f-boundary.mjs"
     }
-  ]
+  ],
+  "revision_reason": "既存隔離試遊のボス選択にクリスタリアが追加されたが、variantのステージ変換が未対応。通常範囲を拡大せず既存DEV経路を実ブラウザ検査する。"
 }
