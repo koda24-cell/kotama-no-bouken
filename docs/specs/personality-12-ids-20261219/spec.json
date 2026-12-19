@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "PERSONALITY-12",
+  "domain": "ui",
+  "goal": "樹神指定12性格を既存編成の一度限りの選択とセーブに接続。#1086とは独立。",
+  "rationale": "2026-12-19樹神正本: 1陽だまり/熱,2静水/静,3野火/熱,4月影/遊,5木漏れ日/遊,6鉄心/律,7羅針盤/遊,8天秤/遊,9灯守/律,10梟/静,11白薔薇/律,12影絵/静。指定職業既定を初回選択の候補とし、本人の明示確定時だけ保存。既存セーブの未設定を自動補完しない。",
+  "non_goals": "性格変更・頻度設定・能力補正、20人格案#1033、会話本文・#1086統合、3D/素材・公開・費用・権限変更は対象外。",
+  "risk": "固定ID以外の混入、旧セーブの誤発火、保存失敗時の見かけ上確定、PC/横画面の操作不能。コタマは対象外。",
+  "rollback": "独立PRを保留。既存セーブ項目を維持し追加欄のみ無視可能。過去履歴・原本・配信を削除しない。",
+  "scope": [
+    "data/personality.js",
+    "script.js",
+    "index.html",
+    "formation-gallery.js",
+    "css/15-formation-gallery.css",
+    "tools/qa/button-smoke.mjs",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "PERSONALITY-12-001",
+      "acceptance": "12種と職業既定の完全一致。明示確定後の変更不可、コタマ対象外、能力値変更なし。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs personality12"
+    },
+    {
+      "id": "PERSONALITY-12-002",
+      "acceptance": "既存saveVersion 12を保持。初回選択をIDで保存・再ロード。旧・未設定・不正IDは未設定。保存不能時は確定しない。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs personality12"
+    },
+    {
+      "id": "PERSONALITY-12-003",
+      "acceptance": "実編成UIをPC・横画面で操作。#1086契約のgetCharacter(id).personalityに正本名・グループを供給。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs personality12"
+    }
+  ]
+}
