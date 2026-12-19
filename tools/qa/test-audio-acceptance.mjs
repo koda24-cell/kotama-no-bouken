@@ -50,6 +50,8 @@ try {
         frame=tab.mainFrame();
         if(mobile){await tab.locator('#kotama-mobile-game').waitFor({state:'attached'});frame=await (await tab.locator('#kotama-mobile-game').elementHandle()).contentFrame();}
         await frame.locator('#opening.active').waitFor({state:'visible',timeout:10000});
+        const url=await frame.evaluate(()=>[...document.scripts].find(s=>s.src.includes('/script.js'))?.src||'');
+        if(!url.includes('v=20261219-shop-audio'))return {status:'failed',data:{scriptVersion:url}};
         return terms('opening');
       });
       await load(); await settings();

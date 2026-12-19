@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "SHOP-AUDIO-CACHE-20261219",
+  "domain": "audio",
+  "goal": "既存認証プレビューでHTMLとscript.jsのキャッシュ版ずれを解消する。",
+  "rationale": "PR #1075の42/42合格後、固定URLで規約ボタン非動作・Sunny未解放を実画面確認。既存WorkerはJSをprivate max-age=3600とし、script.js参照版は20261202-referenceのまま。新しいURLで現在のスクリプト取得を要求する。",
+  "non_goals": "main・公開・原本削除・キャッシュ全消去・セーブ変更・権限・課金・他機能変更。",
+  "risk": "候補PR統合時の競合・配信時のキャッシュ差は実プレビュー再検査が必要。",
+  "rollback": "独立PR、配信の削除なし。旧配信を保持。",
+  "scope": [
+    "index.html",
+    "tools/qa/test-audio-acceptance.mjs",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "SHOP-AUDIO-CACHE-20261219-001",
+      "acceptance": "HTMLが更新後script.jsの一意な版URLを参照し、規約3箇所と商店曲の実ブラウザ試聴が動作する。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-audio-acceptance.mjs"
+    },
+    {
+      "id": "SHOP-AUDIO-CACHE-20261219-002",
+      "acceptance": "既存セーブと素材維持。認証プレビューの配信版SHAを照合し、実画面を再検査。",
+      "check": "human-review",
+      "test_ref": "docs/specs/shop-audio-cache-20261219/spec.json"
+    }
+  ]
+}

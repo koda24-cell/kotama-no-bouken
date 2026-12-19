@@ -1,4 +1,4 @@
-Development: 4e49110a138dbd5e6764614a15f86cad8d15b9f6
-Requested: 2026-12-19T11:33:05.018Z (2026-12-19 JST)
-Private preview: PR #1075 shop BGM trial and audio terms. Existing labelled candidates retained subject to merge compatibility.
+Development: a8858cfb568dd26ba539ab02111ae5eae8c0d588
+Requested: 2026-12-19T11:42:05.946Z (2026-12-19 JST)
+Private preview: shop audio #1075, cache version #1076. Prior deployments retained.
 No deployment deletion. No main merge or public release.
