@@ -59,7 +59,7 @@ const FILES = {
 const g = {
   pref: readPref(), failed: false, webgl: true,
   renderer: null, composer: null, scene: null, camera: null, world: null, dyn: null, canvas: null, badge: null,
-  builtKey: '', buildingKey: '', buildToken: 0, sig: '', retryRequested:false,
+  builtKey: '', buildingKey: '', buildToken: 0, sig: '', retryRequested:false, contextGeneration:0, contextLostKey:'', loadStage:'',
   cache: new Map(), lights: [], pool: [], entries: [], foes: new Map(), texCache: new Map(),
   cam: { pos: new THREE.Vector3(), yaw: 0, ready: false, bump: 0, bumpDir: [0, 0] },
   lastT: 0, lastRender: 0, lastLightKey: '', size: [0, 0], high: !PHONE_VIEW && readQuality(), near: null, maxFps: PHONE_VIEW ? Math.min(PHONE_FPS,readMaxFps() || PHONE_FPS) : readMaxFps(),
@@ -99,12 +99,18 @@ function ensureRenderer() {
     g.renderer = r; g.canvas = r.domElement; g.canvas.className = 'field-3d-canvas'; g.canvas.setAttribute('aria-hidden', 'true');
     g.canvas.addEventListener('webglcontextlost',event=>{
       event.preventDefault(); g.webgl=false; g.lastT=0;
+      g.contextGeneration++; g.contextLostKey=curKey(); g.builtKey='';
       applyMode();
       if(document.body.dataset.screen==='field')window.Kotama3DLoading?.fail('GPUの描画が停止しました。復旧後に再試行できます。');
     });
     g.canvas.addEventListener('webglcontextrestored',()=>{
       g.webgl=true; g.lastT=0; g.lastRender=0; g.size=[0,0];
-      if(document.body.dataset.screen==='field'&&!g.buildingKey){applyMode();build();}
+      const lostKey=g.contextLostKey;g.contextLostKey='';
+      if(lostKey)g.floorFailures.delete(lostKey);
+      if(document.body.dataset.screen==='field'&&lostKey===curKey()){
+        if(g.buildingKey){g.retryRequested=true;return;}
+        g.floorFailures.delete(curKey());g.failed=false;window.Kotama3DLoading?.show();applyMode();build();
+      }
     });
     g.scene = new THREE.Scene();
     g.scene.background = new THREE.Color(0x070d11); g.scene.fog = new THREE.FogExp2(0x0c1a20, 0.042);
@@ -377,8 +383,9 @@ async function buildFloor() {
   const a = fieldArea(); if (!a) return;
   const key = a.buildKey || a.key, token = ++g.buildToken;   // [RANDOM-MAZE]
   g.buildingKey = key;
+  const contextGeneration=g.contextGeneration;
   const timing=beginLoadTiming(key,token,Number(fieldState.area));g.loadingTiming=timing;
-  const report=(n,label)=>{if(token===g.buildToken&&curKey()===key)window.Kotama3DLoading?.progress(n,label);};
+  const report=(n,label)=>{if(token===g.buildToken&&curKey()===key){g.loadStage=label;window.Kotama3DLoading?.progress(n,label);}};
   report(5,'3Dテーマ準備');
   showBadge('3D表示を準備中…');
   const area = Number(fieldState.area);
@@ -394,11 +401,17 @@ async function buildFloor() {
     const list=sharedKeys.map(k=>FILES[k]); let done=0;
     g.requiredSharedKeys=sharedKeys;
     report(20,'共通素材読み込み');
-    const concurrency=PHONE_VIEW?1:g.high?6:1;
+    // Bound the peak number of simultaneous decodes on stratum three.
+    const concurrency=PHONE_VIEW||area===3?1:g.high?6:1;
     const started=performance.now(), uncached=list.filter(f=>!g.cache.has(f)).length;
     await loadSharedAssets(list,concurrency,()=>{done++;report(20+50*done/list.length,`素材 ${done}/${list.length}`);showBadge(`3D表示を準備中… ${done}/${list.length}`);});
     g.sharedLoadReport={area,total:list.length,uncached,concurrency,elapsedMs:Math.round(performance.now()-started)};
-    if(area===1||area===3)for (const o of a.objects) if (o.kind === 'npc'&&!(area===3&&window.KotamaCityV3Playtest===true&&o.id==='statue')) await load(npcFile(o));
+    if(area===1||area===3){
+      const npcs=a.objects.filter(o=>o.kind==='npc'&&!(area===3&&window.KotamaCityV3Playtest===true&&o.id==='statue'));
+      report(71,'共通素材完了・NPC素材準備');
+      for(let i=0;i<npcs.length;i++){report(71+3*i/npcs.length,`NPC素材 ${i+1}/${npcs.length}`);await load(npcFile(npcs[i]));}
+      report(74,'NPC素材完了');
+    }
   } catch (e) {
     if(th&&th!==g.theme)try{th.dispose({final:true});}catch(_){} throw e;
   }
@@ -559,6 +572,7 @@ async function buildFloor() {
   }
   }   // 第1階層の組み立てここまで
   markLoadTiming(timing,'interaction-objects');
+  if(contextGeneration!==g.contextGeneration||!g.webgl)throw new Error('WebGL context interrupted during floor build');
   report(95,'初回描画待ち');
   g.sig = doorSig(a);
   wallCullObjects=g.world.children.filter(o=>o.userData.wallCullTile); wallCullCache.clear();wallCullCacheKey='';
@@ -807,9 +821,9 @@ function recoverFloor(key,error){
  g.builtKey='';
  try{g.theme?.dispose({final:true});}catch(_){} g.theme=null;
  showBadge('');applyMode();
- if(curKey()===key&&document.body.dataset.screen==='field'){window.Kotama3DLoading?.fail('3Dマップの読み込みに失敗しました');showBadge('');}
+ if(curKey()===key&&document.body.dataset.screen==='field'){window.Kotama3DLoading?.fail(!g.webgl?'GPUの描画が停止しました。復旧後に再試行できます。':`3Dマップの読み込みに失敗しました（${g.loadStage||'準備'}）`);showBadge('');}
 }
-function startFloorBuild(){const key=curKey();buildFloor().catch(e=>recoverFloor(key,e)).finally(()=>{if(g.loadingTiming?.key===key&&g.loadingTiming.status==='building')closeLoadTiming(g.loadingTiming,'aborted');if(g.buildingKey===key)g.buildingKey='';if(g.retryRequested){g.retryRequested=false;if(document.body.dataset.screen==='field'&&curKey()===key&&!active()){g.floorFailures.delete(key);g.failed=false;window.Kotama3DLoading?.show();build();}}});}
+function startFloorBuild(){const key=curKey();buildFloor().catch(e=>recoverFloor(key,e)).finally(()=>{if(g.loadingTiming?.key===key&&g.loadingTiming.status==='building')closeLoadTiming(g.loadingTiming,'aborted');if(g.buildingKey===key)g.buildingKey='';if(g.retryRequested){g.retryRequested=false;if(document.body.dataset.screen==='field'&&curKey()===key&&g.webgl&&!active()){g.floorFailures.delete(key);g.failed=false;window.Kotama3DLoading?.show();build();}}});}
 function build() {
   if (!fieldOk() || document.body.dataset.screen!=='field') return;
   if (!eligible()) { applyMode(); if(document.body.dataset.screen==='field')window.Kotama3DLoading?.fail('3D表示を利用できません。再試行してください'); return; }
