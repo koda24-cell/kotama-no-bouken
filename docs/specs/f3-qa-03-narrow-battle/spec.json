@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "F3-QA-03",
+  "domain": "ui",
+  "goal": "狭幅で戦闘コマンドと表示を分離",
+  "rationale": "既存操作とDOMを保ち、実viewport幅740px以下のみ通常フローに配置。",
+  "non_goals": "素材・マップ・セーブ・戦闘ルールの変更、公開、正式統合、課金、削除、権限拡大。",
+  "risk": "実機・保護試遊での回帰、他候補との組み合わせ。実ブラウザ確認完了までDraft保持。",
+  "rollback": "当候補を次の試験配信対象から外す。既存配信・履歴・素材・セーブは保持する。",
+  "scope": [
+    "css/16-mobile-landscape.css",
+    "tools/qa/test-unified-mobile-battle.mjs",
+    "battle-water-map.js"
+  ],
+  "requirements": [
+    {
+      "id": "F3-QA-03-001",
+      "acceptance": "685pxでEVENT・敵・操作・MAPを独立表示し、攻撃/SP/戻るをクリックして確認。広幅・スマホ既存操作回帰。 探索戦闘ではMAPボタン・開いたパネルも通常フローに置き、実クリックで開閉する。公開第1層の合成戦闘で検査し、非公開V4は別途実機検査。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/test-unified-mobile-battle.mjs"
+    }
+  ],
+  "revision_reason": "#1065 の検査範囲補強を仕様先行の新規後続候補として確定。既存履歴の改変を避ける。"
+}
