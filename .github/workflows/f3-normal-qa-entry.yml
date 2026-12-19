@@ -1,0 +1,31 @@
+name: Protected F3 QA entry fixture (no deploy)
+on:
+  pull_request:
+    branches: [development]
+    paths:
+      - 'tools/cloudflare-preview/f3_normal_qa_entry.py'
+      - 'tools/cloudflare-preview/test_f3_normal_qa_entry.py'
+      - 'tools/qa/test-f3-normal-qa-entry.mjs'
+      - 'release-scope.js'
+      - '.github/workflows/f3-normal-qa-entry.yml'
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - name: Synthetic gate and real browser fixture
+        run: |
+          python3 -B -m unittest discover -s tools/cloudflare-preview -p 'test_f3_normal_qa_entry.py'
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node tools/qa/test-f3-normal-qa-entry.mjs

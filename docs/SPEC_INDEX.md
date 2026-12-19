@@ -43,3 +43,6 @@
 | 6F確認サイト互換性 | [PREVIEW-6F-COMPAT](specs/preview-6f-compat-20261219/spec.json) | V4差分と公開範囲の互換、#1053の既存改善維持 |
 
 | 公開配布候補 | [PUBLIC-6F-BUNDLE](specs/public-6f-bundle/spec.json) | 1F〜6F素材限定の独立出力、新規配信なし |
+
+
+| 第3層移行検査入口 | [F3-NORMAL-QA-ENTRY](specs/f3-normal-qa-entry/spec.json) | 保護プレビューの合成セーブ検査専用。通常入口・公開範囲は維持。 |

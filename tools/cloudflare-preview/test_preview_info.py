@@ -38,6 +38,17 @@ class PreviewInfoTests(unittest.TestCase):
             self.assertIn('href="/preview/f3-ruins-v4-playtest.html"', page)
             self.assertNotIn("初回進入時V4を選択", page)
 
+    def test_verified_normal_qa_link_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site/"preview").mkdir()
+            (site/"preview/f3-ruins-v4-playtest.html").write_text("fixture")
+            overlay = {"ok":True,"map_revision":"fixture","normal_f3_qa_entry":True}
+            self.assertNotIn('href="/f3-normal-qa.html"',render(self.src,self.bun,overlay,site,"fixture"))
+            (site/"f3-normal-qa.html").write_text("fixture")
+            self.assertIn('href="/f3-normal-qa.html"',render(self.src,self.bun,overlay,site,"fixture"))
+            self.assertNotIn('href="/f3-normal-qa.html"',render(self.src,self.bun,dict(overlay,normal_f3_qa_entry=False),site,"fixture"))
+
     def test_no_unverified_v4_link(self):
         with tempfile.TemporaryDirectory() as tmp:
             site = Path(tmp)
@@ -60,3 +71,4 @@ class PreviewInfoTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
