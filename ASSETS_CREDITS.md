@@ -49,7 +49,8 @@
 | ファイル名・対象 | 種類 | 制作者 | 配布元・入手先 | ライセンス・利用条件 | クレジット表記 |
 | --- | --- | --- | --- | --- | --- |
 | `assets/characters/shopkeeper.png`・`assets/characters/shopkeeper.webp` | 武具店の店主（開発版の仮割当） | Codex | OpenAI ImageGen（テキストから生成） | 第三者素材の入力・転用なし。一般公開・正式採用は未承認 | Codex / OpenAI ImageGen |
-| `assets/ui/shop-*-art-source.png`・`assets/ui/shop-*.webp` | ショップの商品・武器イラスト（開発版の仮割当） | Codex | OpenAI ImageGen（テキストから生成） | 第三者素材の入力・転用なし。一般公開・正式採用は未承認 | Codex / OpenAI ImageGen |
+| `assets/ui/shop-*.webp`（固定15点） | ショップの商品・武器アイコン（樹神 2026-12-19 正式採用） | Codex | OpenAI ImageGen（テキストから生成） | 既存制作記録を継承、第三者素材の入力・転用なし。正式採用対象は[15点固定台帳](docs/reviews/shop-icon-adoption-20261219.md)のみ。main公開は別判断 | Codex / OpenAI ImageGen |
+| `assets/ui/shop-*-art-source.png` | 上記アイコンの既存制作原本2点（保持） | Codex | OpenAI ImageGen（テキストから生成） | 元データ保持、画像単体の追加公開・別候補の採用は未承認 | Codex / OpenAI ImageGen |
 | `assets/characters/*` | キャラクター画像 | 要確認 | 要確認 | 要確認 | 要確認 |
 | `assets/monsters/*` | モンスター画像 | 要確認 | 要確認 | 要確認 | 要確認 |
 | `assets/se/*` | 効果音 | 要確認 | 要確認 | 要確認 | 要確認 |

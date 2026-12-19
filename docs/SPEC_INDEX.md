@@ -49,3 +49,4 @@
 
 | 1〜6F戦闘バランス | [RELEASE6F-BALANCE-20261219](specs/release6f-balance-20261219/spec.json) | ヴェルディア仮素材、4〜6F通常敵調整候補、実機受け入れ要 |
 | 音源取得・整理 | [AUDIO-SOURCE-CLEANUP-20261219](specs/audio-source-cleanup-20261219/spec.json) | 未使用SE1点・現存37点出典候補照合、原本保持 |
+| 商店アイコン正式採用 | [SHOP-ICON-ADOPTION-20261219](specs/shop-icon-adoption-20261219/spec.json) | 既存15点固定・樹神承認・原本保持、別候補対象外 |
