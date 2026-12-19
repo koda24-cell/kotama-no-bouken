@@ -1,0 +1,15 @@
+{
+  "version":1, "id":"RELEASE-6F-ACCEPTANCE-20261219", "domain":"code",
+  "goal":"第2階層6Fボスまでの公開候補と既存セーブの受入を、元ゲームの現在の挙動と突き合わせて判定する。",
+  "rationale":"本部2026-12-19指示。公開決定は樹神のみ。第3層以降の開発・保護試遊・既存セーブは維持する。",
+  "non_goals":"main変更、公開、プレビュー再配信、素材やセーブ削除、追加課金、権限拡大、ボス素材や数値の新規採用。",
+  "risk":"クリア後の通常解放と既到達セーブや開発パネル経由の迂回、権利不明、画面見切れ、V4地形の不互換を区別する。",
+  "rollback":"QAのみ独立Draft。既存のゲーム・素材・保存・配信・履歴を変更しない。",
+  "scope":["tools/qa/test-release-6f-acceptance.mjs",".github/workflows/release-6f-acceptance-qa.yml","docs/reviews/release-6f-acceptance-20261219.md"],
+  "requirements":[
+    {"id":"RELEASE-6F-ACCEPTANCE-20261219-001","acceptance":"現在の6Fボス実体と7F到達可否を隔離ブラウザで検出し、公開の合否を独立判定する。","check":"browser-smoke","test_ref":"tools/qa/test-release-6f-acceptance.mjs"},
+    {"id":"RELEASE-6F-ACCEPTANCE-20261219-002","acceptance":"旧セーブ・手動スロット・踏破記録・不対応V4の非破壊拒否を隔離セーブで検査し、保護V4移行・復元の未確認を明記。","check":"browser-smoke","test_ref":"tools/qa/test-release-6f-acceptance.mjs"},
+    {"id":"RELEASE-6F-ACCEPTANCE-20261219-003","acceptance":"横844x390、667x375の拠点・戦闘・タッチ検査と物理端末未検査を区別する。","check":"domain-qa","test_ref":"tools/qa/test-unified-mobile-battle.mjs"},
+    {"id":"RELEASE-6F-ACCEPTANCE-20261219-004","acceptance":"公開線引き、クレジット、配信SHA、残り条件の根拠を記録し人承認・実機未確認を合格にしない。","check":"human-review","test_ref":"docs/reviews/release-6f-acceptance-20261219.md"}
+  ]
+}
