@@ -1,4 +1,41 @@
 "use strict";
+// Approved 2026-12-19: post-victory level-up exchanges 15, 16 and 34.
+// Personality data must be supplied by the real roster, never inferred from job or name.
+function selectVictoryLevelUpExchange(rows, readPersonality) {
+  if (!Array.isArray(rows) || typeof readPersonality !== "function") return null;
+  const eligible = [];
+  const seen = new Set();
+  for (const m of rows) {
+    if (!m || m.active !== true || m.ko !== false || typeof m.id !== "string" ||
+        m.id === "kotama" || !m.id || seen.has(m.id)) continue;
+    seen.add(m.id);
+    const p = readPersonality(m.id);
+    if (!p || typeof p !== "object" || typeof p.group !== "string" ||
+        typeof p.name !== "string" || !p.name) continue;
+    eligible.push({m, p});
+  }
+  const pairs = [
+    {number:15, leftGroup:"律", leftName:"鉄心", rightGroup:"律", rightName:"灯守",
+      lines:["一歩、前へ進めました","頑張ったね。無理だけはしないで"]},
+    {number:16, leftGroup:"静", leftName:"静水", rightGroup:"静", rightName:"梟",
+      lines:["……少し、強くなれた気がします","……うん。見てたよ"]},
+    {number:34, leftGroup:"律", rightGroup:"遊",
+      lines:["精進の成果が出ました","新しい技、試してみたいな！"]}
+  ];
+  for (const p of pairs) {
+    for (const left of eligible) {
+      if (left.p.group !== p.leftGroup || (p.leftName && left.p.name !== p.leftName) ||
+          !Number.isInteger(left.m.from) || !Number.isInteger(left.m.to) ||
+          left.m.to <= left.m.from) continue;
+      const right = eligible.find(e=>e.m.id !== left.m.id && e.p.group === p.rightGroup &&
+        (!p.rightName || e.p.name === p.rightName));
+      if (right) return {number:p.number, speakers:[left.m.id, right.m.id],
+        lines:[{name:left.m.name, text:p.lines[0]},{name:right.m.name, text:p.lines[1]}]};
+    }
+  }
+  return null;
+}
+
 // Presentation only: reward data has already been awarded and saved by the caller.
 function showVictoryResult(levelResult, drops) {
   const old = document.getElementById("victory-screen");
@@ -10,6 +47,9 @@ function showVictoryResult(levelResult, drops) {
   const title = document.getElementById("result-title").textContent;
   const summary = document.getElementById("result-message").textContent;
   const rows = (levelResult?.members || []).filter(m=>m.active);
+  // Integration contract: an explicit roster personality descriptor; absent in legacy saves.
+  // Do not invent a personality or migrate save data here.
+  const exchange = selectVictoryLevelUpExchange(rows, id=>getCharacter(id)?.personality);
   const aggregated = new Map();
   for (const item of drops || []) {
     const key = item.id || item.name;
@@ -23,6 +63,18 @@ function showVictoryResult(levelResult, drops) {
   }).join("");
   const loot = [...aggregated.values()].map(item=>'<div class="victory-loot"><span aria-hidden="true">◇</span><strong>'+esc(item.name)+'</strong><small>×'+esc(String(item.count))+'</small></div>').join("");
   dialog.innerHTML='<main class="victory-content"><header class="victory-header"><span> BATTLE RESULT </span><h1 id="victory-heading">'+esc(title)+'</h1><p>'+esc(summary.split("\n").filter(line=>!line.startsWith("経験値")&&!line.includes("（スキルポイント獲得）")).join("\n"))+'</p></header><section class="victory-exp"><h2>EXPERIENCE <small>経験値</small></h2><div class="victory-members">'+(cards||'<p>経験値の獲得なし</p>')+'</div></section><section class="victory-drops" hidden><h2>ITEM DROPS <small>獲得アイテム</small></h2><div class="victory-loot-list">'+(loot||'<p>ドロップアイテムなし</p>')+'</div></section><p class="victory-hint" hidden>クリック / タップで進む</p></main>';
+  if(exchange){
+    const remarks=document.createElement("section");
+    remarks.className="victory-level-remarks";
+    remarks.hidden=true;
+    remarks.setAttribute("aria-label","仲間の会話");
+    for(const line of exchange.lines){
+      const remark=document.createElement("p");
+      remark.textContent=line.name+"「"+line.text+"」";
+      remarks.appendChild(remark);
+    }
+    dialog.querySelector(".victory-drops").before(remarks);
+  }
   document.body.appendChild(dialog);
   // Keep the original result node for existing battle observers, but never expose its old buttons.
   document.body.classList.add("victory-open");
@@ -67,6 +119,8 @@ function showVictoryResult(levelResult, drops) {
     const t=duration?Math.max(0,Math.min(1,(now-start)/duration)):1;
     rows.forEach((m,i)=>paint(m,i,t));
     if(now<start||t<1){requestAnimationFrame(tick);return;}
+    const remarks=dialog.querySelector(".victory-level-remarks");
+    if(remarks)remarks.hidden=false;
     dialog.querySelector(".victory-drops").hidden=false;
     dialog.querySelector(".victory-hint").hidden=false;
     // Leave a short beat after the item reveal to prevent accidental click-through.

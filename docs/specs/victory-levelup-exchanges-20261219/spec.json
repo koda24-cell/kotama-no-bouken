@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "VICTORY-LEVELUP-EXCHANGES-20261219",
+  "domain": "ui",
+  "goal": "樹神が採用したレベルアップ時の15/16/34番の原文6行を、既存戦闘勝利リザルトの経験値演出後に条件付きで表示する独立候補。",
+  "rationale": "2026-12-19樹神提供の原文。現行level.jsが生存現役・レベル変化の結果を既に生成するため、勝利リザルト表示のみで処理する。",
+  "non_goals": "12性格の割当UI・保存形式・IDマッピング、#1033の20人格の統合、戦闘中セリフその他、能力・報酬・進行・セーブ・新規ゲームの変更、mainや公開配布。",
+  "risk": "現行12性格の接続元が未統合。名前や職業から推測すれば誤発火する。明示的なpersonality descriptorを持つ仲間のみ対象、未設定なら何も表示しない。発火条件は樹神確認済み。正式性格ID接続及び実ゲーム環境の確認までDraft。",
+  "rollback": "この独立候補の表示変更のみ後続PRで戻す。レベル、素材、セーブは不変。",
+  "scope": [
+    "victory-result.js",
+    "css/15-victory-result.css",
+    "tools/tests/victory-levelup-exchanges.test.cjs",
+    "docs/SPEC_INDEX.md",
+    "tools/qa/button-smoke.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "VICTORY-LEVELUP-EXCHANGES-20261219-001",
+      "acceptance": "15 律×律（鉄心『一歩、前へ進めました』、灯守『頑張ったね。無理だけはしないで』）、16 静×静（静水『……少し、強くなれた気がします』、梟『……うん。見てたよ』）、34 律×遊（『精進の成果が出ました』『新しい技、試してみたいな！』）を改変せず保持。",
+      "check": "domain-qa",
+      "test_ref": "tools/tests/victory-levelup-exchanges.test.cjs"
+    },
+    {
+      "id": "VICTORY-LEVELUP-EXCHANGES-20261219-002",
+      "acceptance": "樹神確定（2026-12-19）：最初の話者がレベルアップした場合のみ発火。15番は鉄心、16番は静水、34番は律側。加入順は参照しない。相手も別IDの生存現役仲間であること、1勝利1組。優先15→16→34、未設定・控え・KO・コタマ・重複IDは除外。正式性格IDは未接続、後続で接続する。",
+      "check": "domain-qa",
+      "test_ref": "tools/tests/victory-levelup-exchanges.test.cjs"
+    },
+    {
+      "id": "VICTORY-LEVELUP-EXCHANGES-20261219-003",
+      "acceptance": "既存勝利ダイアログに経験値演出の完了後に表示し、ドロップ表示、閉じる操作、報酬、保存、通常旧セーブの無表示を維持。PC/横スマホで表示検証、実環境の接続が未確認なら合格扱いしない。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs"
+    }
+  ],
+  "revision_reason": "樹神が「最古の仲間」は「最初の話者」の意味と明示し、15番鉄心、16番静水、34番律側のレベルアップで発火する条件、加入順不要を確定。既存候補コードと一致するため仕様のみ明記。"
+}
