@@ -44,6 +44,7 @@ function fieldTypeLine(line) {
   });
 }
 async function fieldPlayScene(sceneId) {
+  if (KotamaReleaseScope.limited && /^(?:(?:side|pz)-)?a[3-9]-/.test(sceneId)) return false;
   const lines = fieldSceneLines(sceneId); if (!lines || !lines.length) return false;
   const wasLocked = fieldState.lock; fieldState.lock = true; fieldInput.keys.clear(); fieldInput.pad.clear();
   fieldDialogShow(true);
