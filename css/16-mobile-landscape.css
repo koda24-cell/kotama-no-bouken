@@ -194,3 +194,59 @@
  #battle.battle-ui-preview .battle-arena>.battle-preview-primary-rail:not([hidden]) { overscroll-behavior:contain; }
  #battle:not(.battle-ui-preview) .command-option { font-size:15px;min-height:40px; }
 }
+
+/* Narrow game viewport (including desktop split panes and embedded playtests).
+   Keep the existing controls in document flow rather than covering EVENT/enemy.
+   Taller content scrolls vertically; no horizontal canvas scaling. */
+@media (max-width:740px) and (pointer:fine), (max-width:740px) and (orientation:portrait) {
+ body[data-screen="battle"] {overflow-y:auto!important;overflow-x:hidden!important;height:auto!important;}
+ body[data-screen="battle"] .game {width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;overflow:visible!important;}
+ body[data-screen="battle"] #battle.battle-ui-preview.active {
+   display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;
+   width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;
+   padding:4px!important;gap:6px!important;box-sizing:border-box;
+ }
+ body[data-screen="battle"] #battle.battle-ui-preview .battle-arena {
+   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto auto;
+   gap:6px!important;align-items:start!important;min-width:0!important;min-height:0!important;
+   height:auto!important;max-height:none!important;padding:6px!important;overflow:visible!important;
+ }
+ #battle.battle-ui-preview .battle-arena>.battle-preview-top-hud {
+   position:relative!important;inset:auto!important;transform:none!important;grid-column:1/-1;grid-row:1;
+   width:100%!important;min-width:0!important;flex-wrap:wrap!important;gap:4px!important;
+ }
+ #battle.battle-ui-preview .battle-preview-top-hud>.battle-preview-header-event-window{min-width:0!important;flex:1 1 160px!important;}
+ #battle.battle-ui-preview .battle-preview-top-hud>.battle-preview-header-event-window #event-log{min-width:0!important;overflow-wrap:anywhere;}
+ #battle.battle-ui-preview .battle-arena>.enemy-display {
+   position:relative!important;inset:auto!important;transform:none!important;grid-column:1;grid-row:2;
+   width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;
+ }
+ #battle.battle-ui-preview .battle-arena>.battle-preview-hero{
+   position:relative!important;inset:auto!important;transform:none!important;grid-column:2;grid-row:2;width:100%!important;max-width:100%!important;
+ }
+ #battle.battle-ui-preview .battle-arena>.battle-preview-union,
+ #battle.battle-ui-preview .battle-arena>.battle-preview-union.battle-union-ready {
+   position:relative!important;inset:auto!important;transform:none!important;grid-column:1/-1;grid-row:3;width:100%!important;
+ }
+ #battle.battle-ui-preview .battle-arena>.battle-preview-arena-command,
+ #battle.battle-ui-preview .battle-arena>.battle-preview-primary-rail:not([hidden]),
+ #battle.battle-ui-preview.battle-preview-side-open .battle-arena>.battle-preview-arena-command {
+   position:relative!important;inset:auto!important;transform:none!important;translate:none!important;
+   grid-column:1/-1;grid-row:4;box-sizing:border-box;width:100%!important;min-width:0!important;max-width:100%!important;
+   height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;
+ }
+ #battle.battle-ui-preview.battle-preview-side-open .battle-arena>.battle-preview-primary-rail:not([hidden]){grid-column:1;}
+ #battle.battle-ui-preview.battle-preview-side-open .battle-arena>.battle-preview-arena-command{grid-column:2;}
+ #battle.battle-ui-preview .battle-arena>.battle-preview-arena-command #battle-commands{max-height:none!important;min-width:0!important;overflow:visible!important;}
+ #battle.battle-ui-preview .battle-arena>.battle-preview-primary-rail .battle-preview-rail-button,
+ #battle.battle-ui-preview #battle-commands .command-option{
+   min-width:0!important;max-width:100%!important;min-height:40px!important;height:auto!important;
+   font-size:14px!important;white-space:normal!important;overflow-wrap:anywhere;
+ }
+ #battle.battle-ui-preview .battle-field-map-dock{width:100%!important;min-width:0!important;position:relative!important;}
+ #battle.battle-ui-preview .battle-field-map-dock #battle-field-map:not([hidden]){position:relative!important;inset:auto!important;max-width:100%!important;}
+}
+@media (max-width:480px) and (pointer:fine), (max-width:480px) and (orientation:portrait) {
+ #battle.battle-ui-preview.battle-preview-side-open .battle-arena>.battle-preview-primary-rail:not([hidden]){grid-column:1/-1;grid-row:4;}
+ #battle.battle-ui-preview.battle-preview-side-open .battle-arena>.battle-preview-arena-command{grid-column:1/-1;grid-row:5;}
+}
