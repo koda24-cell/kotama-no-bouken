@@ -11,7 +11,8 @@
     "victory-result.js",
     "css/15-victory-result.css",
     "tools/tests/victory-levelup-exchanges.test.cjs",
-    "docs/SPEC_INDEX.md"
+    "docs/SPEC_INDEX.md",
+    "tools/qa/button-smoke.mjs"
   ],
   "requirements": [
     {
@@ -30,7 +31,8 @@
       "id": "VICTORY-LEVELUP-EXCHANGES-20261219-003",
       "acceptance": "既存勝利ダイアログに経験値演出の完了後に表示し、ドロップ表示、閉じる操作、報酬、保存、通常旧セーブの無表示を維持。PC/横スマホで表示検証、実環境の接続が未確認なら合格扱いしない。",
       "check": "browser-smoke",
-      "test_ref": "victory-result.js"
+      "test_ref": "tools/qa/button-smoke.mjs"
     }
-  ]
+  ],
+  "revision_reason": "現地Chromium実行ファイル欠損のため、既存軽量ブラウザQAへ隔離fixtureを追加する。新規workflow・依存・実セーブ書き込みを追加しない。"
 }
