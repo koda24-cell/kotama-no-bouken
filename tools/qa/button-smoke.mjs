@@ -249,6 +249,9 @@ try {
         expanded.frame.height>=viewport.height*0.55-1,JSON.stringify(expanded));
       await summary.click();
       assert.equal(await details.evaluate(el=>el.open),false);
+      // Fresh-base regression: all floor links and the mode toggle must also
+      // accept a pointer action without colliding with the wrapper controls.
+      for(const name of ['7F','9F','見学モード']) await tab.getByRole('link',{name,exact:true}).click({trial:true});
       await Promise.all([tab.waitForURL('**/preview/f3-city-v3-playtest.html?floor=1&battle=1'),tab.getByRole('link',{name:'8F',exact:true}).click()]);
       await tab.frameLocator('#game').getByText('QA fixture',{exact:true}).waitFor();
       console.log('PASS F3-QA-04 public wrapper fixture '+JSON.stringify({viewport,collapsedTitleWidth:collapsed.title.width,collapsedGameHeight:collapsed.frame.height,expandedGameHeight:expanded.frame.height,links:4,details:true,floorLink:true}));
