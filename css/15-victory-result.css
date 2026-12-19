@@ -35,3 +35,8 @@ body.victory-open #battle-result{visibility:hidden}
 #victory-screen .victory-hint{text-align:center;color:#a8bdc9;font-size:12px;letter-spacing:.14em;margin:28px 0 4px}
 #victory-screen [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){#victory-screen,#victory-screen *{animation:none!important}}
+
+/* Optional approved companion remarks; no layout change when no pair qualifies. */
+#victory-screen .victory-level-remarks{margin-top:12px;padding:8px 12px;border-left:2px solid #8a7750;background:#121c26;color:#e4edf4;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+#victory-screen .victory-level-remarks p{margin:0}
+#victory-screen .victory-level-remarks p+p{margin-top:4px}
