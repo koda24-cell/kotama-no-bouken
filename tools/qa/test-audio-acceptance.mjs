@@ -57,6 +57,31 @@ try {
         }
         return {status:data.every(x=>x.context==='running'&&closeEnough(x.gain,.021875*x.p/100)&&closeEnough(x.mediaVolume,x.p/600)&&x.bgmLabel===x.p+'%'&&x.seLabel===x.p+'%'&&x.sePlaying&&(x.p===0?x.peak<1e-7:x.peak>0))?'passed':'failed',data};
       });
+      await check('synth-se-real-graph',async()=>{
+        const data=[];
+        for(const p of [0,5,15,50,100]){
+          await volume('se',p);
+          data.push(await frame.evaluate(async p=>{
+            // Side tap a GainNode created by the REAL sound() function, in this isolated fixture only.
+            stopPreview(false);stopBgm();lastMp3SeAt=-Infinity;prioritySoundUntil=0;
+            const original=AudioNode.prototype.connect, taps=[];
+            try {
+              AudioNode.prototype.connect=function(...args){
+                const ret=original.apply(this,args);
+                if(this instanceof GainNode&&args[0]===this.context.destination){
+                  const a=this.context.createAnalyser();a.fftSize=2048;original.call(this,a);taps.push(a);
+                }
+                return ret;
+              };
+              sound('select',true);
+            } finally{AudioNode.prototype.connect=original;}
+            let peak=0;const buf=new Float32Array(2048);
+            for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,5));for(const a of taps){a.getFloatTimeDomainData(buf);for(const x of buf)peak=Math.max(peak,Math.abs(x));}}
+            return {p,taps:taps.length,peak};
+          },p));
+        }
+        return {status:data.every(x=>x.taps===1&&(x.p===0?x.peak<.0002:x.peak>0))?'passed':'failed',data};
+      });
       await check('previous-next-stop-and-mute',async()=>{
         await click('#settings-track-next');
         const next=await frame.evaluate(()=>({selected:selectedSoundtrack,level:previewPlayback?.level,playing:!!previewPlayback}));
@@ -111,6 +136,22 @@ try {
             }catch(e){data.push({key,blocked:String(e.message||e).slice(0,120)});}
           }
           return {status:data.length===14&&data.every(x=>x.loaded&&x.loop&&x.wrapped&&!x.paused&&x.gain>0)?'passed':'failed',data};
+        });
+        await check('all-18-source-se-playback',async()=>{
+          await volume('se',100);
+          const names=["assets/se/bukikyouka/決定ボタンを押す10.mp3","assets/se/haiboku/おやすみ.mp3","assets/se/home/決定ボタンを押す33.mp3","assets/se/senntou/ダメージ.mp3","assets/se/senntou/打撃音_3.mp3","assets/se/senntou/斬撃音.mp3","assets/se/senntou/決定ボタンを押す15.mp3","assets/se/shop/決定ボタンを押す14.mp3","assets/se/syouri/アイテムを入手2.mp3","assets/se/tekikoudou/16bitアタック.mp3","assets/se/tekikoudou/スライムの攻撃.mp3","assets/se/tekikoudou/ドラゴンが火を吐く.mp3","assets/se/tekikoudou/ドラゴンの鳴き声1.mp3","assets/se/tekikoudou/ドラゴンの鳴き声2.mp3","assets/se/unionskill/キラーン！.mp3","assets/se/unionskill/居合抜き1.mp3","assets/se/unionskill/聖魔法.mp3","assets/se/レトロアクション.mp3"];
+          const data=[];
+          for(const file of names){
+            try{
+              data.push(await frame.evaluate(async file=>{
+                const a=playSe(file);const until=performance.now()+2500;
+                while(a&&performance.now()<until&&a.readyState<2){await new Promise(r=>setTimeout(r,30));}
+                const row={file,ready:a?.readyState??0,volume:a?.volume,paused:a?.paused,error:a?.error?.code??null};
+                a?.pause();return row;
+              },file));
+            }catch(e){data.push({file,blocked:String(e.message||e).slice(0,120)});}
+          }
+          return {status:data.length===18&&data.every(x=>x.ready>=2&&!x.paused&&x.error===null&&closeEnough(x.volume,1/6))?'passed':'failed',data};
         });
         await check('mp3-volume-real-graph',async()=>{
           await frame.locator('.track-preview[data-track="arc"]').check({timeout:3000});
