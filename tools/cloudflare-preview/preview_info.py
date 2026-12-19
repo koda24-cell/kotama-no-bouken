@@ -37,6 +37,8 @@ def render(src, bun, overlay, site, now):
         "通常ゲーム：第3層未探索のセーブは初回進入時V4を選択。旧版探索済みセーブは旧版を維持するため、試遊版と通常セーブの地形は必ずしも一致しません。"
         if ready else "通常ゲームのV4適用状態は未確認です。"
     )
+    if (site / "release-scope.js").is_file():
+        normal = "通常ゲーム：公開予定範囲は第2階層6Fまで。第3層以降は専用試遊でのみ確認可能。通常セーブの範囲外データは保存したまま、対応開発版でご利用ください。"
     return f"""<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>確認サイトの中身</title>
 <body style="font-family:system-ui;max-width:44rem;margin:2rem auto;padding:0 1rem;overflow-wrap:anywhere"><h1>確認サイトの中身</h1>
 <p>更新: {e(now)}<br>development: <code>{sha[:12]}</code>（選択方式: {e(src['mode'])}）<br>完全SHA: <code>{sha}</code><br>統合候補SHA: <code>{e(src.get('result_tree', '不明'))}</code></p>

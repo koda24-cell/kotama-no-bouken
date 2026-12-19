@@ -47,13 +47,19 @@ function adminRenderBattleControls(){
  const targetOptions=party.map(c=>'<option value="'+esc(c.id)+'" '+(cfg.enemyTargetId===c.id?'selected':'')+'>'+esc(c.name)+(c.hp<=0?'（戦闘不能）':'')+'</option>').join('');
  const battleControls=units.length?'<div class="admin-section"><h3>敵の行動を指定</h3><label class="admin-select-row">行動する敵<select id="admin-enemy-actor">'+enemyOptions+'</select></label><label class="admin-select-row">攻撃技<select id="admin-enemy-action"><option value="">通常AIに任せる</option>'+moveOptions+'</select></label><label class="admin-select-row">単体攻撃の対象<select id="admin-enemy-target"><option value="">通常の対象選択に任せる</option>'+targetOptions+'</select></label><p class="admin-note">指定した敵の次回以降の行動に適用します。全体攻撃では対象指定は無視されます。</p></div>':'<p class="admin-note">敵の攻撃技・対象の指定は戦闘中に利用できます。</p>';
  const skips=Object.entries(FIELD_AREAS||{}).map(([n,a])=>'<div class="admin-skip-floor-group"><strong>'+esc(a.name||('第'+n+'階層'))+'</strong> '+a.floors.map((_,f)=>'<button type="button" data-admin-skip-stage="'+n+'" data-admin-skip-floor="'+f+'">'+esc(fieldFloorLabel(Number(n),f))+' へ</button>').join(' ')+'</div>').join('');
- return '<div class="admin-section"><h3>開発用モード（複数同時にON可能）</h3>'+flags+'<div class="admin-actions"><button type="button" id="admin-battle-full-heal" '+(state.screen==='battle'&&!battleState.busy?'':'disabled')+'>味方全員を全回復（戦闘中）</button></div><p class="admin-note">全回復はHP・SPと戦闘中の不利な状態異常を回復します。</p></div><div class="admin-section"><h3>マップスキップ移動</h3><p class="admin-note">未踏破・未解放でも任意のフロアへ移動できます。通常の進行条件は変更しません。</p><div class="admin-actions admin-skip-actions">'+skips+'</div><div class="admin-actions"><button type="button" id="admin-reveal-current-map">現在のフロアを100%解放</button></div><p class="admin-note">地図の踏破表示だけを解放します。宝箱・ボス・イベントは変更しません。</p></div>'+adminField3dPreview()+'<div class="admin-section"><h3>味方ステータス書き換え</h3><p class="admin-note">戦闘中の数値を直接変更できます。能力値は戦闘中のみ補正として適用します。</p><div class="admin-grid">'+stats+'</div></div>'+adminEnemyStatFields()+adminItemEditor()+adminBattleEquipmentEditor(party)+adminBattlePartyEditor(party)+adminUnionGaugeEditor(party)+battleControls;
+ return '<div class="admin-section"><h3>開発用モード（複数同時にON可能）</h3>'+flags+'<div class="admin-actions"><button type="button" id="admin-battle-full-heal" '+(state.screen==='battle'&&!battleState.busy?'':'disabled')+'>味方全員を全回復（戦闘中）</button></div><p class="admin-note">全回復はHP・SPと戦闘中の不利な状態異常を回復します。</p></div><div class="admin-section"><h3>マップスキップ移動</h3><p class="admin-note">未踏破・未解放でも任意のフロアへ移動できます。到達フロアなどの進行状況が通常セーブに反映されます。</p><div class="admin-actions admin-skip-actions">'+skips+'</div><div class="admin-actions"><button type="button" id="admin-reveal-current-map">現在のフロアを100%解放</button></div><p class="admin-note">地図の踏破表示だけを解放します。宝箱・ボス・イベントは変更しません。</p></div>'+adminField3dPreview()+'<div class="admin-section"><h3>味方ステータス書き換え</h3><p class="admin-note">戦闘中の数値を直接変更できます。能力値は戦闘中のみ補正として適用します。</p><div class="admin-grid">'+stats+'</div></div>'+adminEnemyStatFields()+adminItemEditor()+adminBattleEquipmentEditor(party)+adminBattlePartyEditor(party)+adminUnionGaugeEditor(party)+battleControls;
 }
 // [FIELD-3D] 第2階層（凍てつく水源）の3D表示の試験。localStorage だけを使い、セーブ・進行には触れない
 function adminField3dPreview(){
  const api=window.KotamaField3D;if(!api||!api.setPreview)return '';
  const on=api.previewOn(2);
  return '<div class="admin-section"><h3>3D表示の試験（第2階層・凍てつく水源）</h3><label class="admin-encounter-toggle"><input type="checkbox" id="admin-f3d-b2" '+(on?'checked':'')+'> 第2階層を一人称3Dで表示する（この端末だけ・試験用）</label><div class="admin-actions admin-skip-actions">'+[0,1,2].map(f=>'<button type="button" data-admin-f3d-floor="'+f+'" '+(on?'':'disabled')+'>第2階層 '+(f+1)+'F を3Dで確認</button>').join('')+'</div><p class="admin-note">通常の進行では第2階層は2D表示のままです。フロアの移動は「マップスキップ移動」と同じ扱いです。URL に ?f3d=b2 を付けても一時的に有効になります。</p></div>';
+}
+function adminConfirmMapSkip(){
+ if(!window.confirm("マップスキップを実行しますか？ 到達フロアなどの進行状況が通常セーブに反映されます。"))return false;
+ $("kotama-admin-close")?.click();
+ fieldInput.keys.clear();fieldInput.pad.clear();fieldInput.tap=null;
+ return true;
 }
 function adminBindBattleControls(){
  const content=$("kotama-admin-content"),cfg=adminBattleSettings();if(!content)return;
@@ -74,8 +80,8 @@ function adminBindBattleControls(){
 
  $("admin-battle-full-heal")?.addEventListener("click",()=>{if(state.screen!=="battle"||battleState.busy)return;for(const c of getParty()){const st=effectiveStats(c);c.hp=st.maxHp;c.sp=st.maxSp;if(typeof extClearHarmful==="function")extClearHarmful(c);if(typeof burnedTurns!=="undefined")burnedTurns[c.id]=0;c._defenseDownTurns=0;c._stunTurns=0;c._actionDisabledTurns=0;c._stunned=false;c.stunned=false;c.actionDisabled=false;}battleState.koCount=0;renderAll();renderAdminPanel();pushEvent("管理者操作：味方全員のHP・SPと不利な状態異常を全回復した。");});
  $("admin-f3d-b2")?.addEventListener("change",e=>{window.KotamaField3D?.setPreview(2,e.target.checked);renderAdminPanel();});
- content.querySelectorAll("[data-admin-f3d-floor]").forEach(el=>el.addEventListener("click",async()=>{if(state.screen!=="field"){window.alert("フィールド探索中に使用してください。");return;}const f=Number(el.dataset.adminF3dFloor);await fieldEnterArea(2,{floor:0,adminSkip:true});if(f>0){fieldState.floor=f;fieldState.positioned=false;fieldState.built="";fieldShow();}}));
- content.querySelectorAll("[data-admin-skip-stage]").forEach(el=>el.addEventListener("click",async()=>{const n=Number(el.dataset.adminSkipStage),f=Number(el.dataset.adminSkipFloor)||0;await fieldEnterArea(n,{floor:f,adminSkip:true});renderAdminPanel();}));
+ content.querySelectorAll("[data-admin-f3d-floor]").forEach(el=>el.addEventListener("click",async()=>{if(state.screen!=="field"){window.alert("フィールド探索中に使用してください。");return;}const f=Number(el.dataset.adminF3dFloor);if(!adminConfirmMapSkip())return;await fieldEnterArea(2,{floor:0,adminSkip:true});if(f>0){fieldState.floor=f;fieldState.positioned=false;fieldState.built="";fieldShow();}}));
+ content.querySelectorAll("[data-admin-skip-stage]").forEach(el=>el.addEventListener("click",async()=>{const n=Number(el.dataset.adminSkipStage),f=Number(el.dataset.adminSkipFloor)||0;if(!adminConfirmMapSkip())return;await fieldEnterArea(n,{floor:f,adminSkip:true});}));
   $("admin-reveal-current-map")?.addEventListener("click",()=>{const a=fieldArea();if(!a)return;fieldExplored(a).fill(1);fieldState.lastTileKey="";if(state.screen==="field"){fieldUpdateVision(true);fieldRender();}fieldMiniDirty=true;persistAutoSave();renderAdminPanel();});
 }
 
@@ -99,7 +105,7 @@ function adminStartBoss(id){
  $("kotama-admin-close")?.click();
  if(state.screen==="field"){fieldInput.keys.clear();fieldInput.pad.clear();}
  if(id==="hidden-boss")startHiddenBoss({admin:true});
- else startBattle(id==="variant:snowdrift-boss"?1:Number(id.slice(5)),{adminBossId:id});
+ else startBattle(id==="variant:snowdrift-boss"?1:id==="variant:crystalia-boss"?2:Number(id.slice(5)),{adminBossId:id});
  return true;
 }
 function adminRenderEncounter(){
@@ -130,7 +136,7 @@ function adminPanelMarkup(){
   if($("kotama-admin-panel"))return;
   const launcher=document.createElement("button");launcher.id="kotama-admin-launcher";launcher.type="button";launcher.textContent="DEV";launcher.title="開発者用管理パネル";launcher.setAttribute("aria-label","開発者用管理パネルを開く");
   const panel=document.createElement("section");panel.id="kotama-admin-panel";panel.hidden=true;panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","kotama-admin-title");
-  panel.innerHTML=`<div class="kotama-admin-window"><header class="kotama-admin-header"><div><small>DEVELOPER TOOLS</small><h2 id="kotama-admin-title">管理者パネル</h2></div><button type="button" id="kotama-admin-close" aria-label="閉じる">×</button></header><nav class="kotama-admin-tabs" aria-label="管理者パネルのタブ"><button type="button" data-admin-tab="player">プレイヤー</button><button type="button" data-admin-tab="progress">ステージ進行</button><button type="button" data-admin-tab="battle">戦闘テスト</button><button type="button" data-admin-tab="encounter">エンカウント管理</button><button type="button" data-admin-tab="save">セーブ管理</button></nav><div id="kotama-admin-content" class="kotama-admin-content"></div><footer class="kotama-admin-footer"><span>開発者専用・通常プレイのデータ変更は行いません</span><button type="button" id="admin-return-home">ホームに戻る</button><button type="button" id="kotama-admin-close-bottom">閉じる</button></footer></div>`;
+  panel.innerHTML=`<div class="kotama-admin-window"><header class="kotama-admin-header"><div><small>DEVELOPER TOOLS</small><h2 id="kotama-admin-title">管理者パネル</h2></div><button type="button" id="kotama-admin-close" aria-label="閉じる">×</button></header><nav class="kotama-admin-tabs" aria-label="管理者パネルのタブ"><button type="button" data-admin-tab="player">プレイヤー</button><button type="button" data-admin-tab="progress">ステージ進行</button><button type="button" data-admin-tab="battle">戦闘テスト</button><button type="button" data-admin-tab="encounter">エンカウント管理</button><button type="button" data-admin-tab="save">セーブ管理</button></nav><div id="kotama-admin-content" class="kotama-admin-content"></div><footer class="kotama-admin-footer"><span>開発者専用・一部の操作は通常プレイの進行状況やセーブデータに反映されます</span><button type="button" id="admin-return-home">ホームに戻る</button><button type="button" id="kotama-admin-close-bottom">閉じる</button></footer></div>`;
   document.body.append(launcher,panel);
   launcher.addEventListener("click",()=>{renderAdminPanel();panel.hidden=false;document.body.classList.add("admin-panel-open");$("kotama-admin-close")?.focus();});
   const close=()=>{panel.hidden=true;document.body.classList.remove("admin-panel-open");launcher.focus();};

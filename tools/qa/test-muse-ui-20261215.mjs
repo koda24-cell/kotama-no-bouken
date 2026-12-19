@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+const script=read('../../script.js'),admin=read('../../admin-tools.js');
+const helper=script.slice(script.indexOf('function formatSignedStat('),script.indexOf('for(const r of recipes)shopItems.push'));
+const ctx=vm.createContext({});
+vm.runInContext(helper,ctx);
+for(const [item,expected] of [[{defenseBonus:10},'防御力 +10'],[{attackBonus:30},'ATK +30'],[{spAttackBonus:20},'SP攻撃 +20'],[{attackBonus:-8},'ATK -8'],[{},'能力値補正なし'],[{attackBonus:4,defenseBonus:5},'ATK +4 ／ 防御力 +5']]){
+ assert.equal(ctx.recipeEffectText(item,true),expected);
+}
+assert.equal(ctx.weaponEnhancementEffectText({defenseBonus:10},3),'防御力 +10');
+assert.equal(ctx.weaponEnhancementEffectText({attackBonus:30},1),'攻撃力 +33');
+assert.equal(ctx.weaponEnhancementEffectText({spAttackBonus:20},2),'SP攻撃力 +24');
+assert.ok(script.includes('effect:recipeEffectText(r)'));
+assert.ok(script.includes('esc(recipeEffectText(r,true))'));
+assert.ok(script.includes('esc(weaponEnhancementEffectText(itemById(id),Math.min(5,lv+1)))'));
+assert.ok(script.includes('dlg.dataset.menuTab=b.id; $("field-inventory-count").textContent="";'));
+assert.ok(script.includes('const render=()=>{ $("field-inventory-count").textContent=carriedCount()+" / 60";'));
+const skipHelper=admin.slice(admin.indexOf('function adminConfirmMapSkip('),admin.indexOf('function adminBindBattleControls('));
+let allowed=false,closed=0;
+const input={keys:new Set(['w']),pad:new Set(['up']),tap:'up'};
+const adminCtx=vm.createContext({window:{confirm:msg=>{assert.match(msg,/通常セーブ/);return allowed;}},$:id=>({click:()=>{assert.equal(id,'kotama-admin-close');closed++;}}),fieldInput:input});
+vm.runInContext(skipHelper,adminCtx);
+assert.equal(adminCtx.adminConfirmMapSkip(),false);
+assert.equal(closed,0);assert.equal(input.keys.size,1);assert.equal(input.tap,'up');
+allowed=true;assert.equal(adminCtx.adminConfirmMapSkip(),true);
+assert.equal(closed,1);assert.equal(input.keys.size,0);assert.equal(input.pad.size,0);assert.equal(input.tap,null);
+assert.equal(admin.split('if(!adminConfirmMapSkip())return;await fieldEnterArea').length-1,2);
+assert.ok(!admin.includes('通常プレイのデータ変更は行いません'));
+console.log('Muse UI: focused unit/source assertions passed (not browser QA)');

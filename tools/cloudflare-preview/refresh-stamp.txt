@@ -1,4 +1,4 @@
-Development: 2ff5e2114ea4bcdabace9b84c82ee26c708a8df1
-Requested: 2026-12-19T12:18:45.709Z (2026-12-19 JST)
-Private preview: #1078 6F boundary and Crystalia provisional boss; previous preview deployments retained.
+Development: 59329b539c82580dc40a7164843bb66afb18f936
+Requested: 2026-12-19T12:33:58.870Z (2026-12-19 JST)
+Private preview: #1078 6F boundary, #1079 V4 overlay compatibility and existing UI fixes. Retain every previous deployment.
 No deployment deletion. No main merge or public release.
