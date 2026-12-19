@@ -64,6 +64,63 @@ try {
     console.log(JSON.stringify({viewport,inner:home,metrics,status:'passed'}));
     await page.close();
   }
+  // Fine-pointer narrow viewport: the game can be hosted in an iframe or
+  // split pane. Scroll vertically if needed; every command must be clickable.
+  const narrow = await browser.newPage({viewport:{width:685,height:570},deviceScaleFactor:1});
+  await narrow.goto(base+'/index.html?skipOpening',{waitUntil:'domcontentloaded'});
+  await narrow.waitForFunction(()=>document.body?.dataset.screen==='home');
+  await narrow.evaluate(()=>{
+    resetTransientBattleState();battleState.enemy=fieldCreateEnemy(["lava-golem"],1);
+    battleState.tutorialMode=false;battleState.busy=false;battleState.stageFinished=false;
+    battleState.turnOrder=getParty().map(c=>c.id);battleState.currentActorIndex=0;battleState.actions=[];
+    getParty().forEach(c=>{c.hp=effectiveStats(c).maxHp;});
+    showScreen("battle");renderBattle();renderActionMenu(true);
+  });
+  const narrowSkill=narrow.locator('#battle-commands [data-action="skill"]');
+  const narrowAttack=narrow.locator('#battle-commands [data-action="attack"]');
+  await narrowSkill.waitFor({state:'visible'});
+  const layout=await narrow.evaluate(()=>{
+    const rect=s=>document.querySelector(s).getBoundingClientRect();
+    const overlap=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+    const hud=rect('.battle-preview-top-hud'), enemy=rect('#battle-enemy'), controls=rect('.battle-preview-arena-command');
+    return {hudOverlap:overlap(hud,controls),enemyOverlap:overlap(enemy,controls),fits:controls.left>=0&&controls.right<=innerWidth+1};
+  });
+  assert.deepEqual(layout,{hudOverlap:false,enemyOverlap:false,fits:true});
+  await narrowAttack.click({trial:true}); // real pointer actionability, not a synthetic dispatch
+  await narrowSkill.click();
+  await narrow.waitForFunction(()=>battleState.menuMode==="skill");
+  await narrow.locator('#battle-commands [data-action="back"]').click();
+  await narrow.waitForFunction(()=>battleState.menuMode==="main");
+  // Map is normally hidden in a stage battle. Exercise a disposable public
+  // field encounter to verify the same MAP handler used in protected V4.
+  await narrow.evaluate(()=>{
+    battleState.encounterMode=true;fieldState.area=1;fieldState.floor=0;
+    renderBattle();renderActionMenu(true);
+  });
+  const mapToggle=narrow.locator('#battle-field-map-toggle');
+  const mapPanel=narrow.locator('#battle-field-map');
+  await mapToggle.waitFor({state:'visible'});
+  await narrow.waitForFunction(()=>getComputedStyle(document.getElementById('battle-field-map-toggle')).position==='relative');
+  await mapToggle.click();
+  await mapPanel.waitFor({state:'visible'});
+  assert.equal(await mapToggle.getAttribute('aria-expanded'),'true');
+  assert.ok(await narrow.locator('#battle-field-map-grid .battle-field-map-cell').count()>0);
+  const mapLayout=await narrow.evaluate(()=>{
+    const rect=s=>document.querySelector(s).getBoundingClientRect();
+    const overlap=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+    const cmd=rect('.battle-preview-arena-command'),hud=rect('.battle-preview-top-hud'),enemy=rect('#battle-enemy');
+    const btn=rect('#battle-field-map-toggle'),panel=rect('#battle-field-map');
+    return {overlap:[btn,panel].some(r=>[cmd,hud,enemy].some(o=>overlap(r,o))),
+      horizontal:[btn,panel].every(r=>r.left>=-1&&r.right<=innerWidth+1),
+      positions:['#battle-field-map-toggle','#battle-field-map'].map(s=>getComputedStyle(document.querySelector(s)).position)};
+  });
+  assert.deepEqual(mapLayout,{overlap:false,horizontal:true,positions:['relative','relative']});
+  await narrow.locator('#battle-field-map-close').click();
+  await mapPanel.waitFor({state:'hidden'});
+  assert.equal(await mapToggle.getAttribute('aria-expanded'),'false');
+  console.log('PASS: narrow encounter MAP click, cells, geometry and close');
+  await narrow.close();
+  console.log('PASS: narrow fine-pointer battle HUD and command actionability');
   const desktopResults=[];
   for(const viewport of [{width:1920,height:1080},{width:1440,height:900},{width:1280,height:720}]){
     const pc=await browser.newPage({viewport,deviceScaleFactor:1});
