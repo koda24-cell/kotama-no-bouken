@@ -239,7 +239,9 @@ try {
         collapsed.frame.top>=collapsed.header.bottom-1 && collapsed.frame.bottom<=viewport.height+1,JSON.stringify(collapsed));
       assert.equal(collapsed.links.length,4);
       assert.ok(collapsed.links.every(a=>a.left>=0 && a.right<=viewport.width+1),JSON.stringify(collapsed.links));
-      assert.deepEqual(collapsed.links.slice(0,3).map(a=>a.href),['?floor=0&battle=1','?floor=1&battle=1','?floor=2&battle=1']);
+      const floorUrls=collapsed.links.slice(0,3).map(a=>new URL(a.href,base+'/preview/f3-city-v3-playtest.html'));
+      assert.ok(floorUrls.every(u=>u.origin===new URL(base).origin&&u.pathname==='/preview/f3-city-v3-playtest.html'));
+      assert.deepEqual(floorUrls.map(u=>u.search),['?floor=0&battle=1','?floor=1&battle=1','?floor=2&battle=1']);
       await summary.click();
       assert.equal(await details.evaluate(el=>el.open),true);
       const expanded=await measure();
