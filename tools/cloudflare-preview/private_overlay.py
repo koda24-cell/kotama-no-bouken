@@ -19,6 +19,7 @@ names from the public bundle report. Public logs only ever show counts.
 """
 import hashlib, json, os, re, shutil, sys
 import normal_f3_integration
+import f3_normal_qa_entry
 
 RUNTIME_ROOTS = ("field/", "css/", "assets/")
 NEVER_COPY = {"index.html", "field.js", "field/field-3d-view.js"}
@@ -149,6 +150,7 @@ def cmd_apply(tree, private, state_path):
         open(os.path.join(tree, V4_PAGE), "w", encoding="utf-8").write(page)
         state["copied"].append(V4_PAGE)
         normal_f3_integration.install(tree, backups, state)
+        f3_normal_qa_entry.install(tree, state)
         state["map_revision"] = revision
         state["ok"] = True
         summary(f"Private overlay: applied ({len(state['copied'])} files added, {len(state['modified'])} files patched). Names withheld.")
@@ -193,3 +195,4 @@ if __name__ == "__main__":
         cmd_apply(*sys.argv[2:5])
     elif sys.argv[1] == "finish":
         cmd_finish(*sys.argv[2:6])
+

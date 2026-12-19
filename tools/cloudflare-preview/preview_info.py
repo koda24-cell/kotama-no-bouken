@@ -39,12 +39,18 @@ def render(src, bun, overlay, site, now):
     )
     if (site / "release-scope.js").is_file():
         normal = "通常ゲーム：公開予定範囲は第2階層6Fまで。第3層以降は専用試遊でのみ確認可能。通常セーブの範囲外データは保存したまま、対応開発版でご利用ください。"
+    qa_entry = (
+        '<p>既探索セーブ移行QA：専用新規ブラウザでのみ起動可能（通常セーブ非共有・公開範囲変更なし）。</p>'
+        '<p><a href="/f3-normal-qa.html">非公開 第3層移行QA入口</a></p>'
+        if ready and overlay.get("normal_f3_qa_entry") is True and (site / "f3-normal-qa.html").is_file()
+        else ""
+    )
     return f"""<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>確認サイトの中身</title>
 <body style="font-family:system-ui;max-width:44rem;margin:2rem auto;padding:0 1rem;overflow-wrap:anywhere"><h1>確認サイトの中身</h1>
 <p>更新: {e(now)}<br>development: <code>{sha[:12]}</code>（選択方式: {e(src['mode'])}）<br>完全SHA: <code>{sha}</code><br>統合候補SHA: <code>{e(src.get('result_tree', '不明'))}</code></p>
 <h2>含めたPR（head SHA）</h2><ul>{rows}</ul><h2>含められなかったPR</h2><ul>{skip}</ul>
 <p>{bun['file_count']} ファイル / {bun['total_bytes']/1e6:.0f} MB</p><p><a href="/">通常ゲームへ</a></p>
-<h2>第3層のマップ版（7〜9F）</h2><p>{normal}</p>
+<h2>第3層のマップ版（7〜9F）</h2><p>{normal}</p>{qa_entry}
 <h3>専用試遊（正式採用前・通常セーブと分離）</h3><ul>{v3}{v4}</ul></body></html>
 """
 
@@ -58,3 +64,4 @@ def main(args):
 
 if __name__ == "__main__":
     main(sys.argv[1:])
+

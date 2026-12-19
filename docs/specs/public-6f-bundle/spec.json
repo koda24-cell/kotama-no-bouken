@@ -1,0 +1,15 @@
+{
+  "version":1,
+  "id":"PUBLIC-6F-BUNDLE",
+  "domain":"code",
+  "goal":"既存非公開プレビューとは独立した1F〜6F公開候補配布物を、新規出力先に生成する。対象外素材を出力しない。通常ルートの実行証拠を採る。",
+  "rationale":"既存runtime scannerを再利用し、第1・第2階層と必要共有素材の許可範囲、既存BGM・敵画像の明示リスト、通常版入口だけを適用。7F以降の素材と開発専用試遊・管理入口を生成物から分離。公開用候補のみ生成し、既存認証付きプレビューと原本を維持する。",
+  "non_goals":"実公開、main変更、素材消去、既存認証・Cloudflare設定変更、未公開ソースの機密化、数値変更。生成物の未到達用共通JSやデータに残る名前・参照は別途監査。",
+  "risk":"共通素材や動的参照の欠損、既存V7/3F神域の表示回帰。通常ルート診断で blocked を合格扱いしない。共有・候補素材の正本承認は別。",
+  "rollback":"公開は行わず独立ビルドを実行しない。原本、履歴、旧配信は保持。",
+  "scope":["tools/cloudflare-preview/build_public_6f_bundle.py","tools/cloudflare-preview/test_public_6f_bundle.py","tools/qa/test-public-6f-bundle.mjs","tools/qa/test-normal-1f-6f-walk.mjs",".github/workflows/public-6f-bundle-qa.yml","docs/SPEC_INDEX.md"],
+  "requirements":[
+    {"id":"PUBLIC-6F-BUNDLE-001","acceptance":"既存checkoutを変更せず、新規出力先にのみコピー。7F以降の専用素材・専用試遊・管理入口を含まず、初期公開に必要な共有素材を含む。出力の各ファイルのSHA256照合。既存出力先は拒否。公開しない。","check":"domain-qa","test_ref":"tools/cloudflare-preview/test_public_6f_bundle.py"},
+    {"id":"PUBLIC-6F-BUNDLE-002","acceptance":"生成物の実ブラウザで通常入口と6F上限、未公開対象URL 404、現行対象200を確認。通常歩行診断は階段・敵・報酬を改変せず進め、6F自然勝利のみpassed。未実行・敗北・WebGL障害を区別。","check":"browser-smoke","test_ref":"tools/qa/test-public-6f-bundle.mjs; tools/qa/test-normal-1f-6f-walk.mjs"}
+  ]
+}

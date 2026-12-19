@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "F3-NORMAL-QA-ENTRY",
+  "domain": "code",
+  "goal": "6F公開範囲を維持し、保護された既探索セーブ移行候補のみを検査専用新規ブラウザで確認できる入口を生成する。",
+  "rationale": "公開予定通常入口は第3層を拒否し、専用V4試遊は保存を無効化する。既探索セーブ受入には通常保存APIを実行する別の保護QA入口が必要。",
+  "non_goals": "第3層正式統合、公開、配信、既存プレイヤーセーブ、未公開素材の登録、課金・権限変更・削除。合成入口試験はV4実地形の受入ではない。",
+  "risk": "既存保存領域の誤操作、通常入口の公開範囲拡張、別候補/古い版で検査、検査ページの認証漏れ。新規非永続コンテキスト必須、起動マーカーと空保存領域を検査し、不成立時にゲームを読み込まない。",
+  "rollback": "独立候補の採用を保留。元通常ゲーム、既存専用試遊、原本、履歴、全配信は保持。",
+  "scope": ["tools/cloudflare-preview/f3_normal_qa_entry.py", "tools/cloudflare-preview/private_overlay.py", "tools/cloudflare-preview/preview_info.py", "tools/cloudflare-preview/test_f3_normal_qa_entry.py", "tools/cloudflare-preview/test_preview_info.py", "tools/qa/test-f3-normal-qa-entry.mjs", ".github/workflows/f3-normal-qa-entry.yml", "docs/SPEC_INDEX.md"],
+  "requirements": [
+    {"id":"F3-NORMAL-QA-ENTRY-001","acceptance":"候補移行コードの保護bootstrap組込みを確認した時だけ新規入口を生成。通常入口・公開scopeを変更せず、既存出力先は拒否。配信しない。", "check":"domain-qa","test_ref":"tools/cloudflare-preview/test_f3_normal_qa_entry.py; tools/cloudflare-preview/test_preview_info.py"},
+    {"id":"F3-NORMAL-QA-ENTRY-002","acceptance":"合成Chromiumで通常モード3層拒否、マーカーなし・既存保存領域の拒否、独立したクリーンプロファイルで3層許可、4層範囲外、実Storage再読込、他コンテキストのセーブ保持を実証。", "check":"browser-smoke","test_ref":"tools/qa/test-f3-normal-qa-entry.mjs"}
+  ]
+}
