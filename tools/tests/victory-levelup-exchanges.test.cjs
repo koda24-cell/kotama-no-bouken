@@ -1,0 +1,27 @@
+"use strict";
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
+const path=require("node:path");
+const here=__dirname;
+const source=fs.readFileSync(process.argv[2] || path.resolve(here,"../../victory-result.js"),"utf8");
+const context=vm.createContext({});
+vm.runInContext(source+"\nthis.select=selectVictoryLevelUpExchange;",context);
+const pick=(rows,p)=>JSON.parse(JSON.stringify(context.select(rows,id=>p[id])));
+const member=(id,up=true,extra={})=>({id,name:id,active:true,ko:false,from:1,to:up?2:1,...extra});
+const profiles={a:{name:"鉄心",group:"律"},b:{name:"灯守",group:"律"},c:{name:"静水",group:"静"},d:{name:"梟",group:"静"},e:{name:"羅針盤",group:"遊"},kotama:{name:"鉄心",group:"律"}};
+let num=0;
+function test(label,fn){fn();num++; console.log("PASS",label);}
+test("15 exact text and speakers",()=>assert.deepEqual(pick([member("a"),member("b",false)],profiles),{number:15,speakers:["a","b"],lines:[{name:"a",text:"一歩、前へ進めました"},{name:"b",text:"頑張ったね。無理だけはしないで"}]}));
+test("16 exact text and speakers",()=>assert.deepEqual(pick([member("d",false),member("c")],profiles),{number:16,speakers:["c","d"],lines:[{name:"c",text:"……少し、強くなれた気がします"},{name:"d",text:"……うん。見てたよ"}]}));
+test("34 exact text and speakers",()=>assert.deepEqual(pick([member("e",false),member("a")],profiles),{number:34,speakers:["a","e"],lines:[{name:"a",text:"精進の成果が出ました"},{name:"e",text:"新しい技、試してみたいな！"}]}));
+test("one pair stable priority 15>16>34",()=>assert.equal(pick(["a","b","c","d","e"].map(id=>member(id)),profiles).number,15));
+test("no first speaker level gain",()=>assert.equal(pick([member("a",false),member("b")],profiles),null));
+test("no matching identity",()=>assert.equal(pick([member("a"),member("c")],profiles),null));
+test("no personality in legacy",()=>assert.equal(pick([member("a"),member("b")],{}),null));
+test("KO first/second",()=>{assert.equal(pick([member("a",true,{ko:true}),member("b")],profiles),null);assert.equal(pick([member("a"),member("b",false,{ko:true})],profiles),null);});
+test("reserve first/second",()=>{assert.equal(pick([member("a",true,{active:false}),member("b")],profiles),null);assert.equal(pick([member("a"),member("b",false,{active:false})],profiles),null);});
+test("unique companion, no hero",()=>{assert.equal(pick([member("a"),member("a")],profiles),null);assert.equal(pick([member("kotama"),member("b")],profiles),null);});
+test("invalid level or group",()=>{assert.equal(pick([member("a",true,{to:"2"}),member("b")],profiles),null);assert.equal(pick([member("a"),member("b")],{a:{name:"鉄心",group:"静"},b:profiles.b}),null);});
+test("selection is read-only",()=>{const rows=[member("a"),member("b")];const before=JSON.stringify({rows,profiles});pick(rows,profiles);assert.equal(JSON.stringify({rows,profiles}),before);});
+console.log(num+" cases passed");
