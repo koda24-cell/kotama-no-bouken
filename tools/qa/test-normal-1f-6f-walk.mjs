@@ -58,8 +58,11 @@ try{
    });
    if(!choice){await page.waitForTimeout(100);continue}
    const command=page.locator("#battle-commands");
-   if(choice.id){await command.locator("[data-action=skill]").click({timeout:2500});await command.locator("[data-skill='"+choice.id+"']").click({timeout:2500});}
-   else await command.locator("[data-action=attack]").click({timeout:2500});
+   // The existing refreshed UI swaps the original command list for a visible rail.
+   // Choose the rendered control rather than clicking a hidden legacy button.
+   const main=action=>page.locator("#battle-commands [data-action="+action+"]:visible, .battle-preview-primary-rail [data-rail-action="+action+"]:visible").first();
+   if(choice.id){await main("skill").click({timeout:5000});await command.locator("[data-skill='"+choice.id+"']:visible").click({timeout:5000});}
+   else await main("attack").click({timeout:5000});
    const ally=choice.target?command.locator("[data-target='"+choice.target+"']"):null;
    if(ally&&await ally.isVisible())await ally.click({timeout:2500});
    else{const enemy=command.locator("[data-enemy-target]").first();if(await enemy.isVisible())await enemy.click({timeout:2500});}
