@@ -9,13 +9,13 @@
 
 ## 正規取得経路
 
-DOVA-SYNDROMEは2026-09-15にOpenTracksへ名称変更。公式[アカウント案内](https://opentracks.com/help/articles/account/)では登録・課金不要で個別の検索・試聴・DLが可能。旧URLを同一IDの公式曲ページに照合し、作者・題名・バージョンを確認して個別に取得、ローカルでSHA-256・音声時間・必要なら波形比較。配布終了・不一致は作者／元入手記録確認まで保留。実体のダウンロード・ハッシュ照合は未実施。
+DOVA-SYNDROMEは2026-09-15にOpenTracksへ名称変更。公式[アカウント案内](https://opentracks.com/help/articles/account/)では登録・課金不要で個別の検索・試聴・DLが可能。旧URLを同一IDの公式曲ページに照合し、作者・題名・バージョンを確認して個別に取得、ローカルでSHA-256・音声時間・必要なら波形比較。配布終了・不一致は作者／元入手記録確認まで保留。Sunny day shoppingで実際に登録・支払なしの個別取得を完了。残りの取得物のハッシュ照合は未実施。
 
 [公式ゲーム利用案内](https://opentracks.com/help/articles/game_trpg/)、[現行ライセンス](https://opentracks.com/help/articles/license/)。案Aはゲーム組込時の条件に対応するが、素材単体の再配布を許すものではない。公開Gitへの音源原本格納については公開判断前に別途確認・解消が必要（履歴削除・権限拡大は禁止）。本編使用曲のみサウンドテスト可。既存規約と3か所のクレジットを保持。取得元未確認の音源を同名という理由だけで差し替えない。
 
 ## 全現存音源の記録（37点）
 
-取得候補18件。公式ページが見つかっても実体同一性・提供元条件は未確定。残り19件は元の制作資料・購入/ダウンロード記録を確認する。制作由来・作者を推測で確定しない。
+公式取得経路18件（うち1件実体一致、17件候補）。公式ページが見つかっても他曲の実体同一性・提供元条件は未確定。残り19件は元の制作資料・購入/ダウンロード記録を確認する。制作由来・作者を推測で確定しない。
 
 | ファイル | Git blob SHA-1 | 出典候補 | 証拠状態 |
 | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ DOVA-SYNDROMEは2026-09-15にOpenTracksへ名称変更。公式[アカウント�
 | `assets/music/ストーリー/古き剣.mp3` | `54c4752fdba839b3f5e1f26f85275de10796cb8e` | のる / [公式取得候補](https://opentracks.com/bgm/detail/23147) | 公式題名・取得物一致未検査 |
 | `assets/music/ストーリー/沈黙の聖堂.mp3` | `5decfc11fdaf1044f8ca31ed358ae047c6285b0c` | のる / [公式取得候補](https://opentracks.com/bgm/detail/23475) | 公式題名・取得物一致未検査 |
 | `assets/music/仕分け雨/Digilune.mp3` | `ed3baf20702b716073d499b5ff7cc08027712769` | shimtone / [公式取得候補](https://opentracks.com/bgm/detail/22884) | 公式題名・取得物一致未検査 |
-| `assets/music/仕分け雨/Sunny_day_shopping.mp3` | `dd190d883df50c484a285b4a11b23324d864e0ed` | Yuli (Yuli Audio Craft) / [公式取得候補](https://opentracks.com/bgm/detail/22156) | 既存台帳・公式題名・取得物一致未検査 |
+| `assets/music/仕分け雨/Sunny_day_shopping.mp3` | `dd190d883df50c484a285b4a11b23324d864e0ed` | Yuli (Yuli Audio Craft) / [公式取得候補](https://opentracks.com/bgm/detail/22156) | 公式ダウンロード実体一致（下記証拠） |
 | `assets/music/仕分け雨/あやしいお店.mp3` | `990e17d18413f67aa3d77ebd50e49ccd5482d21f` | Make a field Music / [公式取得候補](https://opentracks.com/bgm/detail/23169) | 公式題名・取得物一致未検査 |
 | `assets/music/仕分け雨/夜闇に、風に紛れて.mp3` | `c26382cc564faca938f830023aa503805b345d6a` | 蒲鉾さちこ / [公式取得候補](https://opentracks.com/bgm/detail/17734) | 埋込題名・作曲者・再生時間一致・取得物一致未検査 |
 | `assets/music/戦闘/Deckrail.mp3` | `1c94e36b9afa861806df0a28874f114ba4171ca2` | 未特定 | 現物保持・入手記録確認待ち |
@@ -56,6 +56,12 @@ DOVA-SYNDROMEは2026-09-15にOpenTracksへ名称変更。公式[アカウント�
 | `assets/se/unionskill/キラーン！.mp3` | `a1c1dc0c89fb8b8fd8e63277f1a9904ce6297386` | 稿屋 隆 / [公式取得候補](https://opentracks.com/se/detail/1078) | タグ：キラーン！1／DOVA・取得物一致未検査 |
 | `assets/se/unionskill/居合抜き1.mp3` | `fd3136a1fc678fda2adeb92ab8d69a716cb5630c` | 未特定 | 現物保持・入手記録確認待ち |
 | `assets/se/unionskill/聖魔法.mp3` | `889b7af97a8d3e0528139f7b776cfdbfd49a5fbb` | 未特定 | 現物保持・入手記録確認待ち |
+
+## 正規取得実証：Sunny day shopping
+
+- 公式曲ページ https://opentracks.com/bgm/detail/22156 → [公式ダウンロードページ](https://opentracks.com/bgm/detail/22156/download) → トラック1、非ループ。登録なし・追加費用なしでMP3を正常取得。
+- 公式取得物・現行リポジトリ音源の双方：1,998,424 bytes / 124.865306秒 / SHA-256 `c2b356b4a6334135fb4ea2f43ba3f802883bb7236a009b2e4025c30090b06cf8` 完全一致。Git blob `dd190d883df50c484a285b4a11b23324d864e0ed`。再取得物は検証に使用、既存原本の再登録・上書きなし。
+- 実体の由来を裏付けられたが、ゲーム組込以外の素材単体公開を許可する根拠ではない。
 
 ## 継続検査
 
