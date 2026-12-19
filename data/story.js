@@ -113,11 +113,11 @@ const STORY_SCENES = {
   },
   "a2-watchman": {
     lines: [
-      { who: "watchman", text: "ここから先は凍てつく水源だ。水路の奥に、巨大な晶石が眠っている。" },
+      { who: "watchman", text: "ここから先は凍てつく水源だ。水路の奥に、水門の番人が眠っている。" },
       { who: "watchman", text: "魚の魔物は氷の術と弱体化を使う。鉱石の魔物は守りが堅く、反撃もしてくるぞ。" }
     ],
     repeat: [
-      { who: "watchman", text: "水源の最奥にある晶石守を倒せば、この水路も静まるはずだ。" }
+      { who: "watchman", text: "水源の最奥にいるクリスタリアを倒せば、この水路も静まるはずだ。" }
     ]
   },
   "a2-sign": {
@@ -125,8 +125,8 @@ const STORY_SCENES = {
   },
   "a2-boss": {
     lines: [
-      { who: "narration", text: "凍った水路の奥で、巨大な晶石が青白く輝き始めた。" },
-      { who: "kotama", text: "あれが水源を守る晶石守……！ 雷の力で切り開こう！" }
+      { who: "narration", text: "凍った水路の奥で、氷華の花弁のような翼が青白く輝き始めた。" },
+      { who: "kotama", text: "あれが水門の番人、氷華の番人クリスタリア……！ 雷の力で切り開こう！" }
     ]
   },
 

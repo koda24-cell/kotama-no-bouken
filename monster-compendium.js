@@ -31,6 +31,7 @@ function monsterCompendiumEntries() {
   if (typeof SNOWDRIFT_BOSS_DATA !== "undefined") {
     list.push({ id: "variant:snowdrift-boss", category: "boss", name: SNOWDRIFT_BOSS_DATA.name, data: () => SNOWDRIFT_BOSS_DATA, where: "第1階層 3F のボス" });
   }
+  if (typeof window.kotamaCrystaliaData === "function") list.push({ id:"variant:crystalia-boss", category:"boss", name:"クリスタリア", data:window.kotamaCrystaliaData, where:"第2階層 6F のボス（画像は仮素材）" });
   list.push({ id: "hidden-boss", category: "hidden", name: "混沌の幻影", data: () => (typeof hiddenBossData !== "undefined" ? hiddenBossData : null), where: "隠しステージのボス", legacyName: "混沌の幻影" });
   if (typeof FIELD_ENEMIES !== "undefined") {
     for (const [id, e] of Object.entries(FIELD_ENEMIES)) {
@@ -53,6 +54,7 @@ function monsterFieldWhere(fieldId, isFoe) {
   if (typeof FIELD_AREAS === "undefined") return "迷宮";
   const parts = [];
   for (const [n, area] of Object.entries(FIELD_AREAS)) {
+    if (!KotamaReleaseScope.allowedArea(n)) continue;
     const floors = [];
     (area.floors || []).forEach((f, fi) => {
       const hit = isFoe ? (f.foes || []).some(x => x.enemy === fieldId) : (f.encounter?.table || []).some(x => x.enemy === fieldId);
@@ -206,7 +208,9 @@ function renderMonsterCompendium() {
   const categories = $("compendium-categories");
   const details = $("compendium-details");
   if (!box || !categories || !details) return;
-  const entries = monsterCompendiumEntries();
+  const permittedField = new Set();
+  if (KotamaReleaseScope.limited) for (const [n,area] of Object.entries(FIELD_AREAS)) if (KotamaReleaseScope.allowedArea(n)) for (const f of area.floors) for (const x of [...(f.encounter?.table||[]),...(f.foes||[])]) permittedField.add("field:"+x.enemy);
+  const entries = monsterCompendiumEntries().filter(e => !KotamaReleaseScope.limited || e.id==="variant:crystalia-boss" || e.id==="variant:snowdrift-boss" || permittedField.has(e.id));
   const displays = entries.map(compendiumDisplay);
   const groups = {
     all: displays,
@@ -266,7 +270,8 @@ function renderMonsterCompendium() {
   if ($("compendium-meter")) $("compendium-meter").value = percent;
   const unlock = $("hidden-boss-unlock");
   if (unlock) {
-    unlock.innerHTML = hiddenBossUnlocked() ? `<h3>隠しステージ解放！</h3><p>「混沌の幻影」への挑戦条件を達成しました。</p><button id="hidden-boss-start" class="primary-button">隠しボスに挑戦</button>` : '<h3>隠しステージ</h3><p>解放条件：魔王・ドラゴン討伐、ステージボス図鑑（5種）80%以上</p>';
+    unlock.hidden = KotamaReleaseScope.limited;
+    unlock.innerHTML = KotamaReleaseScope.limited ? "" : hiddenBossUnlocked() ? `<h3>隠しステージ解放！</h3><p>「混沌の幻影」への挑戦条件を達成しました。</p><button id="hidden-boss-start" class="primary-button">隠しボスに挑戦</button>` : '<h3>隠しステージ</h3><p>解放条件：魔王・ドラゴン討伐、ステージボス図鑑（5種）80%以上</p>';
     $("hidden-boss-start")?.addEventListener("click", startHiddenBoss);
   }
 }
