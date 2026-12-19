@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "PREVIEW-6F-COMPAT-20261219",
+  "domain": "code",
+  "goal": "6F公開境界に伴うキャッシュ更新で壊れた保護プレビューのV4差分適用を最小修正し、既存試験配信の表示・DEV安全性を維持する。",
+  "rationale": "Run 50486474328 はアップロード前に停止。private_overlayの単一script版変更の隣接文脈が変化。#1053は同一の製作UI変更箇所の衝突で除外されたため元の符号・個数表示・DEV確認を既存6F制限と両立させる。",
+  "non_goals": "private V4原本編集・公開、main変更、旧配信削除、権限拡大、課金、正式ボス数値や画像の追加採用。",
+  "risk": "差分の曖昧一致、V4保護回帰、旧preview表示の誤り、6F解放境界回帰。",
+  "rollback": "旧配信は保持し、失敗時は認証・差分保護を迂回しない。PR単位で管理。",
+  "scope": [
+    "tools/cloudflare-preview/private_overlay.py",
+    "tools/cloudflare-preview/test_normal_f3_integration.py",
+    "tools/cloudflare-preview/preview_info.py",
+    "tools/cloudflare-preview/test_preview_info.py",
+    "script.js",
+    "admin-tools.js",
+    "tools/qa/test-muse-ui-20261215.mjs",
+    "index.html",
+    ".github/workflows/preview-overlay-compat-qa.yml",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "PREVIEW-6F-COMPAT-20261219-001",
+      "acceptance": "版番号のみの単一script変更で旧行が一意のときだけ差分適用する。複数一致・別ソース・追加行・旧行無しは拒否。",
+      "check": "domain-qa",
+      "test_ref": "tools/cloudflare-preview/test_normal_f3_integration.py"
+    },
+    {
+      "id": "PREVIEW-6F-COMPAT-20261219-002",
+      "acceptance": "配信情報は6F制限と専用隔離V4を正しく区別する。認証・旧配信保護は不変。",
+      "check": "domain-qa",
+      "test_ref": "tools/cloudflare-preview/test_preview_info.py; tools/cloudflare-preview/test_retention_guard.py"
+    },
+    {
+      "id": "PREVIEW-6F-COMPAT-20261219-003",
+      "acceptance": "#1053の武器表示・所持数・DEV確認を維持し6F制限を回帰させない。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-muse-ui-20261215.mjs; tools/qa/test-release-6f-boundary.mjs"
+    },
+    {
+      "id": "PREVIEW-6F-COMPAT-20261219-004",
+      "acceptance": "認証済みプレビュー・SHA・全旧配信保持は実行ログと実画面で確認。",
+      "check": "human-review",
+      "test_ref": "docs/specs/preview-6f-compat-20261219/spec.json"
+    }
+  ]
+}
