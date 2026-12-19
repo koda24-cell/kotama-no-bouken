@@ -1,4 +1,4 @@
-Development: a8858cfb568dd26ba539ab02111ae5eae8c0d588
-Requested: 2026-12-19T11:42:05.946Z (2026-12-19 JST)
-Private preview: shop audio #1075, cache version #1076. Prior deployments retained.
+Development: 2ff5e2114ea4bcdabace9b84c82ee26c708a8df1
+Requested: 2026-12-19T12:18:45.709Z (2026-12-19 JST)
+Private preview: #1078 6F boundary and Crystalia provisional boss; previous preview deployments retained.
 No deployment deletion. No main merge or public release.

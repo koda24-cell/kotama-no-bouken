@@ -37,3 +37,4 @@
 | 未解決事項 | [決定・未解決台帳](DECISIONS.md) | 随時更新 |
 | 音楽・利用条件 | [SHOP-AUDIO-TERMS-20261219](specs/shop-audio-terms-20261219/spec.json) | 商店BGM試用・案A・出典照合中 |
 | 音楽・キャッシュ版 | [SHOP-AUDIO-CACHE-20261219](specs/shop-audio-cache-20261219/spec.json) | 固定URL実配信の版ずれ修正 |
+| 公開範囲 | [RELEASE-6F-BOUNDARY-20261219](specs/release-6f-boundary-20261219/spec.json) | 1〜6F通常プレイ・クリスタリア仮画像・公開は別判断 |

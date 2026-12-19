@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "RELEASE-6F-BOUNDARY-20261219",
+  "domain": "code",
+  "goal": "限定公開候補は第1・第2階層1〜6F、クリスタリア撃破・報酬・帰還・保存まで。通常ゲームは7F以上および後半解放を停止する。",
+  "rationale": "#1073: 第2層ボスがゴブリン親衛隊長、7Fが解放される。樹神指定: クリスタリアHP1350/攻撃55/雷弱点、既存氷系素材を仮置き明示。既存6F戦闘・報酬・セーブ・隔離試遊を利用し数値と画像の正式承認を分離する。",
+  "non_goals": "第3層以降・原本・過去履歴の削除、公開、main、権限・課金変更、正式画像生成・新規能力の最終採用、ヴェルディア変更、公開用静的成果物の未承認資産除外の断定。",
+  "risk": "既探索セーブの誤上書き、進行再補正、直接遷移、既存試遊回帰。公開用成果物の内容選別は別途必須。",
+  "rollback": "独立PRで差分を管理。既存セーブは範囲外ならロード・置換拒否。認証付きプレビュー配信は既存削除なし方式。失敗時は旧配信を保持しmain不変更。",
+  "scope": [
+    "index.html",
+    "release-scope.js",
+    "script.js",
+    "field/field-navigation.js",
+    "field/field-interactions.js",
+    "field/field-dialog.js",
+    "battle-ext.js",
+    "admin-tools.js",
+    "monster-compendium.js",
+    "data/progression.js",
+    "data/story.js",
+    "battle-formation-ext.js",
+    "docs/SPEC_INDEX.md",
+    "tools/qa/test-release-6f-boundary.cjs",
+    "tools/qa/test-release-6f-boundary.mjs",
+    ".github/workflows/release-6f-boundary-qa.yml"
+  ],
+  "requirements": [
+    {
+      "id": "RELEASE-6F-BOUNDARY-20261219-001",
+      "acceptance": "通常入口・直接遷移・ボス撃破後の進行が1〜6Fに制限され、7F+の名前や導線を出さず、報酬後に帰還・保存。隔離試遊は保持。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-release-6f-boundary.mjs"
+    },
+    {
+      "id": "RELEASE-6F-BOUNDARY-20261219-002",
+      "acceptance": "範囲外のセーブを読み書き前に拒否し原文・手動枠を保持。通常のセーブと再読み込みを維持。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-release-6f-boundary.cjs; tools/qa/test-release-6f-boundary.mjs"
+    },
+    {
+      "id": "RELEASE-6F-BOUNDARY-20261219-003",
+      "acceptance": "6Fでクリスタリアを生成しHP1350/攻撃55/雷弱点。既存氷系仮画像と明示、元の報酬処理と記録を維持。別の敵・FOEと区別。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-release-6f-boundary.mjs"
+    },
+    {
+      "id": "RELEASE-6F-BOUNDARY-20261219-004",
+      "acceptance": "正式画像・残り数値・公開成果物・実画面を個別確認し、未確認を公開合格にしない。",
+      "check": "human-review",
+      "test_ref": "docs/specs/release-6f-boundary-20261219/spec.json"
+    }
+  ]
+}

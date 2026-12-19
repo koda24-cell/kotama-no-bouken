@@ -7,6 +7,7 @@
    画面の出入り・フロア選択
    ------------------------------------------------------------ */
 function fieldShow({ returning = false } = {}) {
+  if (!KotamaReleaseScope.allowedArea(fieldState.area)) { setSystemMessage(KotamaReleaseScope.message); return false; }
   const a = fieldArea();
   if (fieldState.built !== (a.buildKey || a.key) || !$("field-map")?.children.length) fieldBuildDom();   // [RANDOM-MAZE] 迷宮ごとに作り直す
   if (!fieldState.positioned) fieldPlaceAtStart();
@@ -36,6 +37,7 @@ function fieldPlayStageIntro(stage) {
 }
 // 階層に入る。opts.floor：開始フロア（行ったことのあるフロアのみ）／ fromHome：ホームから（全回復・採取とFOEが復活）／ afterBoss：ボス撃破後
 async function fieldEnterArea(n, opts = {}) {
+  if (!KotamaReleaseScope.allowedArea(n)) { setSystemMessage(KotamaReleaseScope.message); return false; }
   n = Math.max(1, Math.min(Number(n) || 1, Object.keys(FIELD_AREAS).length));
   if (!opts.adminSkip && n > (state.maxUnlockedStage || 1)) n = state.maxUnlockedStage || 1;
   let f = Math.max(0, Math.min(fieldFloorCount(n) - 1, Number(opts.floor) || 0));
@@ -71,8 +73,8 @@ function fieldOpenFloorSelect() {
   const dlg = $("stage-select-dialog"), box = $("stage-select-list"); if (!dlg || !box) return;
   $("stage-select-title").textContent = "迷宮の入口（磁軸）";
   const help = dlg.querySelector(".game-dialog-panel > p"); if (help) help.textContent = "階層と、行ったことのあるフロアを選んで出発します。ホームから出発するとHP・SPが全回復し、採取ポイントとFOEが復活します。";
-  const max = state.maxUnlockedStage || 1;
-  box.innerHTML = Object.entries(FIELD_AREAS).map(([key, a]) => {
+  const max = Math.min(KotamaReleaseScope.maxArea, state.maxUnlockedStage || 1);
+  box.innerHTML = Object.entries(FIELD_AREAS).filter(([key]) => KotamaReleaseScope.allowedArea(key)).map(([key, a]) => {
     const n = Number(key), open = n <= max, cleared = !!stageCleared[a.stage];
     const floors = a.floors.map((_, f) => {
       const ok = open && (f === 0 || fieldState.flags[`floor:${n}-${f}`]);
@@ -80,7 +82,7 @@ function fieldOpenFloorSelect() {
       return `<button type="button" class="field-floor-button" data-area="${n}" data-floor="${f}" ${ok ? "" : "disabled"}>${fieldFloorLabel(n, f)}${rate ? `<small>${rate}</small>` : ""}</button>`;
     }).join("");
     return `<div class="stage-select-card field-stratum-card ${cleared ? "stage-cleared" : ""} ${open ? "" : "is-locked"}"><strong>${fieldStratumLabel(n)}</strong><span>${esc(a.name)}</span><small>${cleared ? "ボス撃破済み" : open ? "探索可能" : "未解放"}</small><div class="field-floor-buttons">${floors}</div></div>`;
-  }).join("");
+  }).join("") + (KotamaReleaseScope.limited ? `<p class="empty-note">${esc(stageCleared[2] ? "第2階層6Fまでの冒険を達成しました。続きは今後の更新をお待ちください。" : "探索範囲：第2階層6Fまで")}</p>` : "");
   box.querySelectorAll("[data-floor]").forEach(b => b.onclick = () => { dlg.hidden = true; fieldEnterArea(Number(b.dataset.area), { floor: Number(b.dataset.floor), fromHome: true }); });
   dlg.hidden = false;
 }

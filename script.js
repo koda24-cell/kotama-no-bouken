@@ -281,7 +281,7 @@ function homeFormationMembers(party,rows){
 }
 function renderHome(){
   const resume=$("field-resume-button");if(resume){try{resume.hidden=!localStorage.getItem("kotamaFieldSuspend");}catch(e){resume.hidden=true;}}
-  const areaNumber = state.maxUnlockedStage || 1;
+  const areaNumber = Math.min(KotamaReleaseScope.maxArea,state.maxUnlockedStage || 1);
   const area = typeof FIELD_AREAS === "undefined" ? null : FIELD_AREAS[areaNumber];
   if (area && $("home-chapter-number")) {
     const visited = area.floors.filter((_, index) => fieldState.flags[`floor:${areaNumber}-${index}`]).length;
@@ -301,10 +301,10 @@ function renderHome(){
     </article>`
   ).join("")}</div>`;
 }
-function renderAchievements(){const box=$("achievement-list");if(!box)return;const unlocked=achievementDefinitions.filter(a=>achievementUnlocked[a.id]).length;const progress=$("achievement-progress");if(progress)progress.textContent=`${unlocked} / ${achievementDefinitions.length} 達成`;
- box.innerHTML=achievementDefinitions.map(a=>`<article class="achievement-card ${achievementUnlocked[a.id]?"unlocked":"locked"}"><div><strong>${esc(a.name)}</strong><p>${esc(a.description)}</p></div><span>${achievementUnlocked[a.id]?"達成済み":`報酬 ${a.reward}G`}</span></article>`).join("");
+function renderAchievements(){const box=$("achievement-list");if(!box)return;const visible=achievementDefinitions.filter(a=>KotamaReleaseScope.achievementAllowed(a.id));const unlocked=visible.filter(a=>achievementUnlocked[a.id]).length;const progress=$("achievement-progress");if(progress)progress.textContent=`${unlocked} / ${visible.length} 達成`;
+ box.innerHTML=visible.map(a=>`<article class="achievement-card ${achievementUnlocked[a.id]?"unlocked":"locked"}"><div><strong>${esc(a.name)}</strong><p>${esc(a.description)}</p></div><span>${achievementUnlocked[a.id]?"達成済み":`報酬 ${a.reward}G`}</span></article>`).join("");
 }
-function unlockAchievement(id){const def=achievementDefinitions.find(a=>a.id===id);if(!def||achievementUnlocked[id])return false;achievementUnlocked[id]=true;state.gold+=def.reward;pushLog(`実績達成：「${def.name}」！ ${def.reward}G獲得。`);showPurchasePopup(`実績達成：${def.name}（${def.reward}G獲得）`);renderGold();renderAchievements();return true;}
+function unlockAchievement(id){if(!KotamaReleaseScope.achievementAllowed(id))return false;const def=achievementDefinitions.find(a=>a.id===id);if(!def||achievementUnlocked[id])return false;achievementUnlocked[id]=true;state.gold+=def.reward;pushLog(`実績達成：「${def.name}」！ ${def.reward}G獲得。`);showPurchasePopup(`実績達成：${def.name}（${def.reward}G獲得）`);renderGold();renderAchievements();return true;}
 function updateJobVictoryRoster(){for(const id of state.party.filter(Boolean))if(!jobVictoryRoster.includes(id))jobVictoryRoster.push(id);if(characters.filter(c=>!EXT_NEW_JOB_IDS.includes(c.id)).every(c=>jobVictoryRoster.includes(c.id)))unlockAchievement("all_jobs");}
 function battleRankFor(turns,kos){if(kos===0&&turns<=5)return "S";if(kos===0&&turns<=8)return "A";if(turns<=12)return "B";return "C";}
 // ランク報酬：ステージが進むほど上限が上がる（STAGE1は最大10G、以降10Gずつ増え最大50G）。
@@ -329,7 +329,7 @@ function awardVictoryAchievements(enemy,turns,kos){
 }
 function compendiumNames(){return ["スライム","ゴブリン","オオカミ","ドラゴン","魔王","混沌の幻影"];}
 function compendiumCount(){return compendiumNames().filter(n=>compendium[n]?.defeated).length;}
-function hiddenBossUnlocked(){return !!compendium["魔王"]?.defeated&&!!compendium["ドラゴン"]?.defeated&&compendiumNames().slice(0,5).filter(n=>compendium[n]?.defeated).length/5>=.8;}
+function hiddenBossUnlocked(){return !KotamaReleaseScope.limited && !!compendium["魔王"]?.defeated&&!!compendium["ドラゴン"]?.defeated&&compendiumNames().slice(0,5).filter(n=>compendium[n]?.defeated).length/5>=.8;}
 function registerEncounter(name){if(compendium[name])compendium[name].encountered=true;}
 function registerDefeat(name){if(compendium[name]){compendium[name].encountered=true;compendium[name].defeated=true;}renderCompendium();}
 function renderCompendium(){if(typeof renderMonsterCompendium==="function"){renderMonsterCompendium();return;}// [COMPENDIUM] 全敵対応の図鑑は monster-compendium.js
@@ -340,7 +340,7 @@ function renderCompendium(){if(typeof renderMonsterCompendium==="function"){rend
  const progress=$("compendium-progress");if(progress)progress.textContent=`${names.filter(n=>compendium[n]?.defeated).length} / 5 討伐`;
  const unlock=$("hidden-boss-unlock");if(unlock){unlock.innerHTML=hiddenBossUnlocked()?`<h3>隠しステージ解放！</h3><p>「混沌の幻影」への挑戦条件を達成しました。</p><button id="hidden-boss-start" class="primary-button">隠しボスに挑戦</button>`:'<h3>隠しステージ</h3><p>解放条件：魔王・ドラゴン討伐、通常モンスター図鑑80%以上</p>';$("hidden-boss-start")?.addEventListener("click",startHiddenBoss);}
 }
-function renderEventGallery(){const box=$("event-gallery");if(!box)return;box.innerHTML=stageEvents.filter(e=>{const st=e.hiddenBoss?6:(e.stage||({"forest-intro":1,"goblin-intro":2,"wolf-intro":3,"dragon-intro":4,"maou-intro":5}[e.id]));return st?!!stageEntered[st]:!!stageEntered[1];}).map(e=>`<article><strong>${esc(e.title)}</strong><p>${eventRead[e.id]?"閲覧済み":"未読"}</p><button class="secondary-button" data-event-open="${esc(e.id)}">読む</button></article>`).join("")||"<p>ステージに到達すると、ここに冒険の記録が追加されます。</p>";box.querySelectorAll("[data-event-open]").forEach(b=>b.addEventListener("click",()=>playEventById(b.dataset.eventOpen)));}
+function renderEventGallery(){const box=$("event-gallery");if(!box)return;box.innerHTML=stageEvents.filter(e=>{if(!KotamaReleaseScope.eventAllowed(e))return false;const st=e.hiddenBoss?6:(e.stage||({"forest-intro":1,"goblin-intro":2,"wolf-intro":3,"dragon-intro":4,"maou-intro":5}[e.id]));return st?!!stageEntered[st]:!!stageEntered[1];}).map(e=>`<article><strong>${esc(e.title)}</strong><p>${eventRead[e.id]?"閲覧済み":"未読"}</p><button class="secondary-button" data-event-open="${esc(e.id)}">読む</button></article>`).join("")||"<p>ステージに到達すると、ここに冒険の記録が追加されます。</p>";box.querySelectorAll("[data-event-open]").forEach(b=>b.addEventListener("click",()=>playEventById(b.dataset.eventOpen)));}
 let activeEvent=null,activeEventPage=0,eventAfterAction=null,storyRun=0,storySkip=false,storyWake=null;
 // ストーリー演出：黒い暗転画面に白い文字が一文字ずつ現れ、ゆっくり消えていく。
 // ボタンやタブは無い。画面をクリック（またはEnter/Space）すると演出を飛ばせる。
@@ -359,6 +359,7 @@ function startStoryBgm(){
 }
 function storySleep(ms){return new Promise(resolve=>{if(storySkip){resolve();return;}const t=setTimeout(()=>{storyWake=null;resolve();},ms);storyWake=()=>{clearTimeout(t);storyWake=null;resolve();};});}
 function openEvent(event,onDone){
+  if(!KotamaReleaseScope.eventAllowed(event)){if(onDone)onDone();return;}
   const modal=$("story-event");
   if(!modal){if(onDone)onDone();return;}
   if(activeEvent)closeStoryEvent(false);
@@ -436,7 +437,7 @@ function renderAll(){
 }
 function renderClearSummary(){const summary=$("clear-gold-summary");if(!summary)return;const reward=Number(battleState.lastRewardGold)||0;summary.textContent=`魔王討伐報酬：${reward}G ／ 現在の所持金：${state.gold}G`; }
 function unlockBgm(key){
-  if(!BGM_TRACK_KEYS.includes(key)||bgmUnlocks[key])return false;
+  if(!KotamaReleaseScope.trackAllowed(key)||!BGM_TRACK_KEYS.includes(key)||bgmUnlocks[key])return false;
   bgmUnlocks[key]=true;renderBgmUnlocks();persistAutoSave();return true;
 }
 function unlockBgmForEncounter(enemyName,stage){
@@ -450,7 +451,8 @@ function renderBgmUnlocks(){
     if(!key||!row||!strong||!small)return;
     if(!input.dataset.originalTitle)input.dataset.originalTitle=strong.textContent;
     if(!input.dataset.originalSubtitle)input.dataset.originalSubtitle=small.textContent;
-    const locked=bgmUnlocks[key]!==true;
+    row.hidden=!KotamaReleaseScope.trackAllowed(key);row.style.display=row.hidden?"none":"";
+    const locked=row.hidden||bgmUnlocks[key]!==true;
     input.disabled=locked||!isBgmEnabled();row.classList.toggle("track-locked",locked);
     strong.textContent=locked?"？？？（未解放）":input.dataset.originalTitle;
     small.textContent=locked?"未解放の楽曲です":input.dataset.originalSubtitle;
@@ -513,12 +515,12 @@ function formationBaseStats(c){
 }
 function renderFormation(){const selected=$("selected-party"),roster=$("character-roster"),count=$("party-count");if(!selected||!roster)return;if(count)count.textContent=`${state.party.filter(Boolean).length} / ${PARTY_LIMIT}`;
   selected.innerHTML=Array.from({length:PARTY_LIMIT},(_,index)=>{const id=state.party[index],c=getCharacter(id);if(!c)return `<article class="character-card selected-character empty-party-slot"><h3>空き枠 ${index+1}</h3><p>下の仲間候補から配置できます。</p><button class="secondary-button" data-select-slot="${index}">この枠に配置</button></article>`;const s=effectiveStats(c),base=formationBaseStats(c),bonus={maxHp:s.maxHp-base.maxHp,attack:s.attack-base.attack,spAttack:s.spAttack-base.spAttack,defense:s.defense-base.defense,spDefense:s.spDefense-base.spDefense,maxSp:s.maxSp-base.maxSp};return `<article class="character-card selected-character"><div class="character-art">${getCharacterImage(c)}</div><h3>${esc(c.name)} ${typeof levelBadge==="function"?levelBadge(c):""}</h3>${typeof levelExpBar==="function"?levelExpBar(c):""}<div class="character-stats"><span>HP ${base.maxHp}${bonus.maxHp?` <b class="stat-bonus">+${bonus.maxHp}</b>`:""}</span><span>攻撃 ${base.attack}${bonus.attack?` <b class="stat-bonus">+${bonus.attack}</b>`:""}</span><span>SP攻撃 ${base.spAttack}${bonus.spAttack?` <b class="stat-bonus">+${bonus.spAttack}</b>`:""}</span><span>防御 ${base.defense}${bonus.defense?` <b class="stat-bonus">+${bonus.defense}</b>`:""}</span><span>SP防御 ${base.spDefense}${bonus.spDefense?` <b class="stat-bonus">+${bonus.spDefense}</b>`:""}</span><span>最大SP ${base.maxSp}${bonus.maxSp?` <b class="stat-bonus">+${bonus.maxSp}</b>`:""}</span><span>速さ ${s.speed}</span></div>${equipmentSlots(c).map(([slot,label])=>`<label class="equip-row">${label}<select data-equip="${slot}" data-character="${c.id}">${equipmentOptions(slot,c.id)}</select></label>`).join("")}<button class="secondary-button" data-remove-character="${c.id}">編成から外す</button></article>`;}).join("");
-  roster.innerHTML=characters.map(/* インペリアルも表示（未解放時は解放条件を表示） */c=>{const unlocked=extIsJobAvailable(c),chosen=state.party.includes(c.id),full=state.party.filter(Boolean).length>=PARTY_LIMIT,lockNote=!unlocked?extJobUnlockRequirement(c.id):"";return `<article class="character-card selectable ${chosen?"selected":""} ${!unlocked?"locked":""}"><div class="character-art">${getCharacterImage(c)}</div><h3>${esc(c.name)} ${typeof levelBadge==="function"?levelBadge(c):""}</h3><div class="character-stats"><span>HP ${effectiveStats(c).maxHp}</span><span>攻撃 ${effectiveStats(c).attack}</span><span>防御 ${effectiveStats(c).defense}</span><span>速さ ${effectiveStats(c).speed}</span></div>${lockNote?`<p class="job-unlock-note">${esc(lockNote)}</p>`:""}<button class="${chosen?"secondary-button":"primary-button"}" data-toggle-character="${c.id}" ${!unlocked||(!chosen&&full)?"disabled":""}>${!unlocked?"未解放":chosen?"選択中":"編成に加える"}</button></article>`;}).join("");
+  roster.innerHTML=characters.filter(c=>KotamaReleaseScope.jobAllowed(c.id)).map(/* インペリアルも表示（未解放時は解放条件を表示） */c=>{const unlocked=extIsJobAvailable(c),chosen=state.party.includes(c.id),full=state.party.filter(Boolean).length>=PARTY_LIMIT,lockNote=!unlocked?extJobUnlockRequirement(c.id):"";return `<article class="character-card selectable ${chosen?"selected":""} ${!unlocked?"locked":""}"><div class="character-art">${getCharacterImage(c)}</div><h3>${esc(c.name)} ${typeof levelBadge==="function"?levelBadge(c):""}</h3><div class="character-stats"><span>HP ${effectiveStats(c).maxHp}</span><span>攻撃 ${effectiveStats(c).attack}</span><span>防御 ${effectiveStats(c).defense}</span><span>速さ ${effectiveStats(c).speed}</span></div>${lockNote?`<p class="job-unlock-note">${esc(lockNote)}</p>`:""}<button class="${chosen?"secondary-button":"primary-button"}" data-toggle-character="${c.id}" ${!unlocked||(!chosen&&full)?"disabled":""}>${!unlocked?"未解放":chosen?"選択中":"編成に加える"}</button></article>`;}).join("");
   selected.querySelectorAll("[data-remove-character]").forEach(b=>b.onclick=()=>removeCharacter(b.dataset.removeCharacter));selected.querySelectorAll("[data-select-slot]").forEach(b=>b.onclick=()=>{formationTargetSlot=Number(b.dataset.selectSlot);setSystemMessage(`空き枠${formationTargetSlot+1}を選択しました。仲間候補を選んでください。`);});roster.querySelectorAll("[data-toggle-character]").forEach(b=>b.onclick=()=>toggleCharacter(b.dataset.toggleCharacter));selected.querySelectorAll("[data-equip]").forEach(sel=>sel.onchange=()=>equipItem(sel.dataset.character,sel.dataset.equip,sel.value));}
 function equipmentSlots(c){return c.id==="samurai"?[["katana1","刀1"],["katana2","刀2"],["accessory1","装飾品1"],["accessory2","装飾品2"]]:[["weapon","武器"],["armor","防具"],["accessory1","装飾品1"],["accessory2","装飾品2"]];}
 function equipmentOptions(slot,charId){const current=equipment[charId][slot]||"";const cat=(slot==="armor"?"armor":slot.startsWith("accessory")?"accessory":"weapon");const armorRole=EXT_REAR_IDS.includes(charId)?"back":"front";const owned=shopItems.filter(i=>i.category===cat&&(inventory[i.id]>0||equipment[charId]?.[slot]===i.id)&&((i.classes||[]).includes(charId))&&(slot!=="armor"||i.armorRole===armorRole)&&((slot.startsWith("katana")?i.slot==="katana":!i.slot)));return `<option value="" ${!current?"selected":""}>なし</option>`+owned.map(i=>`<option value="${i.id}" ${current===i.id?"selected":""}>${esc(i.name)}</option>`).join("");}
 function equipItem(charId,slot,newId){const c=getCharacter(charId);if(!c||!equipment[c.id]||!(slot in equipment[c.id]))return;const item=itemById(newId);if(newId&&(!item||!(inventory[newId]>0))){setSystemMessage("所持していない装備です。");sound("error");renderFormation();return;}if(newId&&item.category==="armor"&&(item.armorRole!==(EXT_REAR_IDS.includes(charId)?"back":"front")||!(item.classes||[]).includes(charId))){setSystemMessage("この職業の前衛・後衛区分では装備できない防具です。");sound("error");renderFormation();return;}if(newId&&!(item.classes||[]).includes(charId)&&!window.confirm(`${item.name}は${c.name}の適性装備ではありません。装備するとSPスキルとユニオンスキルが使用できなくなります。装備しますか？`)){renderFormation();return;}const old=equipment[charId][slot];if(old===newId)return;if(old&&!newId&&!carriedRoom()){setSystemMessage("所持品がいっぱいです。");renderFormation();return;}if(old)inventory[old]=(inventory[old]||0)+1;if(newId){inventory[newId]--;if(inventory[newId]<=0)delete inventory[newId];}equipment[charId][slot]=newId||null;renderAll();sound("select");}
-function toggleCharacter(id){if(state.party.includes(id)){removeCharacter(id);return;}const used=state.party.filter(Boolean).length;if(used>=PARTY_LIMIT){sound("error");return;}let slot=Number.isInteger(formationTargetSlot)?formationTargetSlot:state.party.findIndex(x=>!x);if(slot<0||slot>=PARTY_LIMIT||state.party[slot])slot=state.party.findIndex(x=>!x);if(slot<0)slot=used;state.party[slot]=id;formationTargetSlot=state.party.findIndex(x=>!x);if(formationTargetSlot<0)formationTargetSlot=0;renderAll();sound("select");}
+function toggleCharacter(id){if(!KotamaReleaseScope.jobAllowed(id))return;if(state.party.includes(id)){removeCharacter(id);return;}const used=state.party.filter(Boolean).length;if(used>=PARTY_LIMIT){sound("error");return;}let slot=Number.isInteger(formationTargetSlot)?formationTargetSlot:state.party.findIndex(x=>!x);if(slot<0||slot>=PARTY_LIMIT||state.party[slot])slot=state.party.findIndex(x=>!x);if(slot<0)slot=used;state.party[slot]=id;formationTargetSlot=state.party.findIndex(x=>!x);if(formationTargetSlot<0)formationTargetSlot=0;renderAll();sound("select");}
 function removeCharacter(id){const slot=state.party.indexOf(id);if(slot>=0)delete state.party[slot];formationTargetSlot=slot>=0?slot:state.party.findIndex(x=>!x);renderAll();sound("back");}
 function shopDisplayCategory(item){
   if(item.category==="accessory")return "accessory";
@@ -536,7 +538,7 @@ function renderShop(){
   if(currentCategory==="sell"){renderShopSell(box);return;}
   const buyers=getParty();if(!buyers.length){box.textContent="編成中の仲間がいません。";if($("shop-buyer"))$("shop-buyer").textContent="";return;}if(!buyers.some(c=>c.id===shopBuyerId))shopBuyerId=buyers[0].id;const buyer=getCharacter(shopBuyerId);
   const categoryNames={weapon:"武器",frontArmor:"前衛防具",backArmor:"後衛防具",armor:"防具",shield:"盾",staff:"杖",knuckle:"ナックル",accessory:"アクセサリ",other:"その他"};
-  const availableCategories=[...new Set(shopItems.filter(i=>!i.craftedOnly).map(shopDisplayCategory))];
+  const availableCategories=[...new Set(shopItems.filter(i=>!i.craftedOnly&&KotamaReleaseScope.allowedArea(i.unlock||1)).map(shopDisplayCategory))];
   const orderedCategories=["weapon","frontArmor","backArmor","armor","shield","staff","knuckle","accessory","other"].filter(c=>availableCategories.includes(c));
   if(!orderedCategories.includes(currentCategory))currentCategory=orderedCategories[0]||"weapon";
   const tabs=$("shop-category-tabs");
@@ -545,7 +547,7 @@ function renderShop(){
   const before=effectiveStats(buyer);
   const jobNames={kotama:"冒険者",knight:"騎士",healer:"治癒士",warrior:"モンク",mage:"魔術師",samurai:"武士"};
   if(buyerBox)buyerBox.innerHTML=`<div class="shop-buyer-head"><button type="button" data-buyer-prev aria-label="前の仲間">◀</button><div class="shop-buyer-portrait">${getCharacterImage(buyer)}</div><div class="shop-buyer-info"><strong>${esc(buyer.name)}</strong><div class="shop-buyer-job">職業：${jobNames[buyer.id]||buyer.name}</div><div class="shop-buyer-stats">HP ${before.maxHp}／攻撃 ${before.attack}／SP攻撃 ${before.spAttack}／防御 ${before.defense}／SP防御 ${before.spDefense}</div></div><button type="button" data-buyer-next aria-label="次の仲間">▶</button></div>`;
-  const items=shopItems.filter(i=>!i.craftedOnly&&(!i.tutorialOnly||tutorialState.started&&!tutorialState.completed)&&shopDisplayCategory(i)===currentCategory&&(i.category==="healing"||(i.classes||[]).includes(buyer.id)));
+  const items=shopItems.filter(i=>!i.craftedOnly&&KotamaReleaseScope.allowedArea(i.unlock||1)&&(!i.tutorialOnly||tutorialState.started&&!tutorialState.completed)&&shopDisplayCategory(i)===currentCategory&&(i.category==="healing"||(i.classes||[]).includes(buyer.id)));
   box.innerHTML=items.map(i=>{
     const stageLocked=(i.unlock||1)>(state.maxUnlockedStage||1),levelRequired=i.unlockLevel||1,levelLocked=levelRequired>(characterLevels[buyer.id]||1),locked=stageLocked||levelLocked,owned=inventory[i.id]||0,canUse=(i.classes||[]).includes(buyer.id)||i.category==="healing";
     const slot=getShopItemSlot(i,buyer.id);
@@ -859,7 +861,7 @@ function trainingGraph(tree,expansions,route,nodeCard,level){
 function renderProgressionPanelUnsafe(){
  const box=$("progression-panel");if(!box)return;
  const fieldTraining=!!box.closest("#field-inventory-dialog");
- const trainingRoster=(fieldTraining?getParty():characters).filter(ch=>skillTreeDefinitions[ch.id]);
+ const trainingRoster=(fieldTraining?getParty():characters).filter(ch=>KotamaReleaseScope.jobAllowed(ch.id)&&skillTreeDefinitions[ch.id]);
  if(!trainingRoster.length){box.textContent="強化できる仲間がいません。";return;}
  if(!trainingRoster.some(ch=>ch.id===trainingCharacterId)){trainingCharacterId=trainingRoster[0].id;selectedTrainingSkill=null;}
  const c=(skillTreeDefinitions[(getCharacter(trainingCharacterId)||characters[0]).id]?(getCharacter(trainingCharacterId)||characters[0]):characters[0]),stats=effectiveStats(c),tree=skillTreeDefinitions[c.id],points=trainingPoints[c.id]||0;
@@ -883,7 +885,7 @@ function renderProgressionPanelUnsafe(){
  const mat=Object.entries(materials).map(([id,n])=>`${materialNames[id]||id} ×${n||0}`).join("　／　")||"素材なし";
  const selectedLevel=getTreeLevel(c.id,selectedNode.id),selectedExpansion=(skillTreeExpansionDefinitions[c.id]||[]).find(n=>n.id===selectedNode.id),selectedMax=selectedExpansion?(selectedExpansion.kind==="root"?3:1):(isNewTree?10:selectedNode===a||selectedNode===b?5:1);
 
- const gearWorkshop=fieldTraining||trainingTownView!=="gear"?"":`<p class="material-line">所持素材：${esc(mat)}</p><div class="progression-grid"><section><h3>武器製作</h3>${recipes.map(r=>{const ok=adminInfiniteResources()||(Object.entries(r.needs).every(([id,n])=>(materials[id]||0)>=n)&&state.gold>=r.cost);return `<article><strong>${esc(r.name)}</strong><small>${r.attackBonus?`ATK +${r.attackBonus}`:`SP攻撃 +${r.spAttackBonus}`} ／ ${r.classes.map(id=>getCharacter(id)?.name).join("・")}</small><small>${Object.entries(r.needs).map(([id,n])=>`${materialNames[id]}×${n}（${materials[id]||0}）`).join("、")} ／ ${r.cost}G</small><button data-craft="${r.id}" ${ok?"":"disabled"}>製作</button></article>`;}).join("")}</section><section><h3>装備中の武器強化</h3><p>${esc(c.name)}が現在装備している武器のみ対象です。最大+5。</p>${[...new Set(Object.values(equipment[c.id]||{}).filter(Boolean))].filter(id=>itemById(id)?.category==="weapon").map(id=>{const lv=weaponLevels[id]||0,cost=enhancementCosts[lv+1]||0,material=enhancementMaterials[id]||"slime_jelly",need=lv+1;return `<article><strong>${esc(itemById(id).name)} +${lv}</strong><small>強化後：${itemById(id).attackBonus?"攻撃力":"SP攻撃力"}補正 +${Math.floor((itemById(id).attackBonus||itemById(id).spAttackBonus||0)*(1+(lv+1)*.1))}</small><small>必要：${lv<5?`${cost}G・${materialNames[material]}×${need}（所持 ${materials[material]||0}）`:"最大強化"}</small><button data-enhance="${id}" ${lv>=5||(!adminInfiniteResources()&&(state.gold<cost||(materials[material]||0)<need))?"disabled":""}>${lv>=5?"強化上限":"強化する"}</button></article>`;}).join("")||"<p>装備中の武器がありません。</p>"}</section></div>`;
+ const gearWorkshop=fieldTraining||trainingTownView!=="gear"?"":`<p class="material-line">所持素材：${esc(mat)}</p><div class="progression-grid"><section><h3>武器製作</h3>${recipes.filter(KotamaReleaseScope.recipeAllowed).map(r=>{const ok=adminInfiniteResources()||(Object.entries(r.needs).every(([id,n])=>(materials[id]||0)>=n)&&state.gold>=r.cost);return `<article><strong>${esc(r.name)}</strong><small>${r.attackBonus?`ATK +${r.attackBonus}`:`SP攻撃 +${r.spAttackBonus}`} ／ ${r.classes.map(id=>getCharacter(id)?.name).join("・")}</small><small>${Object.entries(r.needs).map(([id,n])=>`${materialNames[id]}×${n}（${materials[id]||0}）`).join("、")} ／ ${r.cost}G</small><button data-craft="${r.id}" ${ok?"":"disabled"}>製作</button></article>`;}).join("")}</section><section><h3>装備中の武器強化</h3><p>${esc(c.name)}が現在装備している武器のみ対象です。最大+5。</p>${[...new Set(Object.values(equipment[c.id]||{}).filter(Boolean))].filter(id=>itemById(id)?.category==="weapon").map(id=>{const lv=weaponLevels[id]||0,cost=enhancementCosts[lv+1]||0,material=enhancementMaterials[id]||"slime_jelly",need=lv+1;return `<article><strong>${esc(itemById(id).name)} +${lv}</strong><small>強化後：${itemById(id).attackBonus?"攻撃力":"SP攻撃力"}補正 +${Math.floor((itemById(id).attackBonus||itemById(id).spAttackBonus||0)*(1+(lv+1)*.1))}</small><small>必要：${lv<5?`${cost}G・${materialNames[material]}×${need}（所持 ${materials[material]||0}）`:"最大強化"}</small><button data-enhance="${id}" ${lv>=5||(!adminInfiniteResources()&&(state.gold<cost||(materials[material]||0)<need))?"disabled":""}>${lv>=5?"強化上限":"強化する"}</button></article>`;}).join("")||"<p>装備中の武器がありません。</p>"}</section></div>`;
  const characterTabs=trainingRoster.map(ch=>`<button type="button" data-training-character="${ch.id}" aria-pressed="${ch.id===c.id}" class="${ch.id===c.id?"active":""}">${esc(ch.name)}</button>`).join("");
  const skillRespec=`<button type="button" class="skill-respec-button" data-skill-respec="${c.id}" ${(characterLevels[c.id]||1)>=5?"":"disabled"}>スキル振り直し（Lv.5解放）</button>`;
  const selectedEligibility=getTrainingUpgradeEligibility(c.id,selectedNode.id);
@@ -1001,8 +1003,8 @@ function renderProgressionPanel(){
   catch(error){console.error("[Training] 育成画面の描画エラー:",error);box.innerHTML=`<p class="empty-note">強化・育成画面の描画に失敗しました。</p><p class="empty-note">${esc(error?.message||"原因不明のエラー")}</p><button type="button" class="secondary-button" data-training-retry>再表示</button>`;box.querySelector("[data-training-retry]")?.addEventListener("click",renderProgressionPanel);}
 }
 
-function adminInfiniteResources(){return !!window.kotamaAdminBattleSettings?.infiniteResources;}
-function craftRecipe(id){const r=recipes.find(x=>x.id===id);if(!r||(!adminInfiniteResources()&&state.gold<r.cost)||(!adminInfiniteResources()&&!Object.entries(r.needs).every(([m,n])=>(materials[m]||0)>=n)))return;if(!carriedRoom()&&(adminInfiniteResources()||!Object.values(r.needs).some(n=>n>0))){setSystemMessage("所持品がいっぱいです。");return;}if(!adminInfiniteResources()){state.gold-=r.cost;for(const [m,n] of Object.entries(r.needs))materials[m]-=n;}inventory[r.id]=(inventory[r.id]||0)+1;unlockAchievement("weapon_smith");persistAutoSave();renderAll();setSystemMessage(`${r.name}を製作しました。`);}
+function adminInfiniteResources(){return !KotamaReleaseScope.limited && !!window.kotamaAdminBattleSettings?.infiniteResources;}
+function craftRecipe(id){const r=recipes.find(x=>x.id===id);if(!r||!KotamaReleaseScope.recipeAllowed(r)||(!adminInfiniteResources()&&state.gold<r.cost)||(!adminInfiniteResources()&&!Object.entries(r.needs).every(([m,n])=>(materials[m]||0)>=n)))return;if(!carriedRoom()&&(adminInfiniteResources()||!Object.values(r.needs).some(n=>n>0))){setSystemMessage("所持品がいっぱいです。");return;}if(!adminInfiniteResources()){state.gold-=r.cost;for(const [m,n] of Object.entries(r.needs))materials[m]-=n;}inventory[r.id]=(inventory[r.id]||0)+1;unlockAchievement("weapon_smith");persistAutoSave();renderAll();setSystemMessage(`${r.name}を製作しました。`);}
 function enhanceWeapon(id){const item=itemById(id),lv=weaponLevels[id]||0,cost=enhancementCosts[lv+1];const equippedNow=Object.values(equipment[trainingCharacterId]||{}).includes(id);if(!item||item.category!=="weapon"||!equippedNow||lv>=5||(!adminInfiniteResources()&&state.gold<cost))return;const material=enhancementMaterials[id]||"slime_jelly";if(!adminInfiniteResources()&&(materials[material]||0)<lv+1){setSystemMessage(`${materialNames[material]}が不足しています。`);return;}if(!adminInfiniteResources()){state.gold-=cost;materials[material]-=lv+1;}weaponLevels[id]=lv+1;playSe("assets/se/bukikyouka/決定ボタンを押す10");if(lv+1>=5)unlockAchievement("enhancement_master");persistAutoSave();renderAll();setSystemMessage(`${item.name}を+${lv+1}に強化しました（${materialNames[material]}×${lv+1}消費）。`);}
 // 経験値・必要経験値が決まった際、この関数をレベルアップ処理から呼び出す。
 // 現在レベルより大きい値だけを受け付けるため、同じレベル通知の重複付与を防止する。
@@ -1070,7 +1072,7 @@ function previewEquipmentStats(c,item,slot){
 function formatDelta(n){return n>0?`+${n}`:String(n);}
 function renderShopStatPreview(before,after){const rows=[["HP","maxHp",220],["攻撃","attack",220],["SP攻撃","spAttack",220],["防御","defense",120],["SP防御","spDefense",120]];return `<div class="shop-stat-preview"><strong>装備した場合の能力値</strong>${rows.map(([label,key,scale])=>{const a=before[key],b=after[key],diff=b-a,delta=Math.abs(diff),base=Math.min(100,(diff<0?b:a)/scale*100),segment=Math.min(100,delta/scale*100),left=diff<0?Math.min(base,100-segment):base;const deltaText=diff>0?`+${diff}`:diff<0?`−${delta}`:"±0";const deltaClass=diff>0?"shop-preview-added":diff<0?"shop-preview-decreased":"shop-preview-neutral";const segmentClass=diff<0?"decrease":"increase";return `<div class="shop-preview-row"><span>${label} ${a} <b class="${deltaClass}">${deltaText}</b> → <b>${b}</b></span><div class="shop-preview-track"><i style="width:${base}%"></i>${diff?`<em class="${segmentClass}" style="left:${left}%;width:${segment}%"></em>`:""}</div></div>`;}).join("")}</div>`;}
 function buyItem(id,mode="store",quantity=1){
-  const i=itemById(id);if(!i)return;
+  const i=itemById(id);if(!i||!KotamaReleaseScope.allowedArea(i.unlock||1))return;
   if(!Number.isSafeInteger(quantity)||quantity<1||(mode==="equip"&&quantity!==1))return;
   if((i.unlock||1)>(state.maxUnlockedStage||1)){setSystemMessage("この商品はまだ解放されていません。");sound("error");return;}if((i.unlockLevel||1)>(characterLevels[shopBuyerId]||1)){setSystemMessage(`${getCharacter(shopBuyerId)?.name||"この仲間"}はLv.${i.unlockLevel}以上で装備できるようになります。`);sound("error");return;}
   const cost=i.price*quantity,free=adminInfiniteResources();
@@ -1096,7 +1098,7 @@ function showPurchasePopup(message){const p=$("purchase-popup"),m=$("purchase-po
 function setSystemMessage(m){if($("system-message"))$("system-message").textContent=m;}
 let selectedSoundtrack="home";
 function unlockedSoundtrackRows(){
-  return Array.from(document.querySelectorAll("#settings .track-preview")).filter(input=>bgmUnlocks[input.dataset.track]);
+  return Array.from(document.querySelectorAll("#settings .track-preview")).filter(input=>KotamaReleaseScope.trackAllowed(input.dataset.track)&&bgmUnlocks[input.dataset.track]);
 }
 function syncSoundtrackPlayer(){
   const play=$("settings-track-play");
@@ -1135,7 +1137,7 @@ function stopPreview(resumeBgm=true){
 }
 function previewTrack(key){
   if(!isBgmEnabled())return;
-  if(bgmUnlocks[key]!==true){renderBgmUnlocks();setSystemMessage("この楽曲はまだ解放されていません。");return;}
+  if(!KotamaReleaseScope.trackAllowed(key)||bgmUnlocks[key]!==true){renderBgmUnlocks();setSystemMessage("この楽曲はまだ解放されていません。");return;}
   stopPreview(false);
   stopBgm();
   const toggle=document.querySelector(`.track-preview[data-track="${key}"]`);
@@ -1243,7 +1245,7 @@ const modal=$("retreat-dialog");if(modal)modal.hidden=true;retryContext=null;bat
 showScreen("home");setSystemMessage("撤退しました。次の冒険ではステージを選択できます。");});$("save-dialog")?.addEventListener("click",e=>{if(e.target===$("save-dialog"))$("save-dialog").hidden=true;});$("load-dialog")?.addEventListener("click",e=>{if(e.target===$("load-dialog"))$("load-dialog").hidden=true;});}
 
 
-function openStageSelectDialog(){const dlg=$("stage-select-dialog");if(!dlg)return;const box=$("stage-select-list");box.innerHTML=Array.from({length:5},(_,i)=>i+1).map(n=>{const open=n<=(state.maxUnlockedStage||1),clear=!!stageCleared[n];return `<button type="button" class="stage-select-card ${clear?"stage-cleared":""}" data-stage="${n}" ${open?"":"disabled"}><strong>STAGE ${n}</strong><span>${["樹海の入り口","ゴブリンの森","霧の森","炎竜の巣","魔王の城"][n-1]}</span><small>${clear?"CLEAR済み":open?"挑戦可能":"未解放"}</small></button>`;}).join("");box.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>{const n=Number(b.dataset.stage);dlg.hidden=true;if(typeof fieldEnterArea==="function")fieldEnterArea(n,{fromHome:true});else startBattle(n);});dlg.hidden=false;}// [FIELD] エリア選択からフィールドへ
+function openStageSelectDialog(){const dlg=$("stage-select-dialog");if(!dlg)return;const box=$("stage-select-list");box.innerHTML=Array.from({length:KotamaReleaseScope.maxArea},(_,i)=>i+1).map(n=>{const open=n<=(state.maxUnlockedStage||1),clear=!!stageCleared[n];return `<button type="button" class="stage-select-card ${clear?"stage-cleared":""}" data-stage="${n}" ${open?"":"disabled"}><strong>STAGE ${n}</strong><span>${["樹海の入り口","ゴブリンの森","霧の森","炎竜の巣","魔王の城"][n-1]}</span><small>${clear?"CLEAR済み":open?"挑戦可能":"未解放"}</small></button>`;}).join("");box.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>{const n=Number(b.dataset.stage);dlg.hidden=true;if(typeof fieldEnterArea==="function")fieldEnterArea(n,{fromHome:true});else startBattle(n);});dlg.hidden=false;}// [FIELD] エリア選択からフィールドへ
 function persistAudioSettings(){try{localStorage.setItem("kotamaAudioSettings",JSON.stringify({bgmEnabled:$("bgm-toggle")?.checked??true,seEnabled:$("se-toggle")?.checked??true,bgmVolume,seVolume}));}catch(e){}}
 function readAudioVolume(value,fallback){
   const volume=Number(value??fallback);
@@ -1367,9 +1369,9 @@ function buildEquipmentState(savedEquipment,migrateStarterGear=true){
 }
 function createSaveData(){return {saveVersion:12,formationRows:window.kotamaBattleExportRows?.(),/* [FIELD] saveVersion 11: gathering state */levelExp:(typeof levelSerialize==="function"?levelSerialize():undefined),/* [LEVEL] */field:(typeof fieldSerialize==="function"?fieldSerialize():undefined),/* [FIELD] */tutorial:JSON.parse(JSON.stringify(tutorialState)),enemyEncounterCounts:{...enemyEncounterCounts},bgmUnlocks:{...bgmUnlocks},state:{gold:state.gold,party:[...state.party],maxUnlockedStage:state.maxUnlockedStage||1,firstStageStarted:state.firstStageStarted===true,unlockedJobs:[...(state.unlockedJobs||[])]},inventory:{...inventory},equipment:JSON.parse(JSON.stringify(equipment)),materials:{...materials},weaponLevels:{...weaponLevels},growth:JSON.parse(JSON.stringify(growth)),characterLevels:{...characterLevels},unlockedSkills:JSON.parse(JSON.stringify(unlockedSkills)),skillLevels:JSON.parse(JSON.stringify(skillLevels)),legacyTreeBonuses:JSON.parse(JSON.stringify(legacyTreeBonuses)),trainingPoints:{...trainingPoints},stageCleared:{...stageCleared},stageEntered:{...stageEntered},stageSkillPointAwarded:JSON.parse(JSON.stringify(stageSkillPointAwarded)),compendium:JSON.parse(JSON.stringify(compendium)),monsterRecords:(typeof compendiumSerialize==="function"?compendiumSerialize():undefined),adminCompendiumReveal:typeof adminCompendiumReveal!=="undefined"&&adminCompendiumReveal===true,/* [COMPENDIUM] */eventRead:{...eventRead},hiddenBossFirstClear,achievementUnlocked:{...achievementUnlocked},totalEnemyDefeats,bestRanks:{...bestRanks},jobVictoryRoster:[...jobVictoryRoster],battleSpeed,audioSettings:{bgmEnabled:$("bgm-toggle")?.checked??true,seEnabled:$("se-toggle")?.checked??true,bgmVolume,seVolume},combatants:characters.map(c=>({id:c.id,hp:c.hp,sp:c.sp}))};}
 
-function persistAutoSave(){if(tutorialSession)return false;if(state.screen==="opening"||state.screen==="start-select")return false;try{localStorage.setItem("fantasyRpgSave",JSON.stringify(createSaveData()));return true;}catch(error){console.warn("オートセーブに失敗:",error);return false;}}
+function persistAutoSave(){if(tutorialSession)return false;if(state.screen==="opening"||state.screen==="start-select")return false;try{const game=createSaveData();if(!KotamaReleaseScope.canReplace("fantasyRpgSave")||!KotamaReleaseScope.saveAllowed(game))return false;localStorage.setItem("fantasyRpgSave",JSON.stringify(game));return true;}catch(error){console.warn("オートセーブに失敗:",error);return false;}}
 function createBattleStartSnapshot(){return {game:createSaveData(),battle:{encounterMode:!!battleState.encounterMode,fieldEnemyId:battleState.fieldEnemyId||null,fieldFoeKey:battleState.fieldFoeKey||null,/* [FIELD] */stage:battleState.stage,hiddenBossMode:!!battleState.hiddenBossMode,adminBossId:battleState.adminBossId||null,maxStage:battleState.maxStage,enemy:JSON.parse(JSON.stringify(battleState.enemy)),bossBgmChoice:battleState.bossBgmChoice,unionGauges:{...battleState.unionGauges},formationRows:(typeof window.kotamaBattleExportRows==="function"?window.kotamaBattleExportRows():undefined)}};}
-function migrateLegacySlot(){if(localStorage.getItem("kotamaSaveSlot1"))return;const old=localStorage.getItem("fantasyRpgSave");if(!old)return;try{const game=JSON.parse(old);localStorage.setItem("kotamaSaveSlot1",JSON.stringify({savedAt:new Date().toISOString(),game,battle:null}));}catch(e){}}
+function migrateLegacySlot(){if(!KotamaReleaseScope.canReplace("fantasyRpgSave"))return;if(localStorage.getItem("kotamaSaveSlot1"))return;const old=localStorage.getItem("fantasyRpgSave");if(!old)return;try{const game=JSON.parse(old);localStorage.setItem("kotamaSaveSlot1",JSON.stringify({savedAt:new Date().toISOString(),game,battle:null}));}catch(e){}}
 function openSaveDialog(){
   migrateLegacySlot();
   renderSaveSlots("save");
@@ -1381,9 +1383,9 @@ function openSaveDialog(){
   $("list-button")?.setAttribute("aria-expanded","false");
 }
 function openLoadDialog(){if(state.screen==="battle"&&battleState.busy&&$("battle-result")?.hidden){setSystemMessage("戦闘処理中はロードできません。行動選択中に操作してください。");return;}migrateLegacySlot();renderSaveSlots("load");$("load-dialog").hidden=false;$("list-menu").hidden=true;$("list-button")?.setAttribute("aria-expanded","false");}
-function startNewGameFromLoad(){if(!window.confirm("最初からゲームを開始しますか？現在のオートセーブは初期化されます。LOAD画面のセーブスロットは残ります。"))return;try{localStorage.removeItem("fantasyRpgSave");localStorage.setItem("kotamaStartNewGameNow","1");window.location.reload();}catch(e){setSystemMessage("新規開始の準備に失敗しました。ブラウザーの保存領域を確認してください。");}}
-function saveProgressLabel(slot){if(slot?.battle?.encounterMode)return `${FIELD_AREAS?.[slot.game?.field?.area]?.name||"フィールド"}（雑魚戦の開始地点）`;/* [FIELD] */if(slot?.battle)return `STAGE ${slot.battle.stage}（戦闘開始地点）`;const reached=Object.keys(slot?.game?.stageEntered||{}).map(Number).filter(n=>Number.isFinite(n)&&n>0);const last=reached.length?Math.max(...reached):Math.max(0,(Number(slot?.game?.state?.maxUnlockedStage)||1)-1);return last?`STAGE ${last} 到達`:"冒険開始前";}
-function renderSaveSlots(mode){const box=$(mode==="save"?"save-slot-list":"load-slot-list");if(!box)return;box.innerHTML=[1,2].map(n=>{let d=null;try{d=JSON.parse(localStorage.getItem(`kotamaSaveSlot${n}`)||"null");}catch(e){}const g=d?.game||null,stamp=d?.savedAt?new Date(d.savedAt).toLocaleString("ja-JP"):"未保存",stage=g?saveProgressLabel(d):"データなし",exists=!!g;return `<article class="save-slot"><div><strong>セーブデータ ${n}</strong><p>${exists?stamp:"空きスロット"}</p><small>${stage}</small></div><button type="button" data-slot="${n}" ${mode==="load"&&!exists?"disabled":""}>${mode==="save"?(exists?"上書き保存":"保存する"):"ロード"}</button></article>`;}).join("");box.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{const n=Number(b.dataset.slot);if(mode==="save"){let old=null;try{old=JSON.parse(localStorage.getItem(`kotamaSaveSlot${n}`)||"null");}catch(e){}if(old&&!window.confirm(`セーブデータ${n}を上書きしますか？`))return;const inBattle=state.screen==="battle"&&battleStartSnapshot&&$("battle-result")?.hidden;const snap=inBattle?{...battleStartSnapshot,battle:{...battleStartSnapshot.battle,formationRows:(typeof window.kotamaBattleExportRows==="function"?window.kotamaBattleExportRows():undefined)}}:{game:createSaveData(),battle:null};
+function startNewGameFromLoad(){if(!KotamaReleaseScope.canReplace("fantasyRpgSave")){setSystemMessage(KotamaReleaseScope.saveMessage);return;}if(!window.confirm("最初からゲームを開始しますか？現在のオートセーブは初期化されます。LOAD画面のセーブスロットは残ります。"))return;try{localStorage.removeItem("fantasyRpgSave");localStorage.setItem("kotamaStartNewGameNow","1");window.location.reload();}catch(e){setSystemMessage("新規開始の準備に失敗しました。ブラウザーの保存領域を確認してください。");}}
+function saveProgressLabel(slot){if(!KotamaReleaseScope.saveAllowed(slot?.game,slot?.battle))return "対応開発版のセーブ（保持）";if(slot?.battle?.encounterMode)return `${FIELD_AREAS?.[slot.game?.field?.area]?.name||"フィールド"}（雑魚戦の開始地点）`;/* [FIELD] */if(slot?.battle)return `STAGE ${slot.battle.stage}（戦闘開始地点）`;const reached=Object.keys(slot?.game?.stageEntered||{}).map(Number).filter(n=>Number.isFinite(n)&&n>0);const last=reached.length?Math.max(...reached):Math.max(0,(Number(slot?.game?.state?.maxUnlockedStage)||1)-1);return last?`STAGE ${last} 到達`:"冒険開始前";}
+function renderSaveSlots(mode){const box=$(mode==="save"?"save-slot-list":"load-slot-list");if(!box)return;box.innerHTML=[1,2].map(n=>{let d=null;try{d=JSON.parse(localStorage.getItem(`kotamaSaveSlot${n}`)||"null");}catch(e){}const g=d?.game||null,stamp=d?.savedAt?new Date(d.savedAt).toLocaleString("ja-JP"):"未保存",stage=g?saveProgressLabel(d):"データなし",exists=!!g;return `<article class="save-slot"><div><strong>セーブデータ ${n}</strong><p>${exists?stamp:"空きスロット"}</p><small>${stage}</small></div><button type="button" data-slot="${n}" ${mode==="load"&&!exists?"disabled":""}>${mode==="save"?(exists?"上書き保存":"保存する"):"ロード"}</button></article>`;}).join("");box.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{const n=Number(b.dataset.slot);if(mode==="save"){if(!KotamaReleaseScope.canReplace(`kotamaSaveSlot${n}`)||!KotamaReleaseScope.saveAllowed(createSaveData())){$("save-dialog-help").textContent=KotamaReleaseScope.saveMessage;return;}let old=null;try{old=JSON.parse(localStorage.getItem(`kotamaSaveSlot${n}`)||"null");}catch(e){}if(old&&!window.confirm(`セーブデータ${n}を上書きしますか？`))return;const inBattle=state.screen==="battle"&&battleStartSnapshot&&$("battle-result")?.hidden;const snap=inBattle?{...battleStartSnapshot,battle:{...battleStartSnapshot.battle,formationRows:(typeof window.kotamaBattleExportRows==="function"?window.kotamaBattleExportRows():undefined)}}:{game:createSaveData(),battle:null};
       try{
         localStorage.setItem(`kotamaSaveSlot${n}`,JSON.stringify({...snap,savedAt:new Date().toISOString()}));
       }catch(error){
@@ -1393,12 +1395,12 @@ function renderSaveSlots(mode){const box=$(mode==="save"?"save-slot-list":"load-
       }
       $("save-dialog").hidden=true;setSystemMessage(`セーブデータ${n}に保存しました。${inBattle?"ロードすると現在の戦闘開始地点から再開します。":""}`);sound("select");}else loadSaveSlot(n);});}
 function saveGame(){openSaveDialog();}
-function loadSaveSlot(n){const raw=localStorage.getItem(`kotamaSaveSlot${n}`);if(!raw)return;let slot;try{slot=JSON.parse(raw);}catch(e){setSystemMessage("セーブデータを読み込めませんでした。");return;}if(!canLoadFieldLayout(slot.game)){setSystemMessage("このセーブには第3階層V4対応の開発版が必要です。");return;}if(!window.confirm(`セーブデータ${n}をロードしますか？現在の進行状況は失われる可能性があります。`))return;try{localStorage.setItem("fantasyRpgSave",JSON.stringify(slot.game));loadGame();if(slot.battle){battleState.hiddenBossMode=!!slot.battle.hiddenBossMode;battleState.maxStage=slot.battle.maxStage||5;battleState.stage=slot.battle.stage;pendingBattleResumeEnemy=slot.battle.enemy;resetTransientBattleState();battleState.adminBossId=slot.battle.adminBossId||null;battleState.encounterMode=!!slot.battle.encounterMode;battleState.fieldEnemyId=slot.battle.fieldEnemyId||null;battleState.fieldFoeKey=slot.battle.fieldFoeKey||null;/* [FIELD] */battleState.bossBgmChoice=slot.battle.bossBgmChoice||null;battleState.unionGauges={...Object.fromEntries(characters.map(c=>[c.id,0])),...(slot.battle.unionGauges||{})};if(typeof window.kotamaBattleImportRows==="function")window.kotamaBattleImportRows(slot.battle.formationRows);beginStage();}else showScreen("home");$("load-dialog").hidden=true;setSystemMessage(`セーブデータ${n}をロードしました。`);}catch(e){setSystemMessage("ロードに失敗しました。");}}
+function loadSaveSlot(n){const raw=localStorage.getItem(`kotamaSaveSlot${n}`);if(!raw)return;let slot;try{slot=JSON.parse(raw);}catch(e){setSystemMessage("セーブデータを読み込めませんでした。");return;}if(!KotamaReleaseScope.saveAllowed(slot.game,slot.battle)||!KotamaReleaseScope.canReplace("fantasyRpgSave")){setSystemMessage(KotamaReleaseScope.saveMessage);return;}if(!canLoadFieldLayout(slot.game)){setSystemMessage("このセーブには第3階層V4対応の開発版が必要です。");return;}if(!window.confirm(`セーブデータ${n}をロードしますか？現在の進行状況は失われる可能性があります。`))return;try{localStorage.setItem("fantasyRpgSave",JSON.stringify(slot.game));loadGame();if(slot.battle){battleState.hiddenBossMode=!!slot.battle.hiddenBossMode;battleState.maxStage=slot.battle.maxStage||5;battleState.stage=slot.battle.stage;pendingBattleResumeEnemy=slot.battle.enemy;resetTransientBattleState();battleState.adminBossId=slot.battle.adminBossId||null;battleState.encounterMode=!!slot.battle.encounterMode;battleState.fieldEnemyId=slot.battle.fieldEnemyId||null;battleState.fieldFoeKey=slot.battle.fieldFoeKey||null;/* [FIELD] */battleState.bossBgmChoice=slot.battle.bossBgmChoice||null;battleState.unionGauges={...Object.fromEntries(characters.map(c=>[c.id,0])),...(slot.battle.unionGauges||{})};if(typeof window.kotamaBattleImportRows==="function")window.kotamaBattleImportRows(slot.battle.formationRows);beginStage();}else showScreen("home");$("load-dialog").hidden=true;setSystemMessage(`セーブデータ${n}をロードしました。`);}catch(e){setSystemMessage("ロードに失敗しました。");}}
 
 function canLoadFieldLayout(game){return game?.field?.flags?.["f3-layout-v4"]!==true || window.KotamaF3Normal?.available===true;}
 function loadGame(data){try{
   const d=data===undefined?JSON.parse(localStorage.getItem("fantasyRpgSave")||"null"):data;
-  if(!canLoadFieldLayout(d))return false;
+  if(!KotamaReleaseScope.saveAllowed(d)||!canLoadFieldLayout(d)){setSystemMessage(KotamaReleaseScope.saveMessage);return false;}
   let repairedStageProgress=false;
   if(!d||!d.state||!Number.isFinite(d.state.gold)||!Array.isArray(d.state.party)||d.state.party.some(id=>id!==null&&!characters.some(c=>c.id===id))||d.state.party.length>PARTY_LIMIT)throw new Error("invalid save");
   state.gold=Math.max(0,Math.floor(d.state.gold));state.party=d.state.party.map(id=>id===null?null:id);window.kotamaBattleImportRows?.(d.formationRows);state.maxUnlockedStage=Math.max(1,Math.min(5,Number(d.state.maxUnlockedStage)||1));state.firstStageStarted=d.state.firstStageStarted!==false;state.unlockedJobs=Array.isArray(d.state.unlockedJobs)?d.state.unlockedJobs.filter(id=>EXT_NEW_JOB_IDS.includes(id)):[];
@@ -1427,7 +1429,7 @@ function loadGame(data){try{
   // 討伐記録を根拠にするため、所持品・育成値・他ステージの進行は変更しない。
   if(compendium["ドラゴン"]?.defeated){if(!stageCleared[4]||state.maxUnlockedStage<5)repairedStageProgress=true;stageCleared[4]=true;state.maxUnlockedStage=Math.max(state.maxUnlockedStage,5);}
   // ステージクリア記録と解放番号が食い違う場合も、既存の進行を後退させず次の段階まで補正する。
-  for(let stage=1;stage<=4;stage++)if(stageCleared[stage]===true&&state.maxUnlockedStage<stage+1){state.maxUnlockedStage=stage+1;repairedStageProgress=true;}
+  for(let stage=1;stage<KotamaReleaseScope.maxArea;stage++)if(stageCleared[stage]===true&&state.maxUnlockedStage<stage+1){state.maxUnlockedStage=stage+1;repairedStageProgress=true;}
   hiddenBossFirstClear=!!d.hiddenBossFirstClear;extSyncJobUnlocks();
   for(const k of Object.keys(achievementUnlocked))delete achievementUnlocked[k];
   if(d.achievementUnlocked&&typeof d.achievementUnlocked==="object")for(const def of achievementDefinitions)achievementUnlocked[def.id]=d.achievementUnlocked[def.id]===true;
@@ -1464,7 +1466,7 @@ function resetTransientBattleState(){
   battleState.wolfEvasionTurns=0;battleState.wolfHalfHpEvasionUsed=false;battleState.wolfLastTargetId=null;battleState.wolfClones=[];battleState.wolfDisplayOrder=[];battleState.wolfCloneTurns=0;battleState.wolfCloneLastTargetId=null;battleState.wolfSplitPending=false;battleState.tauntTarget=null;battleState.enemyStunned=false;battleState.defenseCampTurns=0;battleState.magicGuardActive=false;battleState.fullGuardActive=false;battleState.knightFullGuardCooldown=0;battleState.aegisActive=false;battleState.bossBgmChoice=null;
   battleState.encounterMode=false;battleState.fieldEnemyId=null;battleState.fieldEnemyGroup=null;battleState.fieldFoeKey=null;battleState.adminBossId=null;// [FIELD]
 }
-function startBattle(stage=1,options={}){battleState._samuraiFocus={target:null,hits:0};battleBgmSelections={};stageIntroStoryPending=false;maouIntroBgmPersistent=false;battleState.tutorialMode=false;state.firstStageStarted=true;try{localStorage.setItem("fantasyRpgSave",JSON.stringify(createSaveData()));}catch(e){}retryContext=null;battleState.hiddenBossMode=false;battleState.maxStage=5;resetTransientBattleState();battleState.koCount=0;battleState.rankResult=null;battleState.adminBossId=options.adminBossId||null;battleState.stage=Math.max(1,Math.min(battleState.adminBossId?5:(state.maxUnlockedStage||1),Number(stage)||1));battleState.unionGauges={...Object.fromEntries(characters.map(c=>[c.id,0]))};getParty().forEach(c=>{c.hp=effectiveStats(c).maxHp;c.sp=c.maxSp;});beginStage();}
+function startBattle(stage=1,options={}){if(KotamaReleaseScope.limited&&(!KotamaReleaseScope.allowedArea(stage)||options.adminBossId||(Number(stage)===2&&(fieldState.area!==2||fieldState.floor!==2)))){setSystemMessage(KotamaReleaseScope.message);return false;}battleState._samuraiFocus={target:null,hits:0};battleBgmSelections={};stageIntroStoryPending=false;maouIntroBgmPersistent=false;battleState.tutorialMode=false;state.firstStageStarted=true;persistAutoSave();retryContext=null;battleState.hiddenBossMode=false;battleState.maxStage=5;resetTransientBattleState();battleState.koCount=0;battleState.rankResult=null;battleState.adminBossId=options.adminBossId||null;battleState.stage=Math.max(1,Math.min(battleState.adminBossId?5:(state.maxUnlockedStage||1),Number(stage)||1));battleState.unionGauges={...Object.fromEntries(characters.map(c=>[c.id,0]))};getParty().forEach(c=>{c.hp=effectiveStats(c).maxHp;c.sp=c.maxSp;});beginStage();}
 async function beginStageCore(){
   extResetBattle();// [EXT]
   const resumedBattle=!!pendingBattleResumeEnemy;
@@ -1585,6 +1587,7 @@ async function beginStageCore(){
 }
 // ステージ開始中の例外で戦闘画面が永久に操作不能にならないようにする。
 async function beginStage(){
+  if(KotamaReleaseScope.limited&&(!KotamaReleaseScope.allowedArea(battleState.stage)||battleState.hiddenBossMode||battleState.adminBossId)){setSystemMessage(KotamaReleaseScope.message);return false;}
   try {
     await beginStageCore();
   } catch (error) {
@@ -1887,7 +1890,7 @@ function addBreakDamage(enemy,kind="normal",element="無属性",actor=null){
 }
 function checkBossTransformation(enemy){if(!enemy||!(["ドラゴン","魔王"].includes(enemy.name))||enemy._transformed||enemy.hp>enemy.maxHp*.5)return;enemy._transformed=true;if(enemy.name==="ドラゴン"){enemy.attack=Math.floor(enemy.attack*1.2);enemy.spAttack=Math.floor((enemy.spAttack||0)*1.2);enemy._breakDamageTakenMultiplier=.8;enemy._burnChance=.4;enemy._form="awakened";pushEvent("ドラゴンは怒りに燃え、真の力を解放した！","warning");}else{enemy.attack=Math.floor(enemy.attack*1.25);enemy.spAttack=Math.floor((enemy.spAttack||0)*1.25);enemy.defense=Math.floor(enemy.defense*1.2);enemy._breakDamageTakenMultiplier=.8;enemy._form="awakened";pushEvent("魔王は第二形態へと変貌した！","warning");}const display=$("battle-enemy");display?.classList.add("boss-transformed");setTimeout(()=>display?.classList.remove("boss-transformed"),battleDelayMs(1500));}
 function displayBreakTrack(){const track=document.getElementById("enemy-break-track");return track;}
-function renderBattle(){const e=battleState.enemy;if(!e)return;$("turn-counter").textContent=`第${battleState.turnCount+1}ターン　${battleState.busy?"行動処理中":"行動選択"}`;$("enemy-name").textContent=e.name;$("enemy-hp-text").textContent="";$("enemy-hp-text").setAttribute("aria-hidden","true");const enemyCurrentPct=enemyHpTotal(e)/e.maxHp*100;
+function renderBattle(){const e=battleState.enemy;if(!e)return;$("turn-counter").textContent=`第${battleState.turnCount+1}ターン　${battleState.busy?"行動処理中":"行動選択"}`;$("enemy-name").textContent=e.name+(e.imageProvisional?"（仮画像）":"");$("enemy-hp-text").textContent="";$("enemy-hp-text").setAttribute("aria-hidden","true");const enemyCurrentPct=enemyHpTotal(e)/e.maxHp*100;
   const enemyBar=$("enemy-hp-bar");enemyBar.style.width=`${enemyCurrentPct}%`;
   enemyBar.parentElement.setAttribute("role","meter");
   enemyBar.parentElement.setAttribute("aria-label",`${e.name}のHP`);
@@ -2702,7 +2705,7 @@ async function finishStage(){
   const levelResult=typeof levelAwardBattleExp==="function"?levelAwardBattleExp(e):null;// [LEVEL]
   if(e.name==="混沌の幻影"&&hiddenBossWasFirstClear)droppedItems.push({id:"chaos_crystal",name:"混沌の結晶",count:3},{id:"acc-chaos-charm",name:"混沌の護符",count:1});
   if(battleState.tutorialMode) await showItemDropAnimation(droppedItems);
-  if(!battleState.hiddenBossMode){stageCleared[battleState.stage]=true;state.maxUnlockedStage=Math.max(state.maxUnlockedStage||1,Math.min(battleState.maxStage,battleState.stage+1));stageSkillPointAwarded[battleState.stage]=stageSkillPointAwarded[battleState.stage]||{};if(battleState.stage>=battleState.maxStage)unlockBgm("ending");}
+  if(!battleState.hiddenBossMode){stageCleared[battleState.stage]=true;state.maxUnlockedStage=Math.min(KotamaReleaseScope.maxArea,Math.max(state.maxUnlockedStage||1,Math.min(battleState.maxStage,battleState.stage+1)));stageSkillPointAwarded[battleState.stage]=stageSkillPointAwarded[battleState.stage]||{};if(battleState.stage>=battleState.maxStage)unlockBgm("ending");}
   const newJobs=extUnlockForClear(battleState.stage,!!battleState.hiddenBossMode);// [EXT] 新しい仲間の解放
   // 討伐記録・報酬・クリア記録・次ステージ解放を、画面遷移前に一括保存する。
   persistAutoSave();
@@ -2721,6 +2724,11 @@ async function finishStage(){
   const rankLine=`戦闘ランク：${rankResult.rank} ／ ${rankResult.turns}ターン ／ 戦闘不能 ${rankResult.kos}人 ／ ランク報酬 +${rankResult.bonus}G`;
   if(battleState.hiddenBossMode){
     $("result-title").textContent="HIDDEN BOSS CLEAR!";$("result-message").textContent=(hiddenBossWasFirstClear?"初回討伐報酬：1000G・混沌の結晶×3・混沌の護符":"再挑戦報酬：100G")+"\n"+rankLine;$("next-stage-button").hidden=true;
+  }else if(KotamaReleaseScope.limited && battleState.stage===KotamaReleaseScope.maxArea){
+    $("result-title").textContent="第2階層クリア！";
+    $("result-message").textContent=`${e.name}を倒した！ ${e.gold}Gを獲得！\n${rankLine}\n今回の冒険範囲を達成しました。ホームへ帰還できます。`;
+    $("next-stage-button").hidden=false;
+    $("next-stage-button").textContent="ホームへ帰還";
   }else if(battleState.stage>=battleState.maxStage){
     $("result-title").textContent="GAME CLEAR!";
     playSe("assets/se/syouri/アイテムを入手2");
@@ -2774,9 +2782,9 @@ function startStageFromRetryContext(){
 }
 function retrySameStage(){if(!retryContext)return;startStageFromRetryContext();}
 function goFormationForRetry(){if(!retryContext)return;showScreen("formation");setSystemMessage("編成・装備を調整し、「決定」を押すと同じステージを再開します。");}
-function startHiddenBoss(options={}){if(options.admin!==true&&!hiddenBossUnlocked())return;battleBgmSelections={};stageIntroStoryPending=false;retryContext=null;resetTransientBattleState();battleState.koCount=0;battleState.rankResult=null;battleState.hiddenBossMode=true;battleState.stage=6;battleState.maxStage=6;battleState.unionGauges={...Object.fromEntries(characters.map(c=>[c.id,0]))};getParty().forEach(c=>{c.hp=effectiveStats(c).maxHp;c.sp=c.maxSp;});beginStage();}
+function startHiddenBoss(options={}){if(KotamaReleaseScope.limited)return false;if(options.admin!==true&&!hiddenBossUnlocked())return;battleBgmSelections={};stageIntroStoryPending=false;retryContext=null;resetTransientBattleState();battleState.koCount=0;battleState.rankResult=null;battleState.hiddenBossMode=true;battleState.stage=6;battleState.maxStage=6;battleState.unionGauges={...Object.fromEntries(characters.map(c=>[c.id,0]))};getParty().forEach(c=>{c.hp=effectiveStats(c).maxHp;c.sp=c.maxSp;});beginStage();}
 function nextStage(){if(battleState.encounterMode&&typeof fieldReturnFromBattle==="function"){fieldReturnFromBattle();return;}// [FIELD]
-if(battleState.hiddenBossMode){showScreen("home");return;}if(battleState.stage>=battleState.maxStage){showScreen("clear");return;}if(typeof fieldEnterArea==="function"){fieldEnterArea(battleState.stage+1,{afterBoss:true});return;}// [FIELD] ボス撃破後は次のエリアのフィールドへ
+if(battleState.hiddenBossMode){showScreen("home");return;}if(KotamaReleaseScope.limited&&battleState.stage>=KotamaReleaseScope.maxArea){showScreen("home");persistAutoSave();setSystemMessage("第2階層6Fまでの冒険を達成しました。");return;}if(battleState.stage>=battleState.maxStage){showScreen("clear");return;}if(typeof fieldEnterArea==="function"){fieldEnterArea(battleState.stage+1,{afterBoss:true});return;}// [FIELD] ボス撃破後は次のエリアのフィールドへ
 battleState.stage++;beginStage();}
 function setupBattleButtons(){$("next-stage-button")?.addEventListener("click",nextStage);$("return-home-button")?.addEventListener("click",()=>{retryContext=null;showScreen("home");});$("retry-stage-button")?.addEventListener("click",retrySameStage);$("formation-retry-button")?.addEventListener("click",goFormationForRetry);}
 function describeCommand(button){const hint=$("command-hint");if(!hint||!button)return;const action=button.dataset.action,skillId=button.dataset.skill,itemId=button.dataset.item,unionType=button.dataset.union,target=button.dataset.target,partner=button.dataset.partner;let text="コマンドを選択してください。";
@@ -2905,6 +2913,7 @@ document.addEventListener("DOMContentLoaded",()=>{initAdminTools();setupNavigati
   if(!forceNewGame&&!new URLSearchParams(location.search).has("skipOpening")&&window.KotamaSacredPlaytest!==true){
     state.screen="opening";document.body.dataset.screen="opening";document.querySelectorAll(".screen").forEach(el=>el.classList.toggle("active",el.id==="opening"));setupOpening();return;
   }
+  if(forceNewGame&&!KotamaReleaseScope.canReplace("fantasyRpgSave")){showScreen("opening");setupOpening();$("opening-status").textContent=KotamaReleaseScope.saveMessage;return;}
   if(forceNewGame){
     localStorage.removeItem("kotamaStartNewGameNow");localStorage.removeItem("fantasyRpgSave");
     state.gold=50;state.party=["kotama","knight","mage","healer"];window.kotamaBattleImportRows?.(null);state.maxUnlockedStage=1;state.firstStageStarted=false;state.unlockedJobs=[];
@@ -2933,6 +2942,7 @@ function setupOpening(){
   list.innerHTML=slots.map(([key,label],i)=>{const d=openingRead(key);return '<button type="button" class="opening-save-card" data-opening-slot="'+i+'" '+(d?"":"disabled")+'><strong>'+label+'</strong><span>'+(d?esc(saveProgressLabel(d)):"データなし")+'</span><small>'+(d?.savedAt?esc(new Date(d.savedAt).toLocaleString("ja-JP")):d?"続きから":"空きスロット")+'</small></button>';}).join("");
   list.querySelectorAll("[data-opening-slot]").forEach(b=>b.onclick=()=>{
    const [key]=slots[Number(b.dataset.openingSlot)],d=openingRead(key);if(!d)return;
+   if(!KotamaReleaseScope.saveAllowed(d.game,d.battle)||!KotamaReleaseScope.canReplace("fantasyRpgSave")){status(KotamaReleaseScope.saveMessage);return;}
    if(!canLoadFieldLayout(d.game)){status("このセーブには第3階層V4対応の開発版が必要です。");return;}
    try{
     if(key!=="fantasyRpgSave"){
@@ -2948,6 +2958,7 @@ function setupOpening(){
  $("opening-start").onclick=showSelection;
  $("opening-back").onclick=()=>showScreen("opening");
  $("opening-new").onclick=()=>{
+  if(!KotamaReleaseScope.canReplace("fantasyRpgSave")){status(KotamaReleaseScope.saveMessage);return;}
   const hasAuto=!!localStorage.getItem("fantasyRpgSave");
   if(hasAuto&&!confirm("新規作成しますか？現在のオートセーブは初期化されます。手動セーブデータは残ります。"))return;
   try{
@@ -3064,12 +3075,13 @@ function renderFieldSettings(){
  }
 }
 
-function suspendFieldGame(){if(state.screen!=="field"||!confirm("現在の探索を一時中断しますか？"))return;try{localStorage.setItem("kotamaFieldSuspend",JSON.stringify(createSaveData()));}catch(e){alert("中断データを保存できませんでした。");return;}$("field-inventory-dialog").close();fieldState.lock=false;showScreen("home");}
+function suspendFieldGame(){if(!KotamaReleaseScope.canReplace("kotamaFieldSuspend")||!KotamaReleaseScope.saveAllowed(createSaveData())){setSystemMessage(KotamaReleaseScope.saveMessage);return;}if(state.screen!=="field"||!confirm("現在の探索を一時中断しますか？"))return;try{localStorage.setItem("kotamaFieldSuspend",JSON.stringify(createSaveData()));}catch(e){alert("中断データを保存できませんでした。");return;}$("field-inventory-dialog").close();fieldState.lock=false;showScreen("home");}
 function resumeFieldGame(){
   try{
     const raw=localStorage.getItem("kotamaFieldSuspend");
     if(!raw)return;
     const data=JSON.parse(raw);
+    if(!KotamaReleaseScope.saveAllowed(data)||!KotamaReleaseScope.canReplace("fantasyRpgSave")){alert(KotamaReleaseScope.saveMessage);return;}
     if(!data?.field||!data.state)throw new Error("Invalid exploration save");
     if(!confirm("中断した探索を再開しますか？ 中断データは消費されます。"))return;
     if(!loadGame(data))throw new Error("Exploration save failed to load");

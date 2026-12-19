@@ -399,6 +399,7 @@ async function fieldOnStairs(dir) {
 }
 // 別のフロアへ。arriveAt：到着する階段（"up"=上り階段の上、"down"=下り階段の上、"start"=開始位置）
 async function fieldGoFloor(f, arriveAt = "start") {
+  if (!KotamaReleaseScope.allowedArea(fieldState.area) || !Number.isInteger(f) || f<0 || f>=fieldFloorCount(fieldState.area)) { setSystemMessage(KotamaReleaseScope.message); return false; }
   fieldEmit("leave", { area: fieldState.area, floor: fieldState.floor, reason: "stairs" });
   fieldState.floor = f;
   const a = fieldArea();
@@ -412,7 +413,7 @@ async function fieldGoFloor(f, arriveAt = "start") {
   persistAutoSave();
 }
 async function fieldOnGate() {
-  if (fieldState.lock) return;
+  if (fieldState.lock || !KotamaReleaseScope.allowedArea(fieldState.area)) return;
   const a = fieldArea(), req = a.def.gateRequires;
   if (req && !fieldState.flags[req.flag]) { if (req.scene) await fieldPlayScene(req.scene); else await fieldSay("この先へは、まだ進めないようだ。"); return; }
   await fieldPlayScene(a.def.bossScene);
@@ -487,6 +488,7 @@ async function fieldTriggerFoeBattle(f) {
   fieldStartEncounterBattle(f.def.enemy, { foeKey: f.key });
 }
 function fieldStartEncounterBattle(id, opts = {}) {
+  if (!KotamaReleaseScope.allowedArea(fieldState.area)) return false;
   const a = fieldArea();
   battleBgmSelections = {}; stageIntroStoryPending = false; maouIntroBgmPersistent = false;
   retryContext = null;

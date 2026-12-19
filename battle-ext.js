@@ -48,7 +48,7 @@ function extInstallItems(shopItems, enhancementMaterials) {
 
 /* ---------- 新職業の解放 ---------- */
 function extJobsUnlocked() { if (!Array.isArray(state.unlockedJobs)) state.unlockedJobs = []; return state.unlockedJobs; }
-function extIsJobAvailable(c) { return !!c && (!EXT_NEW_JOB_IDS.includes(c.id) || extJobsUnlocked().includes(c.id)); }
+function extIsJobAvailable(c) { return !!c && KotamaReleaseScope.jobAllowed(c.id) && (!EXT_NEW_JOB_IDS.includes(c.id) || extJobsUnlocked().includes(c.id)); }
 function extAvailableCharacters() { return characters.filter(c => extIsJobAvailable(c)); }  // インペリアルも解放後は選べる
 function extJobUnlockRequirement(id) {
   const stageEntry = Object.entries(EXT_JOB_UNLOCK_BY_STAGE).find(([, jobId]) => jobId === id);
@@ -58,7 +58,7 @@ function extJobUnlockRequirement(id) {
 }
 function extUnlockJob(id) {
   const list = extJobsUnlocked();
-  if (!EXT_NEW_JOB_IDS.includes(id) || list.includes(id)) return false;
+  if (!KotamaReleaseScope.jobAllowed(id) || !EXT_NEW_JOB_IDS.includes(id) || list.includes(id)) return false;
   list.push(id);
   const slots = equipment[id];
   const gear = EXT_STARTER_GEAR[id] || {};
