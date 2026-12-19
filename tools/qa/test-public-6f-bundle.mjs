@@ -8,7 +8,7 @@ try{
  // An isolated new browser context, no existing user save.
  await page.addInitScript(()=>{window.KotamaCityV3Playtest=true;window.KotamaRuinsV4Playtest=true});
  await page.goto(base+"/index.html?skipOpening&f3industrial=1",{waitUntil:"domcontentloaded"});
- await page.waitForFunction(()=>document.body.dataset.screen==="home");
+ await page.waitForFunction(()=>document.body.dataset.screen==="home").catch(e=>{throw Error("home not reached; browser errors: "+errors.join("; ")+"; "+e.message)});
  const scope=await page.evaluate(()=>{
   fieldOpenFloorSelect();let list=[...document.querySelectorAll(".field-floor-button")].map(b=>b.textContent.trim());
   document.getElementById("stage-select-dialog").hidden=true;

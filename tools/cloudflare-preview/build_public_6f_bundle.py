@@ -78,6 +78,11 @@ def rewrite(path,text):
             pat=r'^\s*<script src="\./'+re.escape(name)+r'(?:\?[^"]*)?"[^>]*></script>\s*$'
             text,n=re.subn(pat,"",text,flags=re.M)
             if n!=1: raise ValueError("public HTML anchor mismatch: "+name)
+    elif path=="script.js":
+        # admin-tools also owns the tutorial overlay reparenting. Keep that harmless
+        # behavior in the generated copy, without shipping the developer module.
+        text,n=re.subn(r"\binitAdminTools\(\);", '{const overlay=$("tutorial-overlay");if(overlay&&overlay.parentElement!==document.body)document.body.appendChild(overlay);}',text)
+        if n!=1: raise ValueError("public admin initialization anchor mismatch")
     elif path=="release-scope.js":
         pat=r'const isolated = \[[^\n]+\]\.some\(k => window\[k\] === true\);'
         text,n=re.subn(pat,"const isolated = false; // public 6F bundle",text)
@@ -103,7 +108,7 @@ def build(repo,out=None):
         if not allowed(p) or f.is_symlink() or not f.resolve().is_relative_to(repo):
             raise ValueError("invalid asset path: "+p)
         if f.stat().st_size>MAX_FILE or is_lfs_pointer(f): raise ValueError("invalid runtime file: "+p)
-        if p in {"index.html","release-scope.js"}:
+        if p in {"index.html","release-scope.js","script.js"}:
             changes[p]=rewrite(p,f.read_text(encoding="utf-8")).encode()
         data=changes[p] if p in changes else f.read_bytes()
         rows.append({"path":p,"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest()})

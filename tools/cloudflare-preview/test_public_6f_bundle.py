@@ -32,18 +32,22 @@ class PublicBundleTest(unittest.TestCase):
             (repo/"index.html").write_text('\n'.join('<script src="./'+p+'"></script>' for p in
                 ("field/f3-city-v3-layout.js","admin-tools.js","shop-preview-art.js"))+'\n<div>existing</div>',encoding="utf8")
             (repo/"release-scope.js").write_text('const isolated = ["A"].some(k => window[k] === true);',encoding="utf8")
+            (repo/"script.js").write_text("initAdminTools();setupNavigation();",encoding="utf8")
             before={p:(repo/p).read_bytes() for p in files}
             with patch.object(b,"scan",return_value=(sorted(files),)):
                 result=b.build(repo,out)
                 self.assertEqual(result["excluded_count"],2)
                 self.assertFalse((out/late).exists())
                 self.assertEqual((out/"index.html").read_text().strip(),"<div>existing</div>")
+                self.assertIn("tutorial-overlay",(out/"script.js").read_text())
+                self.assertNotIn("initAdminTools",(out/"script.js").read_text())
                 self.assertIn("const isolated = false",(out/"release-scope.js").read_text())
                 with self.assertRaises(ValueError): b.build(repo,out)
                 with self.assertRaises(ValueError): b.build(repo,repo/"unsafe")
             self.assertEqual(before,{p:(repo/p).read_bytes() for p in files})
     def test_fail_closed_if_anchor_changes(self):
         with self.assertRaises(ValueError): b.rewrite("release-scope.js","unrelated")
+        with self.assertRaises(ValueError): b.rewrite("script.js","unrelated")
         with self.assertRaises(ValueError): b.rewrite("index.html","<html></html>")
 
 if __name__=="__main__": unittest.main()
