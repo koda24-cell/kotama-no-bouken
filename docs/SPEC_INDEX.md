@@ -35,3 +35,4 @@
 | レビュー描画の自動化 | [REVIEW-RENDER-AUTOMATION](specs/review-render-automation/spec.json) | 試験導入。未承認候補のみ |
 | ツール | [共有カタログ](3d/SHARED_TOOLING_CATALOG.md) | 実行検証状態は各項目 |
 | 未解決事項 | [決定・未解決台帳](DECISIONS.md) | 随時更新 |
+| 音楽・利用条件 | [SHOP-AUDIO-TERMS-20261219](specs/shop-audio-terms-20261219/spec.json) | 商店BGM試用・案A・出典照合中 |

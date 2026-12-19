@@ -15,10 +15,10 @@ for(const r of recipes)shopItems.push({...r,category:"weapon",craftedOnly:true,d
 const compendium = Object.fromEntries(["スライム","ゴブリン","オオカミ","ドラゴン","魔王","混沌の幻影"].map(name=>[name,{encountered:false,defeated:false}]));
 const eventRead = {};
 // [integration] PR #2 のコードが使っているが、PR #2 に宣言が無かったため、統合時に追加した（GPT確認待ち）。
-// BGM_TRACK_KEYS は index.html のサウンドトラック一覧(data-track)と同じ16曲。初期解放は loadGame() と同じ home / normal のみ。
+// BGM_TRACK_KEYS は index.html のサウンドトラック一覧(data-track)と同じ17曲。初期解放は loadGame() と同じ home / normal / shop。商店曲は試用。
 // ※ storySword / storySanctum を解放する処理は PR #2 に無いため、現状は未解放のまま。解放条件はGPTが決める。
-const BGM_TRACK_KEYS=["arc","overture","ending","dragonDeckrail","dragonDerringer","hiddenZero","hiddenAgainst","hiddenSwirling","goblinSoldiers","goblinLeathers","slimeLower","slimeSakura","storySword","storySanctum","home","normal"];
-const bgmUnlocks={home:true,normal:true};
+const BGM_TRACK_KEYS=["arc","overture","ending","dragonDeckrail","dragonDerringer","hiddenZero","hiddenAgainst","hiddenSwirling","goblinSoldiers","goblinLeathers","slimeLower","slimeSakura","storySword","storySanctum","home","normal","shop"];
+const bgmUnlocks={home:true,normal:true,shop:true};
 const enemyEncounterCounts={};
 let hiddenBossFirstClear=false;
 // ストーリーイベント定義は data/progression.js に分離。
@@ -105,7 +105,8 @@ function sound(type="move",force=false){
     osc.connect(gain);gain.connect(audioContext.destination);osc.start(now);osc.stop(now+dur);if(type==="guard"){const clang=audioContext.createOscillator(),cg=audioContext.createGain();clang.type="sine";clang.frequency.setValueAtTime(920,now);clang.frequency.exponentialRampToValueAtTime(420,now+.2);cg.gain.setValueAtTime(Math.min(.9,.075*seVolume),now);cg.gain.exponentialRampToValueAtTime(.0001,now+.22);clang.connect(cg);cg.connect(audioContext.destination);clang.start(now);clang.stop(now+.23);}
   }catch(e){}
 }
-const BGM_LEVELS={battle:.20,boss:.65625,ending:.21875,story:.27};
+const SHOP_BGM_PATH="assets/music/仕分け雨/Sunny_day_shopping.mp3";
+const BGM_LEVELS={battle:.20,boss:.65625,ending:.21875,story:.27,shop:.20};
 const BGM_SYNTH_TRACKS={
   home:{notes:[261.63,329.63,392,329.63,293.66,349.23,440,392],gain:.021875,interval:1100,duration:1.22},
   normal:{notes:[220,277.18,329.63,277.18,196,246.94,293.66,246.94],gain:.025,interval:420,duration:.28}
@@ -180,6 +181,7 @@ function stopMusic(playback){
 }
 function currentBgmTrack(){
   if(state.screen==="home")return "home";
+  if(state.screen==="shop")return "shop";
   if(state.screen==="clear")return "ending";
   if(state.screen==="field"&&typeof fieldBgmKey==="function")return fieldBgmKey();// [FIELD] エリアごとのフィールドBGM
   if(state.screen!=="battle")return "normal";
@@ -206,6 +208,7 @@ function startBgm(){
   }
   stopBgm();
   const playlists={
+    shop:[encodeURI(SHOP_BGM_PATH)],
     ending:["assets/music/March_for__delightful_future.mp3"],
     boss:["assets/music/Final%20Battle%20Arc.mp3","assets/music/Final%20Battle%20Overture.mp3"],
     dragon:["assets/music/戦闘/Deckrail.mp3","assets/music/戦闘/Derringer.mp3"],
@@ -1139,6 +1142,7 @@ function previewTrack(key){
   if(toggle)toggle.checked=true;
   selectedSoundtrack=key;
   const mp3Tracks={
+    shop:SHOP_BGM_PATH,
     arc:"assets/music/Final Battle Arc.mp3",
     overture:"assets/music/Final Battle Overture.mp3",
     ending:"assets/music/March_for__delightful_future.mp3",
@@ -1156,7 +1160,7 @@ function previewTrack(key){
   };
   const levels={
     arc:BGM_LEVELS.boss,overture:BGM_LEVELS.boss,ending:BGM_LEVELS.ending,
-    storySword:BGM_LEVELS.story,storySanctum:BGM_LEVELS.story
+    storySword:BGM_LEVELS.story,storySanctum:BGM_LEVELS.story,shop:BGM_LEVELS.shop
   };
   try{
     if(mp3Tracks[key]){
@@ -1178,6 +1182,7 @@ function previewTrack(key){
   syncSoundtrackPlayer();
 }
 function setupNavigation(){
+  for(const button of document.querySelectorAll("[data-audio-terms]"))button.addEventListener("click",()=>{const dialog=$("audio-terms-dialog");if(dialog&&!dialog.open)dialog.showModal();});
   const tutorialCommandBox=$("battle-commands");
   if(tutorialCommandBox&&!tutorialCommandBox.dataset.tutorialObserver){
     tutorialCommandBox.dataset.tutorialObserver="1";
@@ -1415,7 +1420,7 @@ function loadGame(data){try{
   for(const key of Object.keys(enemyEncounterCounts))delete enemyEncounterCounts[key];
   if(d.enemyEncounterCounts&&typeof d.enemyEncounterCounts==="object")for(const [name,count] of Object.entries(d.enemyEncounterCounts))if(compendium[name]||name==="混沌の幻影")enemyEncounterCounts[name]=Math.max(0,Math.floor(Number(count)||0));
   for(const name of compendiumNames())if(!enemyEncounterCounts[name]&&compendium[name]?.encountered)enemyEncounterCounts[name]=1;
-  for(const key of Object.keys(bgmUnlocks))delete bgmUnlocks[key];Object.assign(bgmUnlocks,{home:true,normal:true});
+  for(const key of Object.keys(bgmUnlocks))delete bgmUnlocks[key];Object.assign(bgmUnlocks,{home:true,normal:true,shop:true});
   if(d.bgmUnlocks&&typeof d.bgmUnlocks==="object")for(const key of BGM_TRACK_KEYS)if(d.bgmUnlocks[key]===true)bgmUnlocks[key]=true;
   renderBgmUnlocks();
   // ドラゴン討伐記録が残っている旧セーブでは、STAGE 5（魔王の城）を解放する。
