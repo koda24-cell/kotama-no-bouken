@@ -258,6 +258,52 @@ try {
     } finally { await tab.close(); }
   }
 
+
+  // Exercise the actual victory presentation with synthetic, explicitly assigned
+  // personalities. No user save, real rewards, level mutation or game state.
+  for (const viewport of [{width:1920,height:1080},{width:844,height:390},{width:685,height:390}]) {
+    for (const variant of [15,16,34,0]) {
+      const tab=await browser.newPage({viewport,deviceScaleFactor:1,reducedMotion:'reduce'});
+      const errors=[];
+      tab.on('pageerror',e=>errors.push(e.message));
+      try {
+        await tab.setContent('<div id="result-title">勝利</div><div id="result-message">経験値 +20</div>');
+        await tab.addStyleTag({path:path.resolve('css/15-victory-result.css')});
+        await tab.addScriptTag({content:`
+          const LEVEL_CAP=50;
+          const levelExpToNext=()=>20;
+          const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+          const cs={a:{personality:null},b:{personality:null}};
+          const getCharacter=id=>cs[id];
+          const getCharacterImage=()=>"<span>TEST</span>";
+          let advances=0;const nextStage=()=>advances++;
+        `});
+        await tab.addScriptTag({path:path.resolve('victory-result.js')});
+        await tab.evaluate(v=>{
+          const pairs={15:[{name:"鉄心",group:"律"},{name:"灯守",group:"律"}],16:[{name:"静水",group:"静"},{name:"梟",group:"静"}],34:[{name:"鉄心",group:"律"},{name:"羅針盤",group:"遊"}]};
+          if(pairs[v]){cs.a.personality=pairs[v][0];cs.b.personality=pairs[v][1];}
+          showVictoryResult({members:[{id:"a",name:"仲間A",active:true,ko:false,from:1,to:2,before:10,after:10,gained:20},{id:"b",name:"仲間B",active:true,ko:false,from:1,to:1,before:0,after:10,gained:10}]},[]);
+        },variant);
+        await tab.locator('.victory-hint').waitFor({state:'visible',timeout:5000});
+        const remarks=tab.locator('.victory-level-remarks');
+        if(variant){
+          await remarks.waitFor({state:'visible',timeout:5000});
+          const expected={15:["仲間A「一歩、前へ進めました」","仲間B「頑張ったね。無理だけはしないで」"],16:["仲間A「……少し、強くなれた気がします」","仲間B「……うん。見てたよ」"],34:["仲間A「精進の成果が出ました」","仲間B「新しい技、試してみたいな！」"]};
+          assert.deepEqual(await remarks.locator('p').allTextContents(),expected[variant]);
+          assert.equal(await tab.locator('#victory-screen').evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
+          if(captureDir && variant===15) await tab.screenshot({path:path.join(captureDir,viewport.width+'x'+viewport.height+'-victory-levelup-fixture.png'),animations:'disabled'});
+        }else assert.equal(await remarks.count(),0);
+        await tab.locator('.victory-drops').waitFor({state:'visible',timeout:5000});
+        await tab.waitForTimeout(100);
+        await tab.keyboard.press('Enter');
+        await tab.locator('#victory-screen').waitFor({state:'detached',timeout:5000});
+        assert.equal(await tab.evaluate(()=>advances),1);
+        assert.deepEqual(errors,[]);
+        console.log('PASS victory-levelup isolated fixture',viewport.width,viewport.height,variant);
+      } finally {await tab.close();}
+    }
+  }
+
 } finally {
   await browser.close();
   fs.mkdirSync('qa-output',{recursive:true});
@@ -265,3 +311,4 @@ try {
 }
 for(const r of results) console.log(JSON.stringify(r));
 if(results.length!==2 || results.some(r=>r.status!=='passed')) process.exitCode=1;
+
