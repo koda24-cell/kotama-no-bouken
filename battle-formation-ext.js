@@ -93,6 +93,7 @@
   wrap("createEnemy", base => function (stage) {
     // The old 3–5 goblin gate group is relocated to the deep end of first-stratum 2F.
     // 6F gate: Crystalia, separate from the existing FOE.
+    if (!KotamaReleaseScope.limited && battleState.adminBossId === "variant:crystalia-boss") return makeCrystaliaBoss();
     if (stage === 2 && !battleState.encounterMode && fieldState?.area === 2 && fieldState?.floor === 2 && !battleState.adminBossId) return makeCrystaliaBoss();
     // Other development stage-2 starts retain the original captain.
     if (stage === 2 && !battleState.encounterMode) {
