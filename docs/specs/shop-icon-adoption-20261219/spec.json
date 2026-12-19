@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "SHOP-ICON-ADOPTION-20261219",
+  "domain": "docs",
+  "goal": "樹神が正式採用を確定した既存商店アイコン15点を正式素材として台帳化する。",
+  "rationale": "2026-12-19樹神確認：assets/ui/shop-*.webpの既存15点が対象。現行shop-shelf.js参照・全素材のblob照合と画像デコード確認。",
+  "non_goals": "商品・価格・数値・購入売却・セーブ・UI動作・画像差替え・原本削除・別候補や店主の採用・main公開・追加課金・権限拡大。",
+  "risk": "仮割当と正式アイコンの混同。対象を15の固定パスとblobに限定し、別の試用画像は従来の承認状態を維持する。",
+  "rollback": "採用記録を後続の独立PRで訂正し、画像と履歴は維持。",
+  "scope": [
+    "ASSETS_CREDITS.md",
+    "docs/reviews/shop-icon-adoption-20261219.md",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "SHOP-ICON-ADOPTION-20261219-001",
+      "acceptance": "指定15点のパス・blob・寸法・承認日・既存使用場所を正本台帳に記録し、PNG原本2点と現行画像のblobを保持。",
+      "check": "domain-qa",
+      "test_ref": "docs/reviews/shop-icon-adoption-20261219.md"
+    },
+    {
+      "id": "SHOP-ICON-ADOPTION-20261219-002",
+      "acceptance": "既存の価格・売買・セーブ・商品棚コードを変更せず、クレジットの該当15点のみ正式採用状態へ。店主・別候補は採用外。mainと公開配布は変更しない。",
+      "check": "human-review",
+      "test_ref": "ASSETS_CREDITS.md"
+    }
+  ]
+}
