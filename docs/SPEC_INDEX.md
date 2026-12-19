@@ -46,3 +46,5 @@
 
 
 | 第3層移行検査入口 | [F3-NORMAL-QA-ENTRY](specs/f3-normal-qa-entry/spec.json) | 保護プレビューの合成セーブ検査専用。通常入口・公開範囲は維持。 |
+
+| 1〜6F戦闘バランス | [RELEASE6F-BALANCE-20261219](specs/release6f-balance-20261219/spec.json) | ヴェルディア仮素材、4〜6F通常敵調整候補、実機受け入れ要 | 
