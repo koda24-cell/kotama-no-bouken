@@ -17,6 +17,7 @@
    ============================================================ */
 import * as THREE from 'three';
 import {resolveFirstLayerCameraV6} from './f1-camera-clearance-v6.js';
+import {applyNearCameraFoliageClearance} from './field-near-foliage-clearance.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -428,6 +429,7 @@ async function buildFloor() {
     try {
       await th.build(a, S, info);
       markLoadTiming(timing,'theme-build');
+      if(area===3&&th.info?.()?.v4===true)applyNearCameraFoliageClearance(g.world);
       if (curKey() !== key) { th.dispose(); g.buildingKey = ''; return; }
     }
     catch (e) {

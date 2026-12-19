@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {applyNearCameraFoliageClearance} from '../../field/field-near-foliage-clearance.js';
+const make = name => ({name,isMeshStandardMaterial:true,alphaTest:.45,onBeforeCompile(shader){shader.fragmentShader+='\n// theme';},customProgramCacheKey(){return 'theme';}});
+const ivy=make('ivy'), stone=make('stone'), opaque=make('ivy'); opaque.alphaTest=0;
+const root={traverse(fn){fn({material:[ivy,stone,opaque]});fn({material:ivy});}};
+applyNearCameraFoliageClearance(root);
+const first=ivy.onBeforeCompile;
+applyNearCameraFoliageClearance(root);
+assert.equal(ivy.onBeforeCompile,first);
+const shader={fragmentShader:'#include <alphatest_fragment>'};
+ivy.onBeforeCompile(shader);
+assert.match(shader.fragmentShader,/nearFoliageCoverage/);
+assert.match(shader.fragmentShader,/\/\/ theme/);
+assert.equal(ivy.customProgramCacheKey(),'theme|near-foliage-clearance-v1');
+assert.equal(stone.needsUpdate,undefined);assert.equal(opaque.needsUpdate,undefined);
+console.log('PASS: scoped, idempotent shader composition; GPU visual test pending');

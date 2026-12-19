@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "F3-QA-02",
+  "domain": "code",
+  "goal": "カメラに近接する蔦による視界遮蔽を緩和",
+  "rationale": "既存蔦素材、マップ、通行判定を維持し、対象テーマの近接蔦のみ描画上の抜けを作る。",
+  "non_goals": "素材・マップ・セーブ・戦闘ルールの変更、公開、正式統合、課金、削除、権限拡大。",
+  "risk": "実機・保護試遊での回帰、他候補との組み合わせ。実ブラウザ確認完了までDraft保持。",
+  "rollback": "当候補を次の試験配信対象から外す。既存配信・履歴・素材・セーブは保持する。",
+  "scope": [
+    "field/field-near-foliage-clearance.js",
+    "field/field-3d-view.js",
+    "tools/qa/test-near-camera-foliage.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "F3-QA-02-001",
+      "acceptance": "近接葉のみ視界を改善し、遠方・壁・その他素材は保持。GPU描画は別検証。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-near-camera-foliage.mjs"
+    }
+  ]
+}
