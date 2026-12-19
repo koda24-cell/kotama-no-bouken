@@ -43,6 +43,7 @@ try{
   }
   if(state.screen==="battle"){
    if(state.result?.includes("DEFEAT")){reason="ordinary battle defeat";break}
+   if(state.result && await page.locator("#next-stage-button").isVisible()){await page.locator("#next-stage-button").click({timeout:2500});continue}
    if(state.busy||state.result){await page.waitForTimeout(150);continue}
    const choice=await page.evaluate(()=>{
     const actor=currentActor();if(!actor)return null;
@@ -71,15 +72,15 @@ try{
    await page.waitForTimeout(250);continue
   }
   loadingSince=0;
+  const floor=(state.a-1)*3+state.f+1;
+  if(floor!==lastFloor&&state.canvas){lastFloor=floor;floors.push({floor,canvas:state.canvas,level:state.level});console.log("REACHED "+JSON.stringify(floors.at(-1)))}
   if(state.dialog){
    const choices=page.locator("#field-dialog [data-choice]");if(await choices.count()){
     const labels=await choices.allTextContents(),i=labels.findIndex(s=>/降りる|進む/.test(s));await choices.nth(i>=0?i:labels.length-1).click({timeout:2000});
-   }else await page.locator("#field-dialog").click({timeout:2000});
-   await page.waitForTimeout(40);continue
+   }else await page.keyboard.press("z");
+   await page.waitForTimeout(150);continue
   }
   if(state.lock){await page.waitForTimeout(100);continue}
-  const floor=(state.a-1)*3+state.f+1;
-  if(floor!==lastFloor){lastFloor=floor;floors.push({floor,canvas:state.canvas,level:state.level});console.log("REACHED "+JSON.stringify(floors.at(-1)))}
   const move=await page.evaluate(()=>{
    const a=fieldArea(),p=fieldPlayerTile(),dirs=Object.entries(FIELD_DIRS),gate=a.objects.find(o=>o.kind==="gate");
    const goal=a.down||gate;if(!goal)return {error:"no stairs or gate"};
