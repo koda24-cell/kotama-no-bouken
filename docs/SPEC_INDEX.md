@@ -41,3 +41,5 @@
 | 公開範囲 | [RELEASE-6F-BOUNDARY-20261219](specs/release-6f-boundary-20261219/spec.json) | 1〜6F通常プレイ・クリスタリア仮画像・公開は別判断 |
 
 | 6F確認サイト互換性 | [PREVIEW-6F-COMPAT](specs/preview-6f-compat-20261219/spec.json) | V4差分と公開範囲の互換、#1053の既存改善維持 |
+
+| 公開配布候補 | [PUBLIC-6F-BUNDLE](specs/public-6f-bundle/spec.json) | 1F〜6F素材限定の独立出力、新規配信なし |
