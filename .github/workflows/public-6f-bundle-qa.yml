@@ -1,0 +1,41 @@
+name: Public 6F bundle QA (no deploy)
+on:
+  pull_request:
+    branches: [development]
+    paths:
+      - 'tools/cloudflare-preview/build_public_6f_bundle.py'
+      - 'tools/cloudflare-preview/test_public_6f_bundle.py'
+      - 'tools/qa/test-public-6f-bundle.mjs'
+      - 'tools/qa/test-normal-1f-6f-walk.mjs'
+      - '.github/workflows/public-6f-bundle-qa.yml'
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - name: Build new local distribution; do not upload or publish
+        run: |
+          git rev-parse HEAD
+          python3 -B -m unittest discover -s tools/cloudflare-preview -p test_public_6f_bundle.py
+          python3 -B tools/cloudflare-preview/build_public_6f_bundle.py --repo . --out "$RUNNER_TEMP/public6f" --report "$RUNNER_TEMP/public6f.json"
+          git diff --exit-code
+      - name: Real browser checks and bounded normal route diagnostic
+        run: |
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/public6f" > /tmp/kotama-public6f-serve.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/index.html >/dev/null && break; sleep 1; done
+          node tools/qa/test-public-6f-bundle.mjs
+          node tools/qa/test-normal-1f-6f-walk.mjs
