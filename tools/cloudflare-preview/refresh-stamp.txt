@@ -1,4 +1,4 @@
-Development: b8f36d7ecc052f827e1ee60fdfbc9271839d5152
-Requested: 2026-12-19T10:14:17.680Z (2026-12-19 JST)
-Private preview: development QA03 / QA04; QA01 / QA02 / #1063 candidate only.
+Development: 4e49110a138dbd5e6764614a15f86cad8d15b9f6
+Requested: 2026-12-19T11:33:05.018Z (2026-12-19 JST)
+Private preview: PR #1075 shop BGM trial and audio terms. Existing labelled candidates retained subject to merge compatibility.
 No deployment deletion. No main merge or public release.
