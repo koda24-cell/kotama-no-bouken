@@ -54,6 +54,26 @@ class IntegrationTests(unittest.TestCase):
                 integration.once(source,"x","z")
         self.assertEqual(integration.once("axb","x","z"),"azb")
 
+    def test_private_overlay_version_hunk_preserves_neighbours(self):
+        before = '  <script src="./field/example.js?v=old" defer></script>'
+        after = '  <script src="./field/example.js?v=overlay" defer></script>'
+        prev = '  <script src="./field/prev.js?v=old" defer></script>'
+        next_old = '  <script src="./field/next.js?v=old" defer></script>'
+        next_new = next_old.replace("=old", "=release")
+        hunk = [[(" ", prev), ("-", before), ("+", after), (" ", next_old)]]
+        self.assertEqual(private_overlay.apply_hunks("\n".join((prev, before, next_new)), hunk),
+                         "\n".join((prev, after, next_new)))
+        for source, patch in (
+            ("\n".join((before, before, next_new)), hunk),
+            ("\n".join((prev, after, next_new)), hunk),
+            ("\n".join((prev, before, next_new)),
+             [[(" ", prev), ("-", before), ("+", after.replace("example.js","different.js")), (" ", next_old)]]),
+            ("\n".join((prev, before, next_new)),
+             [[(" ", prev), ("-", before), ("+", after), ("+", "extra"), (" ", next_old)]])
+        ):
+            with self.assertRaises(ValueError):
+                private_overlay.apply_hunks(source, patch)
+
     def test_failed_private_overlay_blocks_deployment(self):
         with tempfile.TemporaryDirectory() as d:
             state = os.path.join(d,"state.json")

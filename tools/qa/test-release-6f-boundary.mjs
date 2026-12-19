@@ -52,5 +52,19 @@ try {
   return {denied,unchanged:JSON.stringify(createSaveData())===before,auto:localStorage.getItem("fantasyRpgSave")===auto,slot:localStorage.getItem("kotamaSaveSlot2")===bytes};
  });
  assert.ok(Object.values(preservation).every(Boolean));observed.push({preservation});
+ // Existing isolated development tools can launch the new compendium boss.
+ const dev=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:"reduce"});
+ try{
+  dev.on("dialog",d=>d.accept());
+  await dev.addInitScript(()=>{window.KotamaCityV3Playtest=true;});
+  await dev.goto(base+"/index.html?skipOpening",{waitUntil:"domcontentloaded"});
+  await dev.waitForFunction(()=>document.body.dataset.screen==="home"&&!!document.getElementById("kotama-admin-launcher"));
+  assert.equal(await dev.evaluate(()=>adminStartBoss("variant:crystalia-boss")),true);
+  await dev.waitForFunction(()=>document.body.dataset.screen==="battle"&&battleState.enemy?.variantId==="crystalia-boss"&&!battleState.busy,{},{timeout:25000});
+  // Battle state is assigned before the asynchronous intro renders the name.
+  await dev.waitForFunction(()=>document.getElementById("enemy-name")?.innerText.includes("クリスタリア（仮画像）")&&document.querySelectorAll("#battle-commands button").length>0,{},{timeout:30000});
+  const directBoss=await dev.locator("#enemy-name").innerText();assert.match(directBoss,/クリスタリア.*仮画像/);
+  observed.push({isolatedDirectBoss:directBoss});
+ }finally{await dev.close();}
  console.log(JSON.stringify(observed,null,2));
 }finally{await browser.close();}

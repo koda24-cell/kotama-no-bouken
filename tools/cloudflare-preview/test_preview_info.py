@@ -26,6 +26,18 @@ class PreviewInfoTests(unittest.TestCase):
                 self.assertIn(value, page)
             self.assertNotIn("private-file-that-must-not-leak", page)
 
+    def test_release_boundary_and_separate_v4(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site/"release-scope.js").write_text("fixture")
+            (site/"preview").mkdir()
+            (site/"preview/f3-ruins-v4-playtest.html").write_text("fixture")
+            page = render(self.src, self.bun, {"ok": True, "map_revision": "fixture"}, site, "fixture")
+            self.assertIn("公開予定範囲は第2階層6Fまで", page)
+            self.assertIn("第3層以降は専用試遊でのみ確認可能", page)
+            self.assertIn('href="/preview/f3-ruins-v4-playtest.html"', page)
+            self.assertNotIn("初回進入時V4を選択", page)
+
     def test_no_unverified_v4_link(self):
         with tempfile.TemporaryDirectory() as tmp:
             site = Path(tmp)

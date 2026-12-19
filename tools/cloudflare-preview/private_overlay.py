@@ -84,6 +84,17 @@ def apply_hunks(src, hunks):
                         if len(hits) == 1:
                             lines[hits[0] + 1:hits[0] + 1] = [t for k, t in core[1:] if k == "+"]
                             continue
+                # Preserve unrelated neighbouring script version changes.
+                # Only a unique exact old line and a query-version-only edit are accepted.
+                removed = [t for k, t in hunk if k == "-"]
+                added = [t for k, t in hunk if k == "+"]
+                version = re.compile(r'^(\s*<script\s+src="\./[^"?]+\.js\?v=)[A-Za-z0-9._-]+("[^>]*></script>\s*)$')
+                if len(removed) == len(added) == 1:
+                    before, after = version.fullmatch(removed[0]), version.fullmatch(added[0])
+                    matches = [i for i, line in enumerate(lines) if line == removed[0]]
+                    if before and after and before.groups() == after.groups() and len(matches) == 1:
+                        lines[matches[0]] = added[0]
+                        continue
                 raise ValueError("hunk anchor not unique or not found")
         i = hits[0]
         lines[i:i + n] = new
