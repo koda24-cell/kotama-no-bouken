@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "id": "SHOP-AUDIO-TERMS-20261219",
+  "domain": "audio",
+  "goal": "樹神指定の商店BGM試用・蒼獣シーガーのみ削除・利用規約案Aとクレジット3箇所を既存ゲームに適用。",
+  "rationale": "既存MP3・再生実装を維持。Sunny day shoppingの出典候補は公式配布ページと照合、音源同一性は未確定。",
+  "non_goals": "main/public、権限、課金、他音源・原本削除、履歴改変、暗号化、権利の最終承認。",
+  "risk": "規約による遵守要請は技術的な抽出防止ではない。公開リポジトリ内の原本は別途権利確認が必要。",
+  "rollback": "独立PR。既存セーブのバージョンとキーを保持。既存配信を削除せず、認証ゲート不合格時は既存ワークフローのロールバックを使う。",
+  "scope": [
+    "script.js",
+    "index.html",
+    "ASSETS_CREDITS.md",
+    "assets/music/仕分け雨/蒼獣シーガー.mp3",
+    "tools/qa/test-audio-acceptance.mjs",
+    "docs/SPEC_INDEX.md"
+  ],
+  "requirements": [
+    {
+      "id": "SHOP-AUDIO-TERMS-20261219-001",
+      "acceptance": "商店のSunny試用・実メディア試聴・ループ・音量・場面遷移と既存セーブ維持。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-audio-acceptance.mjs"
+    },
+    {
+      "id": "SHOP-AUDIO-TERMS-20261219-002",
+      "acceptance": "タイトル・商店・設定の3箇所から案Aの禁止、遵守要請、違反対応、出典候補のクレジットに到達。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-audio-acceptance.mjs"
+    },
+    {
+      "id": "SHOP-AUDIO-TERMS-20261219-003",
+      "acceptance": "蒼獣シーガーのみ削除、他素材のblob一致、main変更なし、公開権利の最終確認は別。",
+      "check": "human-review",
+      "test_ref": "ASSETS_CREDITS.md"
+    }
+  ]
+}
