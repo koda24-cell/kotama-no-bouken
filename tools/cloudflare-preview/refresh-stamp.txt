@@ -1,4 +1,3 @@
-Development: 59329b539c82580dc40a7164843bb66afb18f936
-Requested: 2026-12-19T12:33:58.870Z (2026-12-19 JST)
-Private preview: #1078 6F boundary, #1079 V4 overlay compatibility and existing UI fixes. Retain every previous deployment.
-No deployment deletion. No main merge or public release.
+Refresh: 2026-12-19T13:05:16.236Z
+Development: d7bd306b74be0ee9bc23527447391f8ca04309e1
+Purpose: #1080 SP damage recovery, no deletion
