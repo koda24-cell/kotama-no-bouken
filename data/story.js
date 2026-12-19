@@ -87,8 +87,8 @@ const STORY_SCENES = {
   },
   "a1-boss": {
     lines: [
-      { who: "narration", text: "霧の奥から、白銀の毛並みを持つ巨大な狼が静かに姿を現した。" },
-      { who: "kotama", text: "あれが樹海の奥を守る狼王……スノードリフト！　みんな、いくよ！" }
+      { who: "narration", text: "霧の奥から、樹海の奥を守る強敵が静かに姿を現した。" },
+      { who: "kotama", text: "あれが樹海の奥を守るヴェルディア……！　みんな、いくよ！" }
     ]
   },
 

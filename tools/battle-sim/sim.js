@@ -28,12 +28,14 @@ async function __battle(cfg){
   battleState.tutorialMode=false;battleState.hiddenBossMode=false;battleState.maxStage=5;
   resetTransientBattleState();
   battleState.stage=cfg.stratum;
+  if (cfg.floor !== undefined) { fieldState.area=cfg.stratum; fieldState.floor=cfg.floor; }
   if(cfg.field){battleState.encounterMode=true;battleState.fieldEnemyId=cfg.field;battleState.fieldEnemyScale=cfg.scale||1;}
   extResetBattle();
   for(const c of getParty()){c.hp=effectiveStats(c).maxHp;c.sp=effectiveStats(c).maxSp;}
   battleState.unionGauges={};for(const c of characters)battleState.unionGauges[c.id]=0;
   battleState.enemy=cfg.field?fieldCreateEnemy(cfg.field,cfg.scale||1):createEnemy(cfg.stratum);
-  const e=battleState.enemy;
+  const e=battleState.enemy, initialHp=e.maxHp;
+  if(cfg.expectedName&&e.name!==cfg.expectedName)throw new Error("unexpected enemy "+e.name);
   const breakMax=BATTLE_RULES.bosses[e.name]?.break||0;if(breakMax){e._breakMax=breakMax;e._breakCurrent=breakMax;}
   Object.assign(battleState,{turnCount:0,defenseCampTurns:0,magicGuardActive:false,fullGuardActive:false,knightFullGuardCooldown:0,koCount:0,busy:true,actions:[],consumedActors:[],guarding:{},tauntTarget:null,enemyStunned:false,aegisActive:false,stageFinished:false});
   const maxHpTotal=getParty().reduce((n,c)=>n+effectiveStats(c).maxHp,0);
@@ -44,7 +46,7 @@ async function __battle(cfg){
     await executeTurn();
   }
   const hpLeft=getParty().reduce((n,c)=>n+Math.max(0,c.hp),0);
-  return {result:__sim.result||"timeout",turns,hpLoss:1-hpLeft/maxHpTotal,ko:getParty().filter(c=>c.hp<=0).length,enemyHpRate:enemyHpTotal(e)/e.maxHp};
+  return {enemy:e.name,initialHp:initialHp,attack:e.attack,result:__sim.result||"timeout",turns,hpLoss:1-hpLeft/maxHpTotal,ko:getParty().filter(c=>c.hp<=0).length,enemyHpRate:enemyHpTotal(e)/e.maxHp};
 }
 function __omen(){
   const e=battleState.enemy,turn=battleState.turnCount+1;
@@ -102,7 +104,7 @@ async function measure(cfg, n) {
   const wins = rows.filter(r => r.result === "win");
   const avg = (arr, k) => arr.length ? arr.reduce((s, r) => s + r[k], 0) / arr.length : NaN;
   const err = rows.find(r => r.result === "error");
-  return { lose: rows.filter(r => r.result === "lose").length / n, timeout: rows.filter(r => r.result === "timeout").length / n, win: wins.length / n, turns: avg(wins, "turns"), hpLoss: avg(wins, "hpLoss"), lossAll: avg(rows.filter(r => r.result !== "error"), "hpLoss"), enemyLeft: avg(rows.filter(r => r.result !== "win" && r.result !== "error"), "enemyHpRate"), err: err && err.err };
+  return { distribution:Object.fromEntries([...new Set(rows.map(r=>r.result+":"+r.turns))].sort().map(k=>[k,rows.filter(r=>r.result+":"+r.turns===k).length])), row:rows[0], lose: rows.filter(r => r.result === "lose").length / n, timeout: rows.filter(r => r.result === "timeout").length / n, win: wins.length / n, turns: avg(wins, "turns"), hpLoss: avg(wins, "hpLoss"), lossAll: avg(rows.filter(r => r.result !== "error"), "hpLoss"), enemyLeft: avg(rows.filter(r => r.result !== "win" && r.result !== "error"), "enemyHpRate"), err: err && err.err };
 }
 module.exports = { measure };
 

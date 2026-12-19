@@ -29,8 +29,9 @@ function monsterCompendiumEntries() {
     list.push({ id: `boss-${i + 1}`, category: "boss", name: d.name, data: () => enemyData[i], where: `STAGE ${i + 1} のボス`, legacyName: d.name });
   });
   if (typeof SNOWDRIFT_BOSS_DATA !== "undefined") {
-    list.push({ id: "variant:snowdrift-boss", category: "boss", name: SNOWDRIFT_BOSS_DATA.name, data: () => SNOWDRIFT_BOSS_DATA, where: "第1階層 3F のボス" });
+    list.push({ id: "variant:snowdrift-boss", category: "boss", name: SNOWDRIFT_BOSS_DATA.name, data: () => SNOWDRIFT_BOSS_DATA, where: "旧3Fボス（開発比較用）" });
   }
+  if (typeof window.kotamaVerdiliaData === "function") list.push({ id:"variant:verdilia-boss", category:"boss", name:"ヴェルディア", data:window.kotamaVerdiliaData, where:"第1階層 3F のボス（画像・属性・行動は暫定）" });
   if (typeof window.kotamaCrystaliaData === "function") list.push({ id:"variant:crystalia-boss", category:"boss", name:"クリスタリア", data:window.kotamaCrystaliaData, where:"第2階層 6F のボス（画像は仮素材）" });
   list.push({ id: "hidden-boss", category: "hidden", name: "混沌の幻影", data: () => (typeof hiddenBossData !== "undefined" ? hiddenBossData : null), where: "隠しステージのボス", legacyName: "混沌の幻影" });
   if (typeof FIELD_ENEMIES !== "undefined") {
@@ -210,7 +211,7 @@ function renderMonsterCompendium() {
   if (!box || !categories || !details) return;
   const permittedField = new Set();
   if (KotamaReleaseScope.limited) for (const [n,area] of Object.entries(FIELD_AREAS)) if (KotamaReleaseScope.allowedArea(n)) for (const f of area.floors) for (const x of [...(f.encounter?.table||[]),...(f.foes||[])]) permittedField.add("field:"+x.enemy);
-  const entries = monsterCompendiumEntries().filter(e => !KotamaReleaseScope.limited || e.id==="variant:crystalia-boss" || e.id==="variant:snowdrift-boss" || permittedField.has(e.id));
+  const entries = monsterCompendiumEntries().filter(e => !KotamaReleaseScope.limited || e.id==="variant:crystalia-boss" || e.id==="variant:verdilia-boss" || permittedField.has(e.id));
   const displays = entries.map(compendiumDisplay);
   const groups = {
     all: displays,
