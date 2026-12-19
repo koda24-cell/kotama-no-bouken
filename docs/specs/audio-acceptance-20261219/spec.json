@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "AUDIO-ACCEPTANCE-20261219",
+  "domain": "audio",
+  "goal": "既存BGM/SEの全量・音量設定・場面遷移・ループ・試聴・横スマホをQA受け入れ条件として検査し、未検査を合格にしない。",
+  "rationale": "2026-12-19本部追加指示。既存音源と実ゲーム土台を維持して客観数値と実ブラウザ証拠を分離する。",
+  "non_goals": "音源、ゲーム製品コード、配信、main、権限、費用、素材採否・削除・割当の変更。",
+  "risk": "ヘッドレス環境のWebAudioグラフは実機聴感やスピーカー断定不可。試遊隔離保存と通常保存を区別。",
+  "rollback": "本QA候補は独立Draftのまま保持し、製品コード・既存素材・履歴は変更しない。",
+  "scope": [
+    "tools/qa/test-audio-acceptance.mjs",
+    ".github/workflows/audio-acceptance-qa.yml",
+    "docs/reviews/audio-acceptance-20261219.md",
+    "docs/reviews/audio-acceptance-20261219.json"
+  ],
+  "requirements": [
+    {
+      "id": "AUDIO-001",
+      "acceptance": "BGM/SE 0/5/15/50/100%の実効ゲイン・無音と即時反映、独立トグルを既存実ブラウザで検査。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-audio-acceptance.mjs"
+    },
+    {
+      "id": "AUDIO-002",
+      "acceptance": "隔離ブラウザ通常セーブで設定の再読込復元、画面遷移、試聴切替・停止・ループを検査。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-audio-acceptance.mjs"
+    },
+    {
+      "id": "AUDIO-003",
+      "acceptance": "PCと横スマホの音量・試聴UI操作、画面内矩形を確認し、端末聴感は別判定。",
+      "check": "domain-qa",
+      "test_ref": "tools/qa/test-audio-acceptance.mjs"
+    },
+    {
+      "id": "AUDIO-004",
+      "acceptance": "元ファイルのGit blob SHA一致、音源RMS/LUFS/true peak/ループ境界、実装倍率を数値で記録し、未使用素材を保持。",
+      "check": "human-review",
+      "test_ref": "docs/reviews/audio-acceptance-20261219.md; docs/reviews/audio-acceptance-20261219.json"
+    },
+    {
+      "id": "AUDIO-005",
+      "acceptance": "合否、未検査、実機聴取と権利・素材割当の人承認を分離し、検査未完了の自動合格を禁止。",
+      "check": "human-review",
+      "test_ref": "docs/reviews/audio-acceptance-20261219.md"
+    }
+  ]
+}
