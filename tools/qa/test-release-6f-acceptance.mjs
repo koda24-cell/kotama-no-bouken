@@ -73,6 +73,30 @@ try{
     });
     return {status:Object.values(data).every(Boolean)?'passed':'failed',data};
   });
+  await check('5f-6f-random-map-save-marker',async()=>{
+    const data=await page.evaluate(()=>{
+      const base=createSaveData();
+      base.field.expedition=7;
+      base.field.area=2;base.field.floor=2;base.field.positioned=false;
+      base.field.flags={...base.field.flags,'floor:2-1':true,'floor:2-2':true,'rmaze:e7':true};
+      fieldDeserialize(base.field);
+      for(const f of [1,2]){
+        const a=fieldArea(2,f), arr=new Uint8Array(a.w*a.h);arr[a.start.ty*a.w+a.start.tx]=1;fieldState.explored['2-'+f]=arr;
+      }
+      const source=createSaveData();
+      const mapExpected=Object.fromEntries(['2-1','2-2'].map(k=>[k,source.field.maps[k]]));
+      const count=m=>Object.keys(m).filter(k=>k==='2-1'||k==='2-2').length;
+      const slot1=localStorage.getItem('kotamaSaveSlot1'),slot2=localStorage.getItem('kotamaSaveSlot2');
+      const auto=localStorage.getItem('fantasyRpgSave');
+      fieldDeserialize(source.field);
+      const kept=fieldSerialize();
+      const legacy=JSON.parse(JSON.stringify(source));delete legacy.field.flags['rmaze:e7'];
+      fieldDeserialize(legacy.field);
+      const normalized=fieldSerialize();
+      return {modernMapCount:count(kept.maps),modernExact:['2-1','2-2'].every(k=>mapExpected[k]&&mapExpected[k]===kept.maps[k]),legacyMapCount:count(normalized.maps),legacyMarkerAdded:normalized.flags['rmaze:e7']===true,legacyFloorFlags:normalized.flags['floor:2-1']===true&&normalized.flags['floor:2-2']===true,storedBytesUnchanged:localStorage.getItem('fantasyRpgSave')===auto&&localStorage.getItem('kotamaSaveSlot1')===slot1&&localStorage.getItem('kotamaSaveSlot2')===slot2};
+    });
+    return {status:data.modernExact&&data.legacyMapCount===2&&data.storedBytesUnchanged?'passed':'failed',data};
+  });
   await check('public-build-credit-and-dev-ui',async()=>{
     const data=await page.evaluate(()=>({creditUI:[...document.querySelectorAll('button,a')].filter(e=>/クレジット|credits/i.test(e.textContent||'')).length,devLauncher:!!document.getElementById('kotama-admin-launcher'),floorCount:Object.values(FIELD_AREAS).reduce((n,a)=>n+a.floors.length,0)}));
     return {status: data.creditUI>0&&!data.devLauncher?'passed':'failed',data};
@@ -83,4 +107,4 @@ try{
   fs.writeFileSync('qa-output/release-6f-acceptance.json',JSON.stringify({scope:'isolated synthetic save; no live user data or protected assets',results},null,2));
   console.log(JSON.stringify(results,null,2));
 }
-assert.ok(results.length===5&&results.every(r=>r.status!=='blocked'),'QA execution incomplete');
+assert.ok(results.length===6&&results.every(r=>r.status!=='blocked'),'QA execution incomplete');
