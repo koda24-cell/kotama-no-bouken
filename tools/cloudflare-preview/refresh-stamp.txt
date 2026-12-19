@@ -1,3 +1,4 @@
-Development: 29b9210cd8fd62802f033b5259acf55567c57a2d
-Protected trial only: F3-QA-01 through F3-QA-04
-No deployment deletion. No main/development integration.
+Development: b8f36d7ecc052f827e1ee60fdfbc9271839d5152
+Requested: 2026-12-19T10:14:17.680Z (2026-12-19 JST)
+Private preview: development QA03 / QA04; QA01 / QA02 / #1063 candidate only.
+No deployment deletion. No main merge or public release.

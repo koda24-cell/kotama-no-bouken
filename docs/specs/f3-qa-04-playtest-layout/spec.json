@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "id": "F3-QA-04",
+  "domain": "ui",
+  "goal": "試遊ラッパーの狭幅表示を改善",
+  "rationale": "見出しの幅を確保し、操作説明は狭幅で折り畳み可。iframe高さは残りの実viewport。",
+  "non_goals": "素材・マップ・セーブ・戦闘ルールの変更、公開、正式統合、課金、削除、権限拡大。",
+  "risk": "実機・保護試遊での回帰、他候補との組み合わせ。実ブラウザ確認完了までDraft保持。",
+  "rollback": "当候補を次の試験配信対象から外す。既存配信・履歴・素材・セーブは保持する。",
+  "scope": [
+    "preview/f3-city-v3-playtest.html",
+    "tools/qa/button-smoke.mjs"
+  ],
+  "requirements": [
+    {
+      "id": "F3-QA-04-001",
+      "acceptance": "685pxで見出しと操作リンクが収まり、ゲーム領域が画面内で表示され、説明展開と階移動リンクを保持。 公開V3ラッパーの685px実ブラウザ検査を合成iframeで自動化し、非公開V4実画面は別途検証する。",
+      "check": "browser-smoke",
+      "test_ref": "tools/qa/button-smoke.mjs"
+    }
+  ],
+  "revision_reason": "参照元 #1068 の実ブラウザ検査後、#1069統合済みの最新developmentを基準に再検査する。履歴保持・元ファイル保持。"
+}
