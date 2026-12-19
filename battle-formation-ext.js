@@ -92,7 +92,9 @@
   // Assign visible rows to existing scripted group enemies without changing their save format.
   wrap("createEnemy", base => function (stage) {
     // The old 3–5 goblin gate group is relocated to the deep end of first-stratum 2F.
-    // Other stage-2 starts retain a single captain instead of duplicating the relocated group.
+    // 6F gate: Crystalia, separate from the existing FOE.
+    if (stage === 2 && !battleState.encounterMode && fieldState?.area === 2 && fieldState?.floor === 2 && !battleState.adminBossId) return makeCrystaliaBoss();
+    // Other development stage-2 starts retain the original captain.
     if (stage === 2 && !battleState.encounterMode) {
       const captain = JSON.parse(JSON.stringify(FIELD_ENEMIES["foe-goblin-captain"]));
       return { ...captain, foe: false, maxHp: captain.hp, spDefense: captain.spDefense ?? Math.floor(captain.defense / 2), compendiumAs: "ゴブリン", dropAs: "ゴブリン" };
@@ -111,6 +113,13 @@
     return enemy;
   });
 
+  function makeCrystaliaBoss() {
+    const previous = JSON.parse(JSON.stringify(FIELD_ENEMIES["foe-goblin-captain"]));
+    const ice = JSON.parse(JSON.stringify(FIELD_ENEMIES["water-ray"]));
+    return { ...previous, foe:false, name:"クリスタリア", variantId:"crystalia-boss", hp:1350, maxHp:1350, attack:55, element:ice.element, weaknesses:[...ice.weaknesses], resistances:[...ice.resistances], ai:[JSON.parse(JSON.stringify(SNOWDRIFT_BOSS_DATA.ai[0])),...ice.ai], actionName:ice.ai[0].name, sprite:ice.sprite, image:FIELD_ENEMIES["ore-crab"].image, imageProvisional:true, dropAs:previous.dropAs };
+  }
+  window.kotamaCrystaliaData = makeCrystaliaBoss;
+
   function makeSnowdrift() {
     const d = SNOWDRIFT_BOSS_DATA, hp = d.hp;
     const boss = {
@@ -123,12 +132,13 @@
     };
   }
   if (Array.isArray(EXT_BOSS_NAMES)) {
-    for (const name of ["スノードリフト", "ゴブリン隊長と護衛", "ゴブリン親衛隊長"]) if (!EXT_BOSS_NAMES.includes(name)) EXT_BOSS_NAMES.push(name);
+    for (const name of ["スノードリフト", "ゴブリン隊長と護衛", "ゴブリン親衛隊長", "クリスタリア"]) if (!EXT_BOSS_NAMES.includes(name)) EXT_BOSS_NAMES.push(name);
   }
   if (typeof EXT_ENEMY_SPEED === "object") {
     EXT_ENEMY_SPEED["スノードリフト"] = 78;
     EXT_ENEMY_SPEED["ゴブリン隊長と護衛"] = 72;
     EXT_ENEMY_SPEED["ゴブリン親衛隊長"] = 70;
+    EXT_ENEMY_SPEED["クリスタリア"] = FIELD_ENEMIES["foe-goblin-captain"].speed;
   }
 
   // Snowdrift periodically calls one snow wolf, up to three. Existing group damage/targeting handles them.
