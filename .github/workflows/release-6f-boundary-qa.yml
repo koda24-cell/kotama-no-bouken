@@ -5,6 +5,9 @@ on:
     paths:
       - 'release-scope.js'
       - 'script.js'
+      - 'style.css'
+      - 'tools/test-sp-damage-ui.cjs'
+      - 'tools/qa/test-sp-damage-ui-browser.mjs'
       - 'battle-formation-ext.js'
       - 'tools/qa/test-release-6f-boundary.*'
       - '.github/workflows/release-6f-boundary-qa.yml'
@@ -26,6 +29,7 @@ jobs:
       - name: Policy checks and browser dependencies
         run: |
           node tools/qa/test-release-6f-boundary.cjs
+          node tools/test-sp-damage-ui.cjs
           npm install --no-save --package-lock=false playwright@1.51.1
           npx playwright install --with-deps chromium
       - name: Game browser (isolated fixture, numeric results only)
@@ -36,3 +40,4 @@ jobs:
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8000/index.html >/dev/null && break; sleep 1; done
           node tools/qa/test-release-6f-boundary.mjs
+          node tools/qa/test-sp-damage-ui-browser.mjs
