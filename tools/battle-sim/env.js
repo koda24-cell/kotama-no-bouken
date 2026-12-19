@@ -15,7 +15,7 @@ function makeEl() {
       if (k === "querySelectorAll" || k === "getElementsByClassName") return () => [];
       if (k === "querySelector" || k === "closest") return () => null;
       if (k === "getBoundingClientRect") return () => ({ left: 0, top: 0, width: 0, height: 0 });
-      if (k === "dataset" || k === "style") { store[k] = {}; return store[k]; }
+      if (k === "dataset" || k === "style") { store[k] = k==="style" ? {setProperty(){}, removeProperty(){}} : {}; return store[k]; }
       if (k === "classList") { store[k] = { add() {}, remove() {}, toggle() {}, contains() { return false; } }; return store[k]; }
       return makeEl();
     },
@@ -37,7 +37,7 @@ function createGame(root, opts = {}) {
   };
   class CustomEvent { constructor(type, init) { this.type = type; this.detail = init?.detail; } }
   const ls = {}; const localStorage = { getItem: k => ls[k] ?? null, setItem: (k, v) => { ls[k] = String(v); }, removeItem: k => { delete ls[k]; } };
-  const ctx = { console, document, CustomEvent, localStorage, Math: M, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
+  const ctx = { console, document, CustomEvent, AbortController, Blob, fetch: async () => ({ok:false}), localStorage, Math: M, setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
     requestAnimationFrame: () => 0, performance: { now: () => 0 }, navigator: { userAgent: "node" }, Audio: function () { return makeEl(); },
     location: { search: "", hash: "" }, matchMedia: () => ({ matches: false, addEventListener() {} }), getComputedStyle: () => ({}), innerWidth: 1024, innerHeight: 768 };
   ctx.addEventListener = () => {}; ctx.removeEventListener = () => {}; ctx.scrollTo = () => {};

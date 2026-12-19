@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "id": "RELEASE6F-BALANCE-20261219",
+  "domain": "code",
+  "goal": "3F正本名称・HP750・攻撃38の暫定実装と4〜6F通常敵の1〜3T帯試験調整",
+  "rationale": "樹神指示2026-12-19。旧3Fボスを素材・属性・行動のみ暫定流用。既存の4〜6F通常敵が3T以上に偏る。",
+  "non_goals": "正式画像・属性・行動採用、第3層以降・FOE・報酬・進行境界変更、main・公開、削除、課金、権限拡大。",
+  "risk": "想定Lv8・店売り最良装備・全HP/SPの計算結果は実際の自然進行、SP枯渇、他編成の証明ではない。既探索セーブの敵IDは保持。",
+  "rollback": "独立PRとして維持し、正式画像は別PR。実機受け入れ未成立時はmergeせず保留。",
+  "scope": [
+    "battle-formation-ext.js",
+    "monster-compendium.js",
+    "admin-tools.js",
+    "data/story.js",
+    "data/field-enemies.js",
+    "index.html",
+    "tools/battle-sim/env.js",
+    "tools/battle-sim/sim.js",
+    "tools/battle-sim/qa-release6f-balance.cjs",
+    "docs/SPEC_INDEX.md",
+    "docs/specs/release6f-balance-20261219/qa.md"
+  ],
+  "requirements": [
+    {
+      "id": "RELEASE6F-BALANCE-20261219-001",
+      "acceptance": "通常3Fボスをヴェルディア HP750 攻撃38にし、仮画像・暫定属性行動を明記。既存スノードリフトデータ・旧記録、6Fクリスタリア、FOEを保持。",
+      "check": "domain-qa",
+      "test_ref": "tools/battle-sim/qa-release6f-balance.cjs"
+    },
+    {
+      "id": "RELEASE6F-BALANCE-20261219-002",
+      "acceptance": "4〜6F全10遭遇パターンを実戦闘計算で各40seed、Lv8 4人フルHP/SP・店売り装備にて1〜3Tを試験。非合格分は計測ログに記録し正式採用を保留。",
+      "check": "domain-qa",
+      "test_ref": "tools/battle-sim/qa-release6f-balance.cjs"
+    },
+    {
+      "id": "RELEASE6F-BALANCE-20261219-003",
+      "acceptance": "実ブラウザの通常1F→6F・3Fボス・6Fボス・低SP連戦を確認。画像・本部採用は別判定。",
+      "check": "human-review",
+      "test_ref": "docs/specs/release6f-balance-20261219/qa.md"
+    }
+  ]
+}

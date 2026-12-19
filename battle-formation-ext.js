@@ -100,8 +100,10 @@
       const captain = JSON.parse(JSON.stringify(FIELD_ENEMIES["foe-goblin-captain"]));
       return { ...captain, foe: false, maxHp: captain.hp, spDefense: captain.spDefense ?? Math.floor(captain.defense / 2), compendiumAs: "ゴブリン", dropAs: "ゴブリン" };
     }
-    if (stage === 1 && !battleState.encounterMode && fieldState?.area === 1 && fieldState?.floor === 2) {
-      return makeSnowdrift();
+    if (!KotamaReleaseScope.limited && battleState.adminBossId === "variant:verdilia-boss") return makeVerdiliaBoss();
+    if (!KotamaReleaseScope.limited && battleState.adminBossId === "variant:snowdrift-boss") return makeSnowdrift();
+    if (stage === 1 && !battleState.encounterMode && fieldState?.area === 1 && fieldState?.floor === 2 && !battleState.adminBossId) {
+      return makeVerdiliaBoss();
     }
     const enemy = base.call(this, stage);
     if (Array.isArray(enemy?.members)) {
@@ -132,11 +134,21 @@
       ai: d.ai, members: [boss], _snowdriftSummonCount: 0, compendiumAs: "スライム"
     };
   }
+  // 正本名称・HP・攻撃。正式な画像・属性・行動の承認までは旧3Fボスを暫定流用。
+  function makeVerdiliaBoss() {
+    const old = makeSnowdrift();
+    const name = "ヴェルディア", hp = 750, attack = 38;
+    return { ...old, name, variantId: "verdilia-boss", hp, maxHp: hp, attack,
+      imageProvisional: true, behaviorProvisional: true,
+      members: [{ ...old.members[0], id: "verdilia", name, displayName: name, hp, maxHp: hp, attack }] };
+  }
+  window.kotamaVerdiliaData = makeVerdiliaBoss;
   if (Array.isArray(EXT_BOSS_NAMES)) {
-    for (const name of ["スノードリフト", "ゴブリン隊長と護衛", "ゴブリン親衛隊長", "クリスタリア"]) if (!EXT_BOSS_NAMES.includes(name)) EXT_BOSS_NAMES.push(name);
+    for (const name of ["スノードリフト", "ゴブリン隊長と護衛", "ゴブリン親衛隊長", "クリスタリア", "ヴェルディア"]) if (!EXT_BOSS_NAMES.includes(name)) EXT_BOSS_NAMES.push(name);
   }
   if (typeof EXT_ENEMY_SPEED === "object") {
     EXT_ENEMY_SPEED["スノードリフト"] = 78;
+    EXT_ENEMY_SPEED["ヴェルディア"] = 78;
     EXT_ENEMY_SPEED["ゴブリン隊長と護衛"] = 72;
     EXT_ENEMY_SPEED["ゴブリン親衛隊長"] = 70;
     EXT_ENEMY_SPEED["クリスタリア"] = FIELD_ENEMIES["foe-goblin-captain"].speed;
@@ -166,8 +178,9 @@
       }
     };
 
-    if (enemy?.variantId === "snowdrift-boss") {
-      const bossAlive = enemy.members.some(m => m.id === "snowdrift" && m.hp > 0);
+    if (["snowdrift-boss", "verdilia-boss"].includes(enemy?.variantId)) {
+      const bossId = enemy.variantId === "verdilia-boss" ? "verdilia" : "snowdrift";
+      const bossAlive = enemy.members.some(m => m.id === bossId && m.hp > 0);
       if (bossAlive && turn % 3 === 0 && enemy._snowdriftSummonCount < 3 && enemyHpTotal(enemy) > 0) {
         const n = ++enemy._snowdriftSummonCount, hp = 430;
         enemy.members.push({
@@ -176,7 +189,7 @@
         });
         enemy.hp = enemyHpTotal(enemy);
         enemy.maxHp += hp;
-        pushEvent("スノードリフトの遠吠えに応え、スノーウルフが駆けつけた！", "warning");
+        pushEvent(enemy.name + "の遠吠えに応え、スノーウルフが駆けつけた！", "warning");
         renderBattle();
         return;
       }
@@ -245,6 +258,10 @@
   // Apply row metadata after the existing renderer has rebuilt the cards.
   wrap("renderBattle", base => function (...args) {
     const result = base.apply(this, args);
+    if (battleState.enemy?.behaviorProvisional) {
+      const name = document.getElementById("enemy-name");
+      if (name) name.textContent = battleState.enemy.name + "（画像・行動暫定）";
+    }
     document.querySelectorAll("#battle-party .battle-member").forEach(card => {
       const c = getCharacter(card.dataset.partyId), row = rowOfParty(c);
       card.dataset.row = row;
@@ -279,7 +296,9 @@
 
   // Snowdrift's field boss is the 3F gate guardian of the first stratum.
   document.addEventListener("battle:start", () => {
-    if (battleState.enemy?.variantId === "snowdrift") {
+    if (battleState.enemy?.variantId === "verdilia-boss") {
+      pushEvent("ヴェルディアが立ちはだかった！（画像・属性・行動は暫定）");
+    } else if (battleState.enemy?.variantId === "snowdrift") {
       pushEvent("白銀の狼王スノードリフトが立ちはだかった！");
     }
   });
