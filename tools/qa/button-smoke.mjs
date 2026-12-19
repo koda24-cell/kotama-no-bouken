@@ -208,6 +208,51 @@ try {
       await tab.close();
     }
   }
+
+  // F3-QA-04: measure the existing public V3 wrapper at the reported 685px.
+  // The protected V4 wrapper uses this template; this deliberately tests only
+  // the outer layout using a disposable iframe fixture, never private assets.
+  for (const viewport of [{width:685,height:570},{width:685,height:390}]) {
+    const tab = await browser.newPage({viewport,deviceScaleFactor:1});
+    try {
+      const base = process.env.KOTAMA_SMOKE_URL || 'http://127.0.0.1:8000';
+      await tab.route('**/index.html', route => route.fulfill({
+        contentType:'text/html', body:'<!doctype html><html><head><title>QA fixture</title></head><body>QA fixture</body></html>'
+      }));
+      await tab.route('**/field/f3-city-v3-playtest-entry.js', route => route.fulfill({
+        contentType:'text/javascript', body:'/* isolated layout fixture: no game state or save writes */'
+      }));
+      await tab.goto(base+'/preview/f3-city-v3-playtest.html?floor=0&battle=1',{waitUntil:'domcontentloaded'});
+      await tab.frameLocator('#game').getByText('QA fixture',{exact:true}).waitFor();
+      const details=tab.locator('header details'), summary=details.locator('summary');
+      assert.equal(await details.evaluate(el=>el.open),false);
+      const measure=()=>tab.evaluate(()=>{
+        const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height};};
+        const title=document.querySelector('header h1'), frame=box('#game'), header=box('header');
+        return {width:innerWidth,height:innerHeight,frame,header,title:box('header h1'),
+          titleOverflow:title.scrollWidth>title.clientWidth+1,
+          links:[...document.querySelectorAll('header nav a')].map(a=>({text:a.textContent,href:a.getAttribute('href'),left:a.getBoundingClientRect().left,right:a.getBoundingClientRect().right}))};
+      });
+      const collapsed=await measure();
+      assert.ok(collapsed.title.width>=viewport.width-40 && !collapsed.titleOverflow,JSON.stringify(collapsed));
+      assert.ok(collapsed.frame.width>=viewport.width-1 && collapsed.frame.height>=viewport.height*0.55 &&
+        collapsed.frame.top>=collapsed.header.bottom-1 && collapsed.frame.bottom<=viewport.height+1,JSON.stringify(collapsed));
+      assert.equal(collapsed.links.length,4);
+      assert.ok(collapsed.links.every(a=>a.left>=0 && a.right<=viewport.width+1),JSON.stringify(collapsed.links));
+      assert.deepEqual(collapsed.links.slice(0,3).map(a=>a.href),['?floor=0&battle=1','?floor=1&battle=1','?floor=2&battle=1']);
+      await summary.click();
+      assert.equal(await details.evaluate(el=>el.open),true);
+      const expanded=await measure();
+      assert.ok(expanded.header.height<=viewport.height*0.45+1 && expanded.frame.bottom<=viewport.height+1 &&
+        expanded.frame.height>=viewport.height*0.55-1,JSON.stringify(expanded));
+      await summary.click();
+      assert.equal(await details.evaluate(el=>el.open),false);
+      await Promise.all([tab.waitForURL('**/preview/f3-city-v3-playtest.html?floor=1&battle=1'),tab.getByRole('link',{name:'8F',exact:true}).click()]);
+      await tab.frameLocator('#game').getByText('QA fixture',{exact:true}).waitFor();
+      console.log('PASS F3-QA-04 public wrapper fixture '+JSON.stringify({viewport,collapsedTitleWidth:collapsed.title.width,collapsedGameHeight:collapsed.frame.height,expandedGameHeight:expanded.frame.height,links:4,details:true,floorLink:true}));
+    } finally { await tab.close(); }
+  }
+
 } finally {
   await browser.close();
   fs.mkdirSync('qa-output',{recursive:true});
